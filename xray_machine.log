@@ -1,4 +1,4 @@
-* Detected CPU: 12th Gen Intel(R) Core(TM) i5-12600K [GenuineIntel], F6/M7/S2, 3686.00 mhz, 20-clk 'rdtsc'
+* Detected CPU: 12th Gen Intel(R) Core(TM) i5-12600K [GenuineIntel], F6/M7/S2, 3686.00 mhz, 21-clk 'rdtsc'
 * CPU features: RDTSC, MMX, SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2
 * CPU cores/threads: 10/10
 * CPU placement: main thread on LP0 (P-core), other engine threads off that core
@@ -6,11 +6,11 @@ Found commandline file!
 Initializing File System...
 using fs-ltx ../fsgame.ltx
 File System Ready...
-FS: 144706 files cached 74 archives, 92280Kb memory used.
-Init FileSystem 5.206652 sec
+FS: 144707 files cached 74 archives, 92736Kb memory used.
+Init FileSystem 5.598134 sec
 'xrCore' build 10148, Nov 20 2026
 2026.9.12 DLSS/FSR3 MT + Immersive Bodycam
-Game started: 02.12.2026 07:41:35.709
+Game started: 02.12.2026 15:37:44.486
 -----loading e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_trader_squad]:online_offline_group, mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_tech_squad]:online_offline_group, mark section to delete
@@ -27,34 +27,34 @@ Game started: 02.12.2026 07:41:35.709
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_usp_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_walther_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_ak_5.56x45_default]], mark section to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended2 to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended2
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_usp_9x19_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_usp_9x19_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_extended
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended1 to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended1
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_extended to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_extended
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_usp_9x19_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_usp_9x19_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended2 to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended2
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
 X-Ray Monolith v1.5.3
 [DLSS/FSR] xray-monolith DLSS/FSR 0.72 (DX11-AVX), built Nov 20 2026
 * LuaJIT low-address pool: reserved=1664/1664 MiB at 0000000011AC0000 (virtual; committed on demand)
@@ -1029,24 +1029,24 @@ snd_efx_environment_change_time 1.66
 snd_efx_reverb_overwrite 1
 snd_efx_reverb_overwrite_air_absorption_gain_hf 0.9943
 snd_efx_reverb_overwrite_decay_hf_limit 0
-snd_efx_reverb_overwrite_decay_hf_ratio 0.682
-snd_efx_reverb_overwrite_decay_lf_ratio 1.25489
-snd_efx_reverb_overwrite_decay_time 1.64011
-snd_efx_reverb_overwrite_density 0.49032
-snd_efx_reverb_overwrite_diffusion 0.852
-snd_efx_reverb_overwrite_echo_depth 0.05756
-snd_efx_reverb_overwrite_echo_time 0.15329
-snd_efx_reverb_overwrite_gain 0.24698
-snd_efx_reverb_overwrite_gain_hf 0.6531
-snd_efx_reverb_overwrite_gain_lf 0.4121
-snd_efx_reverb_overwrite_hf_reference 3982.57007
+snd_efx_reverb_overwrite_decay_hf_ratio 0.68187
+snd_efx_reverb_overwrite_decay_lf_ratio 1.25511
+snd_efx_reverb_overwrite_decay_time 1.64776
+snd_efx_reverb_overwrite_density 0.49028
+snd_efx_reverb_overwrite_diffusion 0.85187
+snd_efx_reverb_overwrite_echo_depth 0.05761
+snd_efx_reverb_overwrite_echo_time 0.15355
+snd_efx_reverb_overwrite_gain 0.2468
+snd_efx_reverb_overwrite_gain_hf 0.65365
+snd_efx_reverb_overwrite_gain_lf 0.41245
+snd_efx_reverb_overwrite_hf_reference 3981.70752
 snd_efx_reverb_overwrite_late_reverb_delay 0.02149
-snd_efx_reverb_overwrite_late_reverb_gain 1.61277
-snd_efx_reverb_overwrite_lf_reference 342.50113
+snd_efx_reverb_overwrite_late_reverb_gain 1.61084
+snd_efx_reverb_overwrite_lf_reference 342.57953
 snd_efx_reverb_overwrite_modulation_depth 0.
 snd_efx_reverb_overwrite_modulation_time 0.25
-snd_efx_reverb_overwrite_reflections_delay 0.01187
-snd_efx_reverb_overwrite_reflections_gain 0.50569
+snd_efx_reverb_overwrite_reflections_delay 0.01195
+snd_efx_reverb_overwrite_reflections_gain 0.50347
 snd_efx_reverb_overwrite_room_rolloff_factor 0.
 snd_max_ai_distance_multiplier 1.
 snd_max_distance_multiplier 1.
@@ -1137,27 +1137,27 @@ wpn_degradation 1.
 zoom_step_count 3.
 - --- Console variables: end ---
 SOUND: Selected device is Default Device
-* [win32]: free[137431748960 K], reserved[5997896 K], committed[1206552 K]
+* [win32]: free[137431748960 K], reserved[5998172 K], committed[1206276 K]
 * [ D3D ]: textures[0 K]
-* [x-ray]: process heap[984348 K]
+* [x-ray]: process heap[984120 K]
 * [x-ray]: shared strings: memory[394785 K], count[92692], unique[92692]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 2, Sections Total 24985, Usage: 235.87 MB
 SOUND: OpenAL: EFX supported
-* [memory-policy] RAM installed=32768MB usable=32509MB available=21603MB load=33% tier=performance sound_cache=384MB
+* [memory-policy] RAM installed=32768MB usable=32509MB available=20985MB load=35% tier=performance sound_cache=384MB
 * sound : cache capacity: 786444 kb, 58272 lines, 13820 bpl, lazy=1
 * [memory-policy] sound source prewarm: forced
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\$no_sound.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_13.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_4.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_14.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_2.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_2.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\anomaly\teleport_work_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\exo-gear-walk-jump-land\servo_exo_walk_heavy_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\exo-servo\nosorog_servo_exo_walk2.ogg
@@ -1165,37 +1165,37 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\human\step\n_earth_7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\music\level\ambientmusicpack\acclb_deeper_dream.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm3.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm4.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm8.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm8.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\dist_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\far_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\close_distance.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\medium_distance.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\meduim_distance.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\medium_distance.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\bizon\bizon_switch_mode.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\knife_holster.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_1.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_6.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_1.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_6.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_4.ogg
-Finished creating 37618 sound sources (37618 headers from cache). Duration: 77 ms
+Finished creating 37618 sound sources (37618 headers from cache). Duration: 71 ms
 Starting RENDER device...
 * GPU [vendor:10DE]-[device:2489]: NVIDIA GeForce RTX 3060 Ti
 [DX11] Device feature level: 11.1
@@ -1295,14 +1295,14 @@ DX10: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamed
 ! Can't find texture 'semitone\all_tex\0new\smoke\smoke_burst_01'
 ! Can't find texture 'semitone\all_tex\sphere_something_4096_v1'
 ! DDS runtime-loader fallback #2: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gold\acid_smoke_512.dds
+* [font] h=1080 [stat_font] texture = ui\ui_font_hud_01 (authored 768, -28.9%)
 ! DDS runtime-loader fallback #3: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\leaf_01.dds
-! DDS runtime-loader fallback #4: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\leaf_04.dds
-! DDS runtime-loader fallback #5: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\branch_03.dds
+! DDS runtime-loader fallback #4: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\branch_03.dds
+! DDS runtime-loader fallback #5: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\leaf_04.dds
 ! DDS runtime-loader fallback #6: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\springboard\leaf.dds
 ! DDS runtime-loader fallback #7: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational_average\leaf.dds
+* [font] h=1080 [stat_font] texture = ui\ui_font_hud_01 (authored 768, -28.9%)
 ! DDS runtime-loader fallback #8: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational_strong\leaf_10.dds
-* [font] h=1080 [stat_font] texture = ui\ui_font_hud_01 (authored 768, -28.9%)
-* [font] h=1080 [stat_font] texture = ui\ui_font_hud_01 (authored 768, -28.9%)
 * loading script _G.script
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\emission_fix_task_defense_mdata.ltx
 creating unlocalizer for script tasks_defense
@@ -1463,6 +1463,7 @@ opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/.
 creating unlocalizer for script arti_jamming
 adding variable calculate_jam for unlocalizer for script arti_jamming
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizer_lam.ltx
+! Can't find texture 'semitone\anomalies\springboard\flash_particle'
 creating unlocalizer for script zzz_ea_addon_backpack
 adding variable active_slot for unlocalizer for script zzz_ea_addon_backpack
 adding variable anim_enabled for unlocalizer for script zzz_ea_addon_backpack
@@ -1542,6 +1543,7 @@ creating unlocalizer for script ui_debug_launcher
 adding variable o1 for unlocalizer for script ui_debug_launcher
 adding variable o2 for unlocalizer for script ui_debug_launcher
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizer_modded_exes_ui_debug_main.ltx
+! Can't find texture 'srbd\srbd-finger-tracer'
 creating unlocalizer for script ui_debug_main
 adding variable _attached for unlocalizer for script ui_debug_main
 adding variable delayed_attach for unlocalizer for script ui_debug_main
@@ -1581,6 +1583,9 @@ opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/.
 creating unlocalizer for script ui_options
 adding variable opt_temp for unlocalizer for script ui_options
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizer_wct.ltx
+! Can't find texture 'pfx\pfx_yawm_snowflakes_light_02'
+! Can't find texture 'pfx\pfx_yawm_snowflakes_light'
+! Can't find texture 'pfx\pfx_yawm_flake_grid'
 creating unlocalizer for script weapon_cover_tilt
 adding variable parameters for unlocalizer for script weapon_cover_tilt
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizers.ltx
@@ -1596,11 +1601,6 @@ adding variable spawned_phantoms for unlocalizer for script xcv_phantoms
 adding variable tmr for unlocalizer for script xcv_phantoms
 found script _G in unlocalizers data
 found variable ini_cache to unlocal
-! Can't find texture 'semitone\anomalies\springboard\flash_particle'
-! Can't find texture 'srbd\srbd-finger-tracer'
-! Can't find texture 'pfx\pfx_yawm_snowflakes_light_02'
-! Can't find texture 'pfx\pfx_yawm_snowflakes_light'
-! Can't find texture 'pfx\pfx_yawm_flake_grid'
 * loading script class_registrator.script
 * loading script ui_main_menu.script
 * loading script smart_terrain.script
@@ -3270,7 +3270,7 @@ found script ui_mcm in unlocalizers data
 found variable hold to unlocal
 * loading script dph_mcm_save_storage.script
 MCM options reset.
-MCM Session ID:2050
+MCM Session ID:2062
 * loading script __dogma_key_mirror_mcm.script
 * loading script __dogma_mcm.script
 * loading script __dogma_xmcm.script
@@ -3386,11 +3386,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 54023
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 52310
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 54023
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 52310
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -3403,7 +3403,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 54023
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 52310
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -3898,11 +3898,11 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:nil
 * loading script debug_cmd_list.script
 * loading script axr_keybind.script
 * [x-ray]: Full Memory Stats
-* [x-ray]: shared strings: pool blocks[5], count[384589], unique[384589], load factor[0.73], max_collisions[8], shared_str objects[32795891]
-* [win32]: free[137371319084 K], reserved[59425312 K], committed[8209012 K]
+* [x-ray]: shared strings: pool blocks[5], count[384591], unique[384591], load factor[0.73], max_collisions[8], shared_str objects[32797585]
+* [win32]: free[137371388620 K], reserved[59417808 K], committed[8146980 K]
 * [ D3D ]: textures[540468 K]
-* [x-ray]: process heap[7397076 K]
-* [x-ray]: shared strings: memory[552034 K], count[384589], unique[384589]
+* [x-ray]: process heap[7325032 K]
+* [x-ray]: shared strings: memory[552061 K], count[384591], unique[384591]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 27010, Sections Total 391191, Usage: 468.31 MB
 * loading script ui_load_dialog.script
@@ -3924,11 +3924,11 @@ Loading models...
 ! Can't find sound '%no_sound'
 Loading textures...
 * [x-ray]: Prefetched Data
-* [prefetch] time:   1406 ms
-* [prefetch] memory: 1845224Kb
-CResourceManager::DeferredUpload -> START, size = 2105
-* [TexRes] load summary: 149 textures in VRAM (330 MB), 1956 staging in RAM (6337 MB), process private 9303 MB
-texture loading time: 15
+* [prefetch] time:   2194 ms
+* [prefetch] memory: 1851664Kb
+CResourceManager::DeferredUpload -> START, size = 2106
+* [TexRes] load summary: 150 textures in VRAM (330 MB), 1956 staging in RAM (6337 MB), process private 9303 MB
+texture loading time: 10
 * loading script _G.script
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\emission_fix_task_defense_mdata.ltx
 creating unlocalizer for script tasks_defense
@@ -4707,11 +4707,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 304538
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 93591
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 304538
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 93591
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -4724,7 +4724,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 304538
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 93591
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -5975,7 +5975,7 @@ found variable spare_parts to unlocal
 * loading script momopate_pba_tweaks.script
 * loading script momopate_proper_jam_chance.script
 * loading script momopate_savescummer_v2.script
-Time continual is:304538
+Time continual is:93591
 /// SAVESCUMMER: WPO is loaded!
 * loading script monke_patch_ui.script
 * loading script monkey_axr_task_manager.script
@@ -6381,7 +6381,7 @@ found variable allow_anm_play to unlocal
 * loading script ubgl_zoom_bug_fix.script
 * loading script ui_addon_companion_quick_menu.script
 * loading script ui_circular_progress.script
-Loaded ui_circular_progress v1.1 (rel 20260205) at 304538 
+Loaded ui_circular_progress v1.1 (rel 20260205) at 93591 
 * loading script ui_companion_inv.script
 * loading script ui_ctrl_lighting.script
 * loading script ui_debug_item.script
@@ -6848,16 +6848,16 @@ DOGMA.db: STALKER_DB not open
 	... _g.script (line: 82) in function <... _g.script:73>
 ~ ------------------------------------------------------------------------
 assigning ammo ammo_20x70_buck recipe 5,recipe_ammo_0,casing_s,1,powder_1,1,bullet_shotgun,1
-workshop auto: | 304538 |  Recipe ammo_20x70_buck already has an override recipe, returning
+workshop auto: | 93591 |  Recipe ammo_20x70_buck already has an override recipe, returning
 assigning ammo ammo_23_eco recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
 assigning ammo ammo_23x75_barrikada recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
-workshop auto: | 304538 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
+workshop auto: | 93591 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
 assigning ammo ammo_23x75_shrapnel recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun,2
-workshop auto: | 304538 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
+workshop auto: | 93591 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
 assigning ammo ammo_338_federal recipe 5,recipe_ammo_2,casing_r7,1,powder_3,3,bullet_r7_ap,1
-workshop auto: | 304538 |  Recipe ammo_338_federal already has an override recipe, returning
+workshop auto: | 93591 |  Recipe ammo_338_federal already has an override recipe, returning
 assigning ammo ammo_9x21_sp10 recipe 5,recipe_ammo_0,casing_p,1,powder_1,3,bullet_pistol_ap,1
-workshop auto: | 304538 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
+workshop auto: | 93591 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
 [SHADER-BUS] lane bc_sh_settings registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_surface registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_plume_a registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
@@ -6877,7 +6877,7 @@ Building sound table for tank
 ! [inventory_grid_refresh] stack first fill left out, sort_by_kind_factory does not match
 ! [inventory_grid_refresh] callback order left out, callback_set does not match
 # not compatible with 'new_name.script'.
-Task State Monitor activated at 304538 by Milspec PDA
+Task State Monitor activated at 93591 by Milspec PDA
 !MCM given bad path:milpda/milpdagen/kiltrak
 !MCM given bad path:milpda/cfg_device_pda_0/enabled
 !MCM given bad path:milpda/cfg_device_pda_4/enabled
@@ -7113,9 +7113,9 @@ end setup
 [SVP-CONFIG] typed api version=%d schema=%d hash=3 hybrid_reflex=3
 [GROK BO TABLES] Installed: integrated_silencers=12 snipers=23 lmgs=16 artigrok=false
 [CANTED AIM TRACE] Installed: HUD writes and alife_create; 200 unique records per canted-aim session
-[dogma_game_true_prone][70116693] loaded
-[dogma_gui_hide_torn_off_patches][70116693] hook functors=11
-[dogma_gui_hide_torn_off_patches][70116693] wrapped patch action captured=true
+[dogma_game_true_prone][98485756] loaded
+[dogma_gui_hide_torn_off_patches][98485757] hook functors=11
+[dogma_gui_hide_torn_off_patches][98485757] wrapped patch action captured=true
 [DORN] dorn_dont_reequip_pda: common loaded (commit f575cc9b)
 [DBG][dorn_dont_reequip_pda] on_game_start: mod loaded
 # LOADING: Sleep deprivation | last_sleep: 65.6
@@ -7134,9 +7134,9 @@ dep not set
 * Loading objects...
 * 31988 objects are successfully loaded
 * [SHADER-WARMUP] 46 pixel shaders, 18 to compile on 4 threads
-! Can't find texture 'terrain\terrain_escape_puddles_mask'
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
+! Can't find texture 'terrain\terrain_escape_puddles_mask'
 adding 211, af_grid0211 to se_obj state
 adding 6085, af_ah_g16085 to se_obj state
 adding 6086, af_ah_g26086 to se_obj state
@@ -7149,7 +7149,7 @@ adding 29701, af_electra_flash to se_obj state
 adding 29702, af_electra_moonlight to se_obj state
 adding 30465, af_electra_sparkler30465 to se_obj state
 adding 60677, hide_psysucker60677 to se_obj state
-* Game player - autosave is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\player - autosave.scop' (4.675s)
+* Game player - autosave is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\player - autosave.scop' (7.016s)
 ! Fallback to default bump map: deta\decail_musor_00_bump#
 * [Loading VB] 65554 verts, 2048 Kb
 * [Loading VB] 65590 verts, 2049 Kb
@@ -7191,7 +7191,7 @@ adding 60677, hide_psysucker60677 to se_obj state
 * [Loading IB] 1049373 indices, 2049 Kb
 * [Loading IB] 1055091 indices, 2060 Kb
 * [Loading IB] 116412 indices, 227 Kb
-* [TREE-IB] ranges 11720 cache 528 overdraw 528 dup 11192 skipped 0 ms 89
+* [TREE-IB] ranges 11720 cache 528 overdraw 528 dup 11192 skipped 0 ms 81
 * [Loading VB] 175118 verts, 2052 Kb
 * [Loading VB] 175073 verts, 2051 Kb
 * [Loading VB] 174848 verts, 2049 Kb
@@ -8217,10 +8217,10 @@ Device.LuaGC bind
 [LSS] Spawning object [sim_default_stalker_065287][sim_default_stalker_0][65287]
 * client : connection accepted - <All Ok>
 Device.LuaGC bind
-CResourceManager::DeferredUpload -> START, size = 2872
-* [TexRes] load summary: 153 textures in VRAM (342 MB), 2719 staging in RAM (9665 MB), process private 13982 MB
+CResourceManager::DeferredUpload -> START, size = 2873
+* [TexRes] load summary: 154 textures in VRAM (342 MB), 2719 staging in RAM (9665 MB), process private 13827 MB
 texture loading time: 1
-Time continual is:318355
+Time continual is:123361
 # LOADING: level_weather | cycle: clear - preset: w_cloudy2_dark - is_underground: false - weather_storage size: 2
 WeatherManager.load_state loading fields self.weather_file w_cloudy2_dark, self.last_weather_file nil, self.weather_weight 0.88658201694489, self.cycle clear, self.last_cycle storm, self.next_weather w_cloudy2_dark, self.curr_weather w_storm2
 !MCM given bad path:dogma/debug/grain_add_radiation_key
@@ -8251,8 +8251,8 @@ article: processing articles_mags
 article: processing articles_wpo
 ! Fallback to default bump map: item\item_diolator_anomalous_bump#
 ! Fallback to default bump map: item\item_diolator_radio_bump#
-! Fallback to default bump map: \act\dev4\new_goggles\goggles_new_bump
 ! Fallback to default bump map: \act\dev4\new_goggles\goggles_new_bump#
+! Fallback to default bump map: \act\dev4\new_goggles\goggles_new_bump
 ! Fallback to default bump map: wpn\eft_powder\powder_red_bump#
 c_outfit.m_fPowerRestoreSpeed
 OVERALL
@@ -8290,9 +8290,9 @@ OVERALL
 * Texture residency: off (r__tex_res_budget_target 0). Set 80 to opt in.
 [SVP-LEAN] lut identity
 s != u32(-1)
-[VSLR] capture created in 46.6 ms
-- [DLSS] ACTIVE - first scene evaluation succeeded: frame=14677, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
-Time continual is:326584
+[VSLR] capture created in 32.1 ms
+- [DLSS] ACTIVE - first scene evaluation succeeded: frame=1827, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
+Time continual is:131090
 !MCM given bad path:EA_settings/take_item_anim
 !MCM given bad path:EA_settings/enable_animations
 [CAT] Settings changed
@@ -8308,7 +8308,6 @@ tbl is not empty
 [SHADER-BUS] lane cfrw_ember registered by 'Campfire Visual Rework' from '...maly/bin/..\gamedata\scripts\campfire_rework_logs.script'
 [SHADER-BUS] lane obj_cfrw_ember registered by 'Campfire Visual Rework' from '...maly/bin/..\gamedata\scripts\campfire_rework_logs.script'
 [SHADER-BUS] lane obj_cfrw_surf registered by 'Campfire Visual Rework' from '...maly/bin/..\gamedata\scripts\campfire_rework_logs.script'
-* CPU placement: main thread core LP0 -> LP2
 [FFT] Loading settings from MCM - warnings about invalid paths are harmless and expected, ignore
 !MCM given bad path:fftd/gen/tick_interval
 !MCM given bad path:fftd/bpcfg/allow_pin_travel
@@ -8324,7 +8323,7 @@ l01_escape
 !MCM given bad path:milpda/cfg_device_pda_getac/enabled
 {@} --- Invalid position for CLevelGraph::vertex_id specified: [520.169983][-1.350000][-429.540009]
 {@} --- Invalid position for CLevelGraph::vertex_id specified: [-455.799988][0.000000][-345.899994]
-[FDDA headgear trace] registering callbacks: predicate=function: 0x148c5340, on_equip=function: 0x148c5360, on_unequip=function: 0x148c5450, on_drop=function: 0x148c5478, on_swap=function: 0x148c0890
+[FDDA headgear trace] registering callbacks: predicate=function: 0x1376d8a8, on_equip=function: 0x129e9998, on_unequip=function: 0x146227a0, on_drop=function: 0x1218ab10, on_swap=function: 0x12ae0a58
 ! Can't find texture 'ui_mags_bkg'
 [enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_unlocked is now enablednil
 [enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_psyblocked is now enablednil
@@ -8376,62 +8375,67 @@ c_outfit.m_fPowerRestoreSpeed
 !ERROR get_object_by_id | no game object recieved from id (45085)
 !Found nil option value [revision/debug_type]
 !MCM given bad path:revision/weather_default
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.776428][-21.684465][-261.761444]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.398193][-21.684465][-283.067719]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.755768][-21.684465][-266.342285]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.336151][-21.684465][-277.767761]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.001129][-21.684465][-271.744507]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.163330][-21.684465][-293.197937]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.816437][-21.684465][-288.931915]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.659393][-21.684465][-251.039978]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.132690][-21.684465][-285.714020]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.985657][-21.684465][-257.754395]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.652405][-21.684465][-280.777893]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.839844][-21.684465][-264.121918]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.395111][-21.684465][-274.202179]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.680511][-21.684465][-269.885895]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.747772][19.103039][-45.368919]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [396.581940][19.103039][-51.287224]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.669403][19.103039][-48.177273]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.631042][19.103039][-54.578533]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [402.790680][19.103039][-43.430687]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [401.158661][19.103039][-58.232162]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.718750][19.103039][-37.352390]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.969330][19.103039][-65.238525]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [398.275970][19.103039][-33.052979]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.528778][19.103039][-26.885473]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.417877][-19.236479][-274.289886]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.778229][-19.236479][-258.060425]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.512085][-19.236479][-270.568787]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.085205][-19.236479][-263.043884]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.594757][-19.236479][-248.165390]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.584595][-19.236479][-287.368500]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.236053][-19.236479][-252.157547]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.546844][-19.236479][-284.581665]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.144562][-19.236479][-257.203033]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.489899][-19.236479][-279.357574]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.100372][-19.236479][-260.707458]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.496765][-19.236479][-271.131622]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.544312][-19.236479][-266.023346]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.866241][-19.236479][-294.100006]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.807861][-19.236479][-290.644257]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.234924][-19.236479][-244.723938]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.121002][-19.236479][-284.974487]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.481903][-19.236479][-247.372925]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.121063][-19.236479][-279.756073]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.467926][-19.236479][-253.035156]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.321350][-19.236479][-276.717865]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.541077][-19.236479][-259.286285]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.653748][-19.236479][-269.018799]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.222961][-19.236479][-262.655334]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.708160][-21.684465][-259.394012]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.831055][-21.684465][-284.282104]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.786316][-21.684465][-265.376312]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.006256][-21.684465][-276.048553]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.155090][-21.684465][-270.934448]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.563599][-21.684465][-293.225250]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.687683][-21.684465][-249.612915]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.983582][-21.684465][-288.862030]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.404358][-21.684465][-253.018616]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.341675][-21.684465][-283.811798]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.213318][-21.684465][-259.059784]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.485962][-21.684465][-281.000824]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.697174][-21.684465][-264.148407]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.327332][-21.684465][-272.909180]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.925079][-21.684465][-267.835663]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [398.064301][19.103039][-45.648739]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.412720][19.103039][-50.589458]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.812286][19.103039][-38.295483]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.741394][19.103039][-55.706467]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.476379][19.103039][-49.583553]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.049500][19.103039][-55.201569]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [404.835541][19.103039][-41.516773]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [399.491364][19.103039][-58.564861]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [400.432739][19.103039][-38.239304]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.268494][19.103039][-65.168381]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [400.709625][19.103039][-31.873402]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [31.388571][16.519125][717.614807]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.543793][-19.236479][-281.929413]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.742859][-19.236479][-274.814728]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.155304][-19.236479][-260.588531]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.485138][-19.236479][-270.901672]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.847382][-19.236479][-262.138367]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.379486][-19.236479][-250.327515]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.090179][-19.236479][-287.652191]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.984283][-19.236479][-252.136459]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.677643][-19.236479][-282.447601]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.826935][-19.236479][-258.062500]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.571167][-19.236479][-278.267700]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.102356][-19.236479][-261.151855]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.703888][-19.236479][-273.112091]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.130066][-19.236479][-267.137909]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.480743][-19.236479][-291.673889]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.128418][-19.236479][-241.729752]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.285309][-19.236479][-290.180328]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.194153][-19.236479][-243.310822]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.694153][-19.236479][-287.764038]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.333588][-19.236479][-248.147034]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-309.499390][-19.236479][-280.082245]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-307.803772][-19.236479][-253.281952]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-309.151123][-19.236479][-276.446899]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-309.219940][-19.236479][-258.168213]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.301086][-19.236479][-270.265259]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.998566][-19.236479][-262.452026]
 # --ZLM 4.0--
 # ZCP Loot Module revised succesfully activated.
 # --May the loot be ever in your favor !--
 [ZoneActions] Voice faction: stalker; profile=stalker
 [ZoneActions] 0.1.114 actor ready; menu key=341
 -----------------Loaded YESMANs Device Selector GAMMA Patch-------------
-collectgarbage before=148175242Kb
-collectgarbage after=74657549Kb
+collectgarbage before=148156215Kb
+collectgarbage after=74709726Kb
 / simulation_task_142 | Faction [monster_predatory_day] is re-added to cache_assault_func table
 / simulation_task_142 | Faction [monster_predatory_night] is re-added to cache_assault_func table
 / simulation_task_142 | Faction [monster_vegetarian] is re-added to cache_assault_func table
@@ -8444,7 +8448,7 @@ collectgarbage after=74657549Kb
 [SHADER-BUS] lane erandis_ring5 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
 [SHADER-BUS] lane erandis_ring6 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
 [SHADER-BUS] lane erandis_ring7 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-Spawning artefacts in 63833
+Spawning artefacts in 55712
 [sound_ambient] underground: false, indoor: false
 [sound_ambient] Wind | velocity: 350, outdoor: 0.01/0/0, indoor: 0/0/0
 [sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
@@ -8452,8 +8456,8 @@ Spawning artefacts in 63833
 ~ [SHADER-BUS] s3ds_param_2 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:306, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_3 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:272, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_4 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:315, register a shader_bus lane instead
-[dogma_game_true_prone][70134323] bones: shown
-[dogma_game_true_prone][70134323] state: start not prone
+[dogma_game_true_prone][98505895] bones: shown
+[dogma_game_true_prone][98505895] state: start not prone
 - OCS | Full simulation = ON
 [LSS] Spawning object [af_mincer_meat0362][af_mincer_meat][362]
 [LSS] Spawning object [af_moh4169][af_moh][4169]
@@ -8515,6 +8519,17 @@ Spawning artefacts in 63833
 [LSS] Spawning object [esc_smart_terrain_5_7_loner_mechanic_stalker20212][esc_smart_terrain_5_7_loner_mechanic_stalker][20212]
 [LSS] Spawning object [esc_main_base_trader_mlr20219][esc_main_base_trader_mlr][20219]
 [LSS] Spawning object [inventory_box23340][inventory_box][23340]
+loaded condition for af_kislushka 1
+loaded condition for af_bat 1
+loaded condition for af_cristall_flower 0.60000002384186
+loaded condition for af_grid 1
+loaded condition for af_generator 1
+loaded condition for af_fonar 1
+loaded condition for af_signet 1
+loaded condition for af_mincer_meat 0.69999998807907
+[DT-RES] ex on cap=41015
+! Fallback to default bump map: wpn\wpn_ots33\world_ots33_bump#
+! Can't find sound 'weapons\glock\walther_close'
 [LSS] Spawning object [inventory_box23342][inventory_box][23342]
 [LSS] Spawning object [inventory_box23346][inventory_box][23346]
 [LSS] Spawning object [inventory_box23348][inventory_box][23348]
@@ -8564,17 +8579,6 @@ Spawning artefacts in 63833
 [LSS] Spawning object [duct_tape39180][duct_tape][39180]
 [LSS] Spawning object [prt_o_ballistic_2039196][prt_o_ballistic_20][39196]
 [LSS] Spawning object [vodka239224][vodka2][39224]
-loaded condition for af_grid 1
-loaded condition for af_kislushka 1
-loaded condition for af_fonar 1
-loaded condition for af_cristall_flower 0.60000002384186
-loaded condition for af_bat 1
-loaded condition for af_signet 1
-loaded condition for af_generator 1
-loaded condition for af_mincer_meat 0.69999998807907
-[DT-RES] ex on cap=41015
-! Fallback to default bump map: wpn\wpn_ots33\world_ots33_bump#
-! Can't find sound 'weapons\glock\walther_close'
 [LSS] Spawning object [yadylin39238][yadylin][39238]
 [LSS] Spawning object [protein39259][protein][39259]
 [LSS] Spawning object [prt_o_ballistic_2039288][prt_o_ballistic_20][39288]
@@ -8612,41 +8616,35 @@ loaded condition for af_mincer_meat 0.69999998807907
 ! Fallback to default bump map: wpn\mp9\body_bump#
 ! Fallback to default bump map: wpn\mp9\charge_bump#
 ! Fallback to default bump map: wpn\mp9\barrel_bump#
-Time continual is:330841
-loaded condition for af_electra_sparkler 0.63999998569489
+Time continual is:134551
+loaded condition for af_mincer_meat 0.66000002622604
 loaded condition for af_moh 1
 loaded condition for af_chelust 1
-loaded condition for af_mincer_meat 0.66000002622604
 ![wpn_vintorez_n1_ps01_hud] Invalid or not found shell_bone gilza
-[LSS] Spawning object [zone_radioactive_weak47369][zone_radioactive_weak][47369]
-[LSS] Spawning object [zone_radioactive_weak47370][zone_radioactive_weak][47370]
-[LSS] Spawning object [zone_radioactive_weak47371][zone_radioactive_weak][47371]
-[LSS] Spawning object [zone_radioactive_weak47372][zone_radioactive_weak][47372]
-[LSS] Spawning object [zone_radioactive_weak47373][zone_radioactive_weak][47373]
-[LSS] Spawning object [zone_radioactive_weak47374][zone_radioactive_weak][47374]
-[LSS] Spawning object [zone_radioactive_weak47375][zone_radioactive_weak][47375]
-[LSS] Spawning object [zone_radioactive_weak47376][zone_radioactive_weak][47376]
-[LSS] Spawning object [zone_radioactive_weak47377][zone_radioactive_weak][47377]
-[LSS] Spawning object [zone_field_radioactive_weak47378][zone_field_radioactive_weak][47378]
-[LSS] Spawning object [zone_field_radioactive_weak47379][zone_field_radioactive_weak][47379]
-[LSS] Spawning object [zone_field_radioactive_weak47380][zone_field_radioactive_weak][47380]
-[LSS] Spawning object [zone_field_radioactive_weak47381][zone_field_radioactive_weak][47381]
-[LSS] Spawning object [zone_field_radioactive_weak47382][zone_field_radioactive_weak][47382]
-[LSS] Spawning object [zone_field_radioactive_weak47383][zone_field_radioactive_weak][47383]
-[LSS] Spawning object [zone_field_radioactive_weak47384][zone_field_radioactive_weak][47384]
-[LSS] Spawning object [zone_mine_gravitational_weak47385][zone_mine_gravitational_weak][47385]
-[LSS] Spawning object [zone_mine_gravitational_weak47386][zone_mine_gravitational_weak][47386]
-[LSS] Spawning object [zone_mine_gravitational_weak47387][zone_mine_gravitational_weak][47387]
-[LSS] Spawning object [zone_mine_gravitational_weak47388][zone_mine_gravitational_weak][47388]
-[LSS] Spawning object [zone_mine_gravitational_weak47389][zone_mine_gravitational_weak][47389]
-[LSS] Spawning object [zone_mine_gravitational_weak47390][zone_mine_gravitational_weak][47390]
-[LSS] Spawning object [zone_mine_gravitational_weak47391][zone_mine_gravitational_weak][47391]
-[LSS] Spawning object [zone_mine_gravitational_weak47392][zone_mine_gravitational_weak][47392]
-[LSS] Spawning object [zone_mine_gravitational_weak47393][zone_mine_gravitational_weak][47393]
-[LSS] Spawning object [zone_mine_vortex47394][zone_mine_vortex][47394]
-[LSS] Spawning object [zone_mine_vortex47395][zone_mine_vortex][47395]
-[LSS] Spawning object [zone_mine_vortex47396][zone_mine_vortex][47396]
-[LSS] Spawning object [zone_mine_vortex47397][zone_mine_vortex][47397]
+[LSS] Spawning object [zone_mine_blast47374][zone_mine_blast][47374]
+[LSS] Spawning object [zone_mine_blast47375][zone_mine_blast][47375]
+[LSS] Spawning object [zone_mine_blast47376][zone_mine_blast][47376]
+[LSS] Spawning object [zone_mine_blast47377][zone_mine_blast][47377]
+[LSS] Spawning object [zone_mine_blast47378][zone_mine_blast][47378]
+[LSS] Spawning object [zone_mine_blast47379][zone_mine_blast][47379]
+[LSS] Spawning object [zone_mine_blast47380][zone_mine_blast][47380]
+[LSS] Spawning object [zone_mine_blast47381][zone_mine_blast][47381]
+[LSS] Spawning object [zone_mine_blast47382][zone_mine_blast][47382]
+[LSS] Spawning object [zone_mine_blast47383][zone_mine_blast][47383]
+[LSS] Spawning object [zone_mine_sphere47384][zone_mine_sphere][47384]
+[LSS] Spawning object [zone_mine_sphere47385][zone_mine_sphere][47385]
+[LSS] Spawning object [zone_mine_sphere47386][zone_mine_sphere][47386]
+[LSS] Spawning object [zone_mine_sphere47387][zone_mine_sphere][47387]
+[LSS] Spawning object [zone_mine_sphere47388][zone_mine_sphere][47388]
+[LSS] Spawning object [zone_mine_sphere47389][zone_mine_sphere][47389]
+[LSS] Spawning object [zone_mine_sphere47390][zone_mine_sphere][47390]
+[LSS] Spawning object [zone_mine_sphere47391][zone_mine_sphere][47391]
+[LSS] Spawning object [zone_mine_electric_weak47392][zone_mine_electric_weak][47392]
+[LSS] Spawning object [zone_mine_electric_weak47393][zone_mine_electric_weak][47393]
+[LSS] Spawning object [zone_mine_electric_weak47394][zone_mine_electric_weak][47394]
+[LSS] Spawning object [zone_mine_electric_weak47395][zone_mine_electric_weak][47395]
+[LSS] Spawning object [zone_mine_electric_weak47396][zone_mine_electric_weak][47396]
+[LSS] Spawning object [zone_mine_electric_weak47397][zone_mine_electric_weak][47397]
 [LSS] Spawning object [zone_mine_vortex47398][zone_mine_vortex][47398]
 [LSS] Spawning object [zone_mine_vortex47399][zone_mine_vortex][47399]
 [LSS] Spawning object [zone_mine_vortex47400][zone_mine_vortex][47400]
@@ -8655,27 +8653,27 @@ loaded condition for af_mincer_meat 0.66000002622604
 [LSS] Spawning object [zone_mine_vortex47403][zone_mine_vortex][47403]
 [LSS] Spawning object [zone_mine_vortex47404][zone_mine_vortex][47404]
 [LSS] Spawning object [zone_mine_vortex47405][zone_mine_vortex][47405]
-[LSS] Spawning object [zone_mine_vortex47406][zone_mine_vortex][47406]
-[LSS] Spawning object [zone_mine_vortex47407][zone_mine_vortex][47407]
-[LSS] Spawning object [zone_mine_vortex47408][zone_mine_vortex][47408]
-[LSS] Spawning object [zone_mine_vortex47409][zone_mine_vortex][47409]
-[LSS] Spawning object [zone_mine_vortex47410][zone_mine_vortex][47410]
-[LSS] Spawning object [zone_mine_vortex47411][zone_mine_vortex][47411]
-[LSS] Spawning object [zone_mine_vortex47412][zone_mine_vortex][47412]
-[LSS] Spawning object [zone_mine_vortex47413][zone_mine_vortex][47413]
-[LSS] Spawning object [zone_mine_vortex47414][zone_mine_vortex][47414]
-[LSS] Spawning object [zone_mine_vortex47415][zone_mine_vortex][47415]
-[LSS] Spawning object [zone_mine_vortex47416][zone_mine_vortex][47416]
-[LSS] Spawning object [zone_mine_vortex47417][zone_mine_vortex][47417]
-[LSS] Spawning object [zone_mine_vortex47418][zone_mine_vortex][47418]
-[LSS] Spawning object [zone_mine_vortex47419][zone_mine_vortex][47419]
-[LSS] Spawning object [zone_mine_vortex47420][zone_mine_vortex][47420]
-[LSS] Spawning object [zone_mine_vortex47421][zone_mine_vortex][47421]
-[LSS] Spawning object [zone_mine_vortex47422][zone_mine_vortex][47422]
-[LSS] Spawning object [zone_mine_vortex47423][zone_mine_vortex][47423]
-[LSS] Spawning object [zone_mine_vortex47424][zone_mine_vortex][47424]
-[LSS] Spawning object [zone_mine_vortex47425][zone_mine_vortex][47425]
-[LSS] Spawning object [zone_mine_vortex47426][zone_mine_vortex][47426]
+[LSS] Spawning object [zone_mine_blast47406][zone_mine_blast][47406]
+[LSS] Spawning object [zone_mine_blast47407][zone_mine_blast][47407]
+[LSS] Spawning object [zone_mine_blast47408][zone_mine_blast][47408]
+[LSS] Spawning object [zone_mine_blast47409][zone_mine_blast][47409]
+[LSS] Spawning object [zone_mine_blast47410][zone_mine_blast][47410]
+[LSS] Spawning object [zone_mine_gravitational_weak47411][zone_mine_gravitational_weak][47411]
+[LSS] Spawning object [zone_mine_gravitational_weak47412][zone_mine_gravitational_weak][47412]
+[LSS] Spawning object [zone_mine_gravitational_weak47413][zone_mine_gravitational_weak][47413]
+[LSS] Spawning object [zone_mine_gravitational_weak47414][zone_mine_gravitational_weak][47414]
+[LSS] Spawning object [zone_mine_gravitational_weak47415][zone_mine_gravitational_weak][47415]
+[LSS] Spawning object [zone_mine_gravitational_weak47416][zone_mine_gravitational_weak][47416]
+[LSS] Spawning object [zone_mine_gravitational_average47417][zone_mine_gravitational_average][47417]
+[LSS] Spawning object [zone_mine_gravitational_average47418][zone_mine_gravitational_average][47418]
+[LSS] Spawning object [zone_mine_gravitational_average47419][zone_mine_gravitational_average][47419]
+[LSS] Spawning object [zone_mine_gravitational_average47420][zone_mine_gravitational_average][47420]
+[LSS] Spawning object [zone_mine_gravitational_average47421][zone_mine_gravitational_average][47421]
+[LSS] Spawning object [zone_mine_gravitational_average47422][zone_mine_gravitational_average][47422]
+[LSS] Spawning object [zone_mine_gravitational_average47423][zone_mine_gravitational_average][47423]
+[LSS] Spawning object [zone_field_radioactive_weak47424][zone_field_radioactive_weak][47424]
+[LSS] Spawning object [zone_field_radioactive_weak47425][zone_field_radioactive_weak][47425]
+[LSS] Spawning object [zone_field_radioactive_weak47426][zone_field_radioactive_weak][47426]
 [LSS] Spawning object [zone_field_radioactive_weak47427][zone_field_radioactive_weak][47427]
 [LSS] Spawning object [zone_field_radioactive_weak47428][zone_field_radioactive_weak][47428]
 [LSS] Spawning object [zone_field_radioactive_weak47429][zone_field_radioactive_weak][47429]
@@ -8692,20 +8690,19 @@ loaded condition for af_mincer_meat 0.66000002622604
 [LSS] Spawning object [zone_mine_gravitational_average47440][zone_mine_gravitational_average][47440]
 [LSS] Spawning object [zone_mine_gravitational_average47441][zone_mine_gravitational_average][47441]
 [LSS] Spawning object [zone_mine_gravitational_average47442][zone_mine_gravitational_average][47442]
-[LSS] Spawning object [zone_mine_gravitational_average47443][zone_mine_gravitational_average][47443]
-[LSS] Spawning object [zone_mine_gravitational_average47444][zone_mine_gravitational_average][47444]
-[LSS] Spawning object [zone_mine_sphere47445][zone_mine_sphere][47445]
-[LSS] Spawning object [zone_mine_sphere47446][zone_mine_sphere][47446]
-[LSS] Spawning object [zone_mine_sphere47447][zone_mine_sphere][47447]
-[LSS] Spawning object [zone_mine_sphere47448][zone_mine_sphere][47448]
-[LSS] Spawning object [zone_mine_sphere47449][zone_mine_sphere][47449]
-[LSS] Spawning object [zone_mine_sphere47450][zone_mine_sphere][47450]
-[LSS] Spawning object [zone_mine_sphere47451][zone_mine_sphere][47451]
-[LSS] Spawning object [zone_mine_sphere47452][zone_mine_sphere][47452]
-[LSS] Spawning object [zone_mine_vortex47453][zone_mine_vortex][47453]
-[LSS] Spawning object [zone_mine_vortex47454][zone_mine_vortex][47454]
-[LSS] Spawning object [zone_mine_vortex47455][zone_mine_vortex][47455]
-Time continual is:334188
+[LSS] Spawning object [zone_mine_vortex47443][zone_mine_vortex][47443]
+[LSS] Spawning object [zone_mine_vortex47444][zone_mine_vortex][47444]
+[LSS] Spawning object [zone_mine_vortex47445][zone_mine_vortex][47445]
+[LSS] Spawning object [zone_mine_vortex47446][zone_mine_vortex][47446]
+[LSS] Spawning object [zone_mine_vortex47447][zone_mine_vortex][47447]
+[LSS] Spawning object [zone_mine_vortex47448][zone_mine_vortex][47448]
+[LSS] Spawning object [zone_mine_vortex47449][zone_mine_vortex][47449]
+[LSS] Spawning object [zone_mine_vortex47450][zone_mine_vortex][47450]
+[LSS] Spawning object [zone_mine_vortex47451][zone_mine_vortex][47451]
+[LSS] Spawning object [zone_mine_vortex47452][zone_mine_vortex][47452]
+[LSS] Spawning object [zone_mine_gravitational_average47453][zone_mine_gravitational_average][47453]
+[LSS] Spawning object [af_grapes47454][af_grapes][47454]
+Time continual is:138112
 [Sloptimizer 9000] Shared clock: SKIPPED - time helper differs from reviewed device():time_global() wrapper
 [Sloptimizer 9000] Markers: SKIPPED - optional script missing: ui_hud_dotmarks
 [Sloptimizer 9000] Injury display: SKIPPED - HUDUpdate closure unavailable
@@ -8726,65 +8723,53 @@ Time continual is:334188
 [Sloptimizer 9000] Device read reduction: ACTIVE - current binder identity; live power logic preserved
 [Sloptimizer 9000] Lamp save buffers: ACTIVE - per-lamp input table reused; every condition write retained
 ! Can't find sound 'semitone\anomaliesl\gravitational\gravitational_shield'
+loaded condition for af_medusa 0.41999995708466
+loaded condition for hide_psysucker 0.37000000476837
+loaded condition for af_ball 1
+loaded condition for af_grapes 1
+loaded condition for af_electra_sparkler 0.63999998569489
+loaded condition for hide_flesh 0.39999997615814
+loaded condition for af_peas 1
+loaded condition for af_mincer_meat 0.54000002145767
 intro_start game_loaded
-Time continual is:335346
-~[luagc_cleanup] collectgarbage before=82441383Kb
-~[luagc_cleanup] collectgarbage after=78489861Kb
+Time continual is:139340
+~[luagc_cleanup] collectgarbage before=90061872Kb
+~[luagc_cleanup] collectgarbage after=78860988Kb
 * [x-ray]: Handled Necessary Textures Destruction
 ! Can't find texture 'ui_mm_faction_na'
-Time continual is:827495
+Time continual is:626482
 * Register UI: UIInventory
-! Can't find texture 'wpn\scope_reticles\tac30'
 build_desc_footer for object id 24164
-build_desc_footer for object id 15832
-build_desc_footer for object id 40717
-build_desc_footer for object id 48128
-build_desc_footer for object id 6089
-Time continual is:828814
+build_desc_footer for object id 17474
+Time continual is:627686
+build_desc_footer for object id 25099
+! Can't find texture 'wpn\scope_reticles\tac30'
 build_desc_footer for object id 55298
-build_desc_footer for object id 27648
-build_desc_footer for object id 63745
-build_desc_footer for object id 36366
-Time continual is:829880
-build_desc_footer for object id 55298
-[toxic_air_fdda][340211] DROP: entered; give=af_mask_filter_2 take=helm_respirator from=2 to=1
-[toxic_air_fdda][340211] FILTER: target_id=53506 replacing=true old=af_mask_filter_1 new=af_mask_filter_2
-[toxic_air_fdda][340211] FILTER: old filter returned/disassembled; tracking entry cleared
-[toxic_air_fdda][340211] FILTER: new filter stored; item_id=55298 condition=1
-[toxic_air_fdda][340211] FILTER: dragged item released from inventory
-[toxic_air_fdda][340211] FILTER: dispatching animation; replacing=true active_item=helm_respirator item_id=53506
-[toxic_air_fdda][340211] FDDA: replacement queue request returned; ok=false queued=attempt to call a nil value
-[toxic_air_fdda][340211] FDDA: queue unavailable or rejected; falling back to legacy replacement animation
+Time continual is:629014
 build_desc_footer for object id 53506
-Time continual is:831000
-build_desc_footer for object id 56844
-!script motion section [ta_filter_replace_hud] does not exist
-!script motion section [ta_filter_replace_hud] does not exist
-Time continual is:835630
-build_desc_footer for object id 28057
+Time continual is:634149
+build_desc_footer for object id 57856
+build_desc_footer for object id 25099
 build_desc_footer for object id 35585
-Time continual is:837080
+Time continual is:636015
+build_desc_footer for object id 53506
+* Unregister UI: UIInventory
+Time continual is:637932
 [sound_ambient] underground: false, indoor: true
 [sound_ambient] Wind | velocity: 350, outdoor: 0/0/0, indoor: 0.105/0/0
 [sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
-Time continual is:839313
-[toxic_air_fdda][348827] DROP: entered; give=af_mask_filter_ms4 take=helm_respirator from=2 to=1
-[toxic_air_fdda][348827] FILTER: target_id=53506 replacing=true old=af_mask_filter_2 new=af_mask_filter_ms4
-[toxic_air_fdda][348827] FILTER: old filter returned/disassembled; tracking entry cleared
-[toxic_air_fdda][348827] FILTER: new filter stored; item_id=35585 condition=0.29079461097717
-[toxic_air_fdda][348827] FILTER: dragged item released from inventory
-[toxic_air_fdda][348827] FILTER: dispatching animation; replacing=true active_item=helm_respirator item_id=53506
-[toxic_air_fdda][348827] FDDA: replacement queue request returned; ok=false queued=attempt to call a nil value
-[toxic_air_fdda][348827] FDDA: queue unavailable or rejected; falling back to legacy replacement animation
-build_desc_footer for object id 53506
-build_desc_footer for object id 64002
-build_desc_footer for object id 56844
+Time continual is:640699
+* Register UI: UIInventory
+build_desc_footer for object id 24164
 build_desc_footer for object id 32256
-build_desc_footer for object id 52043
-!script motion section [ta_filter_replace_hud] does not exist
-Time continual is:841763
+Time continual is:641882
+build_desc_footer for object id 28057
+build_desc_footer for object id 28149
+build_desc_footer for object id 19533
+Time continual is:643632
+build_desc_footer for object id 53506
 * Unregister UI: UIInventory
-Time continual is:844915
+Time continual is:648249
 MCM options reset.
 path:3d_scopes/magnifier_switch/switch_bind, key:47, old:47
 path:3d_scopes/mark_switch/keybind, key:13, old:13
@@ -8946,7 +8931,7 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:51
 music\_anomaly_ilya_ponomarenko_day_one
 ![RMM] Track picked: music\_anomaly_ilya_ponomarenko_day_one
 - Disconnect
-Time continual is:846713
+Time continual is:649955
 clearing object 211, af_grid0211 from m_data
 clearing object 6085, af_ah_g16085 from m_data
 clearing object 6086, af_ah_g26086 from m_data
@@ -8958,16 +8943,16 @@ clearing object 30465, af_electra_sparkler30465 from m_data
 clearing object 60677, hide_psysucker60677 from m_data
 Device.LuaGC clear
 - Destroying level
-* [ D3D ]: textures[3759166 K]
+* [ D3D ]: textures[3755078 K]
 * [font] h=1080 [hud_font_di] texture = ui\ui_font_console_02 (authored 768, -28.9%)
 * [font] h=1080 [hud_font_di2] texture = ui\ui_font_console_02 (authored 768, -28.9%)
-* [texture-warmup] saved 26 slow UI textures
+* [texture-warmup] saved 25 slow UI textures
 DestroySingleton::RefCounter: 0
 DestroySingleton::RefCounter: 0
 Input:  1
 Config-file [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\user.ltx] saved successfully
 Destroying Direct3D...
-* RM_Dump: textures  : 138
+* RM_Dump: textures  : 128
 *        :   8: $user$albedo
 *        :  12: $user$position
 *        :   4: $user$smap_depth
@@ -8984,9 +8969,6 @@ Destroying Direct3D...
 *        :   1: fallout4\smokefillvapor01atlassoft_d
 *        :   1: fallout4\smokepuffssoftatlas_d
 *        :   1: farcry4\white_flare
-*        :   2: g36\g36_main_basecolor
-*        :   2: g36\g36_main_normalbump
-*        :   1: g36\g36_main_normalbump#
 *        :   3: internal\internal_light_torch_r2
 *        :   3: internal\internal_tactical_torch
 *        :   1: jdude\gauss2
@@ -9000,8 +8982,6 @@ Destroying Direct3D...
 *        :   1: pfx\pfx_distortion
 *        :   1: pfx\pfx_gradient1
 *        :   1: pfx\pfx_leaves_01
-*        :   1: pfx\pfx_smoke_a
-*        :   1: pfx\pfx_woodchips3
 *        :   1: prop\prop_provod_02
 *        :   1: semitone\anomalies\acidic_mine\around
 *        :   1: semitone\anomalies\acidic_mine\cumulus_02
@@ -9012,7 +8992,10 @@ Destroying Direct3D...
 *        :   1: semitone\anomalies\acidic_mine\smoke_tiled_b
 *        :   1: semitone\anomalies\acidic_mine\smokeburstpuffanim
 *        :   1: semitone\anomalies\acidic_mine\water_river_a
-*        :   1: semitone\anomalies\electra\smokefillvapor01atlassoft_d
+*        :   1: semitone\anomalies\gravitational\bushtrimmings_d
+*        :   1: semitone\anomalies\gravitational\clothbitanim
+*        :   1: semitone\anomalies\gravitational\cumulus_01
+*        :   1: semitone\anomalies\gravitational\leaf_01
 *        :   1: semitone\anomalies\gravitational\leaf_04
 *        :   1: semitone\anomalies\gravitational\leaf_06
 *        :   1: semitone\anomalies\gravitational_average\bushtrimmings_d
@@ -9038,6 +9021,7 @@ Destroying Direct3D...
 *        :   1: semitone\anomalies\spatial_bubble\portal_8x8_v1_4096
 *        :   1: semitone\anomalies\spatial_bubble\puffcolorsplashflicker
 *        :   1: semitone\anomalies\spatial_bubble\smoke_burst_02
+*        :   1: semitone\anomalies\springboard\leaf
 *        :   1: semitone\environmental\dandelion_seed_v1
 *        :   1: semitone\environmental\dandelion_seed_v2
 *        :   1: semitone\environmental\maple_seed_v1
@@ -9057,12 +9041,12 @@ Destroying Direct3D...
 *        :   1: ui\gamma_rich_dar_compact
 *        :   1: ui\gamma_rich_gamma_000
 *        :   1: ui\gamma_rich_gamma_001
-*        :   1: ui\gamma_rich_gamma_003
 *        :   1: ui\gamma_rich_gamma_010
 *        :   1: ui\gamma_rich_gamma_011
 *        :   1: ui\gamma_rich_gamma_014
 *        :   1: ui\gamma_rich_romeo_000
 *        :   1: ui\gamma_rich_standard_equipment_000
+*        :   1: ui\ui_actor_achivments
 *        :   1: ui\ui_actor_hint_wnd
 *        :   1: ui\ui_actor_menu
 *        :   1: ui\ui_actor_sleep_screen
@@ -9075,7 +9059,6 @@ Destroying Direct3D...
 *        :   1: ui\ui_icon_9x18
 *        :   1: ui\ui_icon_9x19
 *        :   1: ui\ui_icon_9x21
-*        :   1: ui\ui_icon_equipment_hide
 *        :   1: ui\ui_ingame2_common
 *        :   1: ui\ui_oxygen_tank2
 *        :   1: unrealengine\bonefire2
@@ -9083,70 +9066,62 @@ Destroying Direct3D...
 *        :   1: unrealengine\electricblast2
 *        :   1: unrealengine\electricblast3
 *        :   1: wpn\8bitcat_suppressor_heat\smoke_atlas
-*        :   2: wpn\CADAVVER\Striker12_IronSights_bump
-*        :   1: wpn\CADAVVER\Striker12_IronSights_bump#
-*        :   2: wpn\cadavver\striker12_ironsights
+*        :   2: wpn\wpn_addons\wpn_addon_scope_pso\wpn_addon_scope_pso-1m2-1
+*        :   2: wpn\wpn_addons\wpn_addon_scope_pso\wpn_addon_scope_pso-1m2-1_bump
+*        :   1: wpn\wpn_addons\wpn_addon_scope_pso\wpn_addon_scope_pso-1m2-1_bump#
 *        :   2: wpn\wpn_addons\wpn_addon_silencer\wpn_addon_sil_45
 *        :   2: wpn\wpn_addons\wpn_addon_silencer\wpn_addon_sil_45_bump
 *        :   1: wpn\wpn_addons\wpn_addon_silencer\wpn_addon_sil_45_bump#
-*        :   2: wpn\wpn_addons\wpn_addon_silencer\wpn_addon_sil_nato
-*        :   2: wpn\wpn_addons\wpn_addon_silencer\wpn_addon_sil_nato_bump
-*        :   1: wpn\wpn_addons\wpn_addon_silencer\wpn_addon_sil_nato_bump#
-*        :   2: wpn\wpn_ak74\wpn_ak74_bump
-*        :   1: wpn\wpn_ak74\wpn_ak74_bump#
-*        :   2: wpn\wpn_ak74\wpn_ak74_sk1
-*        :   1: wpn\wpn_fn2000_lens
-*        :   2: wpn\wpn_g36new_DSM_bump
-*        :   1: wpn\wpn_g36new_DSM_bump#
-*        :   2: wpn\wpn_g36new_dsm
-*        :   2: wpn\wpn_g36new_handguard
-*        :   2: wpn\wpn_g36new_handguard_bump
-*        :   1: wpn\wpn_g36new_handguard_bump#
-*        :   1: wpn\wpn_groza_base
-*        :   2: wpn\wpn_rpg-7_grenade
-*        :   2: wpn\wpn_rpg-7_grenade_bump
-*        :   1: wpn\wpn_rpg-7_grenade_bump#
+*        :   2: wpn\wpn_aksu\wpn_aksu
+*        :   2: wpn\wpn_aksu\wpn_aksu_bump
+*        :   1: wpn\wpn_aksu\wpn_aksu_bump#
+*        :   2: wpn\wpn_fn2000new\wpn_fn2000new
+*        :   2: wpn\wpn_fn2000new\wpn_fn2000new_bump
+*        :   1: wpn\wpn_fn2000new\wpn_fn2000new_bump#
+*        :   2: wpn\wpn_spas12\wpn_spas12
+*        :   2: wpn\wpn_spas12\wpn_spas12_bump
+*        :   1: wpn\wpn_spas12\wpn_spas12_bump#
 * RM_Dump: rtargets  : 0
-* RM_Dump: vs        : 13
+* RM_Dump: vs        : 14
 *        :  12: accum_volume
 *        :   4: accum_volumetric
-*        :   8: deffer_model_bump
-*        :   8: deffer_model_bump-hq
-*        :   2: deffer_model_flat
-*        :   1: deffer_model_flat_1
-*        :  69: particle
-*        :  60: particle-clip
+*        :   4: deffer_model_bump
+*        :   4: deffer_model_bump-hq
+*        :   1: deffer_model_bump-hq_2
+*        :   1: deffer_model_bump_2
+*        :   1: deffer_model_flat
+*        :  71: particle
+*        :  62: particle-clip
 *        :   1: shadow_direct_model
-*        :   1: shadow_direct_model_1
+*        :   1: shadow_direct_model_2
 *        :   1: shadow_direct_model_aref
 *        :   1: stub_notransform
-*        :  35: stub_notransform_t
-* RM_Dump: ps        : 17
+*        :  34: stub_notransform_t
+* RM_Dump: ps        : 16
 *        :   4: accum_spot_fullsize_nomsaa
 *        :   4: accum_spot_normal_nomsaa
 *        :   4: accum_spot_unshadowed_nomsaa
 *        :   4: accum_volumetric
 *        :   1: copy_nomsaa
 *        :   1: deffer_base_aref_flat
-*        :   8: deffer_base_bump
-*        :   8: deffer_base_bump-hq
-*        :   2: deffer_base_flat
+*        :   5: deffer_base_bump
+*        :   5: deffer_base_bump-hq
 *        :   2: dumb
-*        :  35: hud_default
-*        :  60: particle
+*        :  34: hud_default
+*        :  62: particle
 *        :   9: particle_distort
-*        :  33: particle_s-aadd
+*        :  32: particle_s-aadd
 *        :   6: particle_s-add
-*        :  21: particle_s-blend
+*        :  24: particle_s-blend
 *        :   1: shadow_direct_base_aref
-* RM_Dump: dcl       : 2
+* RM_Dump: dcl       : 3
 * RM_Dump: states    : 13
-* RM_Dump: tex_list  : 135
+* RM_Dump: tex_list  : 128
 * RM_Dump: matrices  : 0
 * RM_Dump: lst_constants: 0
-* RM_Dump: v_passes  : 203
-* RM_Dump: v_elements: 203
-* RM_Dump: v_shaders : 123
+* RM_Dump: v_passes  : 198
+* RM_Dump: v_elements: 198
+* RM_Dump: v_shaders : 119
 refCount:pBaseZB 1
 refCount:pBaseRT 1
 refCount:m_pSwapChain 1
