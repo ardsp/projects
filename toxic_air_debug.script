@@ -1205,13 +1205,13 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 
 	-- play tank "off" anm if tank removed and delay filter anm
 		if tank_on_belt then
-			play_ta_anm("off", "off", tank_anm_length)		-- tank off + filter on animation
+			play_ta_anm("off", "off", tank_anm_length, true)		-- tank off + filter on animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
 			end
 		else
 		-- or play filter "on" animation for slotted item
-			play_ta_anm(nil, "off", 0)		-- filter on animation
+			play_ta_anm(nil, "off", 0, true)		-- filter on animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
@@ -1432,7 +1432,7 @@ local anm_check_attempts = 0
 local MAX_ANM_CHECK_ATTEMPTS = 30  -- Give up after 30 attempts (~3 seconds)
 local ANM_SAFETY_TIMEOUT = 10     -- Force restore after 10 seconds max
 
-function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off" / nil
+function play_ta_anm(tank_typ, filter_typ, filter_delay, install_after_removal)		-- types: "on" / "off" / nil
 	if not toxic_air_mcm.get_config("filter_animation") then return end
 	if not allow_anm_play then return end
 
@@ -1441,6 +1441,7 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
 	RemoveTimeEvent("ta_filter_snd_e", "ta_filter_snd_a")
 	RemoveTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a")
+	RemoveTimeEvent("ta_install_filter_anm_e", "ta_install_filter_anm_a")
 	RemoveTimeEvent("ta_timer_snd_e", "ta_timer_snd_a")
 	RemoveTimeEvent("ta_restore_settings_e", "ta_restore_settings_a")
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
@@ -1473,7 +1474,7 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 		end
 		
 		if db.actor:active_slot() == 0 and not db.actor:active_detector() then
-			play_anm(tank_typ, filter_typ, filter_delay)
+			play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 			return true
 		end
 		return false
@@ -1489,13 +1490,15 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 
 end
 
-function play_anm(tank_typ, filter_typ, filter_delay)
+function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 	local length = 0
 	if tank_typ ~= nil then
 		length = length + tank_anm_length
 		level.add_cam_effector("camera_effects\\pripyat_horror1.anm", CAM_EFFECTOR_TANK, false, "")
-		local tank_snd = sound_object("toxic_air\\ta_tank_" .. tank_typ)
-		tank_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		if not install_after_removal then
+			local tank_snd = sound_object("toxic_air\\ta_tank_" .. tank_typ)
+			tank_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		end
 	end
 
 	if filter_typ ~= nil then
@@ -1503,7 +1506,16 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 		local success, motion_length = pcall(function()
 			return game.get_motion_length("ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", 1) / 1000
 		end)
-		length = length + (success and motion_length or 3)  -- Default to 3 seconds if failed
+		local removal_length = success and motion_length or 3
+		length = length + removal_length  -- Default to 3 seconds if failed
+		local install_length = 0
+		if install_after_removal then
+			local install_success, install_motion_length = pcall(function()
+				return game.get_motion_length("ta_filter_on_hud", "anm_filter_show", 1) / 1000
+			end)
+			install_length = install_success and install_motion_length or 3
+			length = length + install_length
+		end
 		
 		-- For standalone equip, play sound 0.8s earlier than animation
 		if filter_typ == "on" and filter_delay == 0 then
@@ -1561,12 +1573,21 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay + 0.8, delay_filter_anm)
 				length = length + 0.8
 			else
-				-- Filter off: play sound and animation together
+				-- Filter removal; optionally install the replacement immediately afterward
 				local function delay_filter_anm()
-					game.play_hud_motion(2, "ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", false, 1)
-					level.add_cam_effector("toxic_air\\filter_use_" .. filter_typ .. ".anm", 105612, false, "")
-					local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
-					filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+					game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
+					level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
+					if install_after_removal then
+						local function install_filter_anm()
+							game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
+							level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
+							return true
+						end
+						CreateTimeEvent("ta_install_filter_anm_e", "ta_install_filter_anm_a", removal_length, install_filter_anm)
+					else
+						local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
+						filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+					end
 					return true
 				end
 				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay, delay_filter_anm)
@@ -1589,6 +1610,7 @@ function restore()
 	-- Cancel safety timeout and pending animation checks
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
+	RemoveTimeEvent("ta_install_filter_anm_e", "ta_install_filter_anm_a")
 	
 	-- Always restore controls first (most important)
 	game.only_allow_movekeys(false)
@@ -2934,12 +2956,12 @@ local function equip_filter_internal(equipment, filter)
 	end
 	
 	if tank_on_belt then
-		play_ta_anm("off", "off", tank_anm_length)
+		play_ta_anm("off", "off", tank_anm_length, true)
 		if cached_config.filter_message_toggle then
 			news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)
 		end
 	else
-		play_ta_anm(nil, "off", 0)
+		play_ta_anm(nil, "off", 0, true)
 		if cached_config.filter_message_toggle then
 			news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)
 		end
