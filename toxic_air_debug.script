@@ -11,17 +11,6 @@ local math_ceil = math.ceil
 local string_find = string.find
 local table_concat = table.concat
 
--- Temporary diagnostic logging for filter replacement animation.
--- Every line is prefixed so it can be isolated in xray_machine.log.
-local function ta_debug_log(message)
-	local line = "[toxic_air_debug][" .. tostring(time_global and time_global() or "no_time") .. "] " .. tostring(message)
-	if printf then
-		pcall(printf, line)
-	elseif log then
-		pcall(log, line)
-	end
-end
-
 -- Constants
 local PPE_EFFECTOR_ID = 20201
 local PPE_BREATH_EFFECTOR_ID = 20301
@@ -1084,9 +1073,7 @@ function func_filters(obj)
 end
 
 function on_item_drag_dropped(give, take, slot_from, slot_to)
-	ta_debug_log("DROP: entered; give=" .. tostring(give and give:section()) .. " take=" .. tostring(take and take:section()) .. " from=" .. tostring(slot_from) .. " to=" .. tostring(slot_to))
 	if not (slot_from == EDDListType.iActorBag and (slot_to == EDDListType.iActorBag or slot_to == EDDListType.iActorSlot)) then
-		ta_debug_log("DROP: rejected by source/destination list types")
 		return
 	end
 
@@ -1152,7 +1139,6 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 	-- does item already have filter? Remove it first
 	local old_filter_data = filters[id_take]
 	local replacing_filter = old_filter_data ~= nil
-	ta_debug_log("FILTER: target_id=" .. tostring(id_take) .. " replacing=" .. tostring(replacing_filter) .. " old=" .. tostring(old_filter_data and old_filter_data.name) .. " new=" .. tostring(sec_give))
 	if old_filter_data then
 		local old_name = old_filter_data.name
 		local old_con = old_filter_data.cond
@@ -1170,7 +1156,6 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 		end
 		
 		filters[id_take] = nil
-		ta_debug_log("FILTER: old filter returned/disassembled; tracking entry cleared")
 	end
 
 	-- Cache values before release for safety
@@ -1182,9 +1167,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 		name = sec_give,
 		cond = give_cond
 	}
-	ta_debug_log("FILTER: new filter stored; item_id=" .. tostring(id_give) .. " condition=" .. tostring(give_cond))
 	alife_release(give)
-	ta_debug_log("FILTER: dragged item released from inventory")
 
 	if tank_cond[id_give] then tank_cond[id_give] = nil end
 
@@ -1200,10 +1183,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 	elseif filters[helmet_id] then
 		item = helmet
 	end
-	if not (item) then
-		ta_debug_log("FILTER: installed on non-active gear; no animation dispatched")
-		return
-	end
+	if not (item) then return end
 
 	local item_id = item:id()
 	if item and filters[item_id] then
@@ -1231,18 +1211,8 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
 			end
 		else
-			ta_debug_log("FILTER: dispatching animation; replacing=" .. tostring(replacing_filter) .. " active_item=" .. tostring(item:section()) .. " item_id=" .. tostring(item_id))
-			-- Identify the exact function resolved at this call site. Another script may have overwritten the global.
-			local animation_function = play_ta_anm
-			local source_info = nil
-			if debug and debug.getinfo then
-				local info_ok, info = pcall(debug.getinfo, animation_function, "S")
-				if info_ok and info then source_info = info.source or info.short_src end
-			end
-			ta_debug_log("DISPATCH: play_ta_anm type=" .. tostring(type(animation_function)) .. " function=" .. tostring(animation_function) .. " source=" .. tostring(source_info) .. " filter_arg=" .. tostring(replacing_filter and "replace" or "on"))
-			-- Capture errors at the call boundary so they are visible in xray_machine.log.
-			local call_ok, call_error = pcall(animation_function, nil, replacing_filter and "replace" or "on", 0)
-			ta_debug_log("DISPATCH: play_ta_anm returned; ok=" .. tostring(call_ok) .. " error=" .. tostring(call_error))
+		-- or play filter "on" animation for slotted item
+			play_ta_anm(nil, replacing_filter and "replace" or "on", 0)
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
@@ -1464,11 +1434,8 @@ local MAX_ANM_CHECK_ATTEMPTS = 30  -- Give up after 30 attempts (~3 seconds)
 local ANM_SAFETY_TIMEOUT = 10     -- Force restore after 10 seconds max
 
 function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off" / nil
-	ta_debug_log("SESSION: play_ta_anm entered tank=" .. tostring(tank_typ) .. " filter=" .. tostring(filter_typ) .. " delay=" .. tostring(filter_delay) .. " allow=" .. tostring(allow_anm_play) .. " active_slot=" .. tostring(db.actor:active_slot()) .. " detector=" .. tostring(db.actor:active_detector() ~= nil))
-	local animation_enabled = toxic_air_mcm.get_config("filter_animation")
-	ta_debug_log("SESSION: MCM filter_animation=" .. tostring(animation_enabled))
-	if not animation_enabled then ta_debug_log("SESSION: ABORT animation disabled in MCM"); return end
-	if not allow_anm_play then ta_debug_log("SESSION: ABORT allow_anm_play is false"); return end
+	if not toxic_air_mcm.get_config("filter_animation") then return end
+	if not allow_anm_play then return end
 
 	-- Clear any pending animation time events to prevent conflicts
 	-- This fixes issues when equipping filter right after unequipping tank
@@ -1483,42 +1450,30 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 	anm_check_attempts = 0
 
 	-- prepare anm
-	ta_debug_log("SESSION: clearing prior events and preparing HUD")
-	ta_debug_log("SESSION: hide_hud_inventory type=" .. tostring(type(hide_hud_inventory)))
 	hide_hud_inventory()
-	ta_debug_log("SESSION: hide_hud_inventory returned")
 
 	game.only_allow_movekeys(true)
-	ta_debug_log("SESSION: movement keys locked")
 
 	hud_fov = ui_options.get("video/basic/hud_fov") or 0.45
 	exec_console_cmd("hud_fov 0.45")
 
 	cur_slot = db.actor:active_slot()
-	ta_debug_log("SESSION: saved cur_slot=" .. tostring(cur_slot))
 
 	det_active = db.actor:active_detector() or nil
-	ta_debug_log("SESSION: detector captured=" .. tostring(det_active ~= nil))
-	if det_active then det_active:switch_state(2); ta_debug_log("SESSION: detector switch_state(2) requested") end
+	if det_active then det_active:switch_state(2) end
 
 	db.actor:activate_slot(0)
-	ta_debug_log("SESSION: activate_slot(0) requested; current active_slot=" .. tostring(db.actor:active_slot()))
 
 	local function check_n_play()
 		anm_check_attempts = anm_check_attempts + 1
-		local active_slot = db.actor:active_slot()
-		local detector_active = db.actor:active_detector() ~= nil
-		ta_debug_log("SESSION: readiness poll #" .. tostring(anm_check_attempts) .. " slot=" .. tostring(active_slot) .. " detector=" .. tostring(detector_active))
 		
 		-- Safety: give up after too many attempts
 		if anm_check_attempts > MAX_ANM_CHECK_ATTEMPTS then
-			ta_debug_log("SESSION: ABORT readiness timeout; calling restore()")
 			restore()
 			return true
 		end
 		
-		if active_slot == 0 and not detector_active then
-			ta_debug_log("SESSION: ready; calling play_anm")
+		if db.actor:active_slot() == 0 and not db.actor:active_detector() then
 			play_anm(tank_typ, filter_typ, filter_delay)
 			return true
 		end
@@ -1527,18 +1482,15 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 
 	-- Safety timeout: force restore after max time regardless of animation state
 	CreateTimeEvent("ta_safety_restore_e", "ta_safety_restore_a", ANM_SAFETY_TIMEOUT, function()
-		ta_debug_log("EVENT: safety restore timeout fired")
 		restore()
 		return true
 	end)
 
-	ta_debug_log("SESSION: scheduling readiness poll in 1s and safety restore in " .. tostring(ANM_SAFETY_TIMEOUT) .. "s")
 	CreateTimeEvent("ta_filter_anm_e", "ta_filter_anm_a", 1, check_n_play)
 
 end
 
 function play_anm(tank_typ, filter_typ, filter_delay)
-	ta_debug_log("ANIMATION: play_anm entered tank=" .. tostring(tank_typ) .. " filter=" .. tostring(filter_typ) .. " delay=" .. tostring(filter_delay))
 	local length = 0
 	if tank_typ ~= nil then
 		length = length + tank_anm_length
@@ -1548,9 +1500,7 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 	end
 
 	if filter_typ == "replace" then
-		ta_debug_log("REPLACE: branch entered")
-		-- Replace sequence: remove the installed filter completely before installing the new one.
-		-- Keep both motions inside this single animation session so restore() runs only once.
+		-- Play the removal sound/motion first, then the installation sound/motion.
 		local function get_filter_motion_length(kind)
 			local success, motion_length = pcall(function()
 				return game.get_motion_length("ta_filter_" .. kind .. "_hud", "anm_filter_show", 1) / 1000
@@ -1560,53 +1510,27 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 
 		local off_length = get_filter_motion_length("off")
 		local on_length = get_filter_motion_length("on")
-		ta_debug_log("REPLACE: motion lengths off=" .. tostring(off_length) .. " on=" .. tostring(on_length))
 
-		-- Removal animation and sound begin immediately.
-		ta_debug_log("REPLACE: starting removal HUD motion ta_filter_off_hud")
 		game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
-		ta_debug_log("REPLACE: removal HUD motion call returned")
-		level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
-		ta_debug_log("REPLACE: removal camera effector requested")
+		level.add_cam_effector("toxic_air\\filter_use_off.anm", CAM_EFFECTOR_FILTER, false, "")
 		local off_snd = sound_object("toxic_air\\filter_use_off")
-		ta_debug_log("REPLACE: removal sound object created")
 		off_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
-		ta_debug_log("REPLACE: removal sound playback requested")
 
-		-- Start installation only after the removal motion has finished.
-		local function play_replacement_filter_sound()
-			ta_debug_log("EVENT: replacement install sound callback fired")
-			local filter_snd = sound_object("toxic_air\\filter_use_on")
-			filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
-
-			local function play_timer_sound()
-				local timer_snd = sound_object("toxic_air\\timer")
-				timer_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
-				return true
-			end
-			CreateTimeEvent("ta_timer_snd_e", "ta_timer_snd_a", 2.5, function()
-				ta_debug_log("EVENT: replacement timer sound callback fired")
-				return play_timer_sound()
-			end)
-			ta_debug_log("REPLACE: timer sound scheduled 2.5s after install sound")
+		local function play_install_sound()
+			local on_snd = sound_object("toxic_air\\filter_use_on")
+			on_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
 			return true
 		end
-		ta_debug_log("REPLACE: scheduling install sound after " .. tostring(off_length) .. "s")
-		CreateTimeEvent("ta_filter_snd_e", "ta_filter_snd_a", off_length, play_replacement_filter_sound)
+		CreateTimeEvent("ta_filter_snd_e", "ta_filter_snd_a", off_length, play_install_sound)
 
-		local function play_replacement_filter_animation()
-			ta_debug_log("EVENT: replacement install animation callback fired")
+		local function play_install_motion()
 			game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
-			ta_debug_log("REPLACE: install HUD motion call returned")
-			level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
-			ta_debug_log("REPLACE: install camera effector requested")
+			level.add_cam_effector("toxic_air\\filter_use_on.anm", CAM_EFFECTOR_FILTER, false, "")
 			return true
 		end
-		ta_debug_log("REPLACE: scheduling install animation after " .. tostring(off_length + 0.8) .. "s")
-		CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", off_length + 0.8, play_replacement_filter_animation)
+		CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", off_length + 0.8, play_install_motion)
 
 		length = off_length + on_length + 0.8
-		ta_debug_log("REPLACE: total animation session length=" .. tostring(length))
 	elseif filter_typ ~= nil then
 		-- Safely get animation length (may fail if animation file is missing)
 		local success, motion_length = pcall(function()
@@ -1690,16 +1614,11 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 	end
 	
 	-- restore configs
-	ta_debug_log("ANIMATION: scheduling restore in " .. tostring(length) .. "s")
-	CreateTimeEvent("ta_restore_settings_e", "ta_restore_settings_a", length, function()
-		ta_debug_log("EVENT: scheduled restore callback fired")
-		return restore()
-	end)
+	CreateTimeEvent("ta_restore_settings_e", "ta_restore_settings_a", length, restore)
 
 end
 
 function restore()
-	ta_debug_log("RESTORE: entered; active_slot=" .. tostring(db.actor:active_slot()) .. " saved_slot=" .. tostring(cur_slot))
 	-- Cancel safety timeout and pending animation checks
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
@@ -1712,16 +1631,13 @@ function restore()
 	end
 
 	db.actor:activate_slot(cur_slot or 0)
-	ta_debug_log("RESTORE: requested original slot " .. tostring(cur_slot or 0))
 
 	if det_active then 
 		det_active:switch_state(1)
-		ta_debug_log("RESTORE: detector reactivation requested")
 	end
 	
 	-- Reset state
 	det_active = nil
-	ta_debug_log("RESTORE: completed; active_slot=" .. tostring(db.actor:active_slot()))
 
 	return true
 end
