@@ -1139,9 +1139,6 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 	-- does item already have filter? Remove it first
 	local old_filter_data = filters[id_take]
 	if old_filter_data then
-		local filter_off_snd = sound_object("toxic_air\\filter_use_off")
-		filter_off_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
-
 		local old_name = old_filter_data.name
 		local old_con = old_filter_data.cond
 		
@@ -1208,13 +1205,13 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 
 	-- play tank "off" anm if tank removed and delay filter anm
 		if tank_on_belt then
-			play_ta_anm("off", "on", tank_anm_length)		-- tank off + filter on animation
+			play_ta_anm("off", old_filter_data and "replace" or "on", tank_anm_length)		-- tank off + filter animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
 			end
 		else
 		-- or play filter "on" animation for slotted item
-			play_ta_anm(nil, "on", 0)		-- filter on animation
+			play_ta_anm(nil, old_filter_data and "replace" or "on", 0)		-- filter animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
@@ -1444,6 +1441,7 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
 	RemoveTimeEvent("ta_filter_snd_e", "ta_filter_snd_a")
 	RemoveTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a")
+	RemoveTimeEvent("ta_replace_filter_on_e", "ta_replace_filter_on_a")
 	RemoveTimeEvent("ta_timer_snd_e", "ta_timer_snd_a")
 	RemoveTimeEvent("ta_restore_settings_e", "ta_restore_settings_a")
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
@@ -1501,7 +1499,32 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 		tank_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
 	end
 
-	if filter_typ ~= nil then
+	if filter_typ == "replace" then
+		-- Play filter removal, then start installation immediately when removal ends.
+		local off_success, off_motion_length = pcall(function()
+			return game.get_motion_length("ta_filter_off_hud", "anm_filter_show", 1) / 1000
+		end)
+		local on_success, on_motion_length = pcall(function()
+			return game.get_motion_length("ta_filter_on_hud", "anm_filter_show", 1) / 1000
+		end)
+		off_motion_length = off_success and off_motion_length or 3
+		on_motion_length = on_success and on_motion_length or 3
+		length = length + (filter_delay or 0) + off_motion_length + on_motion_length
+
+		local function play_filter_off_anm()
+			game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
+			level.add_cam_effector("toxic_air\\filter_use_off.anm", CAM_EFFECTOR_FILTER, false, "")
+
+			local function play_filter_on_anm()
+				game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
+				level.add_cam_effector("toxic_air\\filter_use_on.anm", CAM_EFFECTOR_FILTER, false, "")
+				return true
+			end
+			CreateTimeEvent("ta_replace_filter_on_e", "ta_replace_filter_on_a", off_motion_length, play_filter_on_anm)
+			return true
+		end
+		CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay or 0, play_filter_off_anm)
+	elseif filter_typ ~= nil then
 		-- Safely get animation length (may fail if animation file is missing)
 		local success, motion_length = pcall(function()
 			return game.get_motion_length("ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", 1) / 1000
