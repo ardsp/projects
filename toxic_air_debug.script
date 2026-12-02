@@ -1,0 +1,3654 @@
+-- Added messages to better communicate what is happening, by ilrathCXV (last edit: 04/13/2024)
+
+-- Performance: localized global functions
+local clamp = clamp
+local alife_release = alife_release
+local alife_create_item = alife_create_item
+local alife_object = alife_object
+local time_global = time_global
+local math_random = math.random
+local math_ceil = math.ceil
+local string_find = string.find
+local table_concat = table.concat
+
+-- Constants
+local PPE_EFFECTOR_ID = 20201
+local PPE_BREATH_EFFECTOR_ID = 20301
+local INJURY_SHAKE_EFFECTOR_ID = 9921	-- owned by zzz_player_injuries, not ours. Only touched if that mod is present
+local CAM_EFFECTOR_TANK = 105613
+local CAM_EFFECTOR_FILTER = 105612
+local UPDATE_INTERVAL = 1000
+local HUD_UPDATE_INTERVAL = 2000
+local OUTFIT_SLOT = 7
+local HELMET_SLOT = 12
+local DAMAGE_BASE_RATE = 0.0125  -- Base rate: ~80s to death at 1.0 mult in max toxic zone, scales with zone level
+
+toxic_dmg = 0
+local tmr_upd
+local tmr_dgr
+
+-- ### breath holding
+-- Tibo30_Qc: max gauge is MCM-configurable (cached_config.breath_hold_max),
+-- default 20s, see refresh_config_cache
+local BREATH_HOLD_REGEN_DELAY = 3000
+local BREATH_HOLD_REGEN_RATE = 0.5
+local BREATH_HOLD_TICK = 0.2
+local BREATH_OVERLAY_GRACE_PCT = 0.5
+local BREATH_OVERLAY_MAX_FACTOR = 0.4
+breath_hold_active = false
+breath_hold_gauge = 20
+breath_hold_regen_at = nil
+local breath_is_zoomed = false
+local tank_cond = {}
+local tank_air_protection = 0
+local filter_air_protection = 0
+local effects_factor = 0
+local tank_anm_length = 4
+local filter_anm_length = 3  -- Used for filter off -> tank on switch
+filters = {}
+tanks = {}
+-- Tibo30_Qc: oxygen tanks attach directly to the suit (drag & drop), like filters
+-- attach to a mask, instead of sitting on the artefact belt. suit_tanks mirrors
+-- the filters table below, keyed by the outfit's item id.
+suit_tanks = {}		-- tanks installed on the worn outfit
+local rnd = math_random
+local sfind = string_find
+local gc = game.translate_string
+local allow_anm_play = false
+local keybind_cooldown = 0  -- Simple time-based cooldown for keybind
+local active_cough_snd = nil  -- Persistent sound holder to prevent GC
+local cough_cooldown = 0  -- Cooldown between cough sounds
+local metro_warning_50_shown = false
+local metro_warning_20_shown = false
+local metro_warning_15_shown = false
+local metro_warning_10_shown = false
+local metro_warning_0_shown = false
+local metro_last_equipped_id = nil
+
+-- Performance: cached values (refreshed on option change or per-update)
+local cached_config = {}
+cached_tank_id = nil
+cached_tank_cond = nil
+cached_filter_id = nil
+local cached_filter_cond = nil
+
+-- Performance: item stats cache (static per section)
+local item_stats_cache = {}
+local function get_item_stats(section)
+	if not item_stats_cache[section] then
+		item_stats_cache[section] = {
+			air_immunity = ini_sys:r_float_ex(section, "air_immunity") or 0,
+			flow_rate = ini_sys:r_float_ex(section, "flow_rate") or 0,
+			flow_factor = ini_sys:r_float_ex(section, "flow_factor") or 0,
+		}
+	end
+	return item_stats_cache[section]
+end
+
+-- Performance: pre-cached color strings for UI
+local UI_COLORS = {}
+local function init_ui_colors()
+	UI_COLORS.teal = strformat("%c[%s,%s,%s,%s]", 255, 150, 250, 240)
+	UI_COLORS.red = strformat("%c[%s,%s,%s,%s]", 255, 250, 50, 50)
+	UI_COLORS.yellow = strformat("%c[%s,%s,%s,%s]", 255, 255, 220, 0)
+	UI_COLORS.blue = utils_xml.get_color("d_blue")
+	UI_COLORS.grey_light = utils_xml.get_color("ui_gray_3")
+	UI_COLORS.grey_xml = utils_xml.get_color("ui_gray_2")
+	UI_COLORS.grey = utils_xml.get_color("ui_gray_1")
+end
+
+-- Performance: refresh MCM config cache
+local function refresh_config_cache()
+	cached_config.toxic_damage_mult = toxic_air_mcm.get_config("toxic_damage_mult")
+	cached_config.flow_rate_mult = toxic_air_mcm.get_config("flow_rate_mult")
+	cached_config.hourly_display_mode = toxic_air_mcm.get_config("hourly_display_mode") or 0
+	cached_config.tank_sprint_mult = toxic_air_mcm.get_config("tank_sprint_mult")
+	cached_config.enable_hud = toxic_air_mcm.get_config("enable_hud")
+	cached_config.filter_animation = toxic_air_mcm.get_config("filter_animation")
+	cached_config.sound_toggle = toxic_air_mcm.get_config("sound_toggle")
+	cached_config.metro_toggle = toxic_air_mcm.get_config("metro_toggle")
+	cached_config.metro_message_toggle = toxic_air_mcm.get_config("metro_message_toggle")
+	cached_config.metro_alert_50 = toxic_air_mcm.get_config("metro_alert_50")
+	cached_config.metro_alert_20 = toxic_air_mcm.get_config("metro_alert_20")
+	cached_config.metro_alert_15 = toxic_air_mcm.get_config("metro_alert_15")
+	cached_config.metro_alert_10 = toxic_air_mcm.get_config("metro_alert_10")
+	cached_config.metro_alert_0 = toxic_air_mcm.get_config("metro_alert_0")
+	cached_config.ppe_toggle = toxic_air_mcm.get_config("ppe_toggle")
+	cached_config.breath_hold_max = toxic_air_mcm.get_config("breath_hold_max") or 20
+	cached_config.breath_bar_enabled = toxic_air_mcm.get_config("breath_bar_enabled")
+	if cached_config.breath_bar_enabled == nil then cached_config.breath_bar_enabled = true end
+	cached_config.breath_bar_position_x = toxic_air_mcm.get_config("breath_bar_position_x") or 865
+	cached_config.breath_bar_position_y = toxic_air_mcm.get_config("breath_bar_position_y") or 730
+	cached_config.breath_mult_idle = toxic_air_mcm.get_config("breath_mult_idle") or 1
+	cached_config.breath_mult_walk = toxic_air_mcm.get_config("breath_mult_walk") or 1.5
+	cached_config.breath_mult_sprint = toxic_air_mcm.get_config("breath_mult_sprint") or 2
+	cached_config.passive_helmet_drain = toxic_air_mcm.get_config("passive_helmet_drain") or false
+	cached_config.destroy_empty_filters = toxic_air_mcm.get_config("destroy_empty_filters")
+	cached_config.destroy_empty_filters_threshold = toxic_air_mcm.get_config("destroy_empty_filters_threshold")
+	cached_config.destroy_empty_filters_mode = toxic_air_mcm.get_config("destroy_empty_filters_mode")
+	cached_config.filter_message_toggle = toxic_air_mcm.get_config("filter_message_toggle")
+end
+
+local oxt_tbl = {
+	["af_oxygen_tank_1"] = true,
+	["af_oxygen_tank_1soviet"] = true,
+	["af_oxygen_tank_2"] = true,
+	["af_oxygen_tank_3"] = true,
+	["af_oxygen_tank_3military"] = true,
+	["af_mask_filter_homemade"] = true,
+	["af_mask_filter_1"] = true,
+	["af_mask_filter_1sci"] = true,
+	["af_mask_filter_ms4"] = true,
+	["af_mask_filter_dp1"] = true,
+	["af_mask_filter_2"] = true,
+	["af_mask_filter_mof6"] = true,
+	["af_mask_filter_2dolg"] = true,
+	["af_mask_filter_3"] = true,
+	["af_mask_filter_fp5"] = true,
+	["af_mask_filter_3isg"] = true,
+	["af_mask_filter_r18"] = true,
+}
+
+local toxic_level = {
+	-- <= 0
+		["l01_escape"]						= 0,
+		["k00_marsh"]						= 0,
+		["y04_pole"]							= 0,
+		["k01_darkscape"]				= 0,
+		["l03_agroprom"]					= 0,
+		["l05_bar"]							= 0,
+		["l04_darkvalley"]					= 0,
+
+	-- <= 0.1
+		["l02_garbage"]					= 0.075,		-- 44 irl mins to lose health from 1.0 to 0 without any protection
+		["l08_yantar"]						= 0.065,
+
+	-- < 0.2
+		["k02_trucks_cemetery"]		= 0.17,
+		["jupiter"]								= 0.18,
+		["zaton"]								= 0.18,
+		["l07_military"]						= 0.18,
+		["l09_deadcity"]					= 0.15,
+		["l06_rostok"]						= 0.16,
+
+	-- < 0.3
+		["l10_radar"]						= 0.2,
+		["l10_red_forest"]					= 0.2,
+		["l10_limansk"]						= 0.225,
+		["l11_pripyat"]						= 0.25,
+		["pripyat"]							= 0.25,
+
+	-- <= 0.5
+		["l11_hospital"]						= 0.3,
+		["l12_stancia"]						= 0.42,
+		["l12_stancia_2"]					= 0.45,			-- 7
+		["l13_generators"]				= 0.5,
+
+	-- Labs
+		["l03u_agr_underground"]		= 0.4,
+		["l04u_labx18"]					= 0.45,
+		["l08u_brainlab"]					= 0.61,
+		["jupiter_underground"]		= 0.65,
+		["l10u_bunker"]					= 0.7,
+		["labx8"]								= 0.75,
+		["l12u_control_monolith"]		= 0.85,
+		["l12u_sarcofag"]					= 0.9,
+		["l13u_warlab"]					= 1.0,
+}
+
+-- Display names for levels (used in item descriptions)
+local level_display_names = {
+	-- Safe zones (toxicity = 0)
+	["l01_escape"] = "st_loc_cordon",
+	["k00_marsh"] = "st_loc_great_swamp",
+	["y04_pole"] = "st_loc_meadow",
+	["k01_darkscape"] = "st_loc_darkscape",
+	["l03_agroprom"] = "st_loc_agroprom",
+	["l05_bar"] = "st_loc_bar",
+	["l04_darkvalley"] = "st_loc_dark_valley",
+	-- Low toxicity
+	["l02_garbage"] = "st_loc_garbage",
+	["l08_yantar"] = "st_loc_yantar",
+	-- Medium toxicity
+	["k02_trucks_cemetery"] = "st_loc_truck_cemetery",
+	["jupiter"] = "st_loc_jupiter",
+	["zaton"] = "st_loc_zaton",
+	["l07_military"] = "st_loc_army_warehouses",
+	["l09_deadcity"] = "st_loc_dead_city",
+	["l06_rostok"] = "st_loc_rostok",
+	-- High toxicity
+	["l10_radar"] = "st_loc_radar",
+	["l10_red_forest"] = "st_loc_red_forest",
+	["l10_limansk"] = "st_loc_limansk",
+	["l11_pripyat"] = "st_loc_pripyat",
+	["pripyat"] = "st_loc_pripyat_outskirts",
+	-- Very high toxicity
+	["l11_hospital"] = "st_loc_hospital",
+	["l12_stancia"] = "st_loc_cnpp",
+	["l12_stancia_2"] = "st_loc_cnpp_2",
+	["l13_generators"] = "st_loc_generators",
+	-- Underground labs (all use same translation key for grouping)
+	["l03u_agr_underground"] = "st_loc_underground_labs",
+	["l04u_labx18"] = "st_loc_underground_labs",
+	["l08u_brainlab"] = "st_loc_underground_labs",
+	["jupiter_underground"] = "st_loc_underground_labs",
+	["l10u_bunker"] = "st_loc_underground_labs",
+	["labx8"] = "st_loc_underground_labs",
+	["l12u_control_monolith"] = "st_loc_underground_labs",
+	["l12u_sarcofag"] = "st_loc_underground_labs",
+	["l13u_warlab"] = "st_loc_underground_labs",
+}
+
+-- Get list of compatible locations for given air_immunity value
+local function get_compatible_locations(air_immunity)
+	local compatible = {}
+	
+	-- Collect all non-safe locations where this item provides protection
+	-- Note: protection requires immunity STRICTLY GREATER than toxicity
+	for level_name, toxicity in pairs(toxic_level) do
+		if toxicity > 0 and air_immunity > toxicity then
+			local display_key = level_display_names[level_name]
+			if display_key then
+				-- Translate the display name
+				local display_name = gc(display_key)
+				-- Store with toxicity and key for sorting and coloring
+				compatible[#compatible + 1] = {name = display_name, tox = toxicity, key = display_key}
+			end
+		end
+	end
+	
+	-- Sort by toxicity (lowest first = easiest locations first)
+	table.sort(compatible, function(a, b) return a.tox < b.tox end)
+	
+	-- Remove duplicates (e.g. all underground labs map to same name)
+	local seen = {}
+	local unique = {}
+	for _, loc in ipairs(compatible) do
+		if not seen[loc.name] then
+			seen[loc.name] = true
+			unique[#unique + 1] = loc
+		end
+	end
+	
+	return unique
+end
+
+-- Get color for location based on toxicity
+local function get_location_color(loc)
+	-- Underground labs always red
+	if loc.key == "st_loc_underground_labs" then
+		return "%c[d_red]"
+	end
+	
+	-- Color by toxicity level
+	if loc.tox <= 0.1 then
+		return "%c[d_green]"  -- Easy: green (Garbage, Yantar)
+	elseif loc.tox < 0.2 then
+		return "%c[d_orange]" -- Medium: orange
+	else
+		return "%c[d_red]"    -- Hard: red
+	end
+end
+
+-- Get difficulty tier for grouping
+local function get_difficulty_tier(loc)
+	if loc.key == "st_loc_underground_labs" then
+		return 4  -- Underground
+	elseif loc.tox <= 0.1 then
+		return 1  -- Southern (Easy)
+	elseif loc.tox < 0.2 then
+		return 2  -- Central (Medium)
+	else
+		return 3  -- Northern (Hard)
+	end
+end
+
+-- Underground labs sorted by toxicity (for determining max coverage)
+local underground_labs = {
+	{key = "st_loc_agroprom_underground", tox = 0.4},
+	{key = "st_loc_lab_x18", tox = 0.45},
+	{key = "st_loc_lab_x16", tox = 0.61},
+	{key = "st_loc_jupiter_underground", tox = 0.65},
+	{key = "st_loc_bunker", tox = 0.7},
+	{key = "st_loc_lab_x8", tox = 0.75},
+	{key = "st_loc_monolith_control", tox = 0.85},
+	{key = "st_loc_sarcophagus", tox = 0.9},
+	{key = "st_loc_warlab", tox = 1.0},
+}
+
+-- Format compatible locations for display, showing tier name and actual highest locations
+local function format_compatible_locations(air_immunity)
+	-- Collect all protected surface locations with their toxicity
+	local protected = {}
+	local max_tox = 0
+	
+	-- Note: protection requires immunity STRICTLY GREATER than toxicity
+	for level_name, toxicity in pairs(toxic_level) do
+		if toxicity > 0 and air_immunity > toxicity then
+			local display_key = level_display_names[level_name]
+			if display_key and display_key ~= "st_loc_underground_labs" then
+				protected[#protected + 1] = {
+					name = gc(display_key),
+					tox = toxicity,
+					key = display_key
+				}
+				if toxicity > max_tox then
+					max_tox = toxicity
+				end
+			end
+		end
+	end
+	
+	-- Find the highest underground lab covered
+	local max_underground_lab = nil
+	for _, lab in ipairs(underground_labs) do
+		if air_immunity > lab.tox then
+			max_underground_lab = lab
+		end
+	end
+	
+	if #protected == 0 then
+		return nil
+	end
+	
+	-- Sort by toxicity (highest first)
+	table.sort(protected, function(a, b) return a.tox > b.tox end)
+	
+	-- Group locations at the maximum toxicity level (within 0.02 tolerance)
+	local top_locations = {}
+	local seen_names = {}
+	for _, loc in ipairs(protected) do
+		if max_tox - loc.tox <= 0.02 then
+			if not seen_names[loc.name] then
+				seen_names[loc.name] = true
+				top_locations[#top_locations + 1] = loc.name
+			end
+		end
+	end
+	
+	-- Determine tier and color based on max toxicity
+	local tier_name = nil
+	local color
+	if max_tox <= 0.1 then
+		-- Southern (Garbage, Yantar)
+		color = "%c[d_green]"
+		tier_name = gc("st_tier_southern_prefix")
+	elseif max_tox <= 0.17 then
+		-- Central (Dead City, Rostok, Truck Cemetery)
+		color = "%c[d_orange]"
+		tier_name = gc("st_tier_central_prefix")
+	else
+		-- Higher tiers: just show location names
+		color = "%c[d_red]"
+		tier_name = nil
+	end
+	
+	-- Build result string
+	local loc_str = table_concat(top_locations, ", ")
+	local result
+	if tier_name then
+		result = color .. tier_name .. " (" .. loc_str .. ")"
+	else
+		result = color .. loc_str
+	end
+	
+	-- Add underground info if any lab is covered
+	if max_underground_lab then
+		local lab_name = gc(max_underground_lab.key)
+		-- Check if all underground is covered
+		if max_underground_lab.tox >= 1.0 then
+			result = result .. "%c[ui_gray_1] + %c[d_red]" .. gc("st_loc_underground_labs")
+		else
+			result = result .. "%c[ui_gray_1] + %c[d_red]" .. gc("st_loc_underground_labs") .. " (" .. gc("st_up_to") .. " " .. lab_name .. ")"
+		end
+	end
+	
+	return result
+end
+
+local safe_smart_radius = {
+	--dead city
+		["cit_killers"] = 51,
+		["cit_killers_vs_bandits"] = 41,
+	--pripyat
+		["pri_monolith"] = 37,
+		["mlr_terrain"] = 35,
+	--pripyat outskirts
+		["pri_a18_smart_terrain"] = 27,
+		["pri_a16_mlr_copy"] = 15,
+		["pri_a16"] = 20,
+		["pri_a17"] = 20,
+	--mil warehouse
+		["mil_smart_terrain_7_10"] = 51,
+		["mil_smart_terrain_7_7"] = 71,
+		["mil_smart_terrain_7_12"] = 60,
+		["mil_smart_terrain_7_8"] = 56,
+	--yantar
+		["yan_smart_terrain_6_4"] = 51,
+	--agroprom
+		["agr_smart_terrain_1_6_near_1"] = 62,
+		["agr_smart_terrain_1_6_near_2"] = 74,
+		["agr_smart_terrain_1_6"] = 61,
+		["agr_smart_terrain_4_4_near_2"] = 25,
+		["agr_smart_terrain_4_4_near_3"] = 34,
+		["agr_smart_terrain_4_4_near_1"] = 31,
+		["agr_smart_terrain_4_4"] = 45,
+	--garbage
+		["gar_smart_terrain_3_5"] = 60,
+		["gar_smart_terrain_5_2"] = 36,
+	--dark valley
+		["val_smart_terrain_7_4"] = 41,
+		["val_smart_terrain_7_3"] = 55,
+		["val_smart_terrain_7_5"] = 39,
+		["val_smart_terrain_8_6"] = 25,
+	--darkscape
+		["ds2_domik_st"] = 51,
+	--escape
+		["esc_smart_terrain_5_7"] = 43,
+		["esc_smart_terrain_2_12"] = 67,
+	--marsh
+		["mar_smart_terrain_10_5"] = 51,
+		["mar_smart_terrain_3_3"] = 31,
+		["mar_smart_terrain_doc"] = 11,
+		["mar_smart_terrain_base"] = 36,
+	--zaton
+		["zat_stalker_base_smart"] = 27,
+		["zat_b18"] = 12,
+		["zat_b40_smart_terrain"] = 33,
+	-- jupiter
+		["jup_a6"] = 500,
+		["jup_b41"] = 355,
+	-- bar
+		["bar_zastava"] = 51,
+		["bar_visitors"] = 60,
+		["bar_zastava_2"] = 60,
+		["bar_dolg_general"] =  70,
+		["bar_dolg_bunker"] =  70,
+	-- red forest
+		["red_smart_terrain_3_2"] = 70,
+}
+
+local blacklisted_helmets = {
+	["helm_bandana"] = true,
+	["helm_cloth_mask"] = true,
+	["helm_rp_bala"] = true,
+	["helm_hardhat"] = true,
+	["helm_ach7"] = true,
+}
+
+function actor_on_first_update()
+	if toxic_air_mcm.get_config("delete_items") then
+		-- More efficient deletion using simulation object iteration
+		local sim = alife()
+		if sim then
+			local to_release = {}
+			-- Collect objects first to avoid modifying during iteration
+			for i = 1, 65534 do
+				local se_obj = sim:object(i)
+				if se_obj and oxt_tbl[se_obj:section_name()] then
+					to_release[#to_release + 1] = se_obj
+				end
+			end
+			-- Release collected objects
+			for i = 1, #to_release do
+				alife_release(to_release[i])
+			end
+		end
+		tank_cond = {}
+		filters = {}
+		tanks = {}
+	end
+
+	toxic_dmg = toxic_level[level.name()] or 0
+
+	if (toxic_air_mcm.get_config("mono_sin_exception")) and ( (character_community(db.actor) == "actor_greh") or ( character_community(db.actor) == "actor_monolith") ) and ( (level.name() == "l10_red_forest") or (level.name() == "l11_pripyat" ) ) then
+		toxic_dmg = 0
+	end
+
+	if ( (character_community(db.actor) == "actor_greh") or ( character_community(db.actor) == "actor_zombied") ) then
+		toxic_dmg = 0
+	end
+
+	CreateTimeEvent("first_upd_delay", "first_upd_delay", 1, first_upd_message)
+
+	CreateTimeEvent("first_upd_allow_anm_e", "first_upd_allow_anm_a", 2, function()
+		allow_anm_play = true
+		return true
+	end)
+
+end
+
+function first_upd_message()
+	if (tank_air_protection + filter_air_protection) < toxic_dmg then
+		if cached_config.ppe_toggle then
+			actor_menu.set_msg(1, gc("st_air_is_toxic"), 4)
+		end
+	end
+
+	return true
+end
+
+function save_state(m_data)
+    m_data.tank_cond = tank_cond
+	m_data.filters = filters
+	m_data.tanks = tanks
+	m_data.suit_tanks = suit_tanks
+end
+
+function load_state(m_data)
+    tank_cond = m_data.tank_cond or {}
+	filters = m_data.filters or {}
+	tanks = m_data.tanks or {}
+	suit_tanks = m_data.suit_tanks or {}
+end
+
+-- ### manage equipment slot/ruck/belt
+function available_equipment(item)
+	if not item then return false end
+	
+	-- Check if outfit without integrated helmet
+	if IsOutfit(item) and (not SYS_GetParam(1, item:section(), "helmet_avaliable")) then
+		return true
+	end
+	
+	-- Check if headgear not in blacklist
+	if IsHeadgear(item) and (not blacklisted_helmets[item:section()]) then
+		return true
+	end
+
+	return false
+end
+
+function get_radiation_protection(object)
+	local section_object = object:section()
+	local id_object = object:id()
+	local total_radiation_protection = 0
+
+	-- Tibo30_Qc: a mask or suit only blocks radiation while it's actually
+	-- sealed and drawing filtered air, mirroring how the toxic protection
+	-- itself works. No active filter or tank means no rad protection, using
+	-- our own existing filters[]/suit_tanks[] tracking, not a new system.
+	local sealed = false
+	if IsHeadgear(object) then
+		sealed = filters[id_object] and true or false
+		if not sealed then
+			local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+			local helmet = db.actor:item_in_slot(HELMET_SLOT)
+			sealed = outfit and helmet and helmet:id() == id_object and suit_tanks[outfit:id()] and true or false
+		end
+	elseif IsOutfit(object) then
+		local helmet = db.actor:item_in_slot(HELMET_SLOT)
+		sealed = helmet and suit_tanks[id_object] and true or false
+	end
+	if not sealed then return 0 end
+
+	local se_object = alife_object(id_object)
+	if se_object then
+		local data = utils_stpk.get_item_data(se_object)
+
+		-- Get base radiation protection (no loop needed, just read the value)
+		local radiation_protection = utils_data.read_from_ini(ini_sys, section_object, "radiation_protection", "float", 0)
+		total_radiation_protection = radiation_protection * object:condition()
+
+		-- Add upgrade bonuses
+		if data.upgrades then
+			for k,v in pairs(data.upgrades) do
+				local upgrade_sect = utils_data.read_from_ini(ini_sys, tostring(v), "section", "string", nil)
+				if upgrade_sect then
+					local upgrade_radiation_protection = utils_data.read_from_ini(ini_sys, upgrade_sect, "radiation_protection", "float", 0)
+					if upgrade_radiation_protection then
+						total_radiation_protection = total_radiation_protection + upgrade_radiation_protection
+					end
+				end
+			end
+		end
+
+		return total_radiation_protection
+	end
+	return 0
+end
+
+-- Tibo30_Qc: a tank can spring a leak on a strong physical hit (see PHYSICAL_HIT_TYPES
+-- below). While leaking it drains fast regardless of zone/helmet, until patched with
+-- an Emergency Air Tank Patch Kit (af_tank_patch_kit).
+-- ### tank leaks (chance on taking damage, per tank tier)
+local leak_chance_by_tier = {
+	[1] = 0.10,
+	[2] = 0.055,
+	[3] = 0.025,
+	[4] = 0,			-- Reinforced Military Rebreather is immune
+}
+
+local leak_last_sound_tg = 0
+local LEAK_SOUND_INTERVAL = 43000		-- ms between loop repeats of the leak sound (file is ~44s long, retrigger just under that so instances never overlap)
+local LEAK_DRAIN_RATE = 0.01333			-- condition lost per tick (~1s) while leaking, empties a full tank in ~75s
+local FILTER_PASSIVE_DRAIN_PER_SEC = 0.05 / 3600	-- passive_helmet_drain: fixed 5% per hour, any filter
+local leak_sound_obj = sound_object("toxic_air\\ta_tank_leak")
+
+local function stop_leak_sound()
+	leak_sound_obj:stop()
+end
+
+local function any_tank_leaking()
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if not outfit then return nil end
+	local tank_data = suit_tanks[outfit:id()]
+	if tank_data and tank_data.leaking then return tank_data end
+	return nil
+end
+
+local function start_tank_leak(tank_data)
+	tank_data.leaking = true
+	news_manager.send_tip(db.actor, gc("st_toxic_air_leak_warning"), 0, nil, 5000)
+	leak_sound_obj:play(db.actor, 0, sound_object.s2d)
+	leak_last_sound_tg = time_global()
+end
+
+-- physical damage types only. Radiation, chemical burns, fire/light burns, electric
+-- shock, and telepathic damage never rupture the tank, only a real physical impact does
+local PHYSICAL_HIT_TYPES = {}
+for _, hit_name in ipairs({"Wound", "Fire_Wound", "Strike", "Wound_2", "Explosion"}) do
+	local hit_id = HitTypeID[hit_name]
+	if hit_id then
+		PHYSICAL_HIT_TYPES[hit_id] = true
+	end
+end
+PHYSICAL_HIT_TYPES[6] = true		-- Fire_Wound's real id in this build; the name lookup above misses it
+local LEAK_MIN_HEALTH_LOSS = 0.02		-- fraction of max health lost in one tick to count as "a solid hit"
+local last_physical_hit_tg = 0
+local LEAK_HIT_WINDOW_MS = 2500		-- how long a physical hit "counts" while waiting for the health-loss confirmation
+local last_actor_health
+
+-- s_hit.power reads as 0 for physical hits at this stage in this build (only
+-- radiation ticks have it set here), so this only records that a physical-type
+-- hit happened; try_trigger_tank_leak confirms it against actual health lost
+function actor_on_before_hit_leak_mark(s_hit)
+	if s_hit and PHYSICAL_HIT_TYPES[s_hit.type] then
+		last_physical_hit_tg = time_global()
+	end
+end
+
+local function try_trigger_tank_leak()
+	local health = db.actor.health
+	if last_actor_health and health < last_actor_health - LEAK_MIN_HEALTH_LOSS then
+		if time_global() - last_physical_hit_tg > LEAK_HIT_WINDOW_MS then
+			last_actor_health = health
+			return
+		end
+	else
+		last_actor_health = health
+		return
+	end
+	last_actor_health = health
+
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if not outfit then return end
+	local tank_data = suit_tanks[outfit:id()]
+	if not tank_data or tank_data.leaking then return end
+	if tank_data.cond <= 0 then return end
+
+	local tier = ini_sys:r_s32(tank_data.name, "tier") or 0
+	local chance = leak_chance_by_tier[tier] or 0
+	if chance <= 0 then return end
+
+	if math.random() < chance then
+		start_tank_leak(tank_data)
+	end
+end
+
+function actor_on_before_hit(s_hit)
+	actor_on_before_hit_leak_mark(s_hit)
+
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	if not helmet then return end
+
+	if (tank_air_protection + filter_air_protection) > 0 then
+		return
+	end
+
+	local hit_type_rad = HitTypeID["Radiation"]
+
+	-- Check if damage source is radiation
+	local hit_power = s_hit.power
+	if s_hit.type ~= hit_type_rad or hit_power <= 0.0025 then
+		return
+	end
+
+	db.actor:change_radiation(hit_power)
+end
+
+function slot_has_filter()
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	if (outfit and filters[outfit:id()]) or (helmet and filters[helmet:id()]) then
+		return true
+	end
+	
+	if not helmet then
+		return true
+	end
+
+	return false
+end
+
+-- Flag to prevent animation when removing tank as part of filter equip
+prevent_anm = false
+
+-- Forward declaration (defined later in file)
+local remove_active_filter_silent
+
+-- filter_to_slot
+function filter_to_slot(equip)
+	if not (equip and filters[equip:id()]) then return end		-- if equipment with filter goes to slot, remove tank from suit
+
+	local equip_id = equip:id()
+	local old_suit_tank = suit_tanks[equip_id]
+	if old_suit_tank then
+		alife_create_item(old_suit_tank.name, db.actor, {cond = old_suit_tank.cond})
+		suit_tanks[equip_id] = nil
+		news_manager.send_tip(db.actor, gc("st_tanks_removed"), 0, nil, 5000)	-- ilrathCXV (04/13/2024)
+	end
+end
+
+-- ### damage actor / manage ppe and sound
+-- Timing scales with zone toxicity and damage multiplier
+-- In max toxic zone (1.0) at default 2.0 multiplier: ~40s to death
+-- In Jupiter (0.18) at default 2.0 multiplier: ~220s to death
+-- Coughing sounds trigger based on effects_factor buildup
+
+function damage_actor()
+	local summary_air_protection = tank_air_protection + filter_air_protection
+	local air_dmg_prot_diff = toxic_dmg - summary_air_protection
+	air_dmg_prot_diff = (summary_air_protection > toxic_dmg) and 0 or air_dmg_prot_diff
+
+	local safe_zone = actor_in_safe_zone()
+	local dmg_mult = cached_config.toxic_damage_mult
+	
+	if air_dmg_prot_diff <= 0 or safe_zone or breath_hold_active then
+		-- Recovery: same rate as buildup
+		if effects_factor > 0 then
+			effects_factor = effects_factor - (DAMAGE_BASE_RATE * dmg_mult)
+			if effects_factor < 0 then effects_factor = 0 end
+			if cached_config.ppe_toggle then
+				level.set_pp_effector_factor(PPE_EFFECTOR_ID, effects_factor)
+			end
+		end
+		if effects_factor <= 0 then
+			level.remove_pp_effector(PPE_EFFECTOR_ID)
+		end
+		RemoveTimeEvent("toxic_zone_x", "toxic_zone_x")
+		return
+	end
+
+	-- Damage: scales with zone toxicity and multiplier
+	-- At 4.0 mult in Jupiter (0.18): ~1.8 min to die
+	-- At 4.0 mult in max zone (1.0): ~20 sec to die
+	local hit_power = (summary_air_protection > 0) and air_dmg_prot_diff or toxic_dmg
+	hit_power = hit_power * DAMAGE_BASE_RATE * dmg_mult
+	local actor_hp = db.actor.health
+	local actor_hp_reduction = actor_hp - hit_power
+
+	CreateTimeEvent("toxic_zone_x", "toxic_zone_x", 30, send_actor_msg)
+	db.actor:set_health_ex(actor_hp_reduction)
+
+	-- ppe and effects_factor buildup
+	acid_ppe(hit_power, dmg_mult)
+	if cached_config.ppe_toggle then
+		level.set_pp_effector_factor(PPE_EFFECTOR_ID, effects_factor)
+	end
+
+	-- sound
+	cough_snd()
+
+end
+
+function acid_ppe(power, dmg_mult)
+	local ppe_max_power = clamp(power * 100, 0.15, 1)
+	if ppe_max_power > effects_factor then
+		-- Buildup rate scales with damage multiplier
+		effects_factor = effects_factor + (DAMAGE_BASE_RATE * dmg_mult)
+		if effects_factor > 1 then effects_factor = 1 end
+	end
+	
+	-- Only apply visual PPE if enabled
+	if cached_config.ppe_toggle then
+		level.add_pp_effector("acidic_mine.ppe", PPE_EFFECTOR_ID, true)
+	end
+end
+
+function cough_snd()
+	if not cached_config.sound_toggle then return end
+
+	-- No sounds in first ~15 seconds at 2.0 mult (effects_factor < 0.125)
+	if effects_factor < 0.125 then return end
+
+	-- Check cooldown
+	local tg = time_global()
+	if tg < cough_cooldown then return end
+
+	-- Play chance, cooldown, and volume based on severity tier
+	local chance_to_play
+	local cooldown_time
+	local volume
+	if effects_factor < 0.5 then
+		chance_to_play = 20		-- Light: 20% chance (15-60 seconds at 2.0 mult)
+		cooldown_time = 5000	-- 5 seconds between coughs
+		volume = 0.5			-- 50% volume
+	elseif effects_factor < 0.75 then
+		chance_to_play = 35		-- Medium: 35% chance (60-90 seconds at 2.0 mult)
+		cooldown_time = 4000	-- 4 seconds between coughs
+		volume = 0.7			-- 70% volume
+	elseif effects_factor < 0.875 then
+		chance_to_play = 50		-- Severe: 50% chance (90-105 seconds at 2.0 mult)
+		cooldown_time = 3000	-- 3 seconds between coughs
+		volume = 0.85			-- 85% volume
+	else
+		chance_to_play = 70		-- Critical: 70% chance (last 15 seconds before death)
+		cooldown_time = 2000	-- 2 seconds between coughs
+		volume = 1.0			-- 100% volume
+	end
+
+	if rnd(100) > chance_to_play then return end
+
+	-- Set cooldown before playing
+	cough_cooldown = tg + cooldown_time
+
+	if effects_factor < 0.5 then
+		-- LIGHT: mild coughing
+		active_cough_snd = sound_object("actor\\health_2toxicair_" .. rnd(1, 4))
+	elseif effects_factor < 0.75 then
+		-- MEDIUM: heavier coughing
+		active_cough_snd = sound_object("actor\\health_1toxicair_" .. rnd(0, 4))
+	elseif effects_factor < 0.875 then
+		-- SEVERE: choking/dying sounds
+		active_cough_snd = sound_object("actor\\die" .. rnd(0, 3))
+	else
+		-- CRITICAL: last 15 seconds, death gas sound
+		active_cough_snd = sound_object("actor\\gas_mask_death_gas")
+	end
+
+	active_cough_snd:play_no_feedback(db.actor, sound_object.s2d, 0, vector():set(0,0,0), volume, 1.0)
+
+end
+
+function send_actor_msg()
+	if not cached_config.ppe_toggle then return true end
+	actor_menu.set_msg(1, gc("st_air_is_toxic"), 3)
+	return true
+end
+
+-- ### smart terrain check
+function actor_in_safe_zone()
+	local id = smart_terrain.nearest_to_actor_smart.id
+	local smart = id and alife_object(id)
+	local dist = smart_terrain.nearest_to_actor_smart.dist
+
+	if (smart) and (safe_smart_radius[smart:name()]) and (dist <= safe_smart_radius[smart:name()]) then
+		return true
+	end
+
+	return false
+end
+
+-- ### filters
+local wd_filter_hit = 0
+local wd_tank_hit = 0
+local wd_source = {}
+
+function get_air_source()
+	local filter_data = cached_filter_id and filters[cached_filter_id]
+	local tank_data = cached_tank_id and suit_tanks[cached_tank_id]
+	if filter_data and (not tank_data or (wd_filter_hit > 0 and filter_data.cond > 0)) then
+		wd_source.kind, wd_source.cond, wd_source.hit = "filter", filter_data.cond, wd_filter_hit
+	elseif tank_data then
+		wd_source.kind, wd_source.cond, wd_source.hit = "tank", tank_data.cond, wd_tank_hit
+	else
+		return nil
+	end
+	return wd_source
+end
+
+function filter_cond_prot()
+	filter_air_protection = 0
+	wd_filter_hit = 0
+	--if (toxic_dmg <= 0) then return end
+
+	-- Use cached filter info from actor_on_update
+	if not cached_filter_id then return end
+	
+	local filter_data = filters[cached_filter_id]
+	if not filter_data then return end
+	
+	local stats = get_item_stats(filter_data.name)
+	local filter_resist = stats.air_immunity
+	if filter_resist <= 0 or filter_resist <= toxic_dmg then return end
+
+	local safe_zone = actor_in_safe_zone()
+	local condition_hit
+	if breath_hold_active then
+		condition_hit = 0
+	elseif safe_zone and cached_config.passive_helmet_drain then
+		-- Tibo30_Qc: fixed rate regardless of the specific filter. A mask still
+		-- draws something just being worn/sealed, independent of filter quality
+		condition_hit = FILTER_PASSIVE_DRAIN_PER_SEC
+	else
+		local cond_koef = (toxic_dmg / filter_resist)^stats.flow_factor
+		condition_hit = safe_zone and 0 or (stats.flow_rate * cond_koef * cached_config.flow_rate_mult)
+	end
+	wd_filter_hit = condition_hit
+	filter_data.cond = clamp(filter_data.cond - condition_hit, 0, 1)
+
+	filter_air_protection = filter_data.cond > 0 and filter_resist or 0
+
+
+end
+
+-- ### tanks (installed on suit, mirrors filter_cond_prot)
+function tank_cond_prot()
+	tank_air_protection = 0
+	wd_tank_hit = 0
+
+	if not cached_tank_id then return end
+
+	local tank_data = suit_tanks[cached_tank_id]
+	if not tank_data then return end
+
+	-- an active leak drains the tank fast, regardless of zone toxicity, helmet, or actual air use
+	if tank_data.leaking then
+		wd_tank_hit = LEAK_DRAIN_RATE
+		tank_data.cond = clamp(tank_data.cond - LEAK_DRAIN_RATE, 0, 1)
+		if tank_data.cond <= 0 then
+			tank_data.leaking = false
+			stop_leak_sound()
+		end
+	end
+
+	-- tank feeds air into the mask, so a helmet must still be worn (matches old belt behavior)
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	if not helmet then return end
+
+	local stats = get_item_stats(tank_data.name)
+	local sprinting = IsMoveState('mcSprint')
+	local sprint_mult = sprinting and cached_config.tank_sprint_mult or 1
+	local normal_rate = stats.flow_rate * cached_config.flow_rate_mult * sprint_mult
+
+	-- on-demand consumption: only drains while there's actual toxicity to protect
+	-- against, unless passive_helmet_drain is on, in which case it drains at the
+	-- same normal rate at all times while a helmet is worn (Tibo30_Qc)
+	local safe_zone = actor_in_safe_zone()
+	local condition_hit
+	if breath_hold_active then
+		condition_hit = 0
+	elseif cached_config.passive_helmet_drain then
+		condition_hit = normal_rate
+	else
+		condition_hit = (toxic_dmg > 0 and not safe_zone) and normal_rate or 0
+	end
+	wd_tank_hit = wd_tank_hit + condition_hit / sprint_mult
+	tank_data.cond = clamp(tank_data.cond - condition_hit, 0, 1)
+
+	tank_air_protection = tank_data.cond > 0 and stats.air_immunity or 0
+
+
+end
+
+-- on right click remove
+function menu_filters(obj)
+	local p = obj:parent()
+	if not (p and p:id() == AC_ID) then return end
+
+	local id = obj and obj:id()
+
+	if not (filters[id]) then return end
+
+	return gc("st_remove_filter")
+end
+
+function func_filters(obj)
+	local p = obj:parent()
+	if not (p and p:id() == AC_ID) then return end
+
+	local id = obj and obj:id()
+	local sec = obj and obj:section()
+	
+	if not filters[id] then return end
+	
+	local name = filters[id].name
+	local con = filters[id].cond
+
+	-- Check if filter is below threshold
+	local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
+	if cached_config.destroy_empty_filters and con <= threshold then
+		-- Check mode: 0 = destroy, 1 = disassemble
+		local mode = cached_config.destroy_empty_filters_mode or 1
+		if mode == 1 then
+			-- Disassemble: spawn parts
+			disassemble_filter(name)
+			if cached_config.filter_message_toggle then
+				-- Delay message until after animation completes
+				CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
+					news_manager.send_tip(db.actor, gc("st_filter_disassembled"), 0, nil, 3000)
+					return true
+				end)
+			end
+		else
+			-- Destroy: no parts
+			if cached_config.filter_message_toggle then
+				-- Delay message until after animation completes
+				CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
+					news_manager.send_tip(db.actor, gc("st_filter_destroyed"), 0, nil, 3000)
+					return true
+				end)
+			end
+		end
+	else
+		alife_create_item(name, db.actor, {cond = con})
+	end
+
+	-- play "off" animation for slotted item
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local outfit_id = outfit and outfit:id()
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	local helmet_id = helmet and helmet:id()
+
+	local item
+	if filters[outfit_id] then
+		item = outfit
+	elseif filters[helmet_id] then
+		item = helmet
+	end
+
+	if item then
+		local item_id = item:id()
+		if filters[item_id] then
+			play_ta_anm(nil, "off", 0)		-- filter off animation
+		end
+	end
+
+	filters[id] = nil
+	filter_air_protection = 0
+	effects_factor = 0
+	level.remove_pp_effector(PPE_EFFECTOR_ID)
+
+end
+
+local function ta_debug_log(message)
+	if printf then
+		printf("[ToxicAirDebug][" .. tostring(time_global()) .. "] " .. tostring(message))
+	end
+end
+
+function on_item_drag_dropped(give, take, slot_from, slot_to)
+	if not (slot_from == EDDListType.iActorBag and (slot_to == EDDListType.iActorBag or slot_to == EDDListType.iActorSlot)) then
+		return
+	end
+
+	local sec_give = give and give:section()
+	local sec_take = take and take:section()
+	local id_take = take:id()
+	ta_debug_log("drag-drop: give=" .. tostring(sec_give) .. ", take=" .. tostring(sec_take) .. ", from=" .. tostring(slot_from) .. ", to=" .. tostring(slot_to))
+
+	-- is given item an oxygen tank? (oxt_tbl also contains filter sections, so match tanks specifically)
+	if sfind(sec_give, "oxygen_tank") then
+		if not IsOutfit(take) then
+			if not sfind(sec_take or "", "oxygen_tank") then
+				news_manager.send_tip(db.actor, gc("st_wrong_equip"), 0, nil, 1500)
+			end
+			return
+		end
+
+		-- tank feeds air into the mask, so a helmet must be worn (matches old belt behavior)
+		if not db.actor:item_in_slot(HELMET_SLOT) then
+			news_manager.send_tip(db.actor, gc("st_no_headgear"), 0, nil, 5000)
+			return
+		end
+
+		-- filter and tank are mutually exclusive, remove any active filter first
+		remove_active_filter_silent()
+
+		-- does outfit already have a tank installed? return it to inventory first
+		local old_tank_data = suit_tanks[id_take]
+		if old_tank_data then
+			alife_create_item(old_tank_data.name, db.actor, {cond = old_tank_data.cond})
+			suit_tanks[id_take] = nil
+		end
+
+		-- Cache values before release for safety
+		local id_give = give:id()
+		local give_cond = give:condition()
+
+		-- Save tank data and release item
+		suit_tanks[id_take] = {
+			name = sec_give,
+			cond = give_cond
+		}
+		alife_release(give)
+
+		if tank_cond[id_give] then tank_cond[id_give] = nil end
+
+		play_ta_anm("on")		-- tank on animation
+
+		return
+	end
+
+	-- is given item filter?
+	if not (sfind(sec_give, "mask_filter")) then return end
+
+	-- is item tagged to receive filters + is item also not a filter?
+	if not (available_equipment(take)) then
+		if not (sfind(sec_take, "mask_filter")) then
+			-- ilrathCXV (04/13/2024): ensure this message only triggers if item being dragged to is not a filter
+			news_manager.send_tip(db.actor, gc("st_wrong_equip"), 0, nil, 1500)	
+		end
+		return
+	end
+
+	-- does item already have filter? Remove it first
+	local old_filter_data = filters[id_take]
+	ta_debug_log("filter target state: target_id=" .. tostring(id_take) .. ", old_filter=" .. tostring(old_filter_data and old_filter_data.name) .. ", old_condition=" .. tostring(old_filter_data and old_filter_data.cond))
+	if old_filter_data then
+		local old_name = old_filter_data.name
+		local old_con = old_filter_data.cond
+		
+		-- Check if old filter is below threshold
+		local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
+		if cached_config.destroy_empty_filters and old_con <= threshold then
+			local mode = cached_config.destroy_empty_filters_mode or 1
+			if mode == 1 then
+				disassemble_filter(old_name)
+			end
+		else
+			-- Return old filter to inventory
+			alife_create_item(old_name, db.actor, {cond = old_con})
+		end
+		
+		filters[id_take] = nil
+	end
+
+	-- Cache values before release for safety
+	local id_give = give:id()
+	local give_cond = give:condition()
+	
+	-- Save filter data and release item
+	filters[id_take] = {
+		name = sec_give,
+		cond = give_cond
+	}
+	alife_release(give)
+
+	if tank_cond[id_give] then tank_cond[id_give] = nil end
+
+	-- remove tanks from belt if filter attached to active slot
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local outfit_id = outfit and outfit:id()
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	local helmet_id = helmet and helmet:id()
+
+	local item
+	if filters[outfit_id] then
+		item = outfit
+	elseif filters[helmet_id] then
+		item = helmet
+	end
+	if not (item) then return end
+
+	local item_id = item:id()
+	if item and filters[item_id] then
+		-- Set protection immediately (don't wait for next update cycle)
+		local stats = get_item_stats(sec_give)
+		if give_cond > 0 and stats.air_immunity then
+			filter_air_protection = stats.air_immunity
+			effects_factor = 0
+			level.remove_pp_effector(PPE_EFFECTOR_ID)
+		end
+		
+		-- check tank on suit
+		local tank_on_belt = false
+		local old_suit_tank = suit_tanks[outfit_id]
+		if old_suit_tank then
+			tank_on_belt = true
+			alife_create_item(old_suit_tank.name, db.actor, {cond = old_suit_tank.cond})
+			suit_tanks[outfit_id] = nil
+		end
+
+	-- play tank "off" anm if tank removed and delay filter anm
+		if tank_on_belt then
+			play_ta_anm("off", "on", tank_anm_length)		-- tank off + filter on animation
+			if cached_config.filter_message_toggle then
+				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
+			end
+		else
+		-- or play filter "on" animation for slotted item
+			play_ta_anm(nil, "on", 0)		-- filter on animation
+			if cached_config.filter_message_toggle then
+				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
+			end
+		end
+		
+		-- Reset prevent_anm after a delay to catch any async callbacks
+		CreateTimeEvent("ta_prevent_anm_dd_e", "ta_prevent_anm_dd_a", 0.5, function()
+			prevent_anm = false
+			return true
+		end)
+	end
+
+end
+
+-- manual table check coz binder sucks
+function server_id_table_check()
+	local sim = alife()
+	for id, whatever in pairs(tank_cond) do
+		local se_obj = alife_object(id)
+		if not (se_obj) then
+			tank_cond[id] = nil
+		end
+	end
+
+end
+
+-- arti's UI monkey patch
+-- Tibo30_Qc: how many real seconds make up the "hour" shown in item
+-- descriptions. Real hours (default, matches earlier behavior) always use
+-- 3600. In-game hours use the actual current time acceleration, read live
+-- via the time_factor console var, so a faster clock shows a smaller percent
+-- (less real time passes per in-game hour).
+-- Tibo30_Qc: measures the current time acceleration ourselves, using only
+-- game.time() and time_global() (both already relied on elsewhere in this
+-- mod), instead of trying to read "time_factor" as a console variable, which
+-- may only be a one-way setter command, not something readable back.
+local measured_time_factor = 1
+local last_measure_real_ms = nil
+local last_measure_game_ms = nil
+
+local function update_measured_time_factor(real_tg)
+	local game_tg = game.time()
+	if last_measure_real_ms then
+		local real_delta = real_tg - last_measure_real_ms
+		local game_delta = game_tg - last_measure_game_ms
+		if real_delta >= 1000 and game_delta >= 0 then
+			measured_time_factor = game_delta / real_delta
+		end
+	end
+	last_measure_real_ms = real_tg
+	last_measure_game_ms = game_tg
+end
+
+function get_hourly_seconds()
+	if cached_config.hourly_display_mode == 1 then
+		local time_factor = measured_time_factor
+		if time_factor <= 0 then time_factor = 1 end
+		return 3600 / time_factor
+	end
+	return 3600
+end
+
+function get_cond_for_ui(obj, val)
+	-- Ensure config cache is initialized
+	if not cached_config.flow_rate_mult then
+		refresh_config_cache()
+	end
+	
+	local filter_resist
+	local condition_hit
+	if val == "gear" then
+		local stats = get_item_stats(filters[obj:id()].name)
+		filter_resist = stats.air_immunity
+		local cond_koef = (toxic_dmg / filter_resist)^stats.flow_factor
+		condition_hit = stats.flow_rate * cond_koef * cached_config.flow_rate_mult		-- cond loss per irl sec
+	elseif val == "no_gear" then
+		local stats = get_item_stats(obj:section())
+		filter_resist = stats.air_immunity
+		local cond_koef = (toxic_dmg / filter_resist)^stats.flow_factor
+		condition_hit = stats.flow_rate * cond_koef * cached_config.flow_rate_mult		-- cond loss per irl sec
+	end
+
+	return filter_resist, condition_hit
+end
+
+BuildHeader = ui_item.build_desc_header
+function ui_item.build_desc_header(obj, sec, str)
+	str = str or gc(ini_sys:r_string_ex(sec, "description"))
+	if (not str) then return "" end
+
+	-- Initialize UI colors if needed
+	if not UI_COLORS.teal then init_ui_colors() end
+
+	local cond_str = ""
+	local cond_loss_str = ""
+	local locations_str = ""
+	local obj_id = obj and obj:id()
+	local obj_sec = obj and obj:section()
+	local safe_zone = actor_in_safe_zone()
+
+	-- filter on gear
+	if ((IsHeadgear(obj) or IsOutfit(obj)) and (filters[obj_id])) then
+		local filter_sec = filters[obj_id].name
+		local resist, cond_loss = get_cond_for_ui(obj, "gear")
+		local con = math.ceil(filters[obj_id].cond * 100)
+		local cond_clr = utils_xml.get_color_con(con)
+		cond_loss = safe_zone and 0 or cond_loss
+		-- Get filter display name
+		local filter_name = gc(ini_sys:r_string_ex(filter_sec, "inv_name") or filter_sec)
+		local filter_name_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_equipped_filter") .. " " .. UI_COLORS.grey_light .. filter_name .. "\\n" .. UI_COLORS.grey
+		cond_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_filter_descr") .. " " .. cond_clr .. tostring(con)  .. "%" .. "\\n" .. UI_COLORS.grey
+		local dmg_check_str = (resist <= toxic_dmg) and (UI_COLORS.red .. gc("st_tank_doesnt_protect")) or (UI_COLORS.grey_light .. round_idp(cond_loss * get_hourly_seconds() * 100, 1) .. gc("st_tank_per_min"))
+		cond_loss_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_filter_location_rate") .. " " .. dmg_check_str .. "\\n" .. UI_COLORS.grey
+		local passive_warning_str = ""
+		local worn_helmet = db.actor:item_in_slot(HELMET_SLOT)
+		if safe_zone and cached_config.passive_helmet_drain and worn_helmet and worn_helmet:id() == obj_id then
+			local passive_pct = round_idp(FILTER_PASSIVE_DRAIN_PER_SEC * get_hourly_seconds() * 100, 1)
+			passive_warning_str = UI_COLORS.yellow .. gc("st_toxic_air_passive_warning") .. " " .. passive_pct .. "%" .. gc("st_toxic_air_per_hour") .. "\\n" .. UI_COLORS.grey
+		end
+		-- Add compatible locations
+		local locations = format_compatible_locations(resist)
+		if locations then
+			locations_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_compatible_locations") .. " " .. UI_COLORS.grey_light .. locations .. "\\n \\n" .. UI_COLORS.grey
+		else
+			locations_str = "\\n \\n" .. UI_COLORS.grey
+		end
+		return filter_name_str .. cond_str .. cond_loss_str .. passive_warning_str .. locations_str .. BuildHeader(obj, sec, str)
+	-- tank on gear (suit)
+	elseif ((IsOutfit(obj)) and (suit_tanks[obj_id])) then
+		local tank_sec = suit_tanks[obj_id].name
+		local stats = get_item_stats(tank_sec)
+		local con = math.ceil(suit_tanks[obj_id].cond * 100)
+		local cond_clr = utils_xml.get_color_con(con)
+		local cond_loss = safe_zone and 0 or (stats.flow_rate * cached_config.flow_rate_mult)
+		-- Get tank display name
+		local tank_name = gc(ini_sys:r_string_ex(tank_sec, "inv_name") or tank_sec)
+		local tank_name_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_equipped_tank") .. " " .. UI_COLORS.grey_light .. tank_name .. "\\n" .. UI_COLORS.grey
+		cond_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_tank_descr") .. " " .. cond_clr .. tostring(con) .. "%" .. "\\n" .. UI_COLORS.grey
+		local dmg_check_str = (stats.air_immunity <= toxic_dmg) and (UI_COLORS.red .. gc("st_tank_doesnt_protect")) or (UI_COLORS.grey_light .. round_idp(cond_loss * get_hourly_seconds() * 100, 1) .. gc("st_tank_per_min"))
+		cond_loss_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_tank_flow_rate") .. " " .. dmg_check_str .. "\\n" .. UI_COLORS.grey
+		local passive_warning_str = ""
+		local worn_outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+		local worn_helmet_for_tank = db.actor:item_in_slot(HELMET_SLOT)
+		if safe_zone and cached_config.passive_helmet_drain and worn_outfit and worn_outfit:id() == obj_id and worn_helmet_for_tank then
+			local passive_pct = round_idp(stats.flow_rate * cached_config.flow_rate_mult * get_hourly_seconds() * 100, 1)
+			passive_warning_str = UI_COLORS.yellow .. gc("st_toxic_air_passive_warning") .. " " .. passive_pct .. "%" .. gc("st_toxic_air_per_hour") .. "\\n" .. UI_COLORS.grey
+		end
+		-- Add compatible locations
+		local locations = format_compatible_locations(stats.air_immunity)
+		if locations then
+			locations_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_compatible_locations") .. " " .. UI_COLORS.grey_light .. locations .. "\\n \\n" .. UI_COLORS.grey
+		else
+			locations_str = "\\n \\n" .. UI_COLORS.grey
+		end
+		return tank_name_str .. cond_str .. cond_loss_str .. passive_warning_str .. locations_str .. BuildHeader(obj, sec, str)
+	-- filter by itself
+	elseif (sfind(obj_sec, "mask_filter")) then
+		local resist, cond_loss = get_cond_for_ui(obj, "no_gear")
+		local con = math.ceil(obj:condition() * 100)
+		local cond_clr = utils_xml.get_color_con(con)
+		cond_loss = safe_zone and 0 or cond_loss
+		cond_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_filter_descr") .. " " .. cond_clr .. tostring(con)  .. "%" .. "\\n" .. UI_COLORS.grey
+		local dmg_check_str = (resist <= toxic_dmg) and (UI_COLORS.red .. gc("st_tank_doesnt_protect")) or (UI_COLORS.grey_light .. round_idp(cond_loss * get_hourly_seconds() * 100, 1) .. gc("st_tank_per_min"))
+		cond_loss_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_filter_location_rate") .. " " .. dmg_check_str .. "\\n" .. UI_COLORS.grey
+		-- Add compatible locations
+		local locations = format_compatible_locations(resist)
+		if locations then
+			locations_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_compatible_locations") .. " " .. UI_COLORS.grey_light .. locations .. "\\n \\n" .. UI_COLORS.grey
+		else
+			locations_str = "\\n \\n" .. UI_COLORS.grey
+		end
+		return cond_str .. cond_loss_str .. locations_str .. BuildHeader(obj, sec, str)
+	-- tank
+	elseif (sfind(obj_sec, "oxygen_tank")) then
+		local stats = get_item_stats(obj_sec)
+		local dmg_check_str = (stats.air_immunity <= toxic_dmg) and (UI_COLORS.red .. gc("st_tank_doesnt_protect")) or (UI_COLORS.grey_light .. round_idp(stats.flow_rate * cached_config.flow_rate_mult * get_hourly_seconds() * 100, 1) .. gc("st_tank_per_min"))
+		cond_loss_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_tank_flow_rate") .. " " .. dmg_check_str .. "\\n" .. UI_COLORS.grey
+		-- Add compatible locations
+		local locations = format_compatible_locations(stats.air_immunity)
+		if locations then
+			locations_str = UI_COLORS.teal .. gc("st_krug_xd") .. " " .. UI_COLORS.grey .. gc("st_compatible_locations") .. " " .. UI_COLORS.grey_light .. locations .. "\\n \\n" .. UI_COLORS.grey
+		else
+			locations_str = "\\n \\n" .. UI_COLORS.grey
+		end
+		return cond_loss_str .. locations_str .. BuildHeader(obj, sec, str)
+	-- normal str
+	else
+		return BuildHeader(obj, sec, str)
+	end
+
+end
+
+-- arti's action functor monkey patch ;]
+NameCustom = ui_inventory.UIInventory.Name_Custom
+
+function ui_inventory.UIInventory:Name_Custom(obj, bag, temp, i)
+	obj = self:CheckItem(obj,"Name_Custom " .. i)
+	if i == 9 and filters[obj:id()] then
+		return menu_filters(obj)
+	else
+		return NameCustom(self, obj, bag, temp, i)
+	end
+end
+
+ActionCustom = ui_inventory.UIInventory.Action_Custom
+function ui_inventory.UIInventory:Action_Custom(obj, bag, temp, i)
+	obj = self:CheckItem(obj,"Action_Custom " .. i)
+	if i == 9 and filters[obj:id()] then
+		func_filters(obj)
+	else
+		ActionCustom(self, obj, bag, temp, i)
+	end
+end
+
+-- ### animation diagnostics (debug copy only)
+-- This file intentionally preserves the original animation behavior. The log
+-- records the order and timing of Toxic Air and FDDA events so the next fix can
+-- be based on the actual in-game callback sequence rather than guessed delays.
+local function ta_debug_ea_item_use(used_item, tm)
+	ta_debug_log("FDDA ea_on_item_use: used_item=" .. tostring(used_item) .. ", duration=" .. tostring(tm))
+end
+
+local function ta_debug_ea_anim_stop(used_item)
+	ta_debug_log("FDDA ea_on_item_anim_stop: used_item=" .. tostring(used_item))
+end
+
+-- ### anim (stole some from fdda)
+local cur_slot, hud_fov, det_active
+local anm_check_attempts = 0
+local MAX_ANM_CHECK_ATTEMPTS = 30  -- Give up after 30 attempts (~3 seconds)
+local ANM_SAFETY_TIMEOUT = 10     -- Force restore after 10 seconds max
+
+function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off" / nil
+	ta_debug_log("play_ta_anm requested: tank=" .. tostring(tank_typ) .. ", filter=" .. tostring(filter_typ) .. ", delay=" .. tostring(filter_delay) .. ", active_slot=" .. tostring(db.actor:active_slot()) .. ", detector=" .. tostring(db.actor:active_detector() ~= nil))
+	if not toxic_air_mcm.get_config("filter_animation") then
+		ta_debug_log("play_ta_anm aborted: filter_animation is disabled")
+		return
+	end
+	if not allow_anm_play then
+		ta_debug_log("play_ta_anm aborted: allow_anm_play is false")
+		return
+	end
+
+	-- Clear any pending animation time events to prevent conflicts
+	-- This fixes issues when equipping filter right after unequipping tank
+	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
+	RemoveTimeEvent("ta_filter_snd_e", "ta_filter_snd_a")
+	RemoveTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a")
+	RemoveTimeEvent("ta_timer_snd_e", "ta_timer_snd_a")
+	RemoveTimeEvent("ta_restore_settings_e", "ta_restore_settings_a")
+	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
+
+	-- Reset attempt counter
+	anm_check_attempts = 0
+
+	-- prepare anm
+	hide_hud_inventory()
+
+	game.only_allow_movekeys(true)
+
+	hud_fov = ui_options.get("video/basic/hud_fov") or 0.45
+	exec_console_cmd("hud_fov 0.45")
+
+	cur_slot = db.actor:active_slot()
+
+	det_active = db.actor:active_detector() or nil
+	if det_active then det_active:switch_state(2) end
+
+	db.actor:activate_slot(0)
+
+	local function check_n_play()
+		anm_check_attempts = anm_check_attempts + 1
+		
+		-- Safety: give up after too many attempts
+		if anm_check_attempts == 1 then
+			ta_debug_log("waiting for animation-ready state: active_slot=" .. tostring(db.actor:active_slot()) .. ", detector=" .. tostring(db.actor:active_detector() ~= nil))
+		end
+		if anm_check_attempts > MAX_ANM_CHECK_ATTEMPTS then
+			ta_debug_log("animation-ready timeout after " .. tostring(anm_check_attempts) .. " attempts")
+			restore()
+			return true
+		end
+		
+		if db.actor:active_slot() == 0 and not db.actor:active_detector() then
+			ta_debug_log("animation-ready after " .. tostring(anm_check_attempts) .. " attempts")
+			play_anm(tank_typ, filter_typ, filter_delay)
+			return true
+		end
+		return false
+	end
+
+	-- Safety timeout: force restore after max time regardless of animation state
+	CreateTimeEvent("ta_safety_restore_e", "ta_safety_restore_a", ANM_SAFETY_TIMEOUT, function()
+		restore()
+		return true
+	end)
+
+	CreateTimeEvent("ta_filter_anm_e", "ta_filter_anm_a", 1, check_n_play)
+
+end
+
+function play_anm(tank_typ, filter_typ, filter_delay)
+	ta_debug_log("play_anm started: tank=" .. tostring(tank_typ) .. ", filter=" .. tostring(filter_typ) .. ", delay=" .. tostring(filter_delay))
+	local length = 0
+	if tank_typ ~= nil then
+		length = length + tank_anm_length
+		level.add_cam_effector("camera_effects\\pripyat_horror1.anm", CAM_EFFECTOR_TANK, false, "")
+		local tank_snd = sound_object("toxic_air\\ta_tank_" .. tank_typ)
+		tank_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+	end
+
+	if filter_typ ~= nil then
+		-- Safely get animation length (may fail if animation file is missing)
+		local success, motion_length = pcall(function()
+			return game.get_motion_length("ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", 1) / 1000
+		end)
+		length = length + (success and motion_length or 3)  -- Default to 3 seconds if failed
+		
+		-- For standalone equip, play sound 0.8s earlier than animation
+		if filter_typ == "on" and filter_delay == 0 then
+			-- Play sound immediately
+			local function play_filter_sound()
+				local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
+				filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+				
+				-- Play timer sound 2.5s after sound start
+				local function play_timer_sound()
+					local timer_snd = sound_object("toxic_air\\timer")
+					timer_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+					return true
+				end
+				CreateTimeEvent("ta_timer_snd_e", "ta_timer_snd_a", 2.5, play_timer_sound)
+				
+				return true
+			end
+			CreateTimeEvent("ta_filter_snd_e", "ta_filter_snd_a", 0, play_filter_sound)
+			
+			-- Play animation 0.8s later
+			local function delay_filter_anm()
+				game.play_hud_motion(2, "ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", false, 1)
+				level.add_cam_effector("toxic_air\\filter_use_" .. filter_typ .. ".anm", 105612, false, "")
+				return true
+			end
+			CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", 0.8, delay_filter_anm)
+			length = length + 0.8
+		else
+			-- Delayed equip (after tank removal), apply same sound offset as standalone
+			if filter_typ == "on" then
+				-- Play sound at filter_delay, animation 0.8s later
+				local function play_delayed_filter_sound()
+					local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
+					filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+					
+					-- Play timer sound 2.5s after sound start
+					local function play_timer_sound()
+						local timer_snd = sound_object("toxic_air\\timer")
+						timer_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+						return true
+					end
+					CreateTimeEvent("ta_timer_snd_e", "ta_timer_snd_a", 2.5, play_timer_sound)
+					
+					return true
+				end
+				CreateTimeEvent("ta_filter_snd_e", "ta_filter_snd_a", filter_delay, play_delayed_filter_sound)
+				
+				-- Play animation 0.8s after sound
+				local function delay_filter_anm()
+					game.play_hud_motion(2, "ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", false, 1)
+					level.add_cam_effector("toxic_air\\filter_use_" .. filter_typ .. ".anm", 105612, false, "")
+					return true
+				end
+				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay + 0.8, delay_filter_anm)
+				length = length + 0.8
+			else
+				-- Filter off: play sound and animation together
+				local function delay_filter_anm()
+					game.play_hud_motion(2, "ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", false, 1)
+					level.add_cam_effector("toxic_air\\filter_use_" .. filter_typ .. ".anm", 105612, false, "")
+					local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
+					filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+					return true
+				end
+				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay, delay_filter_anm)
+			end
+		end
+	end
+
+	-- Safety: ensure minimum length so restore is always called
+	-- Also cancel the safety timeout since play_anm was reached successfully
+	if length < 0.5 then
+		length = 0.5
+	end
+	
+	-- restore configs
+	CreateTimeEvent("ta_restore_settings_e", "ta_restore_settings_a", length, restore)
+
+end
+
+function restore()
+	ta_debug_log("restore called: restoring active_slot=" .. tostring(cur_slot) .. ", detector_was_active=" .. tostring(det_active ~= nil))
+	-- Cancel safety timeout and pending animation checks
+	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
+	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
+	
+	-- Always restore controls first (most important)
+	game.only_allow_movekeys(false)
+
+	if hud_fov then
+		exec_console_cmd("hud_fov " .. hud_fov)
+	end
+
+	db.actor:activate_slot(cur_slot or 0)
+
+	if det_active then 
+		det_active:switch_state(1)
+	end
+	
+	-- Reset state
+	det_active = nil
+
+	return true
+end
+
+-- ### breath holding
+local breath_hold_last_tick = 0
+
+local function get_breath_drain_mult()
+	if IsMoveState('mcSprint') then return cached_config.breath_mult_sprint end
+	if IsMoveState('mcAnyMove') then return cached_config.breath_mult_walk end
+	return cached_config.breath_mult_idle
+end
+
+function start_breath_hold()
+	if breath_hold_active or breath_hold_gauge <= 0 then return end
+	local gauge_max = cached_config.breath_hold_max or 20
+	if breath_hold_gauge < gauge_max * BREATH_OVERLAY_GRACE_PCT then return end
+	breath_hold_active = true
+	breath_hold_regen_at = nil
+	local masked = db.actor:item_in_slot(HELMET_SLOT) and true or false
+	local snd_name = masked and "toxic_air\\breath_hold_start_muffled" or "toxic_air\\breath_hold_start"
+	sound_object(snd_name):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+	level.add_pp_effector("black.ppe", PPE_BREATH_EFFECTOR_ID, false)
+	level.set_pp_effector_factor(PPE_BREATH_EFFECTOR_ID, 0)
+end
+
+function stop_breath_hold()
+	if not breath_hold_active then return end
+	breath_hold_active = false
+	breath_hold_regen_at = time_global() + BREATH_HOLD_REGEN_DELAY
+	local masked = db.actor:item_in_slot(HELMET_SLOT) and true or false
+	local snd_name = masked and "toxic_air\\breath_hold_end_muffled" or "toxic_air\\breath_hold_end"
+	sound_object(snd_name):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+	level.remove_pp_effector(PPE_BREATH_EFFECTOR_ID)
+	-- Tibo30_Qc: we don't know the injuries mod's own formula for the correct
+	-- sway value, so rather than guessing one, we re-fire the same native zoom
+	-- event it already listens to, letting it recompute on its own, exactly as
+	-- if the player had just re-aimed
+	if zzz_player_injuries_mcm and breath_is_zoomed then
+		local wpn = db.actor:active_item()
+		if wpn then
+			SendScriptCallback("actor_on_weapon_zoom_in", wpn)
+		end
+	end
+end
+
+function toggle_breath_hold()
+	if breath_hold_active then
+		stop_breath_hold()
+	else
+		start_breath_hold()
+	end
+end
+
+local function update_breath_hold(tg)
+	if breath_hold_last_tick == 0 then
+		breath_hold_last_tick = tg
+		return
+	end
+	if tg - breath_hold_last_tick < BREATH_HOLD_TICK * 1000 then return end
+	local dt = (tg - breath_hold_last_tick) / 1000
+	breath_hold_last_tick = tg
+
+	if breath_hold_active then
+		local stamina = db.actor.power or 1
+		local stamina_factor = 1 + (1 - stamina) * 0.5
+		local drain = get_breath_drain_mult() * stamina_factor * dt
+		breath_hold_gauge = breath_hold_gauge - drain
+		if breath_hold_gauge <= 0 then
+			breath_hold_gauge = 0
+			stop_breath_hold()
+		else
+			local gauge_max = cached_config.breath_hold_max or 20
+			local depleted_pct = 1 - (breath_hold_gauge / gauge_max)
+			if depleted_pct <= BREATH_OVERLAY_GRACE_PCT then
+				level.remove_pp_effector(PPE_BREATH_EFFECTOR_ID)
+			else
+				local overlay_pct = (depleted_pct - BREATH_OVERLAY_GRACE_PCT) / (1 - BREATH_OVERLAY_GRACE_PCT)
+				level.add_pp_effector("black.ppe", PPE_BREATH_EFFECTOR_ID, false)
+				level.set_pp_effector_factor(PPE_BREATH_EFFECTOR_ID, overlay_pct * BREATH_OVERLAY_MAX_FACTOR)
+			end
+			if zzz_player_injuries_mcm and breath_is_zoomed and level.check_cam_effector(INJURY_SHAKE_EFFECTOR_ID) then
+				level.set_cam_effector_factor(INJURY_SHAKE_EFFECTOR_ID, 0)
+			end
+		end
+		return
+	end
+
+	if breath_hold_regen_at and tg >= breath_hold_regen_at then
+		local gauge_max = cached_config.breath_hold_max or 20
+		if breath_hold_gauge < gauge_max then
+			breath_hold_gauge = breath_hold_gauge + BREATH_HOLD_REGEN_RATE * dt
+			if breath_hold_gauge > gauge_max then
+				breath_hold_gauge = gauge_max
+			end
+		end
+	end
+end
+
+-- ### upd main
+function actor_on_update()
+	local tg = time_global()
+	update_breath_hold(tg)
+	update_measured_time_factor(tg)
+	if (tmr_upd and tg < tmr_upd) then return end
+	tmr_upd = tg + UPDATE_INTERVAL
+	
+	-- Repeat the leak sound while a tank is actively leaking
+	local leaking_tank = any_tank_leaking()
+	if leaking_tank and tg - leak_last_sound_tg >= LEAK_SOUND_INTERVAL then
+		leak_sound_obj:play(db.actor, 0, sound_object.s2d)
+		leak_last_sound_tg = tg
+	end
+
+	-- Cache equipped items once per update cycle
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	local outfit_id = outfit and outfit:id()
+	local helmet_id = helmet and helmet:id()
+
+	-- Tibo30_Qc: catches anything the combination hook above doesn't. Most
+	-- notably splitting a combined helmet back apart, where do_split appears to
+	-- be captured directly by whatever wires up the right-click menu, so
+	-- reassigning the global (unlike the table-based combination hook) never
+	-- actually gets called. This reacts to the old item simply no longer
+	-- existing, refunding the filter/tank as a real item rather than guessing
+	-- which of the resulting items should get it back.
+	for old_id, filter_data in pairs(filters) do
+		if not alife_object(old_id) then
+			filters[old_id] = nil
+			alife_create_item(filter_data.name, db.actor, {cond = filter_data.cond})
+		end
+	end
+	for old_id, tank_data in pairs(suit_tanks) do
+		if not alife_object(old_id) then
+			suit_tanks[old_id] = nil
+			alife_create_item(tank_data.name, db.actor, {cond = tank_data.cond})
+		end
+	end
+
+	-- Cache filter info
+	local filter_t = filters[outfit_id] or filters[helmet_id]
+	cached_filter_id = filter_t and (filters[outfit_id] and outfit_id or helmet_id)
+	cached_filter_cond = filter_t and filter_t.cond
+	
+	-- Cache tank info (installed on worn outfit, mirrors filter caching)
+	local tank_t = suit_tanks[outfit_id]
+	cached_tank_id = tank_t and outfit_id
+	cached_tank_cond = tank_t and tank_t.cond
+	
+	Metrofilters()
+	server_id_table_check()
+
+	filter_cond_prot()
+	tank_cond_prot()
+	try_trigger_tank_leak()
+
+	if toxic_dmg <= 0 then return end
+	if not allow_anm_play then return end
+
+	damage_actor()
+	
+end
+
+function Metrofilters()
+	-- Use cached values from actor_on_update
+	local cur_cond = cached_filter_cond or cached_tank_cond
+	local cur_id = cached_filter_id or cached_tank_id
+	
+	if not cur_cond then 
+		-- Reset warning flags when no filter/tank equipped
+		metro_warning_50_shown = false
+		metro_warning_20_shown = false
+		metro_warning_15_shown = false
+		metro_warning_10_shown = false
+		metro_warning_0_shown = false
+		metro_last_equipped_id = nil
+		return 
+	end
+
+	-- Check if a new filter/tank was just equipped
+	if cur_id ~= metro_last_equipped_id then
+		metro_last_equipped_id = cur_id
+		-- Initialize flags based on current condition to prevent multiple alerts
+		-- Only alert for thresholds that will be crossed in the future
+		metro_warning_50_shown = (cur_cond <= 0.50)
+		metro_warning_20_shown = (cur_cond <= 0.20)
+		metro_warning_15_shown = (cur_cond <= 0.15)
+		metro_warning_10_shown = (cur_cond <= 0.10)
+		metro_warning_0_shown = (cur_cond <= 0)
+		return
+	end
+
+	-- Reset flags if condition recovered above thresholds
+	if cur_cond > 0.50 then
+		metro_warning_50_shown = false
+		metro_warning_20_shown = false
+		metro_warning_15_shown = false
+		metro_warning_10_shown = false
+		metro_warning_0_shown = false
+	elseif cur_cond > 0.20 then
+		metro_warning_20_shown = false
+		metro_warning_15_shown = false
+		metro_warning_10_shown = false
+		metro_warning_0_shown = false
+	elseif cur_cond > 0.15 then
+		metro_warning_15_shown = false
+		metro_warning_10_shown = false
+		metro_warning_0_shown = false
+	elseif cur_cond > 0.10 then
+		metro_warning_10_shown = false
+		metro_warning_0_shown = false
+	elseif cur_cond > 0 then
+		metro_warning_0_shown = false
+	end
+
+	-- 50% warning
+	if cur_cond <= 0.50 and not metro_warning_50_shown and cached_config.metro_alert_50 then
+		metro_warning_50_shown = true
+		if cached_config.metro_toggle then
+			sound_object("toxic_air\\watch_timer_three_beeps"):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 0.5, 1.0)
+		end
+		if cached_config.metro_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_timer_warning_half"), 0, nil, 5000)
+		end
+	end
+
+	-- 20% warning
+	if cur_cond <= 0.20 and not metro_warning_20_shown and cached_config.metro_alert_20 then
+		metro_warning_20_shown = true
+		if cached_config.metro_toggle then
+			sound_object("toxic_air\\watch_timer_three_beeps"):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		end
+		if cached_config.metro_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_timer_warning2"), 0, nil, 5000)
+		end
+	end
+
+	-- 15% warning
+	if cur_cond <= 0.15 and not metro_warning_15_shown and cached_config.metro_alert_15 then
+		metro_warning_15_shown = true
+		if cached_config.metro_toggle then
+			sound_object("toxic_air\\watch_timer_three_beeps"):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		end
+		if cached_config.metro_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_timer_warning2"), 0, nil, 5000)
+		end
+	end
+
+	-- 10% warning
+	if cur_cond <= 0.10 and not metro_warning_10_shown and cached_config.metro_alert_10 then
+		metro_warning_10_shown = true
+		if cached_config.metro_toggle then
+			sound_object("toxic_air\\watch_timer_alarm_3"):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		end
+		if cached_config.metro_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_timer_warning2"), 0, nil, 5000)
+		end
+	end
+
+	-- 0% warning (empty)
+	if cur_cond <= 0 and not metro_warning_0_shown and cached_config.metro_alert_0 then
+		metro_warning_0_shown = true
+		if cached_config.metro_toggle then
+			sound_object("toxic_air\\watch_timer_alarm_1"):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		end
+		if cached_config.metro_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_timer_warning"), 0, nil, 5000)
+		end
+	end
+
+end
+
+-- ### binder
+function bind(obj)
+	obj:bind_object(oxygen_tank(obj))
+end
+
+class "oxygen_tank" (object_binder)
+
+function oxygen_tank:__init(obj) super(obj)
+	self.first_update = nil
+end
+
+function oxygen_tank:update(delta)
+	object_binder.update(self, delta)
+	local obj = self.object
+	local id = obj:id()
+
+	if not self.first_update then
+		self.first_update = true
+		if tank_cond[id] then
+			obj:set_condition(tank_cond[id])
+		else
+			tank_cond[id] = obj:condition()
+		end
+	end
+
+	local tg = time_global()
+	if (tmr_dgr and tg < tmr_dgr) then return end
+	tmr_dgr = tg + 1000
+
+	tank_degradation_and_protection(obj)
+
+	tank_cond[id] = obj:condition()
+
+end
+
+function tank_degradation_and_protection(tank)
+	local o_helm = db.actor:item_in_slot(HELMET_SLOT)
+	if not (db.actor:is_on_belt(tank)) then return end
+
+	if not (tanks[tank:id()]) then return end
+
+	local sprinting = IsMoveState('mcSprint')
+	local sprint_mult = sprinting and cached_config.tank_sprint_mult or 1
+
+	local tank_sec = tank:section()
+	local stats = get_item_stats(tank_sec)
+	local oxt_cond_hit = stats.flow_rate * cached_config.flow_rate_mult * sprint_mult
+	local oxt_cond = tank:condition() - oxt_cond_hit
+	tank:set_condition(oxt_cond)
+	
+	if not o_helm then
+		tank_air_protection = 0
+	else
+		tank_air_protection = stats.air_immunity
+	end
+
+
+	if tank:condition() <= 0.001 then
+		tank:set_condition(0.001)
+		tank_air_protection = 0
+	end
+
+end
+
+function oxygen_tank:reload(section)
+	object_binder.reload(self, section)
+end
+
+function oxygen_tank:reinit()
+	object_binder.reinit(self)
+end
+
+function oxygen_tank:net_spawn(se_abstract)
+	if not (object_binder.net_spawn(self, se_abstract)) then
+		return false
+	end
+    return true
+end
+
+function oxygen_tank:net_destroy()
+	object_binder.net_destroy(self)
+end
+
+function oxygen_tank:save(stpk)
+end
+
+function oxygen_tank:load(stpk)
+end
+
+-- ### trader artiinject
+local trade_table = {
+
+	["bandit"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_mof6"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_mof6"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_mof6"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_mof6"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+	},
+
+	["dolg"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2dolg"] = 2,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2dolg"] = 3,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2dolg"] = 3,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2dolg"] = 3,
+		},
+	},
+
+	["ecolog"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1sci"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 2,
+		},
+		[4] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 2,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 2,
+		},
+		[5] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 2,
+			["af_oxygen_tank_4"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 2,
+		},
+	},
+
+	["freedom"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 3,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 3,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 3,
+		},
+	},
+
+	["killer"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_ms4"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_ms4"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_ms4"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+		[4] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_ms4"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+		[5] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_ms4"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+	},
+
+	["army"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+	},
+
+	["monolith"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3"] = 1,
+		},
+	},
+
+	["stalker"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_1"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 3,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 3,
+			["af_mask_filter_2"] = 1,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 3,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 3,
+			["af_mask_filter_2"] = 1,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 3,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 3,
+			["af_mask_filter_2"] = 1,
+		},
+	},
+
+	["csky"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_mask_filter_1"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_2"] = 2,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 3,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 3,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 3,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_1"] = 2,
+			["af_mask_filter_2"] = 2,
+		},
+	},
+
+	["isg"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_mask_filter_2"] = 1,
+			["af_mask_filter_3isg"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3isg"] = 2,
+		},
+		[4] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3isg"] = 2,
+		},
+		[5] = {
+			["af_oxygen_tank_2"] = 2,
+			["af_oxygen_tank_3"] = 1,
+			["af_mask_filter_2"] = 2,
+			["af_mask_filter_3isg"] = 2,
+		},
+	},
+
+	["renegade"] = {
+		[1] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_dp1"] = 1,
+		},
+		[2] = {
+			["af_oxygen_tank_1"] = 1,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_dp1"] = 1,
+		},
+		[3] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_dp1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[4] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_dp1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+		[5] = {
+			["af_oxygen_tank_1"] = 2,
+			["af_oxygen_tank_1soviet"] = 1,
+			["af_oxygen_tank_2"] = 1,
+			["af_mask_filter_1"] = 1,
+			["af_mask_filter_dp1"] = 1,
+			["af_mask_filter_2"] = 1,
+		},
+	},
+
+}
+
+function oxygen_stock(npc)
+
+	local trader_type = trader_autoinject.get_trader_type(npc)
+
+	if trader_type == trader_autoinject.SUPPLIER then
+		local community = npc:character_community() or "stalker"
+		local trader_table = trade_table[community] or trade_table["stalker"]
+		local supply_level = clamp(trader_autoinject.supply_level(npc, true) or 1, 1, 5)
+
+		local multiply_items_by = toxic_air_mcm.get_config("trader_items")
+		if trader_table[supply_level] then
+			for i = 1, multiply_items_by do
+				trader_autoinject.spawn_items(npc, trader_table[supply_level], true)
+			end
+		end
+	end
+
+	-- Tibo30_Qc: the patch kit is a technician thing, not a general trader thing -
+	-- sold by whoever's trade logic resolves to trade_generic_mechanic, same detection
+	-- the base game already uses, regardless of supply level
+	if trader_type == trader_autoinject.MECHANIC then
+		trader_autoinject.spawn_items(npc, {["af_tank_patch_kit"] = 2}, true)
+	end
+
+end
+
+TraderAuto = trader_autoinject.update
+
+function trader_autoinject.update(npc)
+    TraderAuto(npc)
+    oxygen_stock(npc)
+end
+
+-- ### loot
+
+-- min: 5% = 35 ; 	10% = 50 ;		15% = 60 ;		20% = 65 ;		25% = 70 ;		30% = 74 ; 		35% = 77 ; 		40% = 80
+local loot_table = {
+
+	["bandit"] = {
+		[1] = {"af_oxygen_tank_1", 35, 0.646},
+		[2] = {"af_oxygen_tank_2", 15, 0.374},
+		[3] = {"af_mask_filter_1", 45, 0.7},
+		[4] = {"af_mask_filter_mof6", 35, 0.45},
+	},
+	["dolg"] = {
+		[1] = {"af_oxygen_tank_1", 70, 0.918},
+		[2] = {"af_oxygen_tank_2", 60, 0.496},
+		[3] = {"af_mask_filter_1", 45, 0.85},
+		[4] = {"af_mask_filter_2dolg", 55, 0.84},
+	},
+	["ecolog"] = {
+		[1] = {"af_oxygen_tank_2", 77, 0.762},
+		[2] = {"af_oxygen_tank_3", 70, 0.537},
+		[3] = {"af_mask_filter_1sci", 50, 0.75},
+		[4] = {"af_mask_filter_2", 62, 0.96},
+		[5] = {"af_mask_filter_3", 59, 0.456},
+	},
+	["freedom"] = {
+		[1] = {"af_oxygen_tank_1", 55, 0.884},
+		[2] = {"af_oxygen_tank_2", 35, 0.435},
+		[3] = {"af_mask_filter_1", 59, 1.5},
+		[4] = {"af_mask_filter_2", 60, 0.71},
+		[5] = {"af_mask_filter_3", 50, 0.374},
+	},
+	["killer"] = {
+		[1] = {"af_oxygen_tank_2", 70, 0.612},
+		[2] = {"af_oxygen_tank_3", 60, 0.523},
+		[3] = {"af_mask_filter_ms4", 55, 1.2},
+		[4] = {"af_mask_filter_2", 50, 0.86},
+		[5] = {"af_mask_filter_3", 50, 0.361},
+	},
+	["army"] = {
+		[1] = {"af_oxygen_tank_2", 65, 0.571},
+		[2] = {"af_oxygen_tank_3", 45, 0.361},
+		[3] = {"af_mask_filter_1", 65, 1.0},
+		[4] = {"af_mask_filter_3", 25, 0.374},
+		[5] = {"af_mask_filter_r18", 25, 0.5},
+	},
+	["monolith"] = {
+		[1] = {"af_oxygen_tank_2", 60, 0.544},
+		[2] = {"af_oxygen_tank_3", 50, 0.361},
+		[3] = {"af_mask_filter_1", 55, 1.1},
+		[4] = {"af_mask_filter_2", 50, 0.67},
+		[5] = {"af_mask_filter_3", 45, 0.292},
+	},
+	["stalker"] = {
+		[1] = {"af_oxygen_tank_1", 60, 0.918},
+		[2] = {"af_oxygen_tank_2", 35, 0.523},
+		[3] = {"af_mask_filter_1", 55, 1.1},
+		[4] = {"af_mask_filter_2", 45, 0.64},
+		[5] = {"af_mask_filter_fp5", 45, 0.408},
+	},
+	["zombied"] = {
+		[1] = {"af_oxygen_tank_1", 35, 0.442},
+		[2] = {"af_mask_filter_1", 20, 0.65},
+	},
+	["csky"] = {
+		[1] = {"af_oxygen_tank_1", 50, 0.816},
+		[2] = {"af_oxygen_tank_2", 35, 0.435},
+		[3] = {"af_oxygen_tank_3", 35, 0.245},
+		[4] = {"af_mask_filter_1", 55, 1.0},
+		[5] = {"af_mask_filter_2", 35, 0.55},
+		[6] = {"af_oxygen_tank_1soviet", 15, 0.612},
+	},
+	["isg"] = {
+		[1] = {"af_oxygen_tank_3", 65, 0.428},
+		[2] = {"af_mask_filter_3isg", 50, 0.361},
+	},
+	["renegade"] = {
+		[1] = {"af_oxygen_tank_1", 15, 0.612},
+		[2] = {"af_mask_filter_1", 20, 0.8},
+		[3] = {"af_mask_filter_dp1", 25, 0.7},
+		[4] = {"af_oxygen_tank_1soviet", 15, 0.612},
+	},
+
+}
+
+local rank_table = {
+	["novice"] 			= 0.1,
+	["trainee"] 		= 0.2,
+	["experienced"] 	= 0.3,
+	["professional"] 	= 0.4,
+	["veteran"] 		= 0.45,
+	["expert"] 			= 0.5,
+	["master"] 			= 0.55,
+	["legend"] 			= 0.6,
+}
+
+-- Tibo30_Qc: the tier 4 rebreather rolls on its own, outside the faction table above.
+-- Putting it in loot_table would add an entry that competes for that single random pick
+-- and quietly lower every other item's odds for that faction.
+local TIER4_RANKS = {
+	["veteran"] = true,
+	["expert"] = true,
+	["master"] = true,
+	["legend"] = true,
+}
+local TIER4_DROP_CHANCE = 0.01
+
+function spawn_oxygen_tank(npc, npc_rank, npc_comm)
+
+	local rank = npc_rank or "novice"
+	local comm = npc_comm or "stalker"
+	local rank_chance = rank_table[rank] or rank_table["novice"]
+
+	if TIER4_RANKS[rank] and rnd() < TIER4_DROP_CHANCE then
+		death_manager.spawn_with_condition(npc, "af_oxygen_tank_4", (99^(rnd(70, 100) / 100)) / 100)
+	end
+
+	local looting_table = loot_table[comm] or loot_table["stalker"]
+	local random_k = looting_table[rnd(1,#looting_table)]
+	local sec_to_spawn = random_k[1] or "af_oxygen_tank_1"
+	local min_cond = random_k[2] or 35
+	local comm_chance_mult = random_k[3] or 1.0
+
+	local avg_cond = 99^(rnd(min_cond, 100) / 100)
+	local spawn_chance = rank_chance * comm_chance_mult
+	local rnd_threshold = rnd()
+
+	if (rnd_threshold < spawn_chance) then
+		death_manager.spawn_with_condition(npc, sec_to_spawn, (avg_cond/100))
+	end
+
+end
+
+SpawnCosmetics = death_manager.spawn_cosmetics
+
+function death_manager.spawn_cosmetics(npc, npc_id, npc_comm, npc_rank, visual, rand_condition)
+    SpawnCosmetics(npc, npc_id, npc_comm, npc_rank, visual, rand_condition)
+    spawn_oxygen_tank(npc, npc_rank, npc_comm)
+end
+
+-- ### UI monkey patch, tnx RavenAscendant ;]
+base_add_bar = utils_ui.UICellItem.Add_ProgressBar
+local XMLP = CScriptXmlInit()
+XMLP:ParseFile("utils.xml")
+
+function utils_ui.UICellItem:Add_ProgressBar(xml, obj, sec, clsid)
+    if (not self.bar) and self.path == "equipment:cont_belt" then
+        self.bar = XMLP:InitProgressBar("container:cell:bar", self.cell)
+
+            local h_bar = self.bar:GetHeight()
+        self.bar:SetWndPos(vector2():set( 0 , (self.H - h_bar)))
+    end
+    base_add_bar(self, xml, obj, sec, clsid)
+end
+
+-- ### HUD
+
+HUD = nil
+
+function activate_hud()
+	if HUD == nil then
+		HUD = ToxicAir()
+		get_hud():AddDialogToRender(HUD)
+	end
+end
+
+function deactivate_hud()
+	if HUD ~= nil then
+		get_hud():RemoveDialogToRender(HUD)
+		HUD = nil
+	end
+end
+
+class "ToxicAir" (CUIScriptWnd)
+
+function ToxicAir:__init() super()
+	self:InitControls()
+end
+
+function ToxicAir:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self:SetAutoDelete(true)
+
+	self.xml = CScriptXmlInit()
+	local xml = self.xml
+	xml:ParseFile("ui_toxic_air.xml")
+
+	self.bg = xml:InitStatic("bg", self)
+	self.bg:Show(false)
+
+	self.bar = xml:InitProgressBar("bar", self.bg)
+	self.bar:SetProgressPos(0)
+
+	self.mask = xml:InitStatic("mask", self.bg)
+
+	self:UpdPos()
+end
+
+local hud_tmr = 0
+function ToxicAir:Update()
+	CUIScriptWnd.Update(self)
+
+	local tg = time_global()
+	if hud_tmr > tg then return end
+	hud_tmr = tg + 2000
+
+	self.bg:Show(false)
+	if not cached_config.enable_hud then return end
+
+	-- Use cached values from actor_on_update
+	local cur_cond = cached_filter_cond or cached_tank_cond
+	if not cur_cond then return end
+
+	-- show bar
+	self.bg:Show(true)
+	self.bar:SetProgressPos(cur_cond)
+
+end
+
+function ToxicAir:UpdPos()
+	self.bg:SetWndPos(vector2():set(toxic_air_mcm.get_config("position_x"), toxic_air_mcm.get_config("position_y")))
+end
+
+function ToxicAir:__finalize()
+end
+
+-- Tibo30_Qc: the breath gauge lives in its own completely separate window/class
+-- and lifecycle, deliberately not nested inside ToxicAir above. WearableDevices'
+-- own "hide air consumption HUD" option was found to hide this bar too when it
+-- lived inside that same window, so this keeps it structurally untouchable by
+-- whatever that mod does to the other one.
+function activate_hud_breath()
+	if HUD_BREATH == nil then
+		HUD_BREATH = ToxicAirBreath()
+		get_hud():AddDialogToRender(HUD_BREATH)
+	end
+end
+
+function deactivate_hud_breath()
+	if HUD_BREATH ~= nil then
+		get_hud():RemoveDialogToRender(HUD_BREATH)
+		HUD_BREATH = nil
+	end
+end
+
+class "ToxicAirBreath" (CUIScriptWnd)
+
+function ToxicAirBreath:__init() super()
+	self:InitControls()
+end
+
+function ToxicAirBreath:InitControls()
+	self:SetWndRect(Frect():set(0, 0, 1024, 768))
+	self:SetAutoDelete(true)
+
+	self.xml = CScriptXmlInit()
+	local xml = self.xml
+	xml:ParseFile("ui_toxic_air.xml")
+
+	self.breath_bg = xml:InitStatic("breath_bg", self)
+	self.breath_bg:Show(false)
+	self.breath_bar = xml:InitProgressBar("breath_bar", self.breath_bg)
+	self.breath_bar:SetProgressPos(1)
+
+	self:UpdPos()
+end
+
+function ToxicAirBreath:Update()
+	CUIScriptWnd.Update(self)
+
+	if not cached_config.breath_bar_enabled then
+		self.breath_bg:Show(false)
+		return
+	end
+
+	local gauge_max = cached_config.breath_hold_max or 20
+	local breath_changing = breath_hold_active or (breath_hold_gauge > 0 and breath_hold_gauge < gauge_max)
+	self.breath_bg:Show(breath_changing)
+	if breath_changing then
+		self.breath_bar:SetProgressPos(breath_hold_gauge / gauge_max)
+	end
+end
+
+function ToxicAirBreath:UpdPos()
+	local bx = toxic_air_mcm.get_config("breath_bar_position_x") or 865
+	local by = toxic_air_mcm.get_config("breath_bar_position_y") or 730
+	self.breath_bg:SetWndPos(vector2():set(bx, by))
+end
+
+function ToxicAirBreath:__finalize()
+end
+
+function server_entity_on_unregister(se_obj, typ)
+    local id = se_obj.id
+    tank_cond[id] = nil
+end
+
+function on_before_level_changing()
+	allow_anm_play = false
+	-- Clear tanks table before level change. Tanks will re-register with new IDs after transition
+	tanks = {}
+end
+
+function on_option_change()
+	refresh_config_cache()
+	if HUD then
+		HUD:UpdPos()
+	end
+	if HUD_BREATH then
+		HUD_BREATH:UpdPos()
+	end
+	-- Update keybind settings
+	update_keybind_settings()
+	update_breath_keybind_settings()
+end
+
+-- Keybind system for filter toggle
+
+local mcm_keybinds = ui_mcm and ui_mcm.key_hold
+local filter_key = 0
+local filter_modifier = 0
+local filter_mode = 0
+
+local keybind_modes = {
+	[0] = {
+		["call"] = {"on_key_press", "on_key_hold"},
+		["function"] = function(key) ui_mcm.simple_press("toxic_air_filter", key, toggle_filter) end
+	},
+	[1] = {
+		["call"] = {"on_key_press", "on_key_hold"},
+		["function"] = function(key) if ui_mcm.double_tap("toxic_air_filter", key) then toggle_filter() end end
+	},
+	[2] = {
+		["call"] = {"on_key_hold", "on_key_press"},
+		["function"] = function(key) if ui_mcm.key_hold("toxic_air_filter", key) then toggle_filter() end end
+	}
+}
+
+function update_keybind_settings()
+	if not ui_mcm then return end
+	
+	-- Always read keybind settings
+	filter_key = ui_mcm.get("toxic_air/filter_keybind") or 0
+	filter_mode = ui_mcm.get("toxic_air/filter_keybind_mode") or 0
+	filter_modifier = ui_mcm.get("toxic_air/filter_keybind_modifier") or 0
+	
+	-- Only do dynamic callback registration if MCM keybinds are supported
+	if mcm_keybinds then
+		local ta = toxic_air  -- Module reference
+		RegisterScriptCallback(keybind_modes[filter_mode]["call"][1], ta[keybind_modes[filter_mode]["call"][1]])
+		UnregisterScriptCallback(keybind_modes[filter_mode]["call"][2], ta[keybind_modes[filter_mode]["call"][2]])
+	end
+end
+
+function on_key_press(key)
+	if filter_key == 0 or key ~= filter_key then return end
+	if not mcm_keybinds then
+		toggle_filter()
+		return
+	end
+	-- modifier 0 means no modifier required
+	if filter_modifier == 0 or ui_mcm.get_mod_key(filter_modifier) then
+		keybind_modes[filter_mode]["function"](key)
+	end
+end
+
+function on_key_hold(key)
+	if filter_key == 0 or key ~= filter_key then return end
+	-- modifier 0 means no modifier required
+	if filter_modifier == 0 or ui_mcm.get_mod_key(filter_modifier) then
+		keybind_modes[filter_mode]["function"](key)
+	end
+end
+
+local breath_key = 0
+local breath_modifier = 0
+
+-- Tibo30_Qc: tracks aiming state for our own purposes only, so the hand-shake
+-- easing below can be gated to "aiming" the same way the inspiring mod does.
+-- Written independently of it. Just the same two native callback names.
+function breath_on_weapon_zoom_in(wpn)
+	breath_is_zoomed = true
+end
+
+function breath_on_weapon_zoom_out(wpn)
+	breath_is_zoomed = false
+end
+
+function update_breath_keybind_settings()
+	if not ui_mcm then return end
+	breath_key = ui_mcm.get("toxic_air/breath_keybind") or 0
+	breath_modifier = ui_mcm.get("toxic_air/breath_keybind_modifier") or 0
+end
+
+function breath_on_key_press(key)
+	if breath_key == 0 or key ~= breath_key then return end
+	if breath_modifier == 0 or ui_mcm.get_mod_key(breath_modifier) then
+		toggle_breath_hold()
+	end
+end
+
+-- Find best filter in inventory (highest condition)
+local function find_best_filter_in_inventory()
+	local best_filter = nil
+	local best_cond = -1
+	
+	db.actor:iterate_inventory(function(owner, item)
+		local sec = item:section()
+		if sfind(sec, "mask_filter") and oxt_tbl[sec] then
+			local cond = item:condition()
+			if cond > best_cond then
+				best_cond = cond
+				best_filter = item
+			end
+		end
+	end)
+	
+	return best_filter
+end
+
+-- Get current equipment with filter slot (helmet or outfit)
+local function get_filter_equipment()
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	
+	-- Prefer helmet, then outfit
+	if helmet and available_equipment(helmet) then
+		return helmet
+	elseif outfit and available_equipment(outfit) then
+		return outfit
+	end
+	
+	return nil
+end
+
+-- Check if equipment currently has a filter (exported for QAW compatibility)
+function has_active_filter()
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	
+	if helmet and filters[helmet:id()] then
+		return helmet
+	elseif outfit and filters[outfit:id()] then
+		return outfit
+	end
+	
+	return nil
+end
+
+-- Internal: remove active filter
+local function remove_active_filter()
+	local active_equipment = has_active_filter()
+	if not active_equipment then return end
+	
+	local equip_id = active_equipment:id()
+	local filter_data = filters[equip_id]
+	
+	if filter_data then
+		local name = filter_data.name
+		local con = filter_data.cond
+		
+		-- Check if filter is below threshold
+		local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
+		if cached_config.destroy_empty_filters and con <= threshold then
+			-- Check mode: 0 = destroy, 1 = disassemble
+			local mode = cached_config.destroy_empty_filters_mode or 1
+			if mode == 1 then
+				-- Disassemble: spawn parts
+				disassemble_filter(name)
+				if cached_config.filter_message_toggle then
+					CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
+						news_manager.send_tip(db.actor, gc("st_filter_disassembled"), 0, nil, 3000)
+						return true
+					end)
+				end
+			else
+				-- Destroy: no parts
+				if cached_config.filter_message_toggle then
+					CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
+						news_manager.send_tip(db.actor, gc("st_filter_destroyed"), 0, nil, 3000)
+						return true
+					end)
+				end
+			end
+		else
+			alife_create_item(name, db.actor, {cond = con})
+		end
+		
+		filters[equip_id] = nil
+		filter_air_protection = 0
+		effects_factor = 0
+		level.remove_pp_effector(PPE_EFFECTOR_ID)
+		play_ta_anm(nil, "off", 0)
+		if cached_config.filter_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_removed"), 0, nil, 3000)
+		end
+	end
+end
+
+-- Silent version for switching to tank (doesn't play animation, caller handles it)
+remove_active_filter_silent = function()
+	local active_equipment = has_active_filter()
+	if not active_equipment then return false end
+	
+	local equip_id = active_equipment:id()
+	local filter_data = filters[equip_id]
+	
+	if filter_data then
+		local name = filter_data.name
+		local con = filter_data.cond
+		
+		-- Check if filter is below threshold
+		local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
+		if cached_config.destroy_empty_filters and con <= threshold then
+			local mode = cached_config.destroy_empty_filters_mode or 1
+			if mode == 1 then
+				disassemble_filter(name)
+			end
+			-- Don't show message here, it will be shown after animation
+		else
+			alife_create_item(name, db.actor, {cond = con})
+		end
+		
+		filters[equip_id] = nil
+		filter_air_protection = 0
+		effects_factor = 0
+		level.remove_pp_effector(PPE_EFFECTOR_ID)
+		return true
+	end
+	return false
+end
+
+-- Internal: equip filter to equipment
+local function equip_filter_internal(equipment, filter)
+	local equip_id = equipment:id()
+	local filter_sec = filter:section()
+	local filter_cond = filter:condition()
+	local filter_id = filter:id()
+	
+	-- Equip filter
+	filters[equip_id] = {
+		name = filter_sec,
+		cond = filter_cond
+	}
+	
+	-- Set protection immediately (don't wait for next update cycle)
+	local stats = get_item_stats(filter_sec)
+	if filter_cond > 0 and stats.air_immunity then
+		filter_air_protection = stats.air_immunity
+		-- Reset effects to stop coughing/damage immediately
+		effects_factor = 0
+		level.remove_pp_effector(PPE_EFFECTOR_ID)
+	end
+	
+	-- Release the filter item
+	alife_release(filter)
+	if tank_cond[filter_id] then tank_cond[filter_id] = nil end
+	
+	-- Remove tank installed on suit (filter and tank are mutually exclusive)
+	-- Tibo30_Qc: keyed by the OUTFIT's id, not the filter equipment's id. Filters
+	-- can attach to the helmet, but tanks are always keyed by outfit id
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local outfit_id = outfit and outfit:id()
+	local tank_on_belt = false
+	local old_suit_tank_ei = outfit_id and suit_tanks[outfit_id]
+	if old_suit_tank_ei then
+		tank_on_belt = true
+		alife_create_item(old_suit_tank_ei.name, db.actor, {cond = old_suit_tank_ei.cond})
+		suit_tanks[outfit_id] = nil
+	end
+	
+	if tank_on_belt then
+		play_ta_anm("off", "on", tank_anm_length)
+		if cached_config.filter_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)
+		end
+	else
+		play_ta_anm(nil, "on", 0)
+		if cached_config.filter_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)
+		end
+	end
+	
+	-- Reset prevent_anm after a delay to catch any async callbacks
+	CreateTimeEvent("ta_prevent_anm_e", "ta_prevent_anm_a", 0.5, function()
+		prevent_anm = false
+		return true
+	end)
+end
+
+-- Toggle filter on/off
+function toggle_filter()
+	if not db.actor then return end
+	
+	-- Simple time-based cooldown (4 seconds)
+	local tg = time_global()
+	if tg < keybind_cooldown then return end
+	keybind_cooldown = tg + 4000
+	
+	local active_equipment = has_active_filter()
+	
+	if active_equipment then
+		-- Remove filter from equipment
+		remove_active_filter()
+	else
+		-- Try to equip a filter
+		local equipment = get_filter_equipment()
+		if not equipment then
+			news_manager.send_tip(db.actor, gc("st_no_equipment_for_filter"), 0, nil, 3000)
+			return
+		end
+		
+		local filter = find_best_filter_in_inventory()
+		if not filter then
+			news_manager.send_tip(db.actor, gc("st_no_filter_in_inventory"), 0, nil, 3000)
+			return
+		end
+		
+		equip_filter_internal(equipment, filter)
+	end
+end
+
+-- Equip a specific filter (called from right-click menu)
+function equip_specific_filter(filter_obj)
+	if not db.actor then return end
+	if not filter_obj then return end
+	
+	-- Simple time-based cooldown (4 seconds)
+	local tg = time_global()
+	if tg < keybind_cooldown then return end
+	keybind_cooldown = tg + 4000
+	
+	-- If there's already a filter equipped, remove it first
+	local active_equipment = has_active_filter()
+	if active_equipment then
+		remove_active_filter()
+		-- Add slight delay before equipping new filter
+		local saved_filter = filter_obj
+		CreateTimeEvent("ta_equip_specific", "ta_equip_specific", 0.1, function()
+			local equipment = get_filter_equipment()
+			if equipment and saved_filter then
+				equip_filter_internal(equipment, saved_filter)
+			end
+			return true
+		end)
+		return
+	end
+	
+	-- Try to equip the specific filter
+	local equipment = get_filter_equipment()
+	if not equipment then
+		news_manager.send_tip(db.actor, gc("st_no_equipment_for_filter"), 0, nil, 3000)
+		return
+	end
+	
+	equip_filter_internal(equipment, filter_obj)
+end
+
+-- Tank sections only (for QAW compatibility checks)
+-- Tibo30_Qc: reflects the suit now, not the belt. Tanks haven't lived on the
+-- belt since they moved to the suit. Returns the outfit (not the tank itself,
+-- since an attached tank is data on the outfit, not a live item anymore) when
+-- one has a tank installed.
+function has_active_tank()
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if outfit and suit_tanks[outfit:id()] then
+		return outfit
+	end
+	return nil
+end
+
+-- Equip a specific tank to belt (called from right-click menu)
+-- Tibo30_Qc: this is the real path right-click "Equip" goes through, called from
+-- toxic_air_qaw_compat.script (Quick Action Wheel), not the engine's generic
+-- belt-equip flow. Mirrors on_item_drag_dropped's tank-attach logic exactly.
+function equip_specific_tank(tank_obj)
+	if not db.actor then return end
+	if not tank_obj then return end
+	if not sfind(tank_obj:section(), "oxygen_tank") then return end
+
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if not outfit then
+		news_manager.send_tip(db.actor, gc("st_no_belt_space"), 0, nil, 5000)
+		return
+	end
+
+	if not db.actor:item_in_slot(HELMET_SLOT) then
+		news_manager.send_tip(db.actor, gc("st_no_headgear"), 0, nil, 5000)
+		return
+	end
+
+	local outfit_id = outfit:id()
+
+	-- filter and tank are mutually exclusive, remove any active filter first
+	remove_active_filter_silent()
+
+	-- does outfit already have a tank installed? return it to inventory first
+	local old_tank_data = suit_tanks[outfit_id]
+	if old_tank_data then
+		alife_create_item(old_tank_data.name, db.actor, {cond = old_tank_data.cond})
+		suit_tanks[outfit_id] = nil
+	end
+
+	local sec_give = tank_obj:section()
+	local id_give = tank_obj:id()
+	local give_cond = tank_obj:condition()
+
+	suit_tanks[outfit_id] = {
+		name = sec_give,
+		cond = give_cond
+	}
+	alife_release(tank_obj)
+
+	if tank_cond[id_give] then tank_cond[id_give] = nil end
+
+	play_ta_anm("on")
+end
+
+-- Parts lookup for filter disassembly
+local filter_parts = {
+	["af_mask_filter_homemade"] = {"prt_i_plastic", "prt_i_plastic", "prt_o_fabrics_1"},
+	["af_mask_filter_ms4"] = {"prt_i_textolite", "prt_o_fabrics_1", "prt_o_fabrics_2"},
+	["af_mask_filter_1"] = {"prt_i_textolite", "prt_o_fabrics_2", "prt_o_fabrics_2"},
+	["af_mask_filter_r18"] = {"prt_i_textolite", "prt_o_fabrics_2", "prt_o_fabrics_2"},
+	["af_mask_filter_1sci"] = {"prt_i_textolite", "prt_o_fabrics_2", "prt_o_fabrics_2", "prt_o_fabrics_3"},
+	["af_mask_filter_dp1"] = {"prt_i_textolite", "prt_o_fabrics_2", "prt_o_fabrics_3", "prt_o_fabrics_3"},
+	["af_mask_filter_2"] = {"prt_i_textolite", "prt_i_textolite", "prt_o_fabrics_3", "prt_o_fabrics_3"},
+	["af_mask_filter_2dolg"] = {"prt_i_textolite", "prt_i_textolite", "prt_o_fabrics_3", "prt_o_fabrics_3"},
+	["af_mask_filter_mof6"] = {"prt_i_textolite", "prt_i_textolite", "prt_o_fabrics_3", "prt_o_fabrics_3"},
+	["af_mask_filter_3"] = {"prt_i_textolite", "prt_i_textolite", "prt_o_fabrics_3", "prt_o_fabrics_3", "prt_o_fabrics_4"},
+	["af_mask_filter_3isg"] = {"prt_i_textolite", "prt_i_textolite", "prt_o_fabrics_3", "prt_o_fabrics_4", "prt_o_fabrics_4"},
+}
+
+-- Disassemble filter and spawn parts
+function disassemble_filter(filter_section)
+	local parts = filter_parts[filter_section]
+	if not parts then return end
+	
+	for _, part_section in ipairs(parts) do
+		if ini_sys:section_exist(part_section) then
+			alife_create_item(part_section, db.actor)
+		end
+	end
+end
+
+-- ### patch kit: fix a tank leak, right-click on the kit or plain "Use"
+-- Tibo30_Qc: any medical item is usable at full health with no ill effect;
+-- this item follows the same rule and just does nothing without a leak.
+local function get_equipped_tank_data()
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if not outfit then return nil end
+	return suit_tanks[outfit:id()]
+end
+
+-- Tibo30_Qc: something outside this mod re-activates the actor's weapon mid-use
+-- (a WASD/attack input or another mod's own timer), so a plain single lock isn't
+-- enough. This repeats every 0.1s for the duration of the sequence, forcing the
+-- weapon back to holstered and movement-only input back on each time. It's also
+-- the only thing that hands the real weapon back, once patchkit_lock_until passes.
+local patchkit_lock_until = nil
+local patchkit_real_slot = nil
+local patchkit_real_slot_before_use = nil
+
+function toxic_air_patchkit_enforce_holster()
+	if not patchkit_lock_until or time_global() > patchkit_lock_until then
+		if patchkit_real_slot then
+			db.actor:activate_slot(patchkit_real_slot)
+			patchkit_real_slot = nil
+		end
+		game.only_allow_movekeys(false)
+		return true
+	end
+	game.only_allow_movekeys(true)
+	if db.actor:active_slot() ~= 0 then
+		db.actor:activate_slot(0)
+	end
+	return false
+end
+
+-- Tibo30_Qc: by the time on_use fires the actor's weapon is already holstered by
+-- the engine's own item-use handling, so the real previous slot has to be read
+-- here instead, before that happens.
+function toxic_air_patchkit_before_use(item, flags)
+	if not (item and item:section() == "af_tank_patch_kit") then return end
+	patchkit_real_slot_before_use = db.actor:active_slot()
+	if not get_equipped_tank_data() then
+		actor_menu.set_msg(1, gc("st_toxic_air_patchkit_no_tank"), 3)
+	end
+end
+
+function toxic_air_patchkit_on_use(item, section)
+	if section ~= "af_tank_patch_kit" then return end
+	local tank_data = get_equipped_tank_data()
+	if not tank_data then
+		-- nothing to work on. The engine already consumed the kit by this point,
+		-- so give one back rather than waste it
+		alife_create_item("af_tank_patch_kit", db.actor)
+		return
+	end
+
+	local had_leak = tank_data.leaking
+
+	patchkit_real_slot = patchkit_real_slot_before_use or db.actor:active_slot()
+	patchkit_lock_until = time_global() + (tank_anm_length * 2 + 4) * 1000
+	CreateTimeEvent("ta_patchkit_enforce_e", "ta_patchkit_enforce_a", 0.1, toxic_air_patchkit_enforce_holster)
+
+	-- tank off -> repair sound (leak cuts partway through it) -> tank on -> done.
+	-- cur_slot is forced to 0 after each play_ta_anm call so its own restore()
+	-- doesn't hand the weapon back early. The enforcement loop above is what
+	-- gives it back, once, at the very end.
+	play_ta_anm("off", nil, nil)
+	cur_slot = 0
+
+	CreateTimeEvent("ta_patchkit_repair_snd_e", "ta_patchkit_repair_snd_a", tank_anm_length, function()
+		sound_object("toxic_air\\ta_tank_repair"):play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+		if had_leak then
+			-- cut the leak sound partway into the repair sound rather than the
+			-- instant it starts. Reads as the leak taking a moment to seal
+			CreateTimeEvent("ta_patchkit_leak_cut_e", "ta_patchkit_leak_cut_a", 1.8, function()
+				tank_data.leaking = false
+				stop_leak_sound()
+				return true
+			end)
+		end
+		return true
+	end)
+
+	CreateTimeEvent("ta_patchkit_equip_e", "ta_patchkit_equip_a", tank_anm_length + 4, function()
+		play_ta_anm("on", nil, nil)
+		cur_slot = 0
+		return true
+	end)
+
+	CreateTimeEvent("ta_patchkit_msg_e", "ta_patchkit_msg_a", tank_anm_length * 2 + 4, function()
+		if had_leak then
+			news_manager.send_tip(db.actor, gc("st_toxic_air_leak_fixed"), 0, nil, 4000)
+		else
+			news_manager.send_tip(db.actor, gc("st_toxic_air_patchkit_no_leak"), 0, nil, 4000)
+		end
+		return true
+	end)
+end
+
+-- ### remove tank functor (right-click "Remove tank" on suit)
+local function tank_functor_condition(obj, bag, mode)
+	return obj and suit_tanks[obj:id()] ~= nil
+end
+
+local function tank_functor_name(obj, bag, mode)
+	return "st_remove_tank"
+end
+
+local function tank_functor_action(obj, bag, mode)
+	local id = obj and obj:id()
+	local tank_data = id and suit_tanks[id]
+	if not tank_data then return end
+
+	alife_create_item(tank_data.name, db.actor, {cond = tank_data.cond})
+	suit_tanks[id] = nil
+	tank_air_protection = 0
+
+	play_ta_anm("off")		-- tank off animation
+end
+
+-- tanks should only attach to the suit, not sit in belt/quick-slots
+local function tank_reject_belt(tank)
+	if not (tank and sfind(tank:section(), "oxygen_tank")) then return end
+
+	-- Tibo30_Qc: right-click "Equip" defaults to the belt for this item class,
+	-- which we don't use anymore. Redirect it to the suit instead, mirroring
+	-- on_item_drag_dropped's tank-attach branch exactly so both paths behave
+	-- the same way. Previously this just bounced the tank to the rucksack.
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if not outfit then
+		db.actor:move_to_ruck(tank)
+		news_manager.send_tip(db.actor, gc("st_tank_belt_not_allowed"), 0, nil, 3000)
+		return
+	end
+
+	if not db.actor:item_in_slot(HELMET_SLOT) then
+		db.actor:move_to_ruck(tank)
+		news_manager.send_tip(db.actor, gc("st_no_headgear"), 0, nil, 5000)
+		return
+	end
+
+	local outfit_id = outfit:id()
+
+	-- filter and tank are mutually exclusive, remove any active filter first
+	remove_active_filter_silent()
+
+	-- does outfit already have a tank installed? return it to inventory first
+	local old_tank_data = suit_tanks[outfit_id]
+	if old_tank_data then
+		alife_create_item(old_tank_data.name, db.actor, {cond = old_tank_data.cond})
+		suit_tanks[outfit_id] = nil
+	end
+
+	local sec_give = tank:section()
+	local id_give = tank:id()
+	local give_cond = tank:condition()
+
+	suit_tanks[outfit_id] = {
+		name = sec_give,
+		cond = give_cond
+	}
+	alife_release(tank)
+
+	if tank_cond[id_give] then tank_cond[id_give] = nil end
+
+	play_ta_anm("on")
+end
+
+-- Tibo30_Qc: buy a full tank refill from mechanics/technicians, priced at
+-- (missing % of the tank) * base cost / 2. See modxml_toxic_air_refill.script
+-- for which NPCs get the dialog option.
+-- ### technician tank refill (dialog feature)
+local MAX_REFILL_SLOTS = 4
+local refill_ENV = getfenv(1)		-- this module's own table (toxic_air.<name> resolves through this)
+
+local function get_tank_refill_price(section, cond)
+	local base_cost = ini_sys:r_float_ex(section, "cost") or 0
+	local missing = 1 - cond
+	return math.floor(base_cost * missing / 2)
+end
+
+local refill_st = { list = {}, picked = nil }
+
+local function refill_scan()
+	local list = {}
+
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	if outfit then
+		local suit_tank = suit_tanks[outfit:id()]
+		if suit_tank and suit_tank.cond < 1.0 then
+			table.insert(list, {
+				source = "suit",
+				ref_id = outfit:id(),
+				section = suit_tank.name,
+				cond = suit_tank.cond,
+				price = get_tank_refill_price(suit_tank.name, suit_tank.cond)
+			})
+		end
+	end
+
+	db.actor:iterate_inventory(function(owner, item)
+		local sec = item:section()
+		if sfind(sec, "oxygen_tank") then
+			local cond = item:condition()
+			if cond < 1.0 then
+				table.insert(list, {
+					source = "inv",
+					obj = item,
+					section = sec,
+					cond = cond,
+					price = get_tank_refill_price(sec, cond)
+				})
+			end
+		end
+	end, db.actor)
+
+	table.sort(list, function(a, b) return a.price < b.price end)
+	while #list > MAX_REFILL_SLOTS do table.remove(list) end
+
+	refill_st.list = list
+end
+
+-- shown as the opening topic. True if there's anything to refill
+function refill_dialog_precondition(a, b)
+	if not db.actor then return false end
+	refill_scan()
+	return #refill_st.list > 0
+end
+
+local function refill_entry_text(entry)
+	local disp_name = gc(ini_sys:r_string_ex(entry.section, "inv_name") or entry.section)
+	return string.format("%s - %d%% - [%d Ru]", disp_name, math.floor(entry.cond * 100), entry.price)
+end
+
+-- pick phrases (10+): choosing which tank only RECORDS the selection, doesn't spend
+-- anything yet. The quote/confirm phrases below handle the actual transaction.
+for i = 1, MAX_REFILL_SLOTS do
+	refill_ENV["refill_pick_visible_" .. i] = function()
+		return refill_st.list[i] ~= nil
+	end
+
+	refill_ENV["refill_pick_text_" .. i] = function()
+		local entry = refill_st.list[i]
+		return entry and refill_entry_text(entry) or ""
+	end
+
+	refill_ENV["refill_pick_do_" .. i] = function()
+		refill_st.picked = refill_st.list[i]
+	end
+end
+
+-- npc's quote for whatever was just picked
+function refill_quote_text()
+	local entry = refill_st.picked
+	if not entry then return "" end
+	return string.format(gc("st_toxic_air_refill_quote"), refill_entry_text(entry))
+end
+
+-- actor confirms -> the actual money/condition transaction happens here
+function refill_confirm_do()
+	local entry = refill_st.picked
+	if not entry then return end
+
+	if db.actor:money() < entry.price then
+		news_manager.send_tip(db.actor, gc("st_toxic_air_refill_no_money"), 0, nil, 3000)
+		return
+	end
+
+	db.actor:give_money(-entry.price)
+
+	if entry.source == "suit" then
+		suit_tanks[entry.ref_id].cond = 1.0
+		tank_air_protection = get_item_stats(entry.section).air_immunity
+	else
+		entry.obj:set_condition(1.0)
+	end
+
+	-- persistent holder + guard: the sound is cosmetic, it must never be able to break
+	-- a refill the player already paid for (same pattern as the tank combining script)
+	refill_st.snd = sound_object("toxic_air\\ta_tank_on")
+	refill_st.snd:play(db.actor, 0, sound_object.s2d)
+
+	refill_st.outcome_text = string.format("%s [%d Ru]", gc("st_toxic_air_refill_done"), entry.price)
+	refill_st.picked = nil
+end
+
+function refill_outcome_text()
+	return refill_st.outcome_text or ""
+end
+
+-- builds the phrase tree once per session (engine caches it by dialog id afterwards)
+function refill_dialog_build(dialog)
+	local function phrase(id, prev, text, script, cond, act)
+		local ph = dialog:AddPhrase(text or "", tostring(id), tostring(prev), -10000)
+		if not ph then return nil end
+		local ps = ph:GetPhraseScript()
+		if script then ps:SetScriptText("toxic_air." .. script) end
+		if cond then ps:AddPrecondition("toxic_air." .. cond) end
+		if act then ps:AddAction("toxic_air." .. act) end
+		return ph
+	end
+
+	phrase(0, "", "st_toxic_air_refill_ask")
+	phrase(1, 0, "st_toxic_air_refill_greeting")
+
+	-- one pick phrase per tank slot, all leading into the shared quote (2)
+	for i = 1, MAX_REFILL_SLOTS do
+		phrase(10 + i - 1, 1, nil, "refill_pick_text_" .. i, "refill_pick_visible_" .. i, "refill_pick_do_" .. i)
+		phrase(2, 10 + i - 1, nil, "refill_quote_text")
+	end
+
+	phrase(4, 2, "st_toxic_air_refill_confirm_yes", nil, nil, "refill_confirm_do")
+	phrase(5, 4, nil, "refill_outcome_text")
+	phrase(6, 2, "st_toxic_air_refill_confirm_no")
+
+	-- a way out of every npc line
+	phrase(9, 1, "st_toxic_air_refill_bye")
+	phrase(9, 5, "st_toxic_air_refill_bye")
+end
+
+-- Tibo30_Qc: small badge on the outfit/helmet inventory icon showing which tank
+-- or filter is attached. Reuses that item's own icon at reduced scale, via RAX
+-- Icon Layers (bundled with GAMMA Mags Reloaded). Same mechanism used for the
+-- magazine pouch badge on weapons.
+local TOXIC_AIR_BADGE_SCALE = 0.6
+local TOXIC_AIR_BADGE_OFFSET = { x = 0, y = -5 }	-- top-right area but closer to center, less cornered
+
+local function get_icon_grid_scale(sec)
+	-- Tibo30_Qc: mirrors HD Inventory Icons Framework's own rax_icon_layers.script
+	-- (add_icon_layer) exactly. Some icons render at a different internal scale
+	-- than their raw reported axis, and the framework's own renderer divides by
+	-- this factor. Our own position math needs the same adjustment to line up,
+	-- since we read the raw axis ourselves rather than through that renderer.
+	-- Safely returns 1 (no change) when the framework isn't installed, since
+	-- aaa_rax_icon_override_mcm won't exist and SYS_GetParam falls back to 1.
+	local icon_override = aaa_rax_icon_override_mcm and aaa_rax_icon_override_mcm.icon_override
+	if icon_override and icon_override:section_exist(sec) then
+		return icon_override:r_float_ex(sec, "inv_grid_scale") or 1
+	end
+	return SYS_GetParam(2, sec, "inv_grid_scale", 1)
+end
+
+local function get_toxic_air_badge(cell, obj, sec)
+	if cell.showcase ~= 0 then return end
+	if not obj then return end
+
+	local badge_section = nil
+	if IsOutfit(obj) then
+		local tank_data = suit_tanks[obj:id()]
+		if tank_data then badge_section = tank_data.name end
+	elseif IsHeadgear(obj) then
+		local filter_data = filters[obj:id()]
+		if filter_data then badge_section = filter_data.name end
+	end
+	if not badge_section then return end
+
+	local badge_axis = utils_xml.get_item_axis(badge_section)
+	local host_axis = utils_xml.get_item_axis(sec)
+	if not (badge_axis and host_axis) then return end
+
+	local badge_scale = get_icon_grid_scale(badge_section)
+	local host_scale = get_icon_grid_scale(sec)
+	local badge_w = badge_axis.w / badge_scale
+	local host_w = host_axis.w / host_scale
+
+	return {
+		icon_layer = badge_section,
+		icon_layer_x = (host_w / TOXIC_AIR_BADGE_SCALE) - badge_w + TOXIC_AIR_BADGE_OFFSET.x,
+		icon_layer_y = TOXIC_AIR_BADGE_OFFSET.y,
+		icon_layer_scale = TOXIC_AIR_BADGE_SCALE,
+	}
+end
+
+-- Tibo30_Qc: some mods (Falcon's Combined Helmets, for example) merge a worn
+-- mask into a helmet, or split one back apart, by destroying the source
+-- item(s) and creating a brand new one through the shared
+-- itms_manager.dropdrop_Basic_Combination hook. That silently orphans our own
+-- filters[]/suit_tanks[] tracking, since the old item's id stops existing and
+-- nothing tells us about the new one. This wraps that shared hook (and, when
+-- present, a split function specifically) to carry the data across intact.
+local function find_newest_headgear()
+	local newest_obj, newest_id = nil, -1
+	db.actor:iterate_inventory(function(owner, item)
+		-- Tibo30_Qc: a split produces both the mask AND the plain helmet. Both
+		-- are "headgear", but only the mask is filter-eligible. available_equipment
+		-- (our own blacklist check) already knows the difference.
+		if IsHeadgear(item) and available_equipment(item) and item:id() > newest_id then
+			newest_obj, newest_id = item, item:id()
+		end
+	end, db.actor)
+	return newest_obj
+end
+
+local function find_newest_outfit()
+	local newest_obj, newest_id = nil, -1
+	db.actor:iterate_inventory(function(owner, item)
+		if IsOutfit(item) and item:id() > newest_id then
+			newest_obj, newest_id = item, item:id()
+		end
+	end, db.actor)
+	return newest_obj
+end
+
+local function transfer_toxic_air_data(old_ids)
+	local carried_filter, carried_tank
+	for _, old_id in ipairs(old_ids) do
+		carried_filter = carried_filter or filters[old_id]
+		carried_tank = carried_tank or suit_tanks[old_id]
+		filters[old_id] = nil
+		suit_tanks[old_id] = nil
+	end
+	if carried_filter then
+		local new_headgear = find_newest_headgear()
+		if new_headgear then filters[new_headgear:id()] = carried_filter end
+	end
+	if carried_tank then
+		local new_outfit = find_newest_outfit()
+		if new_outfit then suit_tanks[new_outfit:id()] = carried_tank end
+	end
+end
+
+function on_game_start()
+
+	ta_debug_log("on_game_start: registering diagnostic FDDA callbacks")
+	if ea_callbacks and ea_callbacks.EA_RegisterScriptCallback then
+		ea_callbacks.EA_RegisterScriptCallback("ea_on_item_use", ta_debug_ea_item_use)
+		ea_callbacks.EA_RegisterScriptCallback("ea_on_item_anim_stop", ta_debug_ea_anim_stop)
+	else
+		ta_debug_log("FDDA callback API unavailable at on_game_start")
+	end
+
+	-- Tibo30_Qc: wrap these here, not at top level. itms_manager/do_split come
+	-- from other mods' scripts, which may not have loaded yet when this script
+	-- itself is first parsed. on_game_start fires only once everything has.
+	if itms_manager then
+		local original_dropdrop_combination = itms_manager.dropdrop_Basic_Combination
+		itms_manager.dropdrop_Basic_Combination = function(obj_1, obj_2, sec_1, sec_2)
+			local old_id_1 = obj_1 and obj_1:id()
+			local old_id_2 = obj_2 and obj_2:id()
+			local had_data = (old_id_1 and (filters[old_id_1] or suit_tanks[old_id_1]))
+				or (old_id_2 and (filters[old_id_2] or suit_tanks[old_id_2]))
+
+			local result
+			if original_dropdrop_combination then
+				result = original_dropdrop_combination(obj_1, obj_2, sec_1, sec_2)
+			end
+
+			if had_data then
+				CreateTimeEvent("ta_combine_transfer_e", "ta_combine_transfer_a", 0.2, function()
+					transfer_toxic_air_data({old_id_1, old_id_2})
+					return true
+				end)
+			end
+
+			return result
+		end
+	end
+
+	-- Tibo30_Qc: no wrapper for the split side. do_split is likely captured
+	-- directly by whatever registers the right-click menu action, so
+	-- reassigning the global (unlike the table-based combination hook above)
+	-- never actually gets called. actor_on_update's orphan check below covers
+	-- this instead, refunding a physical item rather than depending on
+	-- intercepting the action itself.
+
+
+	-- Initialize config cache
+	refresh_config_cache()
+
+	if rax_icon_layers then
+		rax_icon_layers.register("toxic_air_badge", get_toxic_air_badge)
+	end
+
+	RegisterScriptCallback("save_state", save_state)
+	RegisterScriptCallback("load_state", load_state)
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+	RegisterScriptCallback("actor_on_before_hit", actor_on_before_hit)
+	RegisterScriptCallback("actor_item_to_slot", filter_to_slot)
+	RegisterScriptCallback("actor_on_item_before_use", toxic_air_patchkit_before_use)
+	RegisterScriptCallback("actor_on_item_use", toxic_air_patchkit_on_use)
+	RegisterScriptCallback("ActorMenu_on_item_drag_drop", on_item_drag_dropped)
+	RegisterScriptCallback("actor_on_update", actor_on_update)
+	RegisterScriptCallback("server_entity_on_unregister", server_entity_on_unregister)
+	RegisterScriptCallback("on_before_level_changing", on_before_level_changing)
+	RegisterScriptCallback("actor_on_first_update", activate_hud)
+	RegisterScriptCallback("actor_on_net_destroy", deactivate_hud)
+	RegisterScriptCallback("actor_on_before_death", deactivate_hud)
+	RegisterScriptCallback("actor_on_before_death", function()
+		if breath_hold_active then
+			breath_hold_active = false
+			level.remove_pp_effector(PPE_BREATH_EFFECTOR_ID)
+		end
+	end)
+	RegisterScriptCallback("actor_on_first_update", activate_hud_breath)
+	RegisterScriptCallback("actor_on_net_destroy", deactivate_hud_breath)
+	RegisterScriptCallback("actor_on_before_death", deactivate_hud_breath)
+	RegisterScriptCallback("on_option_change", on_option_change)
+	
+	-- Register keybind callback
+	RegisterScriptCallback("on_key_press", on_key_press)
+	RegisterScriptCallback("on_key_press", breath_on_key_press)
+	RegisterScriptCallback("actor_on_weapon_zoom_in", breath_on_weapon_zoom_in)
+	RegisterScriptCallback("actor_on_weapon_zoom_out", breath_on_weapon_zoom_out)
+	
+	custom_functor_autoinject.add_functor("toxic_air_remove_tank", tank_functor_condition, tank_functor_name, tank_functor_condition, tank_functor_action)
+
+	RegisterScriptCallback("actor_item_to_belt", tank_reject_belt)
+	
+	-- Initialize keybind settings
+	update_keybind_settings()
+	update_breath_keybind_settings()
+end
