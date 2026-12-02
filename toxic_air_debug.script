@@ -1072,12 +1072,6 @@ function func_filters(obj)
 
 end
 
-local function ta_debug_log(message)
-	if printf then
-		printf("[ToxicAirDebug][" .. tostring(time_global()) .. "] " .. tostring(message))
-	end
-end
-
 function on_item_drag_dropped(give, take, slot_from, slot_to)
 	if not (slot_from == EDDListType.iActorBag and (slot_to == EDDListType.iActorBag or slot_to == EDDListType.iActorSlot)) then
 		return
@@ -1086,7 +1080,6 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 	local sec_give = give and give:section()
 	local sec_take = take and take:section()
 	local id_take = take:id()
-	ta_debug_log("drag-drop: give=" .. tostring(sec_give) .. ", take=" .. tostring(sec_take) .. ", from=" .. tostring(slot_from) .. ", to=" .. tostring(slot_to))
 
 	-- is given item an oxygen tank? (oxt_tbl also contains filter sections, so match tanks specifically)
 	if sfind(sec_give, "oxygen_tank") then
@@ -1145,7 +1138,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 
 	-- does item already have filter? Remove it first
 	local old_filter_data = filters[id_take]
-	ta_debug_log("filter target state: target_id=" .. tostring(id_take) .. ", old_filter=" .. tostring(old_filter_data and old_filter_data.name) .. ", old_condition=" .. tostring(old_filter_data and old_filter_data.cond))
+	local replacing_filter = old_filter_data ~= nil
 	if old_filter_data then
 		local old_name = old_filter_data.name
 		local old_con = old_filter_data.cond
@@ -1218,8 +1211,8 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
 			end
 		else
-		-- or play filter "on" animation for slotted item
-			play_ta_anm(nil, "on", 0)		-- filter on animation
+		-- Play removal first when replacing an installed filter, then install the new one.
+			play_ta_anm(nil, replacing_filter and "replace" or "on", 0)
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
@@ -1434,18 +1427,6 @@ function ui_inventory.UIInventory:Action_Custom(obj, bag, temp, i)
 	end
 end
 
--- ### animation diagnostics (debug copy only)
--- This file intentionally preserves the original animation behavior. The log
--- records the order and timing of Toxic Air and FDDA events so the next fix can
--- be based on the actual in-game callback sequence rather than guessed delays.
-local function ta_debug_ea_item_use(used_item, tm)
-	ta_debug_log("FDDA ea_on_item_use: used_item=" .. tostring(used_item) .. ", duration=" .. tostring(tm))
-end
-
-local function ta_debug_ea_anim_stop(used_item)
-	ta_debug_log("FDDA ea_on_item_anim_stop: used_item=" .. tostring(used_item))
-end
-
 -- ### anim (stole some from fdda)
 local cur_slot, hud_fov, det_active
 local anm_check_attempts = 0
@@ -1453,15 +1434,8 @@ local MAX_ANM_CHECK_ATTEMPTS = 30  -- Give up after 30 attempts (~3 seconds)
 local ANM_SAFETY_TIMEOUT = 10     -- Force restore after 10 seconds max
 
 function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off" / nil
-	ta_debug_log("play_ta_anm requested: tank=" .. tostring(tank_typ) .. ", filter=" .. tostring(filter_typ) .. ", delay=" .. tostring(filter_delay) .. ", active_slot=" .. tostring(db.actor:active_slot()) .. ", detector=" .. tostring(db.actor:active_detector() ~= nil))
-	if not toxic_air_mcm.get_config("filter_animation") then
-		ta_debug_log("play_ta_anm aborted: filter_animation is disabled")
-		return
-	end
-	if not allow_anm_play then
-		ta_debug_log("play_ta_anm aborted: allow_anm_play is false")
-		return
-	end
+	if not toxic_air_mcm.get_config("filter_animation") then return end
+	if not allow_anm_play then return end
 
 	-- Clear any pending animation time events to prevent conflicts
 	-- This fixes issues when equipping filter right after unequipping tank
@@ -1494,17 +1468,12 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 		anm_check_attempts = anm_check_attempts + 1
 		
 		-- Safety: give up after too many attempts
-		if anm_check_attempts == 1 then
-			ta_debug_log("waiting for animation-ready state: active_slot=" .. tostring(db.actor:active_slot()) .. ", detector=" .. tostring(db.actor:active_detector() ~= nil))
-		end
 		if anm_check_attempts > MAX_ANM_CHECK_ATTEMPTS then
-			ta_debug_log("animation-ready timeout after " .. tostring(anm_check_attempts) .. " attempts")
 			restore()
 			return true
 		end
 		
 		if db.actor:active_slot() == 0 and not db.actor:active_detector() then
-			ta_debug_log("animation-ready after " .. tostring(anm_check_attempts) .. " attempts")
 			play_anm(tank_typ, filter_typ, filter_delay)
 			return true
 		end
@@ -1522,7 +1491,6 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 end
 
 function play_anm(tank_typ, filter_typ, filter_delay)
-	ta_debug_log("play_anm started: tank=" .. tostring(tank_typ) .. ", filter=" .. tostring(filter_typ) .. ", delay=" .. tostring(filter_delay))
 	local length = 0
 	if tank_typ ~= nil then
 		length = length + tank_anm_length
@@ -1531,7 +1499,49 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 		tank_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
 	end
 
-	if filter_typ ~= nil then
+	if filter_typ == "replace" then
+		-- Replace sequence: remove the installed filter completely before installing the new one.
+		-- Keep both motions inside this single animation session so restore() runs only once.
+		local function get_filter_motion_length(kind)
+			local success, motion_length = pcall(function()
+				return game.get_motion_length("ta_filter_" .. kind .. "_hud", "anm_filter_show", 1) / 1000
+			end)
+			return success and motion_length or 3
+		end
+
+		local off_length = get_filter_motion_length("off")
+		local on_length = get_filter_motion_length("on")
+
+		-- Removal animation and sound begin immediately.
+		game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
+		level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
+		local off_snd = sound_object("toxic_air\\filter_use_off")
+		off_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+
+		-- Start installation only after the removal motion has finished.
+		local function play_replacement_filter_sound()
+			local filter_snd = sound_object("toxic_air\\filter_use_on")
+			filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+
+			local function play_timer_sound()
+				local timer_snd = sound_object("toxic_air\\timer")
+				timer_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+				return true
+			end
+			CreateTimeEvent("ta_timer_snd_e", "ta_timer_snd_a", 2.5, play_timer_sound)
+			return true
+		end
+		CreateTimeEvent("ta_filter_snd_e", "ta_filter_snd_a", off_length, play_replacement_filter_sound)
+
+		local function play_replacement_filter_animation()
+			game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
+			level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
+			return true
+		end
+		CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", off_length + 0.8, play_replacement_filter_animation)
+
+		length = off_length + on_length + 0.8
+	elseif filter_typ ~= nil then
 		-- Safely get animation length (may fail if animation file is missing)
 		local success, motion_length = pcall(function()
 			return game.get_motion_length("ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", 1) / 1000
@@ -1619,7 +1629,6 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 end
 
 function restore()
-	ta_debug_log("restore called: restoring active_slot=" .. tostring(cur_slot) .. ", detector_was_active=" .. tostring(det_active ~= nil))
 	-- Cancel safety timeout and pending animation checks
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
@@ -3562,14 +3571,6 @@ local function transfer_toxic_air_data(old_ids)
 end
 
 function on_game_start()
-
-	ta_debug_log("on_game_start: registering diagnostic FDDA callbacks")
-	if ea_callbacks and ea_callbacks.EA_RegisterScriptCallback then
-		ea_callbacks.EA_RegisterScriptCallback("ea_on_item_use", ta_debug_ea_item_use)
-		ea_callbacks.EA_RegisterScriptCallback("ea_on_item_anim_stop", ta_debug_ea_anim_stop)
-	else
-		ta_debug_log("FDDA callback API unavailable at on_game_start")
-	end
 
 	-- Tibo30_Qc: wrap these here, not at top level. itms_manager/do_split come
 	-- from other mods' scripts, which may not have loaded yet when this script
