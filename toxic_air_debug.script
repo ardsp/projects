@@ -1663,7 +1663,7 @@ function restore()
 		exec_console_cmd("hud_fov " .. hud_fov)
 	end
 
-\tdb.actor:activate_slot(cur_slot or 0)
+	db.actor:activate_slot(cur_slot or 0)
 	lam2.log("[TOXIC AIR QUEUE] restore() completed | cur_slot=%s", tostring(cur_slot))
 
 	if det_active then 
