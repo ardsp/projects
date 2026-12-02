@@ -1205,13 +1205,13 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 
 	-- play tank "off" anm if tank removed and delay filter anm
 		if tank_on_belt then
-			play_ta_anm("off", "on", tank_anm_length)		-- tank off + filter on animation
+			play_ta_anm("off", "off", tank_anm_length)		-- tank off + filter on animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
 			end
 		else
 		-- or play filter "on" animation for slotted item
-			play_ta_anm(nil, "on", 0)		-- filter on animation
+			play_ta_anm(nil, "off", 0)		-- filter on animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
@@ -2934,12 +2934,12 @@ local function equip_filter_internal(equipment, filter)
 	end
 	
 	if tank_on_belt then
-		play_ta_anm("off", "on", tank_anm_length)
+		play_ta_anm("off", "off", tank_anm_length)
 		if cached_config.filter_message_toggle then
 			news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)
 		end
 	else
-		play_ta_anm(nil, "on", 0)
+		play_ta_anm(nil, "off", 0)
 		if cached_config.filter_message_toggle then
 			news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)
 		end
