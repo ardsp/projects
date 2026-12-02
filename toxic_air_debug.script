@@ -1575,7 +1575,9 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 			else
 				-- Filter removal; optionally queue the replacement immediately afterward
 				local function delay_filter_anm()
+					lam2.log("[TOXIC AIR QUEUE] delay_filter_anm fired | filter_typ=%s | install_after_removal=%s | filter_delay=%s", tostring(filter_typ), tostring(install_after_removal), tostring(filter_delay))
 					if install_after_removal then
+						lam2.log("[TOXIC AIR QUEUE] Creating removal animation action")
 						local removal_action = lam2.get_template_action_play_animation()
 						removal_action.name = "toxic_air_filter_removal"
 						removal_action.sec = "ta_filter_off_hud"
@@ -1584,9 +1586,17 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 						removal_action.speed = 1
 						removal_action.can_skip = false
 						removal_action.on_enter = function(self)
+							lam2.log("[TOXIC AIR QUEUE] REMOVAL enter callback | name=%s | sec=%s | anm=%s | duration=%s | speed=%s", tostring(self.name), tostring(self.sec), tostring(self.anm), tostring(self.duration), tostring(self.speed))
 							level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
 						end
+						removal_action.on_execute = function(self, time)
+							lam2.log("[TOXIC AIR QUEUE] REMOVAL execute callback | elapsed=%s | duration=%s", tostring(time), tostring(self.duration))
+						end
+						removal_action.on_exit = function(self)
+							lam2.log("[TOXIC AIR QUEUE] REMOVAL exit callback | name=%s | duration=%s", tostring(self.name), tostring(self.duration))
+						end
 
+						lam2.log("[TOXIC AIR QUEUE] Creating installation animation action")
 						local install_action = lam2.get_template_action_play_animation()
 						install_action.name = "toxic_air_filter_installation"
 						install_action.sec = "ta_filter_on_hud"
@@ -1595,15 +1605,24 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 						install_action.speed = 1
 						install_action.can_skip = false
 						install_action.on_enter = function(self)
+							lam2.log("[TOXIC AIR QUEUE] INSTALLATION enter callback | name=%s | sec=%s | anm=%s | duration=%s | speed=%s", tostring(self.name), tostring(self.sec), tostring(self.anm), tostring(self.duration), tostring(self.speed))
 							level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
 						end
+						install_action.on_execute = function(self, time)
+							lam2.log("[TOXIC AIR QUEUE] INSTALLATION execute callback | elapsed=%s | duration=%s", tostring(time), tostring(self.duration))
+						end
 						install_action.on_exit = function(self)
+							lam2.log("[TOXIC AIR QUEUE] INSTALLATION exit callback | name=%s | duration=%s | restoring", tostring(self.name), tostring(self.duration))
 							restore()
 						end
 
+						lam2.log("[TOXIC AIR QUEUE] Adding removal action to queue")
 						lam2.add_action(removal_action)
+						lam2.log("[TOXIC AIR QUEUE] Removal action queued; adding installation action")
 						lam2.add_action(install_action)
+						lam2.log("[TOXIC AIR QUEUE] Both actions submitted to lam2")
 				else
+						lam2.log("[TOXIC AIR QUEUE] Non-sequence removal path")
 						game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
 						level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
 						local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
@@ -1611,6 +1630,7 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 					end
 					return true
 				end
+				lam2.log("[TOXIC AIR QUEUE] Scheduling delay_filter_anm | delay=%s", tostring(filter_delay))
 				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay, delay_filter_anm)
 			end
 		end
@@ -1630,6 +1650,7 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 end
 
 function restore()
+	lam2.log("[TOXIC AIR QUEUE] restore() entered")
 	-- Cancel safety timeout and pending animation checks
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
@@ -1642,7 +1663,8 @@ function restore()
 		exec_console_cmd("hud_fov " .. hud_fov)
 	end
 
-	db.actor:activate_slot(cur_slot or 0)
+\tdb.actor:activate_slot(cur_slot or 0)
+	lam2.log("[TOXIC AIR QUEUE] restore() completed | cur_slot=%s", tostring(cur_slot))
 
 	if det_active then 
 		det_active:switch_state(1)
