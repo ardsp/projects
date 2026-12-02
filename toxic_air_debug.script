@@ -1573,18 +1573,39 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay + 0.8, delay_filter_anm)
 				length = length + 0.8
 			else
-				-- Filter removal; optionally install the replacement immediately afterward
+				-- Filter removal; optionally queue the replacement immediately afterward
 				local function delay_filter_anm()
-					game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
-					level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
 					if install_after_removal then
-						local function install_filter_anm()
-							game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
-							level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
-							return true
+						local removal_action = lam2.get_template_action_play_animation()
+						removal_action.name = "toxic_air_filter_removal"
+						removal_action.sec = "ta_filter_off_hud"
+						removal_action.anm = "anm_filter_show"
+						removal_action.hands = 2
+						removal_action.speed = 1
+						removal_action.can_skip = false
+						removal_action.on_enter = function(self)
+							level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
 						end
-						CreateTimeEvent("ta_install_filter_anm_e", "ta_install_filter_anm_a", removal_length, install_filter_anm)
-					else
+
+						local install_action = lam2.get_template_action_play_animation()
+						install_action.name = "toxic_air_filter_installation"
+						install_action.sec = "ta_filter_on_hud"
+						install_action.anm = "anm_filter_show"
+						install_action.hands = 2
+						install_action.speed = 1
+						install_action.can_skip = false
+						install_action.on_enter = function(self)
+							level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
+						end
+						install_action.on_exit = function(self)
+							restore()
+						end
+
+						lam2.add_action(removal_action)
+						lam2.add_action(install_action)
+				else
+						game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
+						level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
 						local filter_snd = sound_object("toxic_air\\filter_use_" .. filter_typ)
 						filter_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
 					end
@@ -1601,8 +1622,10 @@ function play_anm(tank_typ, filter_typ, filter_delay, install_after_removal)
 		length = 0.5
 	end
 	
-	-- restore configs
-	CreateTimeEvent("ta_restore_settings_e", "ta_restore_settings_a", length, restore)
+	-- restore configs after the ordinary animation path; the queued replacement sequence restores on its final action
+	if not (install_after_removal and filter_typ == "off") then
+		CreateTimeEvent("ta_restore_settings_e", "ta_restore_settings_a", length, restore)
+	end
 
 end
 
