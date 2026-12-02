@@ -1,0 +1,134 @@
+-- Consolidate Tanks and Filters for Toxic Air - ilrathCXV (last edit: 04/13/2024)
+-- Adapted from GAMMA's Artefact Melter Charge script
+
+local gc 		  = game.translate_string
+
+-- Persistent sound holder to prevent garbage collection cutting off sounds
+local active_snd = nil
+
+local filters = {
+["af_mask_filter_homemade"] = 1,
+["af_mask_filter_ms4"] = 2,
+["af_mask_filter_1"] = 3,
+["af_mask_filter_1sci"] = 4,
+["af_mask_filter_dp1"] = 5,
+["af_mask_filter_2"] = 6,
+["af_mask_filter_2dolg"] = 7,
+["af_mask_filter_mof6"] = 8,
+["af_mask_filter_3"] = 9,
+["af_mask_filter_fp5"] = 0,	-- 10 - debug item so it is set to zero to ignore
+["af_mask_filter_r18"] = 11,
+["af_mask_filter_3isg"] = 12,
+}
+
+local tanks = {
+["af_oxygen_tank_1"] = 20,
+["af_oxygen_tank_1soviet"] = 21,
+["af_oxygen_tank_2"] = 21, -- 22,
+["af_oxygen_tank_3"] = 23,
+["af_oxygen_tank_3military"] = 0,	-- 24 - debug item so it is set to zero to ignore
+}
+
+function recharge(cond_1, cond_2)
+	if (not cond_1) then return end
+	if (cond_1 > 0.99) then return end
+	
+	if (not cond_2) then return end
+	if (cond_2 > 0.99) then return end
+	
+	local return_val = cond_1 + cond_2
+	
+	return return_val
+end
+
+local function on_item_drag_dropped(obj_1, obj_2, slot_from, slot_to)
+	-- Check if both items are in the the player's bag
+	if not (slot_from == EDDListType.iActorBag and slot_to == EDDListType.iActorBag) then
+        return
+    end
+		
+	local sec_1 = obj_1:section()
+	local sec_2 = obj_2:section()
+	
+	local is_tank_1 = tanks[sec_1] or 0
+	local is_filter_1 = filters[sec_1] or 0
+	
+	-- first item is neither a tank nor a filter
+	if (is_tank_1 == 0) and (is_filter_1 == 0) then return end
+	
+	local is_tank_2 = tanks[sec_2] or false
+	local is_filter_2 = filters[sec_2] or false
+	
+	-- both items are tanks but not identical...
+	if is_tank_2 and is_tank_1 > 0 and (is_tank_2 ~= is_tank_1) then
+		news_manager.send_tip(db.actor, gc("st_not_same_tank"), 0, nil, 5000)
+		return 
+	end
+	
+	-- both items are filters but not identical
+	if is_filter_2 and is_filter_1 > 0 and (is_filter_2 ~= is_filter_1) then 
+		news_manager.send_tip(db.actor, gc("st_not_same_filter"), 0, nil, 5000)
+		return
+	end
+	
+	-- second item is neither a tank nor a filter
+	if not is_tank_2 and not is_filter_2 then return end
+	
+	-- items are valid, but not matching types of items
+	if is_filter_1 > 0 and not is_filter_2 then return end
+	if is_tank_1 > 0 and not is_tank_2 then return end
+	
+	-- now, time for the magic
+	local original_val = obj_2:condition()
+	local regen_val = obj_1:condition()
+
+	-- Tibo30_Qc: two ways to combine tanks, picked in MCM.
+	-- Pressure equalization is the realistic one: hermetically connecting two identical
+	-- tanks lets the pressure settle at the average of both, so no air is gained or lost
+	-- and neither tank is consumed. Only applies to tanks - a filter's condition is
+	-- saturation, not pressure, so filters always use the stacking method below.
+	if (is_tank_1 ~= 0) and toxic_air_mcm.get_config("tank_combine_mode") == 1 then
+		if math.abs(original_val - regen_val) > 0.001 then
+			local avg = (original_val + regen_val) / 2
+			active_snd = sound_object("toxic_air\\ta_tank_on")
+			active_snd:play(db.actor, 0, sound_object.s2d)
+			obj_2:set_condition(clamp(avg, 0.01, 1))
+			obj_1:set_condition(clamp(avg, 0.01, 1))
+		end
+		return
+	end
+
+	local new_val = recharge(original_val, regen_val) or 0
+	if new_val > 0 and new_val > original_val and new_val > regen_val then
+		if (is_filter_1 ~= 0) then
+			-- Play sound immediately (store in persistent var to prevent GC)
+			local snd_idx = math.random(0, 2)
+			active_snd = sound_object("toxic_air\\inv_bux_" .. snd_idx)
+			active_snd:play(db.actor, 0, sound_object.s2d)
+			-- Then do item operations
+			obj_2:set_condition(clamp(new_val, original_val, 1))
+			alife_release(obj_1)
+		elseif (is_tank_1 ~= 0) then
+			if new_val > 1 then
+				-- Play sound immediately
+				active_snd = sound_object("toxic_air\\ta_tank_on")
+				active_snd:play(db.actor, 0, sound_object.s2d)
+				-- Then do item operations
+				obj_2:set_condition(clamp(new_val, original_val, 1))
+				obj_1:set_condition(clamp((new_val - 1), 0.01, regen_val))
+			else
+				-- Play sound immediately
+				active_snd = sound_object("toxic_air\\ta_tank_off")
+				active_snd:play(db.actor, 0, sound_object.s2d)
+				-- Then do item operations
+				obj_2:set_condition(clamp(new_val, original_val, 1))
+				alife_release(obj_1)
+			end
+			
+		end
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("ActorMenu_on_item_drag_drop",on_item_drag_dropped)
+end
