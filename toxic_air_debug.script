@@ -1430,7 +1430,7 @@ end
 local cur_slot, hud_fov, det_active
 local anm_check_attempts = 0
 local MAX_ANM_CHECK_ATTEMPTS = 30  -- Give up after 30 attempts (~3 seconds)
-local ANM_SAFETY_TIMEOUT = 15     -- Allow the complete filter replacement animation sequence
+local ANM_SAFETY_TIMEOUT = 10     -- Force restore after 10 seconds max
 
 function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off" / nil
 	if not toxic_air_mcm.get_config("filter_animation") then return end
@@ -1441,7 +1441,6 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
 	RemoveTimeEvent("ta_filter_snd_e", "ta_filter_snd_a")
 	RemoveTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a")
-	RemoveTimeEvent("ta_filter_install_anm_e", "ta_filter_install_anm_a")
 	RemoveTimeEvent("ta_timer_snd_e", "ta_timer_snd_a")
 	RemoveTimeEvent("ta_restore_settings_e", "ta_restore_settings_a")
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
@@ -1505,10 +1504,6 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 			return game.get_motion_length("ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", 1) / 1000
 		end)
 		length = length + (success and motion_length or 3)  -- Default to 3 seconds if failed
-		local off_success, off_motion_length = pcall(function()
-			return game.get_motion_length("ta_filter_off_hud", "anm_filter_show", 1) / 1000
-		end)
-		off_motion_length = off_success and off_motion_length or 3
 		
 		-- For standalone equip, play sound 0.8s earlier than animation
 		if filter_typ == "on" and filter_delay == 0 then
@@ -1531,17 +1526,12 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 			
 			-- Play animation 0.8s later
 			local function delay_filter_anm()
-				game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
-				level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
-				CreateTimeEvent("ta_filter_install_anm_e", "ta_filter_install_anm_a", off_motion_length, function()
-					game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
-					level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
-					return true
-				end)
+				game.play_hud_motion(2, "ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", false, 1)
+				level.add_cam_effector("toxic_air\\filter_use_" .. filter_typ .. ".anm", 105612, false, "")
 				return true
 			end
 			CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", 0.8, delay_filter_anm)
-			length = length + off_motion_length + 0.8
+			length = length + 0.8
 		else
 			-- Delayed equip (after tank removal), apply same sound offset as standalone
 			if filter_typ == "on" then
@@ -1564,17 +1554,12 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 				
 				-- Play animation 0.8s after sound
 				local function delay_filter_anm()
-					game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
-					level.add_cam_effector("toxic_air\\filter_use_off.anm", 105612, false, "")
-					CreateTimeEvent("ta_filter_install_anm_e", "ta_filter_install_anm_a", off_motion_length, function()
-						game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
-						level.add_cam_effector("toxic_air\\filter_use_on.anm", 105612, false, "")
-						return true
-					end)
+					game.play_hud_motion(2, "ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", false, 1)
+					level.add_cam_effector("toxic_air\\filter_use_" .. filter_typ .. ".anm", 105612, false, "")
 					return true
 				end
 				CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", filter_delay + 0.8, delay_filter_anm)
-				length = length + off_motion_length + 0.8
+				length = length + 0.8
 			else
 				-- Filter off: play sound and animation together
 				local function delay_filter_anm()
@@ -1604,7 +1589,6 @@ function restore()
 	-- Cancel safety timeout and pending animation checks
 	RemoveTimeEvent("ta_safety_restore_e", "ta_safety_restore_a")
 	RemoveTimeEvent("ta_filter_anm_e", "ta_filter_anm_a")
-	RemoveTimeEvent("ta_filter_install_anm_e", "ta_filter_install_anm_a")
 	
 	-- Always restore controls first (most important)
 	game.only_allow_movekeys(false)
