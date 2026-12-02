@@ -1139,7 +1139,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 	-- does item already have filter? Remove it first
 	local old_filter_data = filters[id_take]
 	if old_filter_data then
-		local filter_off_snd = sound_object("toxic_air\\\\filter_use_off")
+		local filter_off_snd = sound_object("toxic_air\\filter_use_off")
 		filter_off_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
 
 		local old_name = old_filter_data.name
