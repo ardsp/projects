@@ -1232,8 +1232,17 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 			end
 		else
 			ta_debug_log("FILTER: dispatching animation; replacing=" .. tostring(replacing_filter) .. " active_item=" .. tostring(item:section()) .. " item_id=" .. tostring(item_id))
-			-- Play removal first when replacing an installed filter, then install the new one.
-			play_ta_anm(nil, replacing_filter and "replace" or "on", 0)
+			-- Identify the exact function resolved at this call site. Another script may have overwritten the global.
+			local animation_function = play_ta_anm
+			local source_info = nil
+			if debug and debug.getinfo then
+				local info_ok, info = pcall(debug.getinfo, animation_function, "S")
+				if info_ok and info then source_info = info.source or info.short_src end
+			end
+			ta_debug_log("DISPATCH: play_ta_anm type=" .. tostring(type(animation_function)) .. " function=" .. tostring(animation_function) .. " source=" .. tostring(source_info) .. " filter_arg=" .. tostring(replacing_filter and "replace" or "on"))
+			-- Capture errors at the call boundary so they are visible in xray_machine.log.
+			local call_ok, call_error = pcall(animation_function, nil, replacing_filter and "replace" or "on", 0)
+			ta_debug_log("DISPATCH: play_ta_anm returned; ok=" .. tostring(call_ok) .. " error=" .. tostring(call_error))
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
