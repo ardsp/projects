@@ -1138,7 +1138,6 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 
 	-- does item already have filter? Remove it first
 	local old_filter_data = filters[id_take]
-	local replacing_filter = old_filter_data ~= nil
 	if old_filter_data then
 		local old_name = old_filter_data.name
 		local old_con = old_filter_data.cond
@@ -1212,7 +1211,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 			end
 		else
 		-- or play filter "on" animation for slotted item
-			play_ta_anm(nil, replacing_filter and "replace" or "on", 0)
+			play_ta_anm(nil, "on", 0)		-- filter on animation
 			if cached_config.filter_message_toggle then
 				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
 			end
@@ -1499,39 +1498,7 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 		tank_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
 	end
 
-	if filter_typ == "replace" then
-		-- Play the removal sound/motion first, then the installation sound/motion.
-		local function get_filter_motion_length(kind)
-			local success, motion_length = pcall(function()
-				return game.get_motion_length("ta_filter_" .. kind .. "_hud", "anm_filter_show", 1) / 1000
-			end)
-			return success and motion_length or 3
-		end
-
-		local off_length = get_filter_motion_length("off")
-		local on_length = get_filter_motion_length("on")
-
-		game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
-		level.add_cam_effector("toxic_air\\filter_use_off.anm", CAM_EFFECTOR_FILTER, false, "")
-		local off_snd = sound_object("toxic_air\\filter_use_off")
-		off_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
-
-		local function play_install_sound()
-			local on_snd = sound_object("toxic_air\\filter_use_on")
-			on_snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
-			return true
-		end
-		CreateTimeEvent("ta_filter_snd_e", "ta_filter_snd_a", off_length, play_install_sound)
-
-		local function play_install_motion()
-			game.play_hud_motion(2, "ta_filter_on_hud", "anm_filter_show", false, 1)
-			level.add_cam_effector("toxic_air\\filter_use_on.anm", CAM_EFFECTOR_FILTER, false, "")
-			return true
-		end
-		CreateTimeEvent("ta_delay_filter_anm_e", "ta_delay_filter_anm_a", off_length + 0.8, play_install_motion)
-
-		length = off_length + on_length + 0.8
-	elseif filter_typ ~= nil then
+	if filter_typ ~= nil then
 		-- Safely get animation length (may fail if animation file is missing)
 		local success, motion_length = pcall(function()
 			return game.get_motion_length("ta_filter_" .. filter_typ .. "_hud", "anm_filter_show", 1) / 1000
