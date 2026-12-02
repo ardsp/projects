@@ -1236,8 +1236,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 				local call_ok, call_result = pcall(play_ta_fdda_replace)
 				ta_debug_log("FDDA: replacement queue request returned; ok=" .. tostring(call_ok) .. " queued=" .. tostring(call_result))
 				if not call_ok or not call_result then
-					ta_debug_log("FDDA: queue unavailable or rejected; falling back to legacy replacement animation")
-					play_ta_anm(nil, "replace", 0)
+					ta_debug_log("FDDA: replacement sequence was not queued; legacy animation fallback intentionally suppressed")
 				end
 			else
 				local call_ok, call_error = pcall(play_ta_anm, nil, "on", 0)
@@ -1473,7 +1472,7 @@ local ta_fdda_replace_queued = false
 
 local function ta_fdda_play_sound(name)
 	local snd = sound_object(name)
-	snd:play_no_feedback(db.actor, sound_object.s2d, 0, VEC_ZERO, 1.0, 1.0)
+	snd:play(db.actor, 0, sound_object.s2d)
 end
 
 local function ta_fdda_filter_motion_action(kind)
@@ -1500,9 +1499,9 @@ local function ta_fdda_filter_motion_action(kind)
 	action.execute = function(self, elapsed_time)
 		if elapsed_time > self.duration then
 			ta_debug_log("FDDA: completed " .. kind .. " motion")
-			return lam2.states.success
+			return states.success
 		end
-		return lam2.states.running
+		return states.running
 	end
 	return action
 end
@@ -1525,9 +1524,9 @@ local function ta_fdda_install_leadin_action()
 
 	action.execute = function(self, elapsed_time)
 		if elapsed_time >= self.duration then
-			return lam2.states.success
+			return states.success
 		end
-		return lam2.states.running
+		return states.running
 	end
 	return action
 end
@@ -1549,7 +1548,7 @@ local function ta_fdda_replace_begin_action()
 	end
 
 	action.execute = function(self, elapsed_time)
-		return lam2.states.success
+		return states.success
 	end
 	return action
 end
@@ -1572,7 +1571,7 @@ local function ta_fdda_replace_end_action()
 	end
 
 	action.execute = function(self, elapsed_time)
-		return lam2.states.success
+		return states.success
 	end
 	return action
 end
@@ -1586,11 +1585,11 @@ local function play_ta_fdda_replace()
 		ta_debug_log("FDDA: replacement animation skipped; allow_anm_play is false")
 		return false
 	end
-	if not lam2 or not lam2.add_action or not lam2.states then
-		ta_debug_log("FDDA: LAM2 unavailable; cannot queue replacement animation")
+	if type(add_action) ~= "function" or type(get_action_with_tag) ~= "function" or type(states) ~= "table" then
+		ta_debug_log("FDDA: LAM2 global API unavailable; cannot queue replacement animation")
 		return false
 	end
-	if ta_fdda_replace_queued or lam2.get_action_with_tag("toxic_air_fdda_filter_replace") then
+	if ta_fdda_replace_queued or get_action_with_tag("toxic_air_fdda_filter_replace") then
 		ta_debug_log("FDDA: replacement sequence already queued; duplicate ignored")
 		return true
 	end
@@ -1598,11 +1597,11 @@ local function play_ta_fdda_replace()
 	ta_debug_log("FDDA: queueing replacement sequence through LAM2")
 	-- Appending lets the backpack idle action detect queued work and insert its
 	-- close animation ahead of this sequence. The actions then run in order.
-	lam2.add_action(ta_fdda_replace_begin_action())
-	lam2.add_action(ta_fdda_filter_motion_action("off"))
-	lam2.add_action(ta_fdda_install_leadin_action())
-	lam2.add_action(ta_fdda_filter_motion_action("on"))
-	lam2.add_action(ta_fdda_replace_end_action())
+	add_action(ta_fdda_replace_begin_action())
+	add_action(ta_fdda_filter_motion_action("off"))
+	add_action(ta_fdda_install_leadin_action())
+	add_action(ta_fdda_filter_motion_action("on"))
+	add_action(ta_fdda_replace_end_action())
 	return true
 end
 
