@@ -1509,7 +1509,7 @@ function play_anm(tank_typ, filter_typ, filter_delay)
 		end)
 		off_motion_length = off_success and off_motion_length or 3
 		on_motion_length = on_success and on_motion_length or 3
-		length = length + (filter_delay or 0) + off_motion_length + on_motion_length
+		length = length + off_motion_length + on_motion_length
 
 		local function play_filter_off_anm()
 			game.play_hud_motion(2, "ta_filter_off_hud", "anm_filter_show", false, 1)
