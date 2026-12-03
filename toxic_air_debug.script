@@ -2994,19 +2994,11 @@ function equip_specific_filter(filter_obj)
 	if tg < keybind_cooldown then return end
 	keybind_cooldown = tg + 4000
 	
-	-- If there's already a filter equipped, remove it first
+	-- Test: selecting a replacement while a filter is installed should
+	-- run the normal removal function only. Do not install the selected filter.
 	local active_equipment = has_active_filter()
 	if active_equipment then
 		remove_active_filter()
-		-- Add slight delay before equipping new filter
-		local saved_filter = filter_obj
-		CreateTimeEvent("ta_equip_specific", "ta_equip_specific", 0.1, function()
-			local equipment = get_filter_equipment()
-			if equipment and saved_filter then
-				equip_filter_internal(equipment, saved_filter)
-			end
-			return true
-		end)
 		return
 	end
 	
