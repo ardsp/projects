@@ -222,26 +222,13 @@ local function play_random_rummage_sound(weapon)
     printf("[eft_rattle][rummage] play() called; volume=%s", rummage_volume)
 end
 
-function actor_on_weapon_raise(weapon)
-    printf("[eft_rattle][rummage] weapon raise callback; weapon=%s", weapon and weapon:section() or "nil")
-    play_random_rummage_sound(weapon)
-    if opt_lower_raise_rattle then
-        play_aim_sound(volume_lower_raise_rattle, 1, weapon)
-    end
-end
-
-function actor_on_weapon_lower(weapon)
-    printf("[eft_rattle][rummage] weapon lower callback; weapon=%s", weapon and weapon:section() or "nil")
-    play_random_rummage_sound(weapon)
-    if opt_lower_raise_rattle then
-        play_aim_sound(volume_lower_raise_rattle, 1, weapon)
-    end
-end
-
 local wct_raised = false
 play_sound = weapon_cover_tilt_rattle.play_sound
 function weapon_cover_tilt_rattle.play_sound(dir, weapon, coeff)
     if not weapon_cover_tilt.get_setting("tilt_rattle") or not weapon then return end
+
+    printf("[eft_rattle][rummage] weapon cover tilt sound hook reached; weapon=%s", weapon:section())
+    play_random_rummage_sound(weapon)
 
     if wct_raised then
         play_aim_sound(volume_lower_raise_rattle, clamp(1.25 - wpn.weight * 0.0625, 0.8, 1.2), weapon)
@@ -291,9 +278,6 @@ function on_game_start()
     RegisterScriptCallback("actor_on_weapon_zoom_in", actor_on_weapon_zoom_in)
     RegisterScriptCallback("actor_on_weapon_zoom_out", actor_on_weapon_zoom_out)
     RegisterScriptCallback("actor_on_weapon_zoom_type_changed", actor_on_weapon_zoom_type_changed)
-    RegisterScriptCallback("actor_on_weapon_raise", actor_on_weapon_raise)
-    RegisterScriptCallback("actor_on_weapon_lower", actor_on_weapon_lower)
-    printf("[eft_rattle][rummage] registered weapon raise/lower callbacks")
     RegisterScriptCallback("actor_on_footstep", actor_on_footstep)
     RegisterScriptCallback("on_option_change", load_mcm_options)
     load_mcm_options()
