@@ -1018,6 +1018,8 @@ function func_filters(obj)
 	})
 end
 
+local replace_filter_after_removal
+
 function on_item_drag_dropped(give, take, slot_from, slot_to)
 	if not (slot_from == EDDListType.iActorBag and (slot_to == EDDListType.iActorBag or slot_to == EDDListType.iActorSlot)) then return end
 	if not (give and take) then return end
@@ -2860,7 +2862,7 @@ function equip_specific_filter(filter_obj)
 end
 
 -- Queue the original installation routine behind the removal animation.
-local function replace_filter_after_removal(equipment, filter)
+replace_filter_after_removal = function(equipment, filter)
 	if not equipment or not filter then return false end
 	local equipment_id = equipment:id()
 	local saved_filter = filter
