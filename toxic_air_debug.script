@@ -1053,8 +1053,8 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 		return
 	end
 
-	-- Every filter drag/drop equip attempt routes to removal. The dragged
-	-- filter is never released, stored, or installed by this script.
+	-- Restore the original filter installation after any existing filter's
+	-- removal animation has completed.
 	if not sfind(sec_give, "mask_filter") then return end
 	if not available_equipment(take) then
 		if not sfind(sec_take or "", "mask_filter") then
@@ -1063,11 +1063,7 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 		return
 	end
 
-	remove_filter_from_equipment(take, {
-		play_animation = true,
-		show_disposition_message = true,
-		show_removed_message = true
-	})
+	replace_filter_after_removal(take, give)
 end
 
 -- manual table check coz binder sucks
@@ -1272,13 +1268,14 @@ end
 
 -- ### anim (stole some from fdda)
 local cur_slot, hud_fov, det_active
+local pending_filter_equip_callback = nil
 local anm_check_attempts = 0
 local MAX_ANM_CHECK_ATTEMPTS = 30  -- Give up after 30 attempts (~3 seconds)
 local ANM_SAFETY_TIMEOUT = 10     -- Force restore after 10 seconds max
 
 function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off" / nil
-	if not toxic_air_mcm.get_config("filter_animation") then return end
-	if not allow_anm_play then return end
+	if not toxic_air_mcm.get_config("filter_animation") then return false end
+	if not allow_anm_play then return false end
 
 	-- Clear any pending animation time events to prevent conflicts
 	-- This fixes issues when equipping filter right after unequipping tank
@@ -1330,6 +1327,7 @@ function play_ta_anm(tank_typ, filter_typ, filter_delay)		-- types: "on" / "off"
 	end)
 
 	CreateTimeEvent("ta_filter_anm_e", "ta_filter_anm_a", 1, check_n_play)
+	return true
 
 end
 
@@ -1449,6 +1447,12 @@ function restore()
 	
 	-- Reset state
 	det_active = nil
+
+	-- Continue a queued filter replacement only after the removal animation
+	-- has completed and the player's HUD/control state has been restored.
+	local next_filter_equip = pending_filter_equip_callback
+	pending_filter_equip_callback = nil
+	if next_filter_equip then next_filter_equip() end
 
 	return true
 end
@@ -2695,12 +2699,13 @@ remove_filter_from_equipment = function(equipment, options)
 
 	filters[equip_id] = nil
 
+	local animation_started = false
 	if is_worn then
 		filter_air_protection = 0
 		effects_factor = 0
 		level.remove_pp_effector(PPE_EFFECTOR_ID)
 		if options.play_animation then
-			play_ta_anm(nil, "off", 0)
+			animation_started = play_ta_anm(nil, "off", 0) or false
 		end
 	end
 
@@ -2708,7 +2713,7 @@ remove_filter_from_equipment = function(equipment, options)
 		news_manager.send_tip(db.actor, gc("st_filter_removed"), 0, nil, 3000)
 	end
 
-	return true
+	return true, animation_started
 end
 
 -- Normal removal of the currently worn filter.
@@ -2736,49 +2741,161 @@ remove_active_filter_silent = function()
 	})
 end
 
--- Compatibility entry point: filter equip requests now invoke removal only.
--- The supplied filter object is intentionally never released or installed.
+-- Internal: equip filter to equipment (restored from the original base script)
 equip_filter_internal = function(equipment, filter)
-	if not equipment then return false end
-	return remove_filter_from_equipment(equipment, {
-		play_animation = true,
-		show_disposition_message = true,
-		show_removed_message = true
-	})
+	local equip_id = equipment:id()
+	local filter_sec = filter:section()
+	local filter_cond = filter:condition()
+	local filter_id = filter:id()
+	
+	-- Equip filter
+	filters[equip_id] = {
+		name = filter_sec,
+		cond = filter_cond
+	}
+	
+	-- Set protection immediately (don't wait for next update cycle)
+	local stats = get_item_stats(filter_sec)
+	if filter_cond > 0 and stats.air_immunity then
+		filter_air_protection = stats.air_immunity
+		-- Reset effects to stop coughing/damage immediately
+		effects_factor = 0
+		level.remove_pp_effector(PPE_EFFECTOR_ID)
+	end
+	
+	-- Release the filter item
+	alife_release(filter)
+	if tank_cond[filter_id] then tank_cond[filter_id] = nil end
+	
+	-- Remove tank installed on suit (filter and tank are mutually exclusive)
+	-- Tibo30_Qc: keyed by the OUTFIT's id, not the filter equipment's id. Filters
+	-- can attach to the helmet, but tanks are always keyed by outfit id
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local outfit_id = outfit and outfit:id()
+	local tank_on_belt = false
+	local old_suit_tank_ei = outfit_id and suit_tanks[outfit_id]
+	if old_suit_tank_ei then
+		tank_on_belt = true
+		alife_create_item(old_suit_tank_ei.name, db.actor, {cond = old_suit_tank_ei.cond})
+		suit_tanks[outfit_id] = nil
+	end
+	
+	if tank_on_belt then
+		play_ta_anm("off", "on", tank_anm_length)
+		if cached_config.filter_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)
+		end
+	else
+		play_ta_anm(nil, "on", 0)
+		if cached_config.filter_message_toggle then
+			news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)
+		end
+	end
+	
+	-- Reset prevent_anm after a delay to catch any async callbacks
+	CreateTimeEvent("ta_prevent_anm_e", "ta_prevent_anm_a", 0.5, function()
+		prevent_anm = false
+		return true
+	end)
 end
 
--- Filter action: removal only. An empty equipment item remains unchanged.
+
+-- Toggle filter on/off
 function toggle_filter()
 	if not db.actor then return end
+	
+	-- Simple time-based cooldown (4 seconds)
 	local tg = time_global()
 	if tg < keybind_cooldown then return end
 	keybind_cooldown = tg + 4000
-
-	local equipment = has_active_filter() or get_filter_equipment()
-	if equipment then
-		remove_filter_from_equipment(equipment, {
-			play_animation = true,
-			show_disposition_message = true,
-			show_removed_message = true
-		})
+	
+	local active_equipment = has_active_filter()
+	
+	if active_equipment then
+		-- Remove filter from equipment
+		remove_active_filter()
+	else
+		-- Try to equip a filter
+		local equipment = get_filter_equipment()
+		if not equipment then
+			news_manager.send_tip(db.actor, gc("st_no_equipment_for_filter"), 0, nil, 3000)
+			return
+		end
+		
+		local filter = find_best_filter_in_inventory()
+		if not filter then
+			news_manager.send_tip(db.actor, gc("st_no_filter_in_inventory"), 0, nil, 3000)
+			return
+		end
+		
+		equip_filter_internal(equipment, filter)
 	end
 end
 
 -- Equip a specific filter (called from right-click menu)
 function equip_specific_filter(filter_obj)
 	if not db.actor then return end
+	if not filter_obj then return end
+	
+	-- Simple time-based cooldown (4 seconds)
 	local tg = time_global()
 	if tg < keybind_cooldown then return end
 	keybind_cooldown = tg + 4000
+	
+	-- If there's already a filter equipped, remove it first
+	local active_equipment = has_active_filter()
+	if active_equipment then
+		replace_filter_after_removal(active_equipment, filter_obj)
+		return
+	end
+	
+	-- Try to equip the specific filter
+	local equipment = get_filter_equipment()
+	if not equipment then
+		news_manager.send_tip(db.actor, gc("st_no_equipment_for_filter"), 0, nil, 3000)
+		return
+	end
+	
+	replace_filter_after_removal(equipment, filter_obj)
+end
 
-	local equipment = has_active_filter() or get_filter_equipment()
-	if equipment then
-		remove_filter_from_equipment(equipment, {
+-- Queue the original installation routine behind the removal animation.
+local function replace_filter_after_removal(equipment, filter)
+	if not equipment or not filter then return false end
+	local equipment_id = equipment:id()
+	local saved_filter = filter
+	local function install_saved_filter()
+		local target_equipment = db.actor:item_in_slot(HELMET_SLOT)
+		if not (target_equipment and target_equipment:id() == equipment_id) then
+			target_equipment = db.actor:item_in_slot(OUTFIT_SLOT)
+		end
+		if not (target_equipment and target_equipment:id() == equipment_id) then
+			target_equipment = alife_object(equipment_id)
+		end
+		if target_equipment and saved_filter and alife_object(saved_filter:id()) then
+			equip_filter_internal(target_equipment, saved_filter)
+		end
+	end
+
+	if filters[equipment_id] then
+		pending_filter_equip_callback = install_saved_filter
+		local removed, animation_started = remove_filter_from_equipment(equipment, {
 			play_animation = true,
 			show_disposition_message = true,
 			show_removed_message = true
 		})
+		if not removed then
+			pending_filter_equip_callback = nil
+			return false
+		end
+		if not animation_started then
+			pending_filter_equip_callback = nil
+			install_saved_filter()
+		end
+	else
+		install_saved_filter()
 	end
+	return true
 end
 
 -- Tank sections only (for QAW compatibility checks)
