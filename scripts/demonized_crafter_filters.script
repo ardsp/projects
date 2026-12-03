@@ -1,7 +1,0 @@
--- Homemade filter craft recipe temporarily removed (caused a persistent crash on
--- craft that wasn't resolved). Kept out of the recipe table for now; the original
--- jar/mineral_water recipes are preserved in project memory for reintroduction later.
-
-craft_recipes = {}
-
-demonized_crafter.add_craft_recipe(craft_recipes)
