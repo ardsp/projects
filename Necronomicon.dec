@@ -1,0 +1,3094 @@
+//================
+
+Actor HasNecronomicon		: Inventory {Inventory.MaxAmount 1}
+Actor NecronomiconSelected	: Inventory {Inventory.MaxAmount 1}
+Actor RespectNecronomicon	: Inventory {Inventory.MaxAmount 1}
+Actor NecronomiconDraw		: Inventory {Inventory.MaxAmount 1}
+Actor NecronomiconFound		: Inventory {Inventory.MaxAmount 1}
+
+Actor WrathCheck			: Inventory {Inventory.MaxAmount 1}
+Actor HasteCheck			: Inventory {Inventory.MaxAmount 1}
+Actor SteadfastCheck		: Inventory {Inventory.MaxAmount 1}
+Actor HaltCheck				: Inventory {Inventory.MaxAmount 1}
+
+Actor WrathEmptyCheck 		: Inventory {Inventory.MaxAmount 1}
+Actor HasteEmptyCheck 		: Inventory {Inventory.MaxAmount 1}
+Actor SteadfastEmptyCheck 	: Inventory {Inventory.MaxAmount 1}
+Actor HaltEmptyCheck		: Inventory {Inventory.MaxAmount 1}
+
+Actor WrathPunchCheck 		: Inventory {Inventory.MaxAmount 1}
+Actor HastePunchCheck 		: Inventory {Inventory.MaxAmount 1}
+Actor SteadfastPunchCheck 	: Inventory {Inventory.MaxAmount 1}
+Actor HaltPunchCheck 		: Inventory {Inventory.MaxAmount 1}
+
+Actor WrathSpecialCheck 	: Inventory {Inventory.MaxAmount 1}
+Actor HasteSpecialCheck 	: Inventory {Inventory.MaxAmount 1}
+Actor SteadfastSpecialCheck	: Inventory {Inventory.MaxAmount 1}
+Actor HaltSpecialCheck 		: Inventory {Inventory.MaxAmount 1}
+
+Actor NecroPunchEmptyCheck	: Inventory {Inventory.MaxAmount 1}
+Actor NecroEmptyPower		: Inventory {Inventory.MaxAmount 1}
+Actor NecroUncharged		: Inventory {Inventory.MaxAmount 1}
+Actor NecroPBAction			: Inventory {Inventory.MaxAmount 1}
+Actor NecroUnloading		: Inventory {Inventory.MaxAmount 1}
+Actor NecroIsRespecting		: Inventory {Inventory.MaxAmount 1}
+
+//================
+
+ACTOR DroppedNecronomicon : CustomInventory {
+
+	Scale 0.2
+	Mass 1
+	Gravity 1
+	Decal "None"
+	Inventory.PickupSound "None"
+	Inventory.MaxAmount 1
+	+DONTGIB
+	+FLOORCLIP
+	+NOTELEPORT
+
+	States {
+		Spawn:
+			GMDP ABCDEFGHIJKKKKJIHGFEDCBAAAAAAAAAA 3
+		Loop
+
+		Pickup:
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") >=20
+					){
+					A_StartSound("NecBagDn", 725, CHANF_OVERLAP);
+					A_StartSound("NecPick", 725, CHANF_OVERLAP);
+				}
+				else {
+					A_StartSound("NecBagDn", 725, CHANF_OVERLAP);
+				}
+			}
+			TNT1 A 0 A_GiveInventory("PB_Necronomicon", 1)
+			TNT1 A 0
+			{
+				if (CountInv("NecronomiconFound") <1
+					){
+					A_Print("It's a... book?", 4);
+					A_GiveInventory("NecronomiconFound", 1);
+				}
+			}
+		Stop
+	}
+}
+
+//================
+
+ACTOR PB_Necronomicon : PB_Weapon {
+
+	Tag "Necronomicon"
+	Scale 1
+	Mass 1
+	Gravity 1
+	Decal "None"
+	Inventory.PickupSound "NecPick"
+	Inventory.AltHUDIcon "ICNC"
+	Inventory.MaxAmount 1
+	Inventory.Amount 1
+	Weapon.BobRangeX 0.3
+	Weapon.BobRangeY 0.5
+	Weapon.BobStyle InverseSmooth
+	Weapon.BobSpeed 2.4
+	Weapon.SlotNumber 9
+	Weapon.SlotPriority 1
+	Weapon.SelectionOrder 2790
+	Weapon.AmmoUse1 0
+	Weapon.AmmoUse2 0
+	Weapon.AmmoGive1 0
+	Weapon.AmmoGive2 0
+	Weapon.AmmoType1 "PB_DTech"
+	PB_WeaponBase.RespectItem "RespectNecronomicon"
+	+WEAPON.NOAUTOAIM
+	+WEAPON.NOAUTOFIRE
+	+WEAPON.NOALERT
+	+WEAPON.WIMPY_WEAPON
+	+WEAPON.NO_AUTO_SWITCH
+	+FLOORCLIP
+	+DONTGIB
+
+	States {
+
+		Spawn:
+			GMDP ABCDEFGHIJKKKKJIHGFEDCBAAAAAAAAAA 3
+		Loop
+
+//================ SELECT
+
+		Select:
+			GBKA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBPA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBSA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BSKA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTFA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTBA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMDA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDUA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDSA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF1A ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF2A ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMIA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMKA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GKUA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMPA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMRA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GRSA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMSA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSKA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			SKUA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS1A ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS2A ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSEA ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			WHHE ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			WHHT ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			
+			GBKB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBPB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBSB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BSKB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTFB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTBB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMDB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDUB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDSB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF1B ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF2B ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMIB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMKB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GKUB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMPB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMRB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GRSB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMSB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSKB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			SKUB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS1B ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS2B ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSEB ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			HEST ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			HEWH ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+
+			GBKC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBPC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBSC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BSKC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTFC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTBC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMDC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDUC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDSC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF1C ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF2C ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMIC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMKC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GKUC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMPC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMRC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GRSC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMSC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSKC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			SKUC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS1C ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS2C ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSEC ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			STHT ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			STHE ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+
+			GBKD ABDDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBPD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GBSD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BSKD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTFD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			BTBD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMDD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDUD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GDSD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF1D ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GF2D ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMID ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMKD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GKUD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMPD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMRD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GRSD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GMSD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSKD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			SKUD ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS1D ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GS2D ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			GSED ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			HTWH ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+			HTST ABCDEFGHIJKLMNOPQRSTUVWXYZ 0
+
+			TNT1 A 0 
+			{
+				A_ClearOverlays(10, 11);
+				A_WeaponOffset(0, 32);
+				A_SetRoll(0);
+				A_SetCrosshair(5);
+				A_SetInventory("PB_LockScreenTilt", 0);
+			}
+		TNT1 A 0 PB_ResetBarrelTokens
+		Goto SelectFirstPersonLegs
+
+		SelectContinue:
+			TNT1 A 0
+			TNT1 A 0 PB_WeapTokenSwitch("NecronomiconSelected")
+			TNT1 A 0 A_GiveInventory("NecronomiconDraw", 1)
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") >=20
+					){
+					A_SetInventory("WrathEmptyCheck", 0);
+					A_SetInventory("HasteEmptyCheck", 0);
+					A_SetInventory("SteadfastEmptyCheck", 0);
+					A_SetInventory("HaltEmptyCheck", 0);
+				}
+			}
+			TNT1 AAAAAAAAAAAAAAAAAA 0 A_Raise
+			TNT1 AAAAAAAA 1 A_Raise
+		Wait
+
+		SelectAnimation:
+			TNT1 A 1
+			{
+				if (CountInv("WrathCheck") <1
+						&&(CountInv("HasteCheck") <1)
+						&&(CountInv("SteadfastCheck") <1)
+						&&(CountInv("HaltCheck") <1)
+					){
+					A_GiveInventory("WrathCheck", 1);
+				}
+			}
+			TNT1 A 0 A_JumpIf(CountInv("RespectNecronomicon") <1, "NecronomiconRespect") 
+
+			TNT1 A 0
+			{
+				A_SetInventory("NecroUnloading", 0);
+				A_SetInventory("NecroPBAction", 0);
+				A_SetInventory("NecroWrathSpecialLoop", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+
+				A_StopSound(726);
+
+				A_SetInventory("WrathSpecialCheck", 0);
+				A_SetInventory("HasteSpecialCheck", 0);
+				A_SetInventory("SteadfastSpecialCheck", 0);
+				A_SetInventory("HaltSpecialCheck", 0);
+
+				A_SetInventory("NecroPunchEmptyCheck", 0);
+				A_SetInventory("WrathPunchCheck", 0);
+				A_SetInventory("HastePunchCheck", 0);
+				A_SetInventory("SteadfastPunchCheck", 0);
+				A_SetInventory("HaltPunchCheck", 0);
+
+				A_StartSound("NecBagUp", 725, CHANF_OVERLAP);
+				A_SetInventory("NecronomiconDraw", 0);
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "EmptySelect")
+			TNT1 A 0 A_GiveInventory("NecroUncharged", 1)
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathSelect");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HasteSelect");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastSelect");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltSelect");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+		EmptySelect:
+			TNT1 A 0
+			{
+				if	(CountInv("WrathCheck") <1
+						&&(CountInv("HasteCheck") <1)
+						&&(CountInv("SteadfastCheck") <1)
+						&&(CountInv("HaltCheck") <1)
+					){
+					A_GiveInventory("WrathCheck", 1);
+					A_GiveInventory("WrathEmptyCheck", 1);
+				}
+			}
+
+			TNT1 A 0
+			{
+				if	(CountInv("WrathCheck") >=1
+						&& (CountInv("WrathEmptyCheck") <1)
+					){
+					A_GiveInventory("WrathEmptyCheck", 1);
+				}
+				if	(CountInv("HasteCheck") >=1
+						&& (CountInv("HasteEmptyCheck") <1)
+					){
+					A_GiveInventory("HasteEmptyCheck", 1);
+				}
+				if	(CountInv("SteadfastCheck") >=1
+						&& (CountInv("SteadfastEmptyCheck") <1)
+					){
+					A_GiveInventory("SteadfastEmptyCheck", 1);
+				}
+				if	(CountInv("HaltCheck") >=1
+						&& (CountInv("HaltEmptyCheck") <1)
+					){
+					A_GiveInventory("HaltEmptyCheck", 1);
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("WrathEmptyCheck") >=1) {
+					return state("WrathBlankSelect");
+				}
+				else {
+					if (CountInv("HasteEmptyCheck") >=1) {
+						return state("HasteBlankSelect");
+					}
+					else {
+						if (CountInv("SteadfastEmptyCheck") >=1) {
+							return state("SteadfastBlankSelect");
+						}
+						else {
+							if (CountInv("HaltEmptyCheck") >=1) {
+								return state("HaltBlankSelect");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+//================ RESPECT
+
+		NecronomiconRespect:
+			TNT1 A 0 PB_RespectIfNeeded
+		Stop
+
+		WeaponRespect:
+			TNT1 A 0 A_GiveInventory("RespectNecronomicon", 1)
+			TNT1 A 0 A_GiveInventory("NecroIsRespecting", 1)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "NecroRespectBlank")
+			TNT1 A 0 A_StartSound("NecPickR", 725, CHANF_OVERLAP)
+			GMR1 ABCDEFGHIJKLMNOPQRSTUVWXYZ 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecPickS", 725, CHANF_OVERLAP)
+			GMR2 ABCDEFGHIJKLMNOPQRSTUVWXYZ 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GMR3 ABCDEFGHI 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GMR3 IIIII 7 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroIsRespecting", 0)
+			GMSA FGHI 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GMSA JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathRechargeSphere
+
+		NecroRespectBlank:
+			TNT1 A 0 A_GiveInventory("WrathEmptyCheck", 1)
+			TNT1 A 0 A_StartSound("NecPickR", 725, CHANF_OVERLAP)
+			GMR1 ABCDEFGHIJKLMNOPQRSTUVWXYZ 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecPickS", 725, CHANF_OVERLAP)
+			GMR2 ABCDEFGHIJKLMNOPQRSTUVWXYZ 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GMR3 ABCDEFGHI 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GMR3 IIIII 7 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GBSA FGHI 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GBSA JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathBlank
+
+		NecroRespectSkip:
+			TNT1 A 0 A_SetInventory("NecroIsRespecting", 0)
+			GMSA FGHI 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GMSA JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathRechargeSphere
+
+		NecroRespectSkipBlank:
+			TNT1 A 0 A_SetInventory("NecroIsRespecting", 0)
+			GBSA FGHI 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GBSA JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathBlank
+
+		NecroRespectDeselect:
+			TNT1 A 0 A_SetInventory("NecroIsRespecting", 0)
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			GMR1 HGFE 1
+			TNT1 A 0 A_StartSound("NecBagD1", 725, CHANF_OVERLAP)
+			GMR1 DCBA 1
+			TNT1 AAAAAAAA 1
+			TNT1 A 0 A_Lower
+		Wait
+
+//================ DESELECT
+
+		Deselect:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "PlaceBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "PlaceFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "PlaceIceBarrel")
+
+			TNT1 A 0 A_JumpIfInventory("NecroIsRespecting", 1, "NecroRespectDeselect")
+
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0
+			{
+				A_SetInventory("NecroUnloading", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+
+				A_StopSound(726);
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathDeselectSpecial")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteDeselectSpecial")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastDeselectSpecial")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltDeselectSpecial")
+
+			TNT1 A 0 A_JumpIfInventory("NecroEmptyPower", 1, "DeselectEmptyPower")
+
+			TNT1 A 0 A_JumpIfInventory("WrathEmptyCheck", 1, "DeselectDown")
+			TNT1 A 0 A_JumpIfInventory("HasteEmptyCheck", 1, "DeselectDown")
+			TNT1 A 0 A_JumpIfInventory("SteadfastEmptyCheck", 1, "DeselectDown")
+			TNT1 A 0 A_JumpIfInventory("HaltEmptyCheck", 1, "DeselectDown")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&&(CountInv("NecroUncharged") >=1)
+					){
+					A_SetInventory("NecroUncharged", 0);
+					return state("WrathDeselectUncharged");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&&(CountInv("NecroUncharged") >=1)
+						){
+						A_SetInventory("NecroUncharged", 0);
+						return state("HasteDeselectUncharged");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&&(CountInv("NecroUncharged") >=1)
+							){
+							A_SetInventory("NecroUncharged", 0);
+							return state("SteadfastDeselectUncharged");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&&(CountInv("NecroUncharged") >=1)
+								){
+								A_SetInventory("NecroUncharged", 0);
+								return state("HaltDeselectUncharged");
+							}
+							else {
+								return state("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathDeselect")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteDeselect")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastDeselect")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltDeselect")
+		Goto DeselectDown
+
+		DeselectDown:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			GMBD ABCDEFGHIJ 1
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") >=20
+					){
+					A_StartSound("NecBagDn", 725, CHANF_OVERLAP);
+					A_StartSound("NecPick", 725, CHANF_OVERLAP);
+				}
+				else {
+					A_StartSound("NecBagDn", 725, CHANF_OVERLAP);
+				}
+			}
+			TNT1 A 0 A_Lower
+		Wait
+
+		DeselectEmptyPower:
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			GBDF ABCDEFGHIJ 1
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") >=20
+					){
+					A_StartSound("NecBagDn", 725, CHANF_OVERLAP);
+					A_StartSound("NecPick", 725, CHANF_OVERLAP);
+				}
+				else {
+					A_StartSound("NecBagDn", 725, CHANF_OVERLAP);
+				}
+			}
+			TNT1 A 0 A_Lower
+		Wait
+
+//================ READY
+
+		Ready:
+			TNT1 A 0
+			{
+				A_SetInventory("NecroWrathSpecialLoop", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+
+				A_StopSound(726);
+
+				A_SetInventory("WrathSpecialCheck", 0);
+				A_SetInventory("HasteSpecialCheck", 0);
+				A_SetInventory("SteadfastSpecialCheck", 0);
+				A_SetInventory("HaltSpecialCheck", 0);
+			}
+			TNT1 A 0
+			{
+				if (CountInv("NecronomiconDraw") >=1) {
+					return state("SelectAnimation");
+				}
+				else {
+					if (CountInv("PB_DTech") >=20
+							&&(CountInv("WrathCheck") <1)
+							&&(CountInv("HasteCheck") <1)
+							&&(CountInv("SteadfastCheck") <1)
+							&&(CountInv("HaltCheck") <1)
+						){
+						return state("WrathRecharge");
+					}
+					else {
+						if (CountInv("PB_DTech") <20
+								&&(CountInv("WrathCheck") <1)
+								&&(CountInv("HasteCheck") <1)
+								&&(CountInv("SteadfastCheck") <1)
+								&&(CountInv("HaltCheck") <1)
+							){
+							A_GiveInventory("WrathCheck", 1);
+							A_GiveInventory("WrathEmptyCheck", 1);
+							return state("NecroBlank");
+						}
+						else {
+							return state("");
+						}
+					}
+				}
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "NecroBlank")
+			TNT1 A 0 
+			{
+				if (CountInv("WrathEmptyCheck") >=1) {
+					A_SetInventory("WrathEmptyCheck", 0);
+					return state("WrathRecharge");
+				}
+				else {
+					if (CountInv("HasteEmptyCheck") >=1) {
+						A_SetInventory("HasteEmptyCheck", 0);
+						return state("HasteRecharge");
+					}
+					else {
+						if (CountInv("SteadfastEmptyCheck") >=1) {
+							A_SetInventory("SteadfastEmptyCheck", 0);
+							return state("SteadfastRecharge");
+						}
+						else {
+							if (CountInv("SteadfastEmptyCheck") >=1) {
+								A_SetInventory("SteadfastEmptyCheck", 0);
+								return state("SteadfastRecharge");
+							}
+							else {
+								return state("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteIdle")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastIdle")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltIdle")
+		Goto WrathIdle
+
+		EmptyFail:
+			TNT1 A 0 A_Print("...", 1)
+		Goto NecroBlank
+
+		NecroBlank:
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathBlank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HasteBlank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastBlank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltBlank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+//================ MELEE
+
+		Steady:
+			TNT1 A 1
+		Goto ReadyToFire
+
+		Ready3:
+			TNT1 A 0 A_JumpIfInventory("NecroPBAction", 1, "ReadyToFire")
+			TNT1 A 0
+			{
+				A_SetInventory("NecroPBAction", 0);
+				A_SetInventory("NecroIsRespecting", 0);
+			}
+		Goto SelectAnimation
+
+		ReadyToFire:
+			TNT1 A 0
+			{
+				A_SetInventory("NecroPBAction", 0);
+				A_SetInventory("NecroIsRespecting", 0);
+			}
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("WrathSpecialCheck") >=1
+						&& (CountInv("NecroWrathSpecial1") >=1)
+					){
+					return state ("WrathSpecial2");
+				}
+				else {
+					if (CountInv("WrathSpecialCheck") >=1
+							&& (CountInv("NecroWrathSpecial2") >=1)
+						){
+						return state ("WrathSpecial3");
+					}
+					else {
+						if (CountInv("WrathSpecialCheck") >=1
+								&& (CountInv("NecroWrathSpecial3") >=1)
+							){
+							return state ("WrathSpecial4");
+						}
+						else {
+							if (CountInv("WrathSpecialCheck") >=1
+									&& (CountInv("NecroWrathSpecial4") >=1)
+								){
+								return state ("WrathSpecialLoop");
+							}
+							else {
+								if (CountInv("WrathSpecialCheck") >=1
+										&& (CountInv("NecroWrathSpecialLoop") >=1)
+									){
+									return state ("WrathSpecialLoop");
+								}
+								else {
+									return state ("");
+								}
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("HasteSpecialCheck") >=1
+						&& (CountInv("NecroHasteSpecial") >=1)
+					){
+					return state ("HasteSpecialLoop");
+				}
+				else {
+					if (CountInv("SteadfastSpecialCheck") >=1
+							&& (CountInv("NecroSteadfastSpecial") >=1)
+						){
+						return state ("SteadfastSpecialLoop");
+					}
+					else {
+						if (CountInv("HaltSpecialCheck") >=1
+								&& (CountInv("NecroHaltSpecial") >=1)
+							){
+							return state ("HaltSpecialLoop");
+						}
+						else {
+							return state ("");
+						}
+					}
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("NecroPunchEmptyCheck", 1, "PunchEmpty2")
+			TNT1 A 0 A_JumpIfInventory("WrathPunchCheck", 1, "WrathPunch2")
+			TNT1 A 0 A_JumpIfInventory("HastePunchCheck", 1, "HastePunch2")
+			TNT1 A 0 A_JumpIfInventory("SteadfastPunchCheck", 1, "SteadfastPunch2")
+			TNT1 A 0 A_JumpIfInventory("HaltPunchCheck", 1, "HaltPunch2")
+
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+					){
+					return state("NecroBlank");
+				}
+				else {
+					return state("");
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroEmptyPower") >=1)
+						|| (CountInv("WrathEmptyCheck") >=1)
+					){
+					return state ("WrathRecharge");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroEmptyPower") >=1)
+							|| (CountInv("HasteEmptyCheck") >=1)
+						){
+						return state ("HasteRecharge");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroEmptyPower") >=1)
+								|| (CountInv("SteadfastEmptyCheck") >=1)
+							){
+							return state ("SteadfastRecharge");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroEmptyPower") >=1)
+									|| (CountInv("HaltEmptyCheck") >=1)
+								){
+								return state ("HaltRecharge");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroUncharged") >=1)
+					){
+					return state ("WrathRechargeSphere");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroUncharged") >=1)
+						){
+						return state ("HasteRechargeSphere");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroUncharged") >=1)
+							){
+							return state ("SteadfastRechargeSphere");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroUncharged") >=1)
+								){
+								return state ("HaltRechargeSphere");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathIdle")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteIdle")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastIdle")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltIdle")
+		Stop
+
+//================ KICKING
+
+		FlashKicking:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelKicking")
+
+			TNT1 A 0 A_GiveInventory("NecroPBAction")
+
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltKickSpecial")
+
+			TNT1 A 0 A_JumpIfInventory("NecroEmptyPower", 1, "KickEmpty")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroUncharged") >=1)
+					){
+					return state ("WrathKickUncharged");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroUncharged") >=1)
+						){
+						return state ("HasteKickUncharged");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroUncharged") >=1)
+							){
+							return state ("SteadfastKickUncharged");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroUncharged") >=1)
+								){
+								return state ("HaltKickUncharged");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+						||(CountInv("PB_DTech") >=20
+							&&(CountInv("WrathEmptyCheck") >=1)
+							||(CountInv("HasteEmptyCheck") >=1)
+							||(CountInv("SteadfastEmptyCheck") >=1)
+							||(CountInv("HaltEmptyCheck") >=1)
+						)
+					){
+					return state("KickEmpty");
+				}
+				else {
+					return state("");
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathKick")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteKick")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastKick")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltKick")
+		Goto ReadyToFire
+
+		KickEmpty:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelKicking")
+
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathKickBlank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HasteKickBlank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastKickBlank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltKickBlank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+//================ AIR KICKING
+		
+		FlashAirKicking:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelAirKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelAirKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelAirKicking")	
+
+			TNT1 A 0 A_GiveInventory("NecroPBAction")
+
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathAirKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteAirKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastAirKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltAirKickSpecial")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathSpecialCheck") >=1
+						||(CountInv("HasteSpecialCheck") >=1)
+						||(CountInv("SteadfastSpecialCheck") >=1)
+						||(CountInv("HaltSpecialCheck") >=1)
+					){
+					A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+					A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("NecroEmptyPower", 1, "AirKickEmpty")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroUncharged") >=1)
+					){
+					return state ("WrathAirKickUncharged");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroUncharged") >=1)
+						){
+						return state ("HasteAirKickUncharged");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroUncharged") >=1)
+							){
+							return state ("SteadfastAirKickUncharged");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroUncharged") >=1)
+								){
+								return state ("HaltAirKickUncharged");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+						||(CountInv("PB_DTech") >=20
+							&&(CountInv("WrathEmptyCheck") >=1)
+							||(CountInv("HasteEmptyCheck") >=1)
+							||(CountInv("SteadfastEmptyCheck") >=1)
+							||(CountInv("HaltEmptyCheck") >=1)
+						)
+					){
+					return state("AirKickEmpty");
+				}
+				else {
+					return state("");
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathAirKick")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteAirKick")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastAirKick")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltAirKick")
+		Goto ReadyToFire
+
+		AirKickEmpty:
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathAirKickBlank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HasteAirKickBlank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastAirKickBlank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltAirKickBlank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+//================ SLIDE KICKING
+
+		FlashSlideKicking:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelSlideKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelSlideKicking")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelSlideKicking")
+
+			TNT1 A 0 A_GiveInventory("NecroPBAction")
+
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathSlideKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteSlideKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastSlideKickSpecial")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltSlideKickSpecial")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathSpecialCheck") >=1
+						||(CountInv("HasteSpecialCheck") >=1)
+						||(CountInv("SteadfastSpecialCheck") >=1)
+						||(CountInv("HaltSpecialCheck") >=1)
+					){
+					A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+					A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("NecroEmptyPower", 1, "SlideKickEmpty")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroUncharged") >=1)
+					){
+					return state ("WrathSlideKickUncharged");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroUncharged") >=1)
+						){
+						return state ("HasteSlideKickUncharged");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroUncharged") >=1)
+							){
+							return state ("SteadfastSlideKickUncharged");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroUncharged") >=1)
+								){
+								return state ("HaltSlideKickUncharged");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+						||(CountInv("PB_DTech") >=20
+							&&(CountInv("WrathEmptyCheck") >=1)
+							||(CountInv("HasteEmptyCheck") >=1)
+							||(CountInv("SteadfastEmptyCheck") >=1)
+							||(CountInv("HaltEmptyCheck") >=1)
+						)
+					){
+					return state("SlideKickEmpty");
+				}
+				else {
+					return state("");
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathSlideKick")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteSlideKick")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastSlideKick")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltSlideKick")
+		Goto ReadyToFire
+
+		SlideKickEmpty:
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathSlideKickBlank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HasteSlideKickBlank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastSlideKickBlank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltSlideKickBlank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+//================ SLIDE KICKING STOP
+
+		FlashSlideKickingStop:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelSlideKickingStop")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelSlideKickingStop")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelSlideKickingStop")
+
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathSlideKickStopSpecial")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteSlideKickStopSpecial")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastSlideKickStopSpecial")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltSlideKickStopSpecial")
+
+			TNT1 A 0 A_JumpIfInventory("NecroEmptyPower", 1, "SlideKickStopEmpty")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroUncharged") >=1)
+					){
+					return state ("WrathSlideKickStopUncharged");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroUncharged") >=1)
+						){
+						return state ("HasteSlideKickStopUncharged");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroUncharged") >=1)
+							){
+							return state ("SteadfastSlideKickStopUncharged");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroUncharged") >=1)
+								){
+								return state ("HaltSlideKickStopUncharged");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+						||(CountInv("PB_DTech") >=20
+							&&(CountInv("WrathEmptyCheck") >=1)
+							||(CountInv("HasteEmptyCheck") >=1)
+							||(CountInv("SteadfastEmptyCheck") >=1)
+							||(CountInv("HaltEmptyCheck") >=1)
+						)
+					){
+					return state("SlideKickStopEmpty");
+				}
+				else {
+					return state("");
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathSlideKickStop")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteSlideKickStop")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastSlideKickStop")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltSlideKickStop")
+		Goto ReadyToFire
+
+		SlideKickStopEmpty:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelSlideKickingStop")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelSlideKickingStop")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelSlideKickingStop")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathSlideKickStopBlank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HasteSlideKickStopBlank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastSlideKickStopBlank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltSlideKickStopBlank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+//================ PUNCHING
+
+		FlashPunching:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "FlashBarrelPunching")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "FlashBarrelPunching")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "FlashBarrelPunching")
+
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathSpecialCheck") >=1
+						||(CountInv("HasteSpecialCheck") >=1)
+						||(CountInv("SteadfastSpecialCheck") >=1)
+						||(CountInv("HaltSpecialCheck") >=1)
+					){
+					A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+					A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				}
+			}
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0
+			{
+				A_StopSound(726);
+
+				A_SetInventory("WrathSpecialCheck", 0);
+				A_SetInventory("HasteSpecialCheck", 0);
+				A_SetInventory("SteadfastSpecialCheck", 0);
+				A_SetInventory("HaltSpecialCheck", 0);
+
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+			}
+			TNT1 A 0 A_GiveInventory("NecroPBAction")
+			TNT1 A 0 A_JumpIfInventory("NecroEmptyPower", 1, "PunchEmpty")
+
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+						||(CountInv("PB_DTech") >=20
+							&&(CountInv("WrathEmptyCheck") >=1)
+							||(CountInv("HasteEmptyCheck") >=1)
+							||(CountInv("SteadfastEmptyCheck") >=1)
+							||(CountInv("HaltEmptyCheck") >=1)
+						)
+					){
+					return state("PunchEmpty");
+				}
+				else {
+					return state("");
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathPunch")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HastePunch")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastPunch")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltPunch")
+		Goto ReadyToFire
+
+		PunchEmpty:
+			TNT1 A 0 A_GiveInventory("NecroPunchEmptyCheck", 1)
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathPunchBlank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HastePunchBlank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastPunchBlank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltPunchBlank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Stop
+
+		PunchEmpty2:
+			TNT1 A 0 A_SetInventory("NecroPunchEmptyCheck", 0)
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1) {
+					return state("WrathPunch2Blank");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1) {
+						return state("HastePunch2Blank");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1) {
+							return state("SteadfastPunch2Blank");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1) {
+								return state("HaltPunch2Blank");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+		Goto ReadyToFire
+
+//================ FIRE
+
+		Fire:
+			"####" "#" 0 A_JumpIfInventory ("GrabbedBarrel", 1, "ThrowBarrel")
+			"####" "#" 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "ThrowFlameBarrel")
+			"####" "#" 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "ThrowIceBarrel")
+
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltSpecialDown")
+
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") >=20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkip")
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkipBlank")
+
+			TNT1 A 0 A_JumpIfInventory("PB_DTech", 20, "FireCheck")
+
+			TNT1 A 0 A_JumpIfInventory("WrathEmptyCheck", 1, "EmptyFail")
+			TNT1 A 0 A_JumpIfInventory("HasteEmptyCheck", 1, "EmptyFail")
+			TNT1 A 0 A_JumpIfInventory("SteadfastEmptyCheck", 1, "EmptyFail")
+			TNT1 A 0 A_JumpIfInventory("HaltEmptyCheck", 1, "EmptyFail")
+
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+					){
+					A_GiveInventory("WrathEmptyCheck", 1);
+				}
+				if (CountInv("HasteCheck") >=1
+					){
+					A_GiveInventory("HasteEmptyCheck", 1);
+				}
+				if (CountInv("SteadfastCheck") >=1
+					){
+					A_GiveInventory("SteadfastEmptyCheck", 1);
+				}
+				if (CountInv("HaltCheck") >=1
+					){
+					A_GiveInventory("HaltEmptyCheck", 1);
+				}
+			}
+		Goto EmptyFail
+
+		FireCheck:
+			TNT1 A 0
+			{
+				if (CountInv("WrathCheck") >=1
+						&& (CountInv("NecroEmptyPower") >=1)
+						|| (CountInv("WrathEmptyCheck") >=1)
+					){
+					A_SetInventory("NecroEmptyPower", 0);
+					return state ("WrathRecharge");
+				}
+				else {
+					if (CountInv("HasteCheck") >=1
+							&& (CountInv("NecroEmptyPower") >=1)
+							|| (CountInv("HasteEmptyCheck") >=1)
+						){
+							A_SetInventory("NecroEmptyPower", 0);
+							return state ("HasteRecharge");
+					}
+					else {
+						if (CountInv("SteadfastCheck") >=1
+								&& (CountInv("NecroEmptyPower") >=1)
+								|| (CountInv("SteadfastEmptyCheck") >=1)
+							){
+							A_SetInventory("NecroEmptyPower", 0);
+							return state ("SteadfastRecharge");
+						}
+						else {
+							if (CountInv("HaltCheck") >=1
+									&& (CountInv("NecroEmptyPower") >=1)
+									|| (CountInv("HaltEmptyCheck") >=1)
+								){
+								A_SetInventory("NecroEmptyPower", 0);
+								return state ("HaltRecharge");
+							}
+							else {
+								return state ("");
+							}
+						}
+					}
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathPower")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HastePower")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastPower")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltPower")
+		Stop
+
+//================ ALTFIRE
+
+		AltFire:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "PlaceBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "PlaceFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "PlaceIceBarrel")
+
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0
+			{
+				A_SetInventory("NecroUncharged", 0);
+				A_SetInventory("NecroEmptyPower", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltSpecialDown")
+
+			
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") >=20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkip")
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkipBlank")
+
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "AltFireEmpty")
+
+			TNT1 A 0 A_JumpIf(CountInv("WrathEmptyCheck") >=1, "WrathRecharge")
+			TNT1 A 0 A_JumpIf(CountInv("HasteEmptyCheck") >=1, "HasteRecharge")
+			TNT1 A 0 A_JumpIf(CountInv("SteadfastEmptyCheck") >=1, "SteadfastRecharge")
+			TNT1 A 0 A_JumpIf(CountInv("HaltEmptyCheck") >=1, "HaltRecharge")
+
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathHaste")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteSteadfast")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastHalt")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltWrath")
+		Stop
+
+		AltFireEmpty:
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathHasteBlank")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteSteadfastBlank")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastHaltBlank")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltWrathBlank")
+		Stop
+
+//================ RELOAD
+
+		Reload:
+			"####" A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+			"####" A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+			"####" A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			"####" A 0 A_JumpIf(CountInv("NecroIsRespecting") >=1, "ReloadRespecting")
+			"####" A 0 A_JumpIf(CountInv("NecroIsRespecting") >=1, "ReloadRespecting")
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0
+			{
+				A_SetInventory("NecroUncharged", 0);
+				A_SetInventory("NecroEmptyPower", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+			}
+
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltSpecialDown")
+
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "ReloadEmpty")
+
+			TNT1 A 0 A_JumpIf(CountInv("WrathEmptyCheck") >=1, "WrathRecharge")
+			TNT1 A 0 A_JumpIf(CountInv("HasteEmptyCheck") >=1, "HasteRecharge")
+			TNT1 A 0 A_JumpIf(CountInv("SteadfastEmptyCheck") >=1, "SteadfastRecharge")
+			TNT1 A 0 A_JumpIf(CountInv("HaltEmptyCheck") >=1, "HaltRecharge")
+
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathHalt")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltSteadfast")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastHaste")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteWrath")
+		Goto WrathRecharge
+
+		ReloadRespecting:
+			"####" A 1 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			"####" A 1 
+			{
+				A_SetInventory("NecroUncharged", 0);
+				A_SetInventory("NecroEmptyPower", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+			}
+
+			"####" A 1 A_JumpIf(CountInv("PB_DTech") >=20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkip")
+			"####" A 1 A_JumpIf(CountInv("PB_DTech") <20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkipBlank")
+		Goto WrathRecharge
+
+		ReloadEmpty:
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathHaltBlank")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltSteadfastBlank")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastHasteBlank")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteWrathBlank")
+		Stop		
+
+//================ WEAPON SPECIAL
+
+		WeaponSpecial:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			TNT1 A 0
+			{
+				A_SetInventory("GoWeaponSpecialAbility", 0);
+				A_SetInventory("NecroUncharged", 0);
+				A_SetInventory("NecroEmptyPower", 0);
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") >=20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkip")
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20 && CountInv("NecroIsRespecting") >=1, "NecroRespectSkipBlank")
+
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "Fire")
+
+			TNT1 A 0 A_JumpIfInventory("WrathEmptyCheck", 1, "WrathRecharge")
+			TNT1 A 0 A_JumpIfInventory("HasteEmptyCheck", 1, "HasteRecharge")
+			TNT1 A 0 A_JumpIfInventory("SteadfastEmptyCheck", 1, "SteadfastRecharge")
+			TNT1 A 0 A_JumpIfInventory("HaltEmptyCheck", 1, "HaltRecharge")
+			TNT1 A 0 
+			{
+				if (CountInv("NecroWrathSpecialLoop") >=1) {
+					A_SetInventory("NecroWrathSpecialLoop", 0);
+					A_GiveInventory("NecroWrathSpecial4", 1);
+				}
+			}
+			TNT1 A 0 A_JumpIfInventory("WrathSpecialCheck", 1, "WrathSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("WrathCheck", 1, "WrathSpecial")
+
+			TNT1 A 0 A_JumpIfInventory("HasteSpecialCheck", 1, "HasteSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HasteCheck", 1, "HasteSpecial")
+
+			TNT1 A 0 A_JumpIfInventory("SteadfastSpecialCheck", 1, "SteadfastSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("SteadfastCheck", 1, "SteadfastSpecial")
+
+			TNT1 A 0 A_JumpIfInventory("HaltSpecialCheck", 1, "HaltSpecialDown")
+			TNT1 A 0 A_JumpIfInventory("HaltCheck", 1, "HaltSpecial")
+		Stop
+
+//================ WRATH
+
+		WrathSelect:
+			GMSA ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GMSA JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathRechargeSphere
+
+		WrathBlankSelect:
+			GBSA ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GBSA JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathBlank
+		
+		WrathBlank:
+			TNT1 A 0 A_SetInventory("NecroIsRespecting", 0)
+			GBSA U 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Wait
+
+		WrathRecharge:
+			TNT1 A 0 A_SetInventory("WrathEmptyCheck", 0)
+			TNT1 A 0 A_StartSound("NecTxtUp", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GMRA ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GMRA GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathIdle
+
+		WrathRechargeSphere:
+			TNT1 A 0 A_Print("\ctWrath", 1)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSA ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSA GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathIdle
+
+		WrathRechargeSpherePunch:
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSA ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSA GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathIdle
+
+		WrathDeselect:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphDn", 725, CHANF_OVERLAP)
+			GMDA ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		WrathDeselectUncharged:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			GDUA ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		WrathDeselectSpecial:
+			TNT1 A 0
+			{
+				A_SetInventory("WrathSpecialCheck", 0);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_StartSound("NecDn", 725, CHANF_OVERLAP);
+			}
+			GDSA ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		WrathIdle:
+			GMIA ABCDEFGHIJKLMNNMLKJIHGFEDCBA 2 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Loop
+
+//================ WRATH KICKS
+
+		WrathKick:
+			GMKA ABCDEFGHIJKLMN 1
+		Goto WrathIdle
+
+		WrathKickSpecial:
+			GKSA ABCDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial1", 1, "WrathSpecial2")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial2", 1, "WrathSpecial3")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial3", 1, "WrathSpecial4")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial4", 1, "WrathSpecialLoop")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecialLoop", 1, "WrathSpecialLoop")
+		Goto WrathSpecial
+
+		WrathAirKick:
+			GMKA ABCDDDEFGHIJKLMN 1
+		Goto WrathIdle
+		
+		WrathAirKickSpecial:
+			GKSA ABCDDDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial1", 1, "WrathSpecial2")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial2", 1, "WrathSpecial3")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial3", 1, "WrathSpecial4")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial4", 1, "WrathSpecialLoop")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecialLoop", 1, "WrathSpecialLoop")
+		Goto WrathSpecial
+
+		WrathSlideKick:
+			GSKA ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto WrathIdle
+
+		WrathSlideKickSpecial:
+			SKSA ABCDEFGHIJKLMNOPQRSTUVWXY 1
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial1", 1, "WrathSpecial2")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial2", 1, "WrathSpecial3")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial3", 1, "WrathSpecial4")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecial4", 1, "WrathSpecialLoop")
+			TNT1 A 0 A_JumpIfInventory("NecroWrathSpecialLoop", 1, "WrathSpecialLoop")
+		Goto WrathSpecial
+
+//================ WRATH KICKS BLANK
+
+		WrathKickBlank:
+			GBKA ABCDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathBlank")
+		Goto WrathRecharge
+
+		WrathAirKickBlank:
+			GBKA ABCDDDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathBlank")
+		Goto WrathRecharge
+
+		WrathSlideKickBlank:
+			BSKA ABCDEFGHIJKLMNOPQRSTUVWXY 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathBlank")
+		Goto WrathRecharge
+
+//================ WRATH KICKS UNCHARGED
+
+		WrathKickUncharged:
+			GKUA ABCDEFGHIJKLMN 1 
+		Goto WrathRechargeSphere
+
+		WrathAirKickUncharged:
+			GKUA ABCDDDEFGHIJKLMN 1 
+		Goto WrathRechargeSphere
+
+		WrathSlideKickUncharged:
+			SKUA ABCDEFGHIJKLMNOPQRSTUVWXY 1 
+		Goto WrathRechargeSphere
+
+//================ WRATH PUNCH
+
+		WrathPunch:
+			TNT1 A 0 A_GiveInventory("WrathPunchCheck", 1)
+			GMPA ABCDEEFGHIJKLM 1
+		Stop
+
+		WrathPunch2:
+			TNT1 A 0 A_GiveInventory("NecroUncharged", 1)
+			TNT1 A 0 A_SetInventory("WrathPunchCheck", 0)
+			GMPA NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathRechargeSpherePunch
+
+//================ WRATH PUNCH BLANK
+
+		WrathPunchBlank:
+			TNT1 A 0 A_GiveInventory("WrathPunchCheck", 1)
+			GBPA ABCDEEFGHIJKLM 1
+		Stop
+
+		WrathPunch2Blank:
+			TNT1 A 0 A_SetInventory("WrathPunchCheck", 0)
+			GBPA NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathBlank")
+		Goto ReadyToFire
+
+//================ WRATH TRANSITIONS
+
+		WrathHaste:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("WrathCheck", 0);
+				A_GiveInventory("HasteCheck", 1);
+				A_Print("\ckHaste", 1);
+			}
+			WHHE ABCDEFGHIJ 1
+			WHHE KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("HasteSteadfast");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto HasteIdle
+
+		WrathHalt:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("WrathCheck", 0);
+				A_GiveInventory("HaltCheck", 1);
+				A_Print("\cyHalt", 1);
+			}
+			WHHT ABCDEFGHIJ 1
+			WHHT KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltIdle
+
+		WrathHasteBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("WrathCheck", 0);
+				A_SetInventory("WrathEmptyCheck", 0);
+				A_GiveInventory("HasteCheck", 1);
+				A_GiveInventory("HasteEmptyCheck", 1);
+				A_Print("\ckHaste", 1);
+			}
+			BTFA ABCDEFGHIJ 1
+			BTFA KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("HasteSteadfastBlank");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto HasteBlank
+
+		WrathHaltBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("WrathCheck", 0);
+				A_SetInventory("WrathEmptyCheck", 0);
+				A_GiveInventory("HaltCheck", 1);
+				A_GiveInventory("HaltEmptyCheck", 1);
+				A_Print("\cyHalt", 1);
+			}
+			BTBA ABCDEFGHIJ 1
+			BTBA KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltBlank
+
+//================ WRATH POWER
+
+		WrathPower:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "ThrowBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "ThrowFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "ThrowIceBarrel")
+
+			GF1A ABCDEFGHIJKL 1
+			TNT1 A 0
+			{
+				A_SetInventory("NecroWrathSpecial1", 0);
+				A_SetInventory("NecroWrathSpecial2", 0);
+				A_SetInventory("NecroWrathSpecial3", 0);
+				A_SetInventory("NecroWrathSpecial4", 0);
+				A_SetInventory("NecroWrathSpecialLoop", 0);
+				A_AlertMonsters;
+				A_StartSound("NecWrath", 725, CHANF_OVERLAP);
+				A_StartSound("NecFirL", 725, CHANF_OVERLAP);
+				A_TakeInventory("PB_DTech", 20);
+				A_SetInventory("NecroWrath", 0);
+				A_GiveInventory("NecroWrath", 1);
+			}
+			GF1A MNOPQRSTUVWXYZ 1
+			GF2A ABCDEFG 1
+			TNT1 A 0 A_GiveInventory("NecroEmptyPower", 1)
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+					){
+					A_GiveInventory("WrathEmptyCheck", 1);
+				}
+			}
+			GF2A HIJKLMNOPQRSTU 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0
+			{
+				if (CountInv("WrathEmptyCheck") >=1
+					){
+					return state ("NecroBlank");
+				}
+				else {
+					return state ("");
+				}
+			}
+		Goto WrathRecharge
+
+//================ WRATH SPECIAL START
+
+		WrathSpecial:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			GS1A ABCDEFGH 1
+			TNT1 A 0
+			{	A_SetInventory("NecroWrath", 0);
+				A_GiveInventory("WrathSpecialCheck", 1);
+				A_SetInventory("NecroWrathSpecial1", 0);
+				A_SetInventory("NecroWrathSpecial2", 0);
+				A_SetInventory("NecroWrathSpecial3", 0);
+				A_SetInventory("NecroWrathSpecial4", 0);
+				A_SetInventory("NecroWrathSpecialLoop", 0);
+				A_AlertMonsters;
+				A_StartSound("NecSpIn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpLp1", 725, CHANF_OVERLAP);
+				A_StartSound("WHLoop", 726, CHANF_LOOPING|CHANF_OVERLAP);
+				A_Print("\ctI", 2);
+				A_TakeInventory("PB_DTech", 1);
+				A_GiveInventory("NecroWrathSpecial1", 1);
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathSpecialEmpty")
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial1", 1)
+			GS1A IJKLMNO 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecSpLp2", 726, CHANF_LOOPING|CHANF_OVERLAP)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial1", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial1", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial1", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial1", 1)
+		Goto WrathSpecial2
+
+		WrathSpecial2:
+			TNT1 A 0 A_Print("\ctII", 2)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial1", 0)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial2", 1)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 2)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathSpecialEmpty")
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial2", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial2", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial2", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial2", 1)
+		Goto WrathSpecial3
+
+		WrathSpecial3:
+			TNT1 A 0 A_Print("\ctIII", 2)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial2", 0)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial3", 1)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 3)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathSpecialEmpty")
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial3", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial3", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial3", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial3", 1)
+		Goto WrathSpecial4
+
+		WrathSpecial4:
+			TNT1 A 0 A_Print("\ctIV", 2)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial3", 0)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial4", 1)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 4)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathSpecialEmpty")
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial4", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial4", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial4", 1)
+			GS1A PQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroWrathSpecial4", 0)
+		Goto WrathSpecialLoop
+
+		WrathSpecialLoop:
+			TNT1 A 0 A_SetInventory("NecroWrathSpecialLoop", 1)
+			GS1A PQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 1)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "WrathSpecialEmpty")
+			TNT1 A 0 A_SetInventory("NecroWrathSpecialLoop", 0)
+		Loop
+
+//================ WRATH SPECIAL FINISH
+
+		WrathSpecialDown:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_SetInventory("WrathSpecialCheck", 0);
+			}
+			GS1A YZ 1
+			GS2A ABCDE 1
+			GS2A FGHIJKL 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathIdle
+
+		WrathSpecialEmpty:
+		TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+		TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+		TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_SetInventory("WrathSpecialCheck", 0);
+				A_GiveInventory("NecroEmptyPower", 1);
+				A_GiveInventory("WrathEmptyCheck", 1);
+			}
+			GSEA ABC 1
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GSEA DE 1
+			GSEA FGHIJKLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto NecroBlank
+
+//================ HASTE
+
+		HasteSelect:
+			GMSB ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GMSB JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteRechargeSphere
+
+		HasteBlankSelect:
+			GBSB ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GBSB JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteBlank
+		
+		HasteBlank:
+			GBSB U 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Wait
+
+		HasteRecharge:
+			TNT1 A 0 A_SetInventory("HasteEmptyCheck", 0)
+			TNT1 A 0 A_StartSound("NecTxtUp", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GMRB ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GMRB GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteIdle
+
+		HasteRechargeSphere:
+			TNT1 A 0 A_Print("\ckHaste", 1)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSB ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSB GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteIdle
+
+		HasteRechargeSpherePunch:
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSB ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSB GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteIdle
+
+		HasteDeselect:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphDn", 725, CHANF_OVERLAP)
+			GMDB ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		HasteDeselectUncharged:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			GDUB ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		HasteDeselectSpecial:
+
+			TNT1 A 0
+			{
+				A_SetInventory("HasteSpecialCheck", 0);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_StartSound("NecDn", 725, CHANF_OVERLAP);
+			}
+			GDSB ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		HasteIdle:
+			GMIB ABCDEFGHIJKLMNNMLKJIHGFEDCBA 2 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Loop
+
+//================ HASTE KICKS
+
+		HasteKick:
+			GMKB ABCDEFGHIJKLMN 1 
+		Goto HasteIdle
+
+		HasteKickSpecial:
+			GKSB ABCDEFGHIJKLMN 1 
+		Goto HasteSpecialLoop
+
+		HasteAirKick:
+			GMKB ABCDDDEFGHIJKLMN 1 
+		Goto HasteIdle
+		
+		HasteAirKickSpecial:
+			GKSB ABCDDDEFGHIJKLMN 1 
+		Goto HasteSpecialLoop
+
+		HasteSlideKick:
+			GSKB ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto HasteIdle
+
+		HasteSlideKickSpecial:
+			SKSB ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto HasteSpecialLoop
+
+//================ HASTE KICKS BLANK
+
+		HasteKickBlank:
+			GBKB ABCDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HasteBlank")
+		Goto HasteRecharge
+
+		HasteAirKickBlank:
+			GBKB ABCDDDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HasteBlank")
+		Goto HasteRecharge
+
+		HasteSlideKickBlank:
+			BSKB ABCDEFGHIJKLMNOPQRSTUVWXY 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HasteBlank")
+		Goto HasteRecharge
+
+//================ HASTE KICKS UNCHARGED
+
+		HasteKickUncharged:
+			GKUB ABCDEFGHIJKLMN 1 
+		Goto HasteRechargeSphere
+
+		HasteAirKickUncharged:
+			GKUB ABCDDDEFGHIJKLMN 1 
+		Goto HasteRechargeSphere
+
+		HasteSlideKickUncharged:
+			SKUB ABCDEFGHIJKLMNOPQRSTUVWXY 1 
+		Goto HasteRechargeSphere
+
+//================ HASTE PUNCH
+
+		HastePunch:
+			TNT1 A 0 A_GiveInventory("HastePunchCheck", 1)
+			GMPB ABCDEEFGHIJKLM 1
+		Stop
+
+		HastePunch2:
+			TNT1 A 0 A_GiveInventory("NecroUncharged", 1)
+			TNT1 A 0 A_SetInventory("HastePunchCheck", 0)
+			GMPB NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteRechargeSpherePunch
+
+//================ HASTE PUNCH BLANK
+
+		HastePunchBlank:
+			TNT1 A 0 A_GiveInventory("HastePunchCheck", 1)
+			GBPB ABCDEEFGHIJKLM 1
+		Stop
+
+		HastePunch2Blank:
+			TNT1 A 0 A_SetInventory("HastePunchCheck", 0)
+			GBPB NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HasteBlank")
+		Goto ReadyToFire
+
+//================ HASTE TRANSITIONS
+
+		HasteSteadfast:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("HasteCheck", 0);
+				A_GiveInventory("SteadfastCheck", 1);
+				A_Print("\cdSteadfast", 1);
+			}
+			HEST ABCDEFGHIJ 1
+			HEST KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("SteadfastHalt");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto SteadfastIdle
+
+		HasteWrath:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("HasteCheck", 0);
+				A_GiveInventory("WrathCheck", 1);
+				A_Print("\ctWrath", 1);
+			}
+			HEWH ABCDEFGHIJ 1
+			HEWH KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathIdle
+
+		HasteSteadfastBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("HasteCheck", 0);
+				A_SetInventory("HasteEmptyCheck", 0);
+				A_GiveInventory("SteadfastCheck", 1);
+				A_GiveInventory("SteadfastEmptyCheck", 1);
+				A_Print("\cdSteadfast", 1);
+			}
+			BTFB ABCDEFGHIJ 1
+			BTFB KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("SteadfastHaltBlank");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto SteadfastBlank
+
+		HasteWrathBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("HasteCheck", 0);
+				A_SetInventory("HasteEmptyCheck", 0);
+				A_GiveInventory("WrathCheck", 1);
+				A_GiveInventory("WrathEmptyCheck", 1);
+				A_Print("\ctWrath", 1);
+			}
+			BTBB ABCDEFGHIJ 1
+			BTBB KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto WrathBlank
+
+//================ HASTE POWER
+
+		HastePower:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "ThrowBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "ThrowFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "ThrowIceBarrel")
+
+			GF1B ABCDEFGHIJKL 1
+			TNT1 A 0
+			{
+				A_AlertMonsters;
+				A_StartSound("NecHaste", 725, CHANF_OVERLAP);
+				A_StartSound("NecFirL", 725, CHANF_OVERLAP);
+				A_TakeInventory("PB_DTech", 20);
+				A_SetInventory("NecroHaste", 0);
+				A_GiveInventory("NecroHaste", 1);
+			}
+			GF1B MNOPQRSTUVWXYZ 1
+			GF2B ABCDEFG 1
+			TNT1 A 0 A_GiveInventory("NecroEmptyPower", 1)
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+					){
+					A_GiveInventory("HasteEmptyCheck", 1);
+				}
+			}
+			GF2B HIJKLMNOPQRSTU 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0
+			{
+				if (CountInv("HasteEmptyCheck") >=1
+					){
+					return state ("NecroBlank");
+				}
+				else {
+					return state ("");
+				}
+			}
+		Goto HasteRecharge
+
+//================ HASTE SPECIAL START
+
+		HasteSpecial:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			GS1B ABCDEFGH 1
+			TNT1 A 0
+			{
+				A_SetInventory("NecroHaste", 0);
+				A_GiveInventory("HasteSpecialCheck", 1);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_AlertMonsters;
+				A_StartSound("NecSpIn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpLp1", 725, CHANF_OVERLAP);
+				A_StartSound("HELoop", 726, CHANF_LOOPING|CHANF_OVERLAP);
+				A_TakeInventory("PB_DTech", 1);
+				A_GiveInventory("NecroHasteSpecial", 1);
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HasteSpecialEmpty")	
+			GS1B IJKLMNO 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecSpLp2", 726, CHANF_LOOPING|CHANF_OVERLAP)
+		Goto HasteSpecialLoop
+
+		HasteSpecialLoop:
+			GS1B PQRSTUVWXPQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GS1B PQRSTUVWXPQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GS1B PQRSTUVWXPQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 1)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HasteSpecialEmpty")
+		Loop
+
+//================ HASTE SPECIAL FINISH
+
+		HasteSpecialDown:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_SetInventory("HasteSpecialCheck", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+			}
+			GS1B YZ 1
+			GS2B ABCDE 1
+			GS2B FGHIJKL 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteIdle
+ 
+		HasteSpecialEmpty:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_SetInventory("HasteSpecialCheck", 0);
+				A_SetInventory("NecroHasteSpecial", 0);
+				A_GiveInventory("NecroEmptyPower", 1);
+				A_GiveInventory("HasteEmptyCheck", 1);
+			}
+			GSEB ABC 1
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GSEB DE 1 
+			GSEB FGHIJKLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto NecroBlank
+
+//================ STEADFAST
+
+		SteadfastSelect:
+			GMSC ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GMSC JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastRechargeSphere
+
+		SteadfastBlankSelect:
+			GBSC ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GBSC JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastBlank
+		
+		SteadfastBlank:
+			GBSC U 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Wait
+
+		SteadfastRecharge:
+			TNT1 A 0 A_SetInventory("SteadfastEmptyCheck", 0)
+			TNT1 A 0 A_StartSound("NecTxtUp", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GMRC ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GMRC GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastIdle
+
+		SteadfastRechargeSphere:
+			TNT1 A 0 A_Print("\cdSteadfast", 1)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSC ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSC GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastIdle
+
+		SteadfastRechargeSpherePunch:
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSC ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSC GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastIdle
+
+		SteadfastDeselect:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphDn", 725, CHANF_OVERLAP)
+			GMDC ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		SteadfastDeselectUncharged:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			GDUC ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		SteadfastDeselectSpecial:
+			TNT1 A 0
+			{
+				A_SetInventory("SteadfastSpecialCheck", 0);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_StartSound("NecDn", 725, CHANF_OVERLAP);
+			}
+			GDSC ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		SteadfastIdle:
+			GMIC ABCDEFGHIJKLMNNMLKJIHGFEDCBA 2 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Loop
+
+//================ STEADFAST KICKS
+
+		SteadfastKick:
+			GMKC ABCDEFGHIJKLMN 1 
+		Goto SteadfastIdle
+
+		SteadfastKickSpecial:
+			GKSC ABCDEFGHIJKLMN 1 
+		Goto SteadfastSpecialLoop
+
+		SteadfastAirKick:
+			GMKC ABCDDDEFGHIJKLMN 1 
+		Goto SteadfastIdle
+		
+		SteadfastAirKickSpecial:
+			GKSC ABCDDDEFGHIJKLMN 1 
+		Goto SteadfastSpecialLoop
+
+		SteadfastSlideKick:
+			GSKC ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto SteadfastIdle
+
+		SteadfastSlideKickSpecial:
+			SKSC ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto SteadfastSpecialLoop
+
+//================ STEADFAST KICKS BLANK
+
+		SteadfastKickBlank:
+			GBKC ABCDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastBlank")
+		Goto SteadfastRecharge
+
+		SteadfastAirKickBlank:
+			GBKC ABCDDDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastBlank")
+		Goto SteadfastRecharge
+
+		SteadfastSlideKickBlank:
+			BSKC ABCDEFGHIJKLMNOPQRSTUVWXY 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastBlank")
+		Goto SteadfastRecharge
+
+//================ STEADFAST KICKS UNCHARGED
+
+		SteadfastKickUncharged:
+			GKUC ABCDEFGHIJKLMN 1 
+		Goto SteadfastRechargeSphere
+
+		SteadfastAirKickUncharged:
+			GKUC ABCDDDEFGHIJKLMN 1 
+		Goto SteadfastRechargeSphere
+
+		SteadfastSlideKickUncharged:
+			SKUC ABCDEFGHIJKLMNOPQRSTUVWXY 1 
+		Goto SteadfastRechargeSphere
+
+//================ STEADFAST PUNCH
+
+		SteadfastPunch:
+			TNT1 A 0 A_GiveInventory("SteadfastPunchCheck", 1)
+			GMPC ABCDEEFGHIJKLM 1
+		Stop
+
+		SteadfastPunch2:
+			TNT1 A 0 A_GiveInventory("NecroUncharged", 1)
+			TNT1 A 0 A_SetInventory("SteadfastPunchCheck", 0)
+			GMPC NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastRechargeSpherePunch
+
+//================ STEADFAST PUNCH BLANK
+
+		SteadfastPunchBlank:
+			TNT1 A 0 A_GiveInventory("SteadfastPunchCheck", 1)
+			GBPC ABCDEEFGHIJKLM 1
+		Stop
+
+		SteadfastPunch2Blank:
+			TNT1 A 0 A_SetInventory("SteadfastPunchCheck", 0)
+			GBPC NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastBlank")
+		Goto ReadyToFire
+
+//================ STEADFAST TRANSITIONS
+
+		SteadfastHalt:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("SteadfastCheck", 0);
+				A_GiveInventory("HaltCheck", 1);
+				A_Print("\cyHalt", 1);
+			}
+			STHT ABCDEFGHIJ 1
+			STHT KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("HaltWrath");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto HaltIdle
+
+		SteadfastHaste:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("SteadfastCheck", 0);
+				A_GiveInventory("HasteCheck", 1);
+				A_Print("\ckHaste", 1);
+			}
+			STHE ABCDEFGHIJ 1
+			STHE KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteIdle
+
+		SteadfastHaltBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("SteadfastCheck", 0);
+				A_SetInventory("SteadfastEmptyCheck", 0);
+				A_GiveInventory("HaltCheck", 1);
+				A_GiveInventory("HaltEmptyCheck", 1);
+				A_Print("\cyHalt", 1);
+			}
+			BTFC ABCDEFGHIJ 1
+			BTFC KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("HaltWrathBlank");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto HaltBlank
+
+		SteadfastHasteBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("SteadfastCheck", 0);
+				A_SetInventory("SteadfastEmptyCheck", 0);
+				A_GiveInventory("HasteCheck", 1);
+				A_GiveInventory("HasteEmptyCheck", 1);
+				A_Print("\ckHaste", 1);
+			}
+			BTBC ABCDEFGHIJ 1
+			BTBC KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HasteBlank
+
+//================ STEADFAST POWER
+
+		SteadfastPower:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "ThrowBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "ThrowFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "ThrowIceBarrel")
+
+			GF1C ABCDEFGHIJKL 1
+			TNT1 A 0
+			{
+				A_AlertMonsters;
+				A_StartSound("NecSfast", 725, CHANF_OVERLAP);
+				A_StartSound("NecFirL", 725, CHANF_OVERLAP);
+				A_TakeInventory("PB_DTech", 20);
+				A_SetInventory("NecroSteadfast", 0);
+				A_GiveInventory("NecroSteadfast", 1);
+			}
+			GF1C MNOPQRSTUVWXYZ 1
+			GF2C ABCDEFG 1
+			TNT1 A 0 A_GiveInventory("NecroEmptyPower", 1)
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+					){
+					A_GiveInventory("SteadfastEmptyCheck", 1);
+				}
+			}
+			GF2C HIJKLMNOPQRSTU 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0
+			{
+				if (CountInv("SteadfastEmptyCheck") >=1
+					){
+					return state ("NecroBlank");
+				}
+				else {
+					return state ("");
+				}
+			}
+		Goto SteadfastRecharge
+
+//================ STEADFAST SPECIAL START
+
+		SteadfastSpecial:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			GS1C ABCDEFGH 1
+			TNT1 A 0
+			{
+				A_SetInventory("NecroSteadfast", 0);
+				A_GiveInventory("SteadfastSpecialCheck", 1);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_AlertMonsters;
+				A_StartSound("NecSpIn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpLp1", 725, CHANF_OVERLAP);
+				A_StartSound("STLoop", 726, CHANF_LOOPING|CHANF_OVERLAP);
+				A_TakeInventory("PB_DTech", 1);
+				A_GiveInventory("NecroSteadfastSpecial", 1);
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastSpecialEmpty")	
+			GS1C IJKLMNO 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_StartSound("NecSpLp2", 726, CHANF_LOOPING|CHANF_OVERLAP)
+		Goto SteadfastSpecialLoop
+
+		SteadfastSpecialLoop:
+			GS1C PQRSTUVWXPQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			GS1C PQRSTUVWXPQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 1)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastSpecialEmpty")
+		Loop
+
+//================ STEADFAST SPECIAL FINISH
+
+		SteadfastSpecialDown:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_SetInventory("SteadfastSpecialCheck", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+			}
+			GS1C YZ 1
+			GS2C ABCDE 1
+			GS2C FGHIJKL 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastIdle
+ 
+		SteadfastSpecialEmpty:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_SetInventory("SteadfastSpecialCheck", 0);
+				A_SetInventory("NecroSteadfastSpecial", 0);
+				A_GiveInventory("NecroEmptyPower", 1);
+				A_GiveInventory("SteadfastEmptyCheck", 1);
+			}
+			GSEC ABC 1
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GSEC DE 1
+			GSEC FGHIJKLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto NecroBlank
+
+//================ HALT
+
+		HaltSelect:
+			GMSD ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GMSD JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltRechargeSphere
+
+		HaltBlankSelect:
+			GBSD ABCDEFGHI 1
+			TNT1 A 0 A_StartSound("NecUp", 725, CHANF_OVERLAP)
+			GBSD JKLMNOPQRST 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltBlank
+		
+		HaltBlank:
+			GBSD U 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Wait
+
+		HaltRecharge:
+			TNT1 A 0 A_SetInventory("HaltEmptyCheck", 0)
+			TNT1 A 0 A_StartSound("NecTxtUp", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GMRD ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GMRD GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltIdle
+
+		HaltRechargeSphere:
+			TNT1 A 0 A_Print("\cyHalt", 1)
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSD ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSD GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltIdle
+
+		HaltRechargeSpherePunch:
+			TNT1 A 0 A_StartSound("NecSphUp", 725, CHANF_OVERLAP)
+			GRSD ABCDEF 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_SetInventory("NecroUncharged", 0)
+			GRSD GHIJKLMNOPQRSTUV 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltIdle
+
+		HaltDeselect:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_StartSound("NecSphDn", 725, CHANF_OVERLAP)
+			GMDD ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		HaltDeselectUncharged:
+			TNT1 A 0 A_StartSound("NecDn", 725, CHANF_OVERLAP)
+			GDUD ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		HaltDeselectSpecial:
+			TNT1 A 0
+			{
+				A_SetInventory("HaltSpecialCheck", 0);
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+				A_StartSound("NecDn", 725, CHANF_OVERLAP);
+			}
+			GDSD ABCDEFGHIJ 1
+			TNT1 A 0 A_StartSound("NecBagDn", 725, CHANF_OVERLAP)
+			TNT1 A 0 A_Lower
+		Wait
+
+		HaltIdle:
+			GMID ABCDEFGHIJKLMNNMLKJIHGFEDCBA 2 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Loop
+
+//================ HALT KICKS
+
+		HaltKick:
+			GMKD ABCDEFGHIJKLMN 1 
+		Goto HaltIdle
+
+		HaltKickSpecial:
+			GKSD ABCDEFGHIJKLMN 1 
+		Goto HaltSpecialLoop
+
+		HaltAirKick:
+			GMKD ABCDDDEFGHIJKLMN 1 
+		Goto HaltIdle
+		
+		HaltAirKickSpecial:
+			GKSD ABCDDDEFGHIJKLMN 1 
+		Goto HaltSpecialLoop
+
+		HaltSlideKick:
+			GSKD ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto HaltIdle
+
+		HaltSlideKickSpecial:
+			SKSD ABCDEFGHIJKLMNOPQRSTUVWXY 1
+		Goto HaltSpecialLoop
+
+//================ HALT KICKS BLANK
+
+		HaltKickBlank:
+			GBKD ABCDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HaltBlank")
+		Goto HaltRecharge
+
+		HaltAirKickBlank:
+			GBKD ABCDDDEFGHIJKLMN 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HaltBlank")
+		Goto HaltRecharge
+
+		HaltSlideKickBlank:
+			BSKD ABCDEFGHIJKLMNOPQRSTUVWXY 1
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HaltBlank")
+		Goto HaltRecharge
+
+//================ HALT KICKS UNCHARGED
+
+		HaltKickUncharged:
+			GKUD ABCDEFGHIJKLMN 1 
+		Goto HaltRechargeSphere
+
+		HaltAirKickUncharged:
+			GKUD ABCDDDEFGHIJKLMN 1 
+		Goto HaltRechargeSphere
+
+		HaltSlideKickUncharged:
+			SKUD ABCDEFGHIJKLMNOPQRSTUVWXY 1 
+		Goto HaltRechargeSphere
+
+//================ HALT PUNCH
+
+		HaltPunch:
+			TNT1 A 0 A_GiveInventory("HaltPunchCheck", 1)
+			GMPD ABCDEEFGHIJKLM 1
+		Stop
+
+		HaltPunch2:
+			TNT1 A 0 A_GiveInventory("NecroUncharged", 1)
+			TNT1 A 0 A_SetInventory("HaltPunchCheck", 0)
+			GMPD NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltRechargeSpherePunch
+
+//================ HALT PUNCH BLANK
+
+		HaltPunchBlank:
+			TNT1 A 0 A_GiveInventory("HaltPunchCheck", 1)
+			GBPD ABCDEEFGHIJKLM 1
+		Stop
+
+		HaltPunch2Blank:
+			TNT1 A 0 A_SetInventory("HaltPunchCheck", 0)
+			GBPD NOPQRSTUVWXY 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HaltBlank")
+		Goto ReadyToFire
+
+//================ HALT TRANSITIONS
+
+		HaltWrath:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("HaltCheck", 0);
+				A_GiveInventory("WrathCheck", 1);
+				A_Print("\ctWrath", 1);
+			}
+			HTWH ABCDEFGHIJ 1
+			HTWH KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("WrathHaste");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto WrathIdle
+
+		HaltSteadfast:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphT", 725, CHANF_OVERLAP);
+				A_SetInventory("HaltCheck", 0);
+				A_GiveInventory("SteadfastCheck", 1);
+				A_Print("\cdSteadfast", 1);
+			}
+			HTST ABCDEFGHIJ 1
+			HTST KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastIdle
+
+		HaltWrathBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("HaltCheck", 0);
+				A_SetInventory("HaltEmptyCheck", 0);
+				A_GiveInventory("WrathCheck", 1);
+				A_GiveInventory("WrathEmptyCheck", 1);
+				A_Print("\ctWrath", 1);
+			}
+			BTFD ABCDEFGHIJ 1
+			BTFD KLMN 1
+			{
+				A_DoPBWeaponAction(WRF_ALLOWRELOAD);
+				if (PressingAltfire) {
+					return state ("WrathHasteBlank");
+				}
+				else {
+					return state("");
+				}
+			}
+		Goto WrathBlank
+
+		HaltSteadfastBlank:
+			TNT1 A 0
+			{
+				A_StartSound("NecPage", 725, CHANF_OVERLAP);
+				A_SetInventory("HaltCheck", 0);
+				A_SetInventory("HaltEmptyCheck", 0);
+				A_GiveInventory("SteadfastCheck", 1);
+				A_GiveInventory("SteadfastEmptyCheck", 1);
+				A_Print("\cdSteadfast", 1);
+			}
+			BTBD ABCDEFGHIJ 1
+			BTBD KLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto SteadfastBlank
+
+//================ HALT POWER
+
+		HaltPower:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "ThrowBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "ThrowFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "ThrowIceBarrel")
+
+			GF1D ABCDEFGHIJKL 1
+			TNT1 A 0
+			{
+				A_AlertMonsters;
+				A_StartSound("NecHalt", 725, CHANF_NOPAUSE|CHANF_OVERLAP);
+				A_TakeInventory("PB_DTech", 20);
+				A_SetInventory("NecroHalt", 0);
+				A_GiveInventory("NecroHalt", 1);
+			}
+			GF1D MNOPQRSTUVWXYZ 1
+			GF2D ABCDEFG 1
+			TNT1 A 0 A_GiveInventory("NecroEmptyPower", 1)
+			TNT1 A 0
+			{
+				if (CountInv("PB_DTech") <20
+					){
+					A_GiveInventory("HaltEmptyCheck", 1);
+				}
+			}
+			GF2D HIJKLMNOPQRSTU 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0
+			{
+				if (CountInv("HaltEmptyCheck") >=1
+					){
+					return state ("NecroBlank");
+				}
+				else {
+					return state ("");
+				}
+			}
+		Goto HaltRecharge
+
+//================ HALT SPECIAL START
+
+		HaltSpecial:
+			TNT1 A 0 A_JumpIfInventory ("GrabbedBarrel", 1, "IdleBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedFlameBarrel", 1, "IdleFlameBarrel")
+			TNT1 A 0 A_JumpIfInventory ("GrabbedIceBarrel", 1, "IdleIceBarrel")
+
+			GS1D ABCDEFGH 1
+			TNT1 A 0
+			{
+				A_StartSound("HTSpec", 725, CHANF_NOPAUSE|CHANF_OVERLAP);
+				A_StartSound("HTLoop", 726, CHANF_NOPAUSE|CHANF_LOOPING|CHANF_OVERLAP);
+			}
+			TNT1 A 0
+			{
+				A_SetInventory("NecroHalt", 0);
+				A_GiveInventory("HaltSpecialCheck", 1);
+				A_SetInventory("NecroHaltSpecial", 0);
+				A_TakeInventory("PB_DTech", 1);
+				A_GiveInventory("NecroHaltSpecial", 1);
+			}
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "SteadfastSpecialEmpty")	
+			GS1D IJKLMNO 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltSpecialLoop
+
+		HaltSpecialLoop:
+			GS1D PQRSTUVWXPQRSTUVWXPQRSTUVWX 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+			TNT1 A 0 A_TakeInventory("PB_DTech", 1)
+			TNT1 A 0 A_JumpIf(CountInv("PB_DTech") <20, "HaltSpecialEmpty")
+		Loop
+
+//================ HALT SPECIAL FINISH
+
+		HaltSpecialDown:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_SetInventory("HaltSpecialCheck", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+			}
+			GS1D Y 1
+			{
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSpOut", 725, CHANF_OVERLAP);
+			}
+			GS1D Z 1
+			GS2D ABCDE 1
+			GS2D FGHIJKL 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto HaltIdle
+ 
+		HaltSpecialEmpty:
+			TNT1 A 0
+			{
+				A_StopSound(726);
+				A_SetInventory("HaltSpecialCheck", 0);
+				A_SetInventory("NecroHaltSpecial", 0);
+				A_GiveInventory("NecroEmptyPower", 1);
+				A_GiveInventory("HaltEmptyCheck", 1);
+			}
+			GSED A 1
+			{
+				A_StartSound("NecSpLp3", 725, CHANF_OVERLAP);
+				A_StartSound("NecSphDn", 725, CHANF_OVERLAP);
+			}
+			GSED BC 1
+			TNT1 A 0 A_SetInventory("NecroEmptyPower", 0)
+			GSED DE 1
+			GSED FGHIJKLMN 1 A_DoPBWeaponAction(WRF_ALLOWRELOAD)
+		Goto NecroBlank
+	}
+}
+
+//================ THE END
