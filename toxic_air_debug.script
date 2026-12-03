@@ -736,6 +736,8 @@ prevent_anm = false
 
 -- Forward declaration (defined later in file)
 local remove_active_filter_silent
+local remove_filter_from_equipment
+local equip_filter_internal
 
 -- filter_to_slot
 function filter_to_slot(equip)
@@ -1005,83 +1007,28 @@ function menu_filters(obj)
 end
 
 function func_filters(obj)
+	if not obj then return end
 	local p = obj:parent()
 	if not (p and p:id() == AC_ID) then return end
 
-	local id = obj and obj:id()
-	local sec = obj and obj:section()
-	
-	if not filters[id] then return end
-	
-	local name = filters[id].name
-	local con = filters[id].cond
-
-	-- Check if filter is below threshold
-	local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
-	if cached_config.destroy_empty_filters and con <= threshold then
-		-- Check mode: 0 = destroy, 1 = disassemble
-		local mode = cached_config.destroy_empty_filters_mode or 1
-		if mode == 1 then
-			-- Disassemble: spawn parts
-			disassemble_filter(name)
-			if cached_config.filter_message_toggle then
-				-- Delay message until after animation completes
-				CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
-					news_manager.send_tip(db.actor, gc("st_filter_disassembled"), 0, nil, 3000)
-					return true
-				end)
-			end
-		else
-			-- Destroy: no parts
-			if cached_config.filter_message_toggle then
-				-- Delay message until after animation completes
-				CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
-					news_manager.send_tip(db.actor, gc("st_filter_destroyed"), 0, nil, 3000)
-					return true
-				end)
-			end
-		end
-	else
-		alife_create_item(name, db.actor, {cond = con})
-	end
-
-	-- play "off" animation for slotted item
-	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
-	local outfit_id = outfit and outfit:id()
-	local helmet = db.actor:item_in_slot(HELMET_SLOT)
-	local helmet_id = helmet and helmet:id()
-
-	local item
-	if filters[outfit_id] then
-		item = outfit
-	elseif filters[helmet_id] then
-		item = helmet
-	end
-
-	if item then
-		local item_id = item:id()
-		if filters[item_id] then
-			play_ta_anm(nil, "off", 0)		-- filter off animation
-		end
-	end
-
-	filters[id] = nil
-	filter_air_protection = 0
-	effects_factor = 0
-	level.remove_pp_effector(PPE_EFFECTOR_ID)
-
+	remove_filter_from_equipment(obj, {
+		play_animation = true,
+		show_disposition_message = true,
+		show_removed_message = false
+	})
 end
 
 function on_item_drag_dropped(give, take, slot_from, slot_to)
 	if not (slot_from == EDDListType.iActorBag and (slot_to == EDDListType.iActorBag or slot_to == EDDListType.iActorSlot)) then
 		return
 	end
+	if not (give and take) then return end
 
-	local sec_give = give and give:section()
-	local sec_take = take and take:section()
+	local sec_give = give:section()
+	local sec_take = take:section()
 	local id_take = take:id()
 
-	-- is given item an oxygen tank? (oxt_tbl also contains filter sections, so match tanks specifically)
+	-- Oxygen tank handling remains separate from filter handling.
 	if sfind(sec_give, "oxygen_tank") then
 		if not IsOutfit(take) then
 			if not sfind(sec_take or "", "oxygen_tank") then
@@ -1090,140 +1037,51 @@ function on_item_drag_dropped(give, take, slot_from, slot_to)
 			return
 		end
 
-		-- tank feeds air into the mask, so a helmet must be worn (matches old belt behavior)
 		if not db.actor:item_in_slot(HELMET_SLOT) then
 			news_manager.send_tip(db.actor, gc("st_no_headgear"), 0, nil, 5000)
 			return
 		end
 
-		-- filter and tank are mutually exclusive, remove any active filter first
 		remove_active_filter_silent()
 
-		-- does outfit already have a tank installed? return it to inventory first
 		local old_tank_data = suit_tanks[id_take]
 		if old_tank_data then
 			alife_create_item(old_tank_data.name, db.actor, {cond = old_tank_data.cond})
 			suit_tanks[id_take] = nil
 		end
 
-		-- Cache values before release for safety
 		local id_give = give:id()
 		local give_cond = give:condition()
-
-		-- Save tank data and release item
-		suit_tanks[id_take] = {
-			name = sec_give,
-			cond = give_cond
-		}
+		suit_tanks[id_take] = { name = sec_give, cond = give_cond }
 		alife_release(give)
 
 		if tank_cond[id_give] then tank_cond[id_give] = nil end
-
-		play_ta_anm("on")		-- tank on animation
-
+		play_ta_anm("on")
 		return
 	end
 
-	-- is given item filter?
-	if not (sfind(sec_give, "mask_filter")) then return end
+	if not sfind(sec_give, "mask_filter") then return end
 
-	-- is item tagged to receive filters + is item also not a filter?
-	if not (available_equipment(take)) then
-		if not (sfind(sec_take, "mask_filter")) then
-			-- ilrathCXV (04/13/2024): ensure this message only triggers if item being dragged to is not a filter
-			news_manager.send_tip(db.actor, gc("st_wrong_equip"), 0, nil, 1500)	
+	if not available_equipment(take) then
+		if not sfind(sec_take or "", "mask_filter") then
+			news_manager.send_tip(db.actor, gc("st_wrong_equip"), 0, nil, 1500)
 		end
 		return
 	end
 
-	-- does item already have filter? Remove it first
-	local old_filter_data = filters[id_take]
-	if old_filter_data then
-		local old_name = old_filter_data.name
-		local old_con = old_filter_data.cond
-		
-		-- Check if old filter is below threshold
-		local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
-		if cached_config.destroy_empty_filters and old_con <= threshold then
-			local mode = cached_config.destroy_empty_filters_mode or 1
-			if mode == 1 then
-				disassemble_filter(old_name)
-			end
-		else
-			-- Return old filter to inventory
-			alife_create_item(old_name, db.actor, {cond = old_con})
-		end
-		
-		filters[id_take] = nil
+	-- Replacement is deliberately two separate actions. If a filter is
+	-- already installed, remove it and stop; do not consume the dragged filter.
+	if filters[id_take] then
+		remove_filter_from_equipment(take, {
+			play_animation = true,
+			show_disposition_message = false,
+			show_removed_message = false
+		})
+		return
 	end
 
-	-- Cache values before release for safety
-	local id_give = give:id()
-	local give_cond = give:condition()
-	
-	-- Save filter data and release item
-	filters[id_take] = {
-		name = sec_give,
-		cond = give_cond
-	}
-	alife_release(give)
-
-	if tank_cond[id_give] then tank_cond[id_give] = nil end
-
-	-- remove tanks from belt if filter attached to active slot
-	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
-	local outfit_id = outfit and outfit:id()
-	local helmet = db.actor:item_in_slot(HELMET_SLOT)
-	local helmet_id = helmet and helmet:id()
-
-	local item
-	if filters[outfit_id] then
-		item = outfit
-	elseif filters[helmet_id] then
-		item = helmet
-	end
-	if not (item) then return end
-
-	local item_id = item:id()
-	if item and filters[item_id] then
-		-- Set protection immediately (don't wait for next update cycle)
-		local stats = get_item_stats(sec_give)
-		if give_cond > 0 and stats.air_immunity then
-			filter_air_protection = stats.air_immunity
-			effects_factor = 0
-			level.remove_pp_effector(PPE_EFFECTOR_ID)
-		end
-		
-		-- check tank on suit
-		local tank_on_belt = false
-		local old_suit_tank = suit_tanks[outfit_id]
-		if old_suit_tank then
-			tank_on_belt = true
-			alife_create_item(old_suit_tank.name, db.actor, {cond = old_suit_tank.cond})
-			suit_tanks[outfit_id] = nil
-		end
-
-	-- play tank "off" anm if tank removed and delay filter anm
-		if tank_on_belt then
-			play_ta_anm("off", "on", tank_anm_length)		-- tank off + filter on animation
-			if cached_config.filter_message_toggle then
-				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)		-- ilrathCXV (04/13/2024)
-			end
-		else
-		-- or play filter "on" animation for slotted item
-			play_ta_anm(nil, "on", 0)		-- filter on animation
-			if cached_config.filter_message_toggle then
-				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)					-- ilrathCXV (04/13/2024)
-			end
-		end
-		
-		-- Reset prevent_anm after a delay to catch any async callbacks
-		CreateTimeEvent("ta_prevent_anm_dd_e", "ta_prevent_anm_dd_a", 0.5, function()
-			prevent_anm = false
-			return true
-		end)
-	end
-
+	-- Shared installation path handles inventory state, protection and animation.
+	equip_filter_internal(take, give)
 end
 
 -- manual table check coz binder sucks
@@ -2811,145 +2669,139 @@ function has_active_filter()
 	return nil
 end
 
--- Internal: remove active filter
-local function remove_active_filter()
-	local active_equipment = has_active_filter()
-	if not active_equipment then return end
-	
-	local equip_id = active_equipment:id()
+-- Central filter removal. All removal entry points use this function.
+remove_filter_from_equipment = function(equipment, options)
+	if not equipment then return false end
+	options = options or {}
+
+	local equip_id = equipment:id()
 	local filter_data = filters[equip_id]
-	
-	if filter_data then
-		local name = filter_data.name
-		local con = filter_data.cond
-		
-		-- Check if filter is below threshold
-		local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
-		if cached_config.destroy_empty_filters and con <= threshold then
-			-- Check mode: 0 = destroy, 1 = disassemble
-			local mode = cached_config.destroy_empty_filters_mode or 1
-			if mode == 1 then
-				-- Disassemble: spawn parts
-				disassemble_filter(name)
-				if cached_config.filter_message_toggle then
-					CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
-						news_manager.send_tip(db.actor, gc("st_filter_disassembled"), 0, nil, 3000)
-						return true
-					end)
-				end
-			else
-				-- Destroy: no parts
-				if cached_config.filter_message_toggle then
-					CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
-						news_manager.send_tip(db.actor, gc("st_filter_destroyed"), 0, nil, 3000)
-						return true
-					end)
-				end
+	if not filter_data then return false end
+
+	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
+	local is_worn = (outfit and outfit:id() == equip_id) or (helmet and helmet:id() == equip_id)
+
+	local name = filter_data.name
+	local con = filter_data.cond
+	local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
+	local is_empty = cached_config.destroy_empty_filters and con <= threshold
+
+	if is_empty then
+		local mode = cached_config.destroy_empty_filters_mode or 1
+		if mode == 1 then
+			disassemble_filter(name)
+			if options.show_disposition_message and cached_config.filter_message_toggle then
+				CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
+					news_manager.send_tip(db.actor, gc("st_filter_disassembled"), 0, nil, 3000)
+					return true
+				end)
 			end
-		else
-			alife_create_item(name, db.actor, {cond = con})
+		elseif options.show_disposition_message and cached_config.filter_message_toggle then
+			CreateTimeEvent("ta_filter_msg_e", "ta_filter_msg_a", 2.5, function()
+				news_manager.send_tip(db.actor, gc("st_filter_destroyed"), 0, nil, 3000)
+				return true
+			end)
 		end
-		
-		filters[equip_id] = nil
+	else
+		alife_create_item(name, db.actor, {cond = con})
+	end
+
+	filters[equip_id] = nil
+
+	if is_worn then
 		filter_air_protection = 0
 		effects_factor = 0
 		level.remove_pp_effector(PPE_EFFECTOR_ID)
-		play_ta_anm(nil, "off", 0)
-		if cached_config.filter_message_toggle then
-			news_manager.send_tip(db.actor, gc("st_filter_removed"), 0, nil, 3000)
+		if options.play_animation then
+			play_ta_anm(nil, "off", 0)
 		end
 	end
+
+	if options.show_removed_message and cached_config.filter_message_toggle then
+		news_manager.send_tip(db.actor, gc("st_filter_removed"), 0, nil, 3000)
+	end
+
+	return true
 end
 
--- Silent version for switching to tank (doesn't play animation, caller handles it)
+-- Normal removal of the currently worn filter.
+local function remove_active_filter()
+	local active_equipment = has_active_filter()
+	if not active_equipment then return false end
+
+	return remove_filter_from_equipment(active_equipment, {
+		play_animation = true,
+		show_disposition_message = true,
+		show_removed_message = true
+	})
+end
+
+-- Tank replacement uses the same state/inventory removal without its own
+-- animation or messages; the tank caller controls the animation.
 remove_active_filter_silent = function()
 	local active_equipment = has_active_filter()
 	if not active_equipment then return false end
-	
-	local equip_id = active_equipment:id()
-	local filter_data = filters[equip_id]
-	
-	if filter_data then
-		local name = filter_data.name
-		local con = filter_data.cond
-		
-		-- Check if filter is below threshold
-		local threshold = (cached_config.destroy_empty_filters_threshold or 5) / 100
-		if cached_config.destroy_empty_filters and con <= threshold then
-			local mode = cached_config.destroy_empty_filters_mode or 1
-			if mode == 1 then
-				disassemble_filter(name)
-			end
-			-- Don't show message here, it will be shown after animation
-		else
-			alife_create_item(name, db.actor, {cond = con})
-		end
-		
-		filters[equip_id] = nil
-		filter_air_protection = 0
-		effects_factor = 0
-		level.remove_pp_effector(PPE_EFFECTOR_ID)
-		return true
-	end
-	return false
+
+	return remove_filter_from_equipment(active_equipment, {
+		play_animation = false,
+		show_disposition_message = false,
+		show_removed_message = false
+	})
 end
 
--- Internal: equip filter to equipment
-local function equip_filter_internal(equipment, filter)
+-- Internal: install a filter onto an empty equipment item.
+equip_filter_internal = function(equipment, filter)
+	if not (equipment and filter) then return false end
+
 	local equip_id = equipment:id()
+	if filters[equip_id] then return false end
+
 	local filter_sec = filter:section()
 	local filter_cond = filter:condition()
 	local filter_id = filter:id()
-	
-	-- Equip filter
-	filters[equip_id] = {
-		name = filter_sec,
-		cond = filter_cond
-	}
-	
-	-- Set protection immediately (don't wait for next update cycle)
-	local stats = get_item_stats(filter_sec)
-	if filter_cond > 0 and stats.air_immunity then
-		filter_air_protection = stats.air_immunity
-		-- Reset effects to stop coughing/damage immediately
-		effects_factor = 0
-		level.remove_pp_effector(PPE_EFFECTOR_ID)
-	end
-	
-	-- Release the filter item
+
+	filters[equip_id] = { name = filter_sec, cond = filter_cond }
 	alife_release(filter)
 	if tank_cond[filter_id] then tank_cond[filter_id] = nil end
-	
-	-- Remove tank installed on suit (filter and tank are mutually exclusive)
-	-- Tibo30_Qc: keyed by the OUTFIT's id, not the filter equipment's id. Filters
-	-- can attach to the helmet, but tanks are always keyed by outfit id
+
 	local outfit = db.actor:item_in_slot(OUTFIT_SLOT)
+	local helmet = db.actor:item_in_slot(HELMET_SLOT)
 	local outfit_id = outfit and outfit:id()
-	local tank_on_belt = false
-	local old_suit_tank_ei = outfit_id and suit_tanks[outfit_id]
-	if old_suit_tank_ei then
-		tank_on_belt = true
-		alife_create_item(old_suit_tank_ei.name, db.actor, {cond = old_suit_tank_ei.cond})
-		suit_tanks[outfit_id] = nil
-	end
-	
-	if tank_on_belt then
-		play_ta_anm("off", "on", tank_anm_length)
-		if cached_config.filter_message_toggle then
-			news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)
+	local helmet_id = helmet and helmet:id()
+	local is_worn = equip_id == outfit_id or equip_id == helmet_id
+
+	if is_worn then
+		local stats = get_item_stats(filter_sec)
+		if filter_cond > 0 and stats.air_immunity then
+			filter_air_protection = stats.air_immunity
+			effects_factor = 0
+			level.remove_pp_effector(PPE_EFFECTOR_ID)
 		end
-	else
-		play_ta_anm(nil, "on", 0)
-		if cached_config.filter_message_toggle then
-			news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)
+
+		-- Filters and suit tanks cannot be installed simultaneously.
+		local tank_data = outfit_id and suit_tanks[outfit_id]
+		if tank_data then
+			alife_create_item(tank_data.name, db.actor, {cond = tank_data.cond})
+			suit_tanks[outfit_id] = nil
+			play_ta_anm("off", "on", tank_anm_length)
+			if cached_config.filter_message_toggle then
+				news_manager.send_tip(db.actor, gc("st_filter_on_tanks_removed"), 0, nil, 5000)
+			end
+		else
+			play_ta_anm(nil, "on", 0)
+			if cached_config.filter_message_toggle then
+				news_manager.send_tip(db.actor, gc("st_filter_on"), 0, nil, 5000)
+			end
 		end
+
+		CreateTimeEvent("ta_prevent_anm_e", "ta_prevent_anm_a", 0.5, function()
+			prevent_anm = false
+			return true
+		end)
 	end
-	
-	-- Reset prevent_anm after a delay to catch any async callbacks
-	CreateTimeEvent("ta_prevent_anm_e", "ta_prevent_anm_a", 0.5, function()
-		prevent_anm = false
-		return true
-	end)
+
+	return true
 end
 
 -- Toggle filter on/off
@@ -2986,29 +2838,37 @@ end
 
 -- Equip a specific filter (called from right-click menu)
 function equip_specific_filter(filter_obj)
-	if not db.actor then return end
-	if not filter_obj then return end
-	
-	-- Simple time-based cooldown (4 seconds)
+	if not db.actor or not filter_obj then return end
+
 	local tg = time_global()
 	if tg < keybind_cooldown then return end
 	keybind_cooldown = tg + 4000
-	
-	-- Test: selecting a replacement while a filter is installed should
-	-- run the normal removal function only. Do not install the selected filter.
+
 	local active_equipment = has_active_filter()
 	if active_equipment then
-		remove_active_filter()
+		remove_filter_from_equipment(active_equipment, {
+			play_animation = true,
+			show_disposition_message = true,
+			show_removed_message = true
+		})
 		return
 	end
-	
-	-- Try to equip the specific filter
+
 	local equipment = get_filter_equipment()
 	if not equipment then
 		news_manager.send_tip(db.actor, gc("st_no_equipment_for_filter"), 0, nil, 3000)
 		return
 	end
-	
+
+	if filters[equipment:id()] then
+		remove_filter_from_equipment(equipment, {
+			play_animation = true,
+			show_disposition_message = true,
+			show_removed_message = true
+		})
+		return
+	end
+
 	equip_filter_internal(equipment, filter_obj)
 end
 
