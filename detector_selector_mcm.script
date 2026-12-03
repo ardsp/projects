@@ -53,12 +53,12 @@ local mcm_keybinds = ui_mcm and ui_mcm.key_hold
 -- Shared retrieval sounds for every detector category.
 -- Add valid sound paths here (without the .ogg extension).
 local retrieval_sounds = {
-    "interface\\inv_loot_body1",
-    "interface\\inv_loot_body2",
-    "interface\\inv_loot_body3",
-    "interface\\inv_loot_body4",
-    "interface\\inv_loot_body5",
-    "interface\\inv_loot_body6"
+    "interface\\inv_loot_body1_detector",
+    "interface\\inv_loot_body2_detector",
+    "interface\\inv_loot_body3_detector",
+    "interface\\inv_loot_body4_detector",
+    "interface\\inv_loot_body5_detector",
+    "interface\\inv_loot_body6_detector"
 }
 local last_retrieval_sound = nil
 
