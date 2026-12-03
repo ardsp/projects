@@ -173,13 +173,42 @@ function actor_on_weapon_zoom_type_changed(weapon, previous, current)
     end
 end
 
+local rummage_sounds = {
+    "interface\\inv_loot_body1_detector",
+    "interface\\inv_loot_body2_detector",
+    "interface\\inv_loot_body3_detector",
+    "interface\\inv_loot_body4_detector",
+    "interface\\inv_loot_body5_detector",
+    "interface\\inv_loot_body6_detector",
+}
+local last_rummage_sound = 0
+local rummage_volume = 0.25
+
+local function play_random_rummage_sound(weapon)
+    if not weapon or not IsWeapon(weapon) or IsMelee(weapon) then return end
+
+    local sound_index = math.random(#rummage_sounds)
+    if sound_index == last_rummage_sound then
+        sound_index = sound_index % #rummage_sounds + 1
+    end
+    last_rummage_sound = sound_index
+
+    local sound = sound_object(rummage_sounds[sound_index])
+    if not sound then return end
+
+    sound:play(db.actor, 0, sound_object.s2d)
+    sound.volume = rummage_volume
+end
+
 function actor_on_weapon_raise(weapon)
+    play_random_rummage_sound(weapon)
     if opt_lower_raise_rattle then
         play_aim_sound(volume_lower_raise_rattle, 1, weapon)
     end
 end
 
 function actor_on_weapon_lower(weapon)
+    play_random_rummage_sound(weapon)
     if opt_lower_raise_rattle then
         play_aim_sound(volume_lower_raise_rattle, 1, weapon)
     end
