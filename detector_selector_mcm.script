@@ -52,10 +52,14 @@ local mcm_keybinds = ui_mcm and ui_mcm.key_hold
 
 -- Shared retrieval sounds for every detector category.
 -- Add valid sound paths here (without the .ogg extension).
--- Example placeholders:
--- "detector_selector\\rummage_01",
--- "detector_selector\\rummage_02",
-local retrieval_sounds = {}
+local retrieval_sounds = {
+    "interface\\inv_loot_body1",
+    "interface\\inv_loot_body2",
+    "interface\\inv_loot_body3",
+    "interface\\inv_loot_body4",
+    "interface\\inv_loot_body5",
+    "interface\\inv_loot_body6"
+}
 local last_retrieval_sound = nil
 
 local function equip_next_detector(next)
