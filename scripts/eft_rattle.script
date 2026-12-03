@@ -185,7 +185,22 @@ local last_rummage_sound = 0
 local rummage_volume = 0.25
 
 local function play_random_rummage_sound(weapon)
-    if not weapon or not IsWeapon(weapon) or IsMelee(weapon) then return end
+    printf("[eft_rattle][rummage] playback function reached; weapon=%s", weapon and weapon:section() or "nil")
+
+    if not weapon then
+        printf("[eft_rattle][rummage] skipped: callback supplied no weapon")
+        return
+    end
+
+    if not IsWeapon(weapon) then
+        printf("[eft_rattle][rummage] skipped: item is not a weapon; section=%s", weapon:section())
+        return
+    end
+
+    if IsMelee(weapon) then
+        printf("[eft_rattle][rummage] skipped: melee weapon; section=%s", weapon:section())
+        return
+    end
 
     local sound_index = math.random(#rummage_sounds)
     if sound_index == last_rummage_sound then
@@ -193,14 +208,22 @@ local function play_random_rummage_sound(weapon)
     end
     last_rummage_sound = sound_index
 
-    local sound = sound_object(rummage_sounds[sound_index])
-    if not sound then return end
+    local sound_path = rummage_sounds[sound_index]
+    printf("[eft_rattle][rummage] selected sound: %s", sound_path)
+
+    local sound = sound_object(sound_path)
+    if not sound then
+        printf("[eft_rattle][rummage] ERROR: sound_object returned nil for %s", sound_path)
+        return
+    end
 
     sound:play(db.actor, 0, sound_object.s2d)
     sound.volume = rummage_volume
+    printf("[eft_rattle][rummage] play() called; volume=%s", rummage_volume)
 end
 
 function actor_on_weapon_raise(weapon)
+    printf("[eft_rattle][rummage] weapon raise callback; weapon=%s", weapon and weapon:section() or "nil")
     play_random_rummage_sound(weapon)
     if opt_lower_raise_rattle then
         play_aim_sound(volume_lower_raise_rattle, 1, weapon)
@@ -208,6 +231,7 @@ function actor_on_weapon_raise(weapon)
 end
 
 function actor_on_weapon_lower(weapon)
+    printf("[eft_rattle][rummage] weapon lower callback; weapon=%s", weapon and weapon:section() or "nil")
     play_random_rummage_sound(weapon)
     if opt_lower_raise_rattle then
         play_aim_sound(volume_lower_raise_rattle, 1, weapon)
@@ -269,6 +293,7 @@ function on_game_start()
     RegisterScriptCallback("actor_on_weapon_zoom_type_changed", actor_on_weapon_zoom_type_changed)
     RegisterScriptCallback("actor_on_weapon_raise", actor_on_weapon_raise)
     RegisterScriptCallback("actor_on_weapon_lower", actor_on_weapon_lower)
+    printf("[eft_rattle][rummage] registered weapon raise/lower callbacks")
     RegisterScriptCallback("actor_on_footstep", actor_on_footstep)
     RegisterScriptCallback("on_option_change", load_mcm_options)
     load_mcm_options()
