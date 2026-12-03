@@ -50,6 +50,50 @@ local keybind_instances = {}
 local string_format = string.format
 local mcm_keybinds = ui_mcm and ui_mcm.key_hold
 
+-- Shared retrieval sounds for every detector category.
+-- Add valid sound paths here (without the .ogg extension).
+-- Example placeholders:
+-- "detector_selector\\rummage_01",
+-- "detector_selector\\rummage_02",
+local retrieval_sounds = {}
+local last_retrieval_sound = nil
+
+local function equip_next_detector(next)
+    db.actor:move_to_slot(next, 9)
+    CreateTimeEvent("haru_show_detector", "haru_show_detector", 0.1, show_event)
+    return true
+end
+
+local function play_retrieval_sound(next)
+    -- An empty pool keeps the original switch timing until sound files are supplied.
+    if #retrieval_sounds == 0 then
+        return equip_next_detector(next)
+    end
+
+    local sound_index = math.random(#retrieval_sounds)
+    if #retrieval_sounds > 1 and sound_index == last_retrieval_sound then
+        sound_index = (sound_index % #retrieval_sounds) + 1
+    end
+    last_retrieval_sound = sound_index
+
+    local snd = sound_object(retrieval_sounds[sound_index])
+    if not snd then
+        return equip_next_detector(next)
+    end
+
+    local sound_duration = snd:length() / 1000
+    snd:play(db.actor, 0, sound_object.s2d)
+
+    if sound_duration <= 0 then
+        return equip_next_detector(next)
+    end
+
+    CreateTimeEvent("haru_equip_next_detector", "haru_equip_next_detector", sound_duration, function(next)
+        return equip_next_detector(next)
+    end, next)
+    return true
+end
+
 function get_options_for_key(category)
     local template = {
         { id = "keybind_" .. category, type = "key_bind", val = 2, 
@@ -148,10 +192,9 @@ function cycle_detector(prev, next)
         if prev:get_state() ~= 3 then
             return false
         end
-        -- Hide the left arm on the actor's HUD skeleton during the switching delay.
+        -- Hide the left arm while the shared retrieval sound plays.
         db.actor:set_bone_visible("l_clavicle", false, true, true)
-        db.actor:move_to_slot(next, 9)
-        CreateTimeEvent("haru_show_detector", "haru_show_detector", 0.1, show_event)
+        play_retrieval_sound(next)
         return true
     end, prev, next)
 end
