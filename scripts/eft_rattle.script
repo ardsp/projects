@@ -182,7 +182,7 @@ local rummage_sounds = {
     "interface\\inv_loot_body6_detector",
 }
 local last_rummage_sound = 0
-local rummage_volume = 0.25
+local rummage_volume = 1
 
 local function play_random_rummage_sound(weapon)
     printf("[eft_rattle][rummage] playback function reached; weapon=%s", weapon and weapon:section() or "nil")
