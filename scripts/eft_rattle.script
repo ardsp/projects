@@ -223,20 +223,6 @@ local function play_random_rummage_sound(weapon)
 end
 
 local wct_raised = false
-play_sound = weapon_cover_tilt_rattle.play_sound
-function weapon_cover_tilt_rattle.play_sound(dir, weapon, coeff)
-    if not weapon_cover_tilt.get_setting("tilt_rattle") or not weapon then return end
-
-    printf("[eft_rattle][rummage] weapon cover tilt sound hook reached; weapon=%s", weapon:section())
-    play_random_rummage_sound(weapon)
-
-    if wct_raised then
-        play_aim_sound(volume_lower_raise_rattle, clamp(1.25 - wpn.weight * 0.0625, 0.8, 1.2), weapon)
-    else
-        play_aim_sound(volume_lower_raise_rattle, clamp(1.25 - wpn.weight * 0.0625, 0.8, 1.2), weapon)
-    end
-    wct_raised = not wct_raised
-end
 
 function actor_on_footstep(material, power, hud_view, flags)
     -- footstep callback is being sent upon landing (sometimes even twice)
@@ -281,4 +267,19 @@ function on_game_start()
     RegisterScriptCallback("actor_on_footstep", actor_on_footstep)
     RegisterScriptCallback("on_option_change", load_mcm_options)
     load_mcm_options()
+
+    -- Install after Weapon Cover Tilt has loaded its original function.
+    weapon_cover_tilt_rattle.play_sound = function(dir, weapon, coeff)
+        if not weapon_cover_tilt.get_setting("tilt_rattle") or not weapon then return end
+
+        printf("[eft_rattle][rummage] weapon cover tilt sound hook reached; weapon=%s", weapon:section())
+        play_random_rummage_sound(weapon)
+
+        if wct_raised then
+            play_aim_sound(volume_lower_raise_rattle, clamp(1.25 - wpn.weight * 0.0625, 0.8, 1.2), weapon)
+        else
+            play_aim_sound(volume_lower_raise_rattle, clamp(1.25 - wpn.weight * 0.0625, 0.8, 1.2), weapon)
+        end
+        wct_raised = not wct_raised
+    end
 end
