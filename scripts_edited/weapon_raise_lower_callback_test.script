@@ -1,0 +1,28 @@
+-- Diagnostic test: weapon raise/lower callback dispatch
+-- This script intentionally does not play sounds or inspect weapon classes.
+-- It only reports whether the callbacks reach this script.
+
+local function raise_lower_test_on_raise(...)
+    printf("[RAISE_LOWER_CALLBACK_TEST] actor_on_weapon_raise RECEIVED")
+end
+
+local function raise_lower_test_on_lower(...)
+    printf("[RAISE_LOWER_CALLBACK_TEST] actor_on_weapon_lower RECEIVED")
+end
+
+function on_game_start()
+    printf("[RAISE_LOWER_CALLBACK_TEST] on_game_start reached")
+
+    if type(RegisterScriptCallback) ~= "function" then
+        printf("[RAISE_LOWER_CALLBACK_TEST] ERROR: RegisterScriptCallback is unavailable")
+        return
+    end
+
+    printf("[RAISE_LOWER_CALLBACK_TEST] Registering actor_on_weapon_raise")
+    RegisterScriptCallback("actor_on_weapon_raise", raise_lower_test_on_raise)
+
+    printf("[RAISE_LOWER_CALLBACK_TEST] Registering actor_on_weapon_lower")
+    RegisterScriptCallback("actor_on_weapon_lower", raise_lower_test_on_lower)
+
+    printf("[RAISE_LOWER_CALLBACK_TEST] Registration calls completed")
+end
