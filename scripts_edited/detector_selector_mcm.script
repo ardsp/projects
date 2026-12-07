@@ -81,6 +81,7 @@ local function draw_detector_after_weapon_lower()
         actor:hide_weapon()
     end
 
+    local lower_started = time_global()
     CreateTimeEvent(detector_transition_id, "wait_weapon_lower", 0.05, function()
         local current_actor = db.actor
         if not current_actor then
@@ -91,28 +92,37 @@ local function draw_detector_after_weapon_lower()
         -- hide_weapon() completes when the active right-hand item is no
         -- longer returned by active_item().
         if current_actor:active_item() ~= nil then
-            return false
+            if time_global() - lower_started < 3000 then
+                return false
+            end
+            -- Safety fallback: never leave the weapon hidden indefinitely.
+            if had_weapon then current_actor:restore_weapon() end
+            detector_transition_busy = false
+            return true
         end
 
         current_actor:set_bone_visible("l_clavicle", true, true, true)
         current_actor:show_detector(false)
 
+        local draw_started = time_global()
         CreateTimeEvent(detector_transition_id, "wait_detector_draw", 0.05, function()
             local detector = current_actor:active_detector()
-            if not detector then
-                return false
+            if detector and detector:get_state() == 0 then
+                if had_weapon then
+                    current_actor:restore_weapon()
+                end
+                detector_transition_busy = false
+                return true
             end
 
-            -- Detector state 0 is its idle state; state 3 is hidden.
-            if detector:get_state() ~= 0 then
-                return false
+            if time_global() - draw_started >= 4000 then
+                -- Safety fallback if a detector uses a different state
+                -- sequence: restore the weapon rather than lock the transition.
+                if had_weapon then current_actor:restore_weapon() end
+                detector_transition_busy = false
+                return true
             end
-
-            if had_weapon then
-                current_actor:restore_weapon()
-            end
-            detector_transition_busy = false
-            return true
+            return false
         end)
 
         return true
