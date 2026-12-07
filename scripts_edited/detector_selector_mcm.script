@@ -1,0 +1,349 @@
+--[[
+    Detector selector
+    Author: HarukaSai
+    Credits: RavenAscendant - for making MCM
+
+    Created: 03-03-2022
+    Last edit: 25-03-2022
+]]
+
+local mcm_id = "detector_selector"
+local mcm_key = DIK_keys.DIK_B
+
+categories = {
+    anomaly = {
+        devices = {
+            ["detector_scientific"] = 4,
+            ["detector_elite"] = 3,
+            ["detector_advanced"] = 2,
+            ["detector_simple"] = 1
+        },
+        defaults = {keybind = mcm_key, modifier = 0, second_key = 0}
+    },
+    radio = {
+        devices = {
+            ["detector_radio"] = 1
+        },
+        defaults = {keybind = mcm_key, modifier = 1, second_key = 0}
+    },
+    geiger = {
+        devices = {
+            ["detector_geiger"] = 1
+        },
+        defaults = {keybind = mcm_key, modifier = 2, second_key = 0}
+    },
+    lights = {
+        devices = {
+            ["device_flashlight"] = 1
+        },
+        defaults = {keybind = mcm_key, modifier = 0, second_key = 1}
+    },
+    detector_anomaly = {
+        devices = {
+            ["detector_anomaly"] = 1
+        },
+        defaults = {keybind = mcm_key, modifier = 1, second_key = 1}
+    }
+}
+
+local keybind_instances = {}
+local string_format = string.format
+local mcm_keybinds = ui_mcm and ui_mcm.key_hold
+
+-- Shared retrieval sounds for every detector category.
+-- Add valid sound paths here (without the .ogg extension).
+local retrieval_sounds = {
+    "interface\\inv_loot_body1_detector",
+    "interface\\inv_loot_body2_detector",
+    "interface\\inv_loot_body3_detector",
+    "interface\\inv_loot_body4_detector",
+    "interface\\inv_loot_body5_detector",
+    "interface\\inv_loot_body6_detector"
+}
+local last_retrieval_sound = nil
+
+-- Draw the detector with the full two-handed animation, even when a weapon
+-- is currently equipped. The weapon is restored only after the detector draw
+-- has returned to its idle state.
+local detector_transition_id = "haru_detector_weapon_transition"
+local detector_transition_busy = false
+
+local function draw_detector_after_weapon_lower()
+    local actor = db.actor
+    if detector_transition_busy then
+        return true
+    end
+
+    detector_transition_busy = true
+    local had_weapon = actor:active_item() ~= nil
+
+    if had_weapon then
+        actor:hide_weapon()
+    end
+
+    CreateTimeEvent(detector_transition_id, "wait_weapon_lower", 0.05, function()
+        local current_actor = db.actor
+        if not current_actor then
+            detector_transition_busy = false
+            return true
+        end
+
+        -- hide_weapon() completes when the active right-hand item is no
+        -- longer returned by active_item().
+        if current_actor:active_item() ~= nil then
+            return false
+        end
+
+        current_actor:set_bone_visible("l_clavicle", true, true, true)
+        current_actor:show_detector(false)
+
+        CreateTimeEvent(detector_transition_id, "wait_detector_draw", 0.05, function()
+            local detector = current_actor:active_detector()
+            if not detector then
+                return false
+            end
+
+            -- Detector state 0 is its idle state; state 3 is hidden.
+            if detector:get_state() ~= 0 then
+                return false
+            end
+
+            if had_weapon then
+                current_actor:restore_weapon()
+            end
+            detector_transition_busy = false
+            return true
+        end)
+
+        return true
+    end)
+    return true
+end
+
+local function equip_next_detector(next)
+    db.actor:move_to_slot(next, 9)
+    CreateTimeEvent("haru_show_detector", "haru_show_detector", 0.1, show_event)
+    return true
+end
+
+local function play_retrieval_sound(next)
+    -- An empty pool keeps the original switch timing until sound files are supplied.
+    if #retrieval_sounds == 0 then
+        return equip_next_detector(next)
+    end
+
+    local sound_index = math.random(#retrieval_sounds)
+    if #retrieval_sounds > 1 and sound_index == last_retrieval_sound then
+        sound_index = (sound_index % #retrieval_sounds) + 1
+    end
+    last_retrieval_sound = sound_index
+
+    local snd = sound_object(retrieval_sounds[sound_index])
+    if not snd then
+        return equip_next_detector(next)
+    end
+
+    local sound_duration = snd:length() / 1000
+    snd:play(db.actor, 0, sound_object.s2d)
+
+    if sound_duration <= 0 then
+        return equip_next_detector(next)
+    end
+
+    CreateTimeEvent("haru_equip_next_detector", "haru_equip_next_detector", sound_duration, function(next)
+        return equip_next_detector(next)
+    end, next)
+    return true
+end
+
+function get_options_for_key(category)
+    local template = {
+        { id = "keybind_" .. category, type = "key_bind", val = 2, 
+            def = categories[category].defaults.keybind 
+        },
+        { id = "modifier_" .. category, type = ui_mcm.kb_mod_radio , val = 2, hint = "mcm_kb_mode",
+            def = categories[category].defaults.modifier, 
+            content = {
+                {0, "mcm_kb_mode_press"},
+                {1, "mcm_kb_mode_dtap"},
+                {2, "mcm_kb_mode_hold"} 
+            }
+        },
+        { id = "second_key_" .. category, type = ui_mcm.kb_mod_radio , val = 2, hint = "mcm_kb_modifier",
+            def = categories[category].defaults.second_key,
+            content = { 
+                {0,"mcm_kb_mod_none"} , 
+                {1,"mcm_kb_mod_shift"} , 
+                {2,"mcm_kb_mod_ctrl"},
+                {3,"mcm_kb_mod_alt"}
+            }
+        },
+        {id = "divider", type = "line" }
+    }
+    return template
+end
+
+function on_mcm_load()
+    local options = {
+        id = mcm_id, sh = true,
+        gr = {
+            { id = mcm_id, type = "slide", link = "ui_options_slider_player", text = "ui_mcm_menu_" .. mcm_id, size = {512, 50}, spacing = 20},
+            { id = "desc_mcm", type = "desc", text = "ui_mcm_" .. mcm_id .. "_mcm", clr = {255, 175 ,0 ,0}, precondition = {function() return not mcm_keybinds end} }
+        }
+    }
+    if zz_glowstick_mcm then
+        categories.glowsticks = {
+            devices = {
+                ["device_glowstick"] = 1,
+                ["device_glowstick_orange"] = 1,
+                ["device_glowstick_red"] = 1,
+                ["device_glowstick_blue"] = 1
+            },
+            defaults = {keybind = mcm_key, modifier = 0, second_key = 2}
+        }
+    end
+    for category, _ in spairs(categories) do
+        local key_options = get_options_for_key(category)
+        for key = 1, #key_options do
+            options.gr[#options.gr + 1] = key_options[key]
+        end
+    end
+    return options
+end
+
+function select_detector(category)
+    local devices = categories[category].devices
+    local actor = db.actor
+    local device_in_slot = actor:item_in_slot(9)
+    local active_device = actor:active_detector()
+    if device_in_slot and devices[device_in_slot:section()] then
+        if active_device then
+            hide_detector(device_in_slot)
+        else
+            draw_detector_after_weapon_lower()
+        end
+        return
+    end
+    local devices_ruck = {}
+    actor:iterate_inventory(function(owner, obj)
+        local sec = obj and obj:section()
+        if sec and devices[sec] then
+            devices_ruck[#devices_ruck + 1] = {
+                ["object"] = obj,
+                ["weight"] = devices[sec] + obj:condition()
+            }
+        end
+    end, actor)
+    if is_empty(devices_ruck) then
+        return
+    end
+    table.sort(devices_ruck, function(a,b) return a.weight > b.weight end)
+    if active_device then
+        cycle_detector(active_device, devices_ruck[1].object)
+        return
+    end
+    actor:move_to_slot(devices_ruck[1].object, 9)
+    CreateTimeEvent("haru_show_detector","haru_show_detector", 0.1, show_event)
+end
+
+function cycle_detector(prev, next)
+    -- Match the native detector key: use fast mode when a right-hand item is active.
+    local actor = db.actor
+    actor:hide_detector(actor:active_item() ~= nil)
+    CreateTimeEvent("haru_wait_detector_hide", "haru_wait_detector_hide", 0.05, function(prev, next)
+        if prev:get_state() ~= 3 then
+            return false
+        end
+        -- Hide the left arm while the shared retrieval sound plays.
+        db.actor:set_bone_visible("l_clavicle", false, true, true)
+        play_retrieval_sound(next)
+        return true
+    end, prev, next)
+end
+
+function hide_detector(obj)
+    -- Match the native detector key's animation mode for the current right-hand item.
+    local actor = db.actor
+    actor:hide_detector(actor:active_item() ~= nil)
+end
+
+function show_event()
+    -- Always use the full two-handed draw. If a weapon is equipped, lower it
+    -- first and restore it after the detector has finished drawing.
+    draw_detector_after_weapon_lower()
+    return true
+end
+
+class "InputManager"
+
+function InputManager:__init(id, settings)
+    self.settings = settings
+    self.modes = {
+        [0] = { 
+            call = "on_key_press", 
+            action = function(key) 
+                ui_mcm.simple_press(mcm_id .. id, key, function() 
+                    select_detector(id) 
+                end) 
+            end 
+        },
+        [1] = { 
+            call = "on_key_press", 
+            action = function(key) 
+                if ui_mcm.double_tap(mcm_id .. id, key) then 
+                    select_detector(id) 
+                end 
+            end 
+        },
+        [2] = { 
+            call = "on_key_hold", 
+            action = function(key) 
+                if ui_mcm.key_hold(mcm_id .. id, key) then 
+                    select_detector(id) 
+                end 
+            end 
+        }
+    }
+    RegisterScriptCallback(self.modes[self.settings.modifier].call, self)
+end
+
+function InputManager:on_key_press(key)
+    if key ~= self.settings.keybind then return end
+    if ui_mcm.get_mod_key(self.settings.second_key) then
+        self.modes[self.settings.modifier].action(key)
+    end
+end
+
+function InputManager:on_key_hold(key)
+    if key ~= self.settings.keybind then return end
+    if ui_mcm.get_mod_key(self.settings.second_key) then
+        self.modes[self.settings.modifier].action(key)
+    end
+end
+
+function InputManager:destroy()
+    UnregisterScriptCallback(self.modes[self.settings.modifier].call, self)
+end
+
+function on_option_change(mcm)
+    if mcm then
+        for category, _ in pairs(categories) do
+            if keybind_instances[category] then
+                keybind_instances[category]:destroy()
+            end
+            keybind_instances[category] = InputManager(category, {
+                    keybind = ui_mcm.get(string_format("%s/keybind_%s", mcm_id, category)),
+                    modifier = ui_mcm.get(string_format("%s/modifier_%s", mcm_id, category)),
+                    second_key = ui_mcm.get(string_format("%s/second_key_%s", mcm_id, category))
+                }
+            )
+        end
+    elseif not (mcm_keybinds) then
+		error("[Detector selector key] - Latest MCM is not installed, go update or I will eat your family (c) Hawu >:3")
+	end
+end
+
+function on_game_start()
+    RegisterScriptCallback("on_option_change", on_option_change)
+    on_option_change(mcm_keybinds)
+end
