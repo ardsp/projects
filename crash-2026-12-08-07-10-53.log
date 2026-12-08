@@ -1,7 +1,7 @@
 Fallout 4 v1.10.163
 Buffout 4 v1.28.6
 
-Unhandled exception "EXCEPTION_ACCESS_VIOLATION" at 0x000000000000
+Unhandled exception "EXCEPTION_ACCESS_VIOLATION" at 0x7FF793DC8920 Fallout4.exe+0FF8920
 
 	[Compatibility]
 		F4EE: false
@@ -46,354 +46,435 @@ SYSTEM SPECS:
 	GPU #1: Nvidia GA104 [GeForce RTX 3060 Ti Lite Hash Rate]
 	GPU #2: Intel AlderLake-S GT1
 	GPU #3: Microsoft Basic Render Driver
-	PHYSICAL MEMORY: 17.77 GB/31.75 GB
+	PHYSICAL MEMORY: 18.39 GB/31.75 GB
 
 PROBABLE CALL STACK:
-	[0] 0x7FFCA9245CE2   Buffout4.dll+0085CE2
-	[1] 0x7FFCA9239E7F   Buffout4.dll+0079E7F
-	[2] 0x7FFCA92434F5   Buffout4.dll+00834F5
-	[3] 0x7FFD3668FAA3 KERNELBASE.dll+010FAA3
-	[4] 0x7FFD390DF8FD      ntdll.dll+016F8FD
-	[5] 0x7FFD39097733      ntdll.dll+0127733
-	[6] 0x7FFD390DAB3F      ntdll.dll+016AB3F
-	[7] 0x7FFD39036985      ntdll.dll+00C6985
-	[8] 0x7FFD390DA47E      ntdll.dll+016A47E
+	[ 0] 0x7FF793DC8920      Fallout4.exe+0FF8920 -> 724416+0x30
+	[ 1] 0x7FF793665EC0      Fallout4.exe+0895EC0 -> 1301656+0x40
+	[ 2] 0x7FF793667747      Fallout4.exe+0897747 -> 1092405+0x77
+	[ 3] 0x7FF793E97B0A      Fallout4.exe+10C7B0A -> 477005+0x11A
+	[ 4] 0x7FF793E8FB0D      Fallout4.exe+10BFB0D -> 103666+0xBD
+	[ 5] 0x7FF793E8F6A2      Fallout4.exe+10BF6A2 -> 677223+0x12
+	[ 6] 0x7FF79366CD96      Fallout4.exe+089CD96 -> 924454+0x126
+	[ 7] 0x7FF793BCF6A7      Fallout4.exe+0DFF6A7 -> 762183+0x1D7
+	[ 8] 0x7FF793B325BB      Fallout4.exe+0D625BB -> 1546751+0x217B
+	[ 9] 0x7FF793B280DB      Fallout4.exe+0D580DB -> 882638+0x13B
+	[10] 0x7FFCAEA265AC f4se_1_10_163.dll+00165AC
+	[11] 0x7FF793B0B503      Fallout4.exe+0D3B503 -> 338354+0x23
+	[12] 0x7FF794920F26      Fallout4.exe+1B50F26 -> 329005+0xC6
+	[13] 0x7FF794921432      Fallout4.exe+1B51432 -> 194800+0x202
+	[14] 0x7FF794923F67      Fallout4.exe+1B53F67 -> 1492866+0x67
+	[15] 0x7FF7948ECFED      Fallout4.exe+1B1CFED -> 1079791+0x3D
+	[16] 0x7FFD37C1DDA7      KERNEL32.DLL+002DDA7
+	[17] 0x7FFD39039C5C         ntdll.dll+00C9C5C
 
 REGISTERS:
-	RAX 0x22F3EF3C540      (void*)
-	RCX 0x22F3EF3C400      (void*)
+	RAX 0x0                (size_t)
+	RCX 0x27A50DFC900      (void*)
 	RDX 0x1                (size_t)
-	RBX 0x22ED1438C60      (CombatProjectileAimController*)
-	RSP 0xA1452CF1A8       (void*)
-	RBP 0xA1452CF370       (void*)
-	RSI 0x1                (size_t)
+	RBX 0x27AA6D6F120      (CombatProjectileAimController*)
+	RSP 0x7C71EBF2E0       (void*)
+	RBP 0x27900000000      (void*)
+	RSI 0x279825B7580      (void*)
 	RDI 0x1                (size_t)
-	R8  0x22E769CEA58      (void*)
-	R9  0x22E6C30EA30      (void*)
-	R10 0x23               (size_t)
-	R11 0x1                (size_t)
-	R12 0x9C0              (size_t)
-	R13 0x7FF7989B8080     (void* -> Fallout4.exe+5BE8080)
-	R14 0xA1452CF540       (void*)
-	R15 0x0                (size_t)
+	R8  0x11960022         (size_t)
+	R9  0x0                (size_t)
+	R10 0x7FF798937580     (void* -> Fallout4.exe+5B67580)
+	R11 0x27972B55868      (void*)
+	R12 0x0                (size_t)
+	R13 0x8F0              (size_t)
+	R14 0x279298A0EF0      (char*) "q"
+	R15 0xFFFFFFFF         (size_t)
 
 STACK:
-	[RSP+0  ] 0x7FF793DC8923     (void* -> Fallout4.exe+0FF8923)
-	[RSP+8  ] 0x0                (size_t)
-	[RSP+10 ] 0x0                (size_t)
-	[RSP+18 ] 0x7FFCA94D8CA0     (void* -> Buffout4.dll+0318CA0)
-	[RSP+20 ] 0x7FFCA920C289     (void* -> Buffout4.dll+004C289)
-	[RSP+28 ] 0x22E9AC0A5E8      (void*)
-	[RSP+30 ] 0x7FF793EDEA54     (void* -> Fallout4.exe+110EA54)
-	[RSP+38 ] 0xFFFFFFFF         (size_t)
-	[RSP+40 ] 0x1                (size_t)
-	[RSP+48 ] 0xA1452CF370       (void*)
-	[RSP+50 ] 0x7FF79531B808     (void* -> Fallout4.exe+254B808)
-	[RSP+58 ] 0x22E9AC0A480      (CombatPathingRequestGeneric<CombatPathingGoalPolicyFindAttackLocation,CombatPathingSearchPolicyStandard>*)
-	[RSP+60 ] 0x7FF793EDFBAB     (void* -> Fallout4.exe+110FBAB)
-	[RSP+68 ] 0xFFFFFFFF         (size_t)
-	[RSP+70 ] 0x1                (size_t)
-	[RSP+78 ] 0x22F66844B80      (bhkCharRigidBodyController*)
-	[RSP+80 ] 0x7FF793C5A3DF     (void* -> Fallout4.exe+0E8A3DF)
-	[RSP+88 ] 0x22E769CEA00      (MovementPathManagerArbiter*)
-	[RSP+90 ] 0x7FF795314047     (void* -> Fallout4.exe+2544047)
-	[RSP+98 ] 0x22E76B12810      (MovementAgentActorAvoider*)
-	[RSP+A0 ] 0x22E769CEA58      (void*)
-	[RSP+A8 ] 0x22E769CEA50      (void*)
-	[RSP+B0 ] 0xA1452CF540       (void*)
-	[RSP+B8 ] 0x8                (size_t)
-	[RSP+C0 ] 0x7FF7952D0766     (void* -> Fallout4.exe+2500766)
-	[RSP+C8 ] 0x0                (size_t)
-	[RSP+D0 ] 0xA1452CF370       (void*)
-	[RSP+D8 ] 0x2                (size_t)
-	[RSP+E0 ] 0xA1452CF540       (void*)
-	[RSP+E8 ] 0x1                (size_t)
-	[RSP+F0 ] 0x7FF7952747EA     (void* -> Fallout4.exe+24A47EA)
-	[RSP+F8 ] 0x22F52B980C0      (void*)
-	[RSP+100] 0x22EBF9F7701      (void*)
-	[RSP+108] 0xA1452CF540       (void*)
-	[RSP+110] 0x22E769CEA00      (MovementPathManagerArbiter*)
-	[RSP+118] 0x22EBF9F7740      (MovementControllerNPC*)
-	[RSP+120] 0x7FF7952D043D     (void* -> Fallout4.exe+250043D)
-	[RSP+128] 0x22EBF9F7740      (MovementControllerNPC*)
-	[RSP+130] 0x22E769CEA00      (MovementPathManagerArbiter*)
-	[RSP+138] 0x22E769CEA00      (MovementPathManagerArbiter*)
-	[RSP+140] 0xA1452CF370       (void*)
-	[RSP+148] 0x0                (size_t)
-	[RSP+150] 0x22E76A45300      (PathingRequestStopMoving*)
-	[RSP+158] 0x22E6C30F640      (void*)
-	[RSP+160] 0x7FF7952C0CEB     (void* -> Fallout4.exe+24F0CEB)
-	[RSP+168] 0x22E769CEA00      (MovementPathManagerArbiter*)
-	[RSP+170] 0x7FF7952D0363     (void* -> Fallout4.exe+2500363)
-	[RSP+178] 0x22E769CEA68      (void*)
-	[RSP+180] 0xA1452CF370       (void*)
-	[RSP+188] 0x22EBF9F7740      (MovementControllerNPC*)
+	[RSP+0  ] 0x279825B7580      (void*)
+	[RSP+8  ] 0x7FF79365EFA2     (void* -> Fallout4.exe+088EFA2)
+	[RSP+10 ] 0x27900000000      (void*)
+	[RSP+18 ] 0x0                (size_t)
+	[RSP+20 ] 0x27AA6D6F228      (void*)
+	[RSP+28 ] 0x7FF793665EC0     (void* -> Fallout4.exe+0895EC0)
+	[RSP+30 ] 0x40               (size_t)
+	[RSP+38 ] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+40 ] 0x0                (size_t)
+	[RSP+48 ] 0x27A0040163C      (void*)
+	[RSP+50 ] 0x27982682E80      (void*)
+	[RSP+58 ] 0x7FF793667747     (void* -> Fallout4.exe+0897747)
+	[RSP+60 ] 0x71               (size_t)
+	[RSP+68 ] 0x40               (size_t)
+	[RSP+70 ] 0x279825B7580      (void*)
+	[RSP+78 ] 0x7FF700000008     (size_t)
+	[RSP+80 ] 0x27982682E80      (void*)
+	[RSP+88 ] 0x7FF793E97B0A     (void* -> Fallout4.exe+10C7B0A)
+	[RSP+90 ] 0x71               (size_t)
+	[RSP+98 ] 0x0                (size_t)
+	[RSP+A0 ] 0x279298A0E00      (void*)
+	[RSP+A8 ] 0x279298A0E20      (void*)
+	[RSP+B0 ] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+B8 ] 0x7FF793E8FB0D     (void* -> Fallout4.exe+10BFB0D)
+	[RSP+C0 ] 0x27982682E80      (void*)
+	[RSP+C8 ] 0x279298A0E20      (void*)
+	[RSP+D0 ] 0x27ABF941000      (void*)
+	[RSP+D8 ] 0x7FF79364EE7B     (void* -> Fallout4.exe+087EE7B)
+	[RSP+E0 ] 0xFFFFFFFF         (size_t)
+	[RSP+E8 ] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+F0 ] 0x0                (size_t)
+	[RSP+F8 ] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+100] 0x27ABF941000      (void*)
+	[RSP+108] 0x7FF793E8F6A2     (void* -> Fallout4.exe+10BF6A2)
+	[RSP+110] 0x27ABF941000      (void*)
+	[RSP+118] 0x7C71EBF489       (void*)
+	[RSP+120] 0x0                (size_t)
+	[RSP+128] 0x27A396F2E80      (void*)
+	[RSP+130] 0x27A396F2E80      (void*)
+	[RSP+138] 0x7FF79366CD96     (void* -> Fallout4.exe+089CD96)
+	[RSP+140] 0x27ABF941000      (void*)
+	[RSP+148] 0x7FF79669CE04     (void* -> Fallout4.exe+38CCE04)
+	[RSP+150] 0x7C71EBF489       (void*)
+	[RSP+158] 0x7FF79DD738B9     (size_t)
+	[RSP+160] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+168] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+170] 0x0                (size_t)
+	[RSP+178] 0x0                (size_t)
+	[RSP+180] 0x0                (size_t)
+	[RSP+188] 0x7C0040163C       (size_t)
 	[RSP+190] 0x0                (size_t)
-	[RSP+198] 0x2                (size_t)
-	[RSP+1A0] 0x7FF7952BC629     (void* -> Fallout4.exe+24EC629)
-	[RSP+1A8] 0xA1452CF520       (void*)
-	[RSP+1B0] 0x0                (size_t)
-	[RSP+1B8] 0x0                (size_t)
-	[RSP+1C0] 0x0                (size_t)
-	[RSP+1C8] 0x3C9BA5E4         (size_t)
-	[RSP+1D0] 0x3C9BA5E4         (size_t)
-	[RSP+1D8] 0x22E06BE3180      (ScrapHeap*)
-	[RSP+1E0] 0x0                (size_t)
-	[RSP+1E8] 0xA1452CF388       (void*)
+	[RSP+198] 0x0                (size_t)
+	[RSP+1A0] 0x27A396F2E80      (void*)
+	[RSP+1A8] 0x7FF7FFFFFFFF     (size_t)
+	[RSP+1B0] 0x27A396F2E80      (void*)
+	[RSP+1B8] 0x7CFFFFFFFF       (size_t)
+	[RSP+1C0] 0x9A040C23         (size_t)
+	[RSP+1C8] 0xFFFFFFFF         (size_t)
+	[RSP+1D0] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+1D8] 0x9C0              (size_t)
+	[RSP+1E0] 0x279298A0530      (void*)
+	[RSP+1E8] 0x56               (size_t)
 	[RSP+1F0] 0x0                (size_t)
-	[RSP+1F8] 0x0                (size_t)
+	[RSP+1F8] 0x27A396F2E80      (void*)
 	[RSP+200] 0x0                (size_t)
-	[RSP+208] 0x0                (size_t)
-	[RSP+210] 0x0                (size_t)
-	[RSP+218] 0x22E06BE3180      (ScrapHeap*)
-	[RSP+220] 0x0                (size_t)
-	[RSP+228] 0xA1452CF3C8       (void*)
-	[RSP+230] 0x0                (size_t)
-	[RSP+238] 0x0                (size_t)
-	[RSP+240] 0x0                (size_t)
-	[RSP+248] 0x0                (size_t)
-	[RSP+250] 0x7FF700000000     (size_t)
-	[RSP+258] 0x0                (size_t)
-	[RSP+260] 0xA100000000       (size_t)
-	[RSP+268] 0xA100000000       (size_t)
-	[RSP+270] 0x7FF793B5A1C3     (void* -> Fallout4.exe+0D8A1C3)
-	[RSP+278] 0x0                (size_t)
-	[RSP+280] 0x0                (size_t)
-	[RSP+288] 0x0                (size_t)
-	[RSP+290] 0x0                (size_t)
-	[RSP+298] 0x3C9BA5E400000000 (size_t)
-	[RSP+2A0] 0x0                (size_t)
-	[RSP+2A8] 0x0                (size_t)
-	[RSP+2B0] 0x0                (size_t)
-	[RSP+2B8] 0x0                (size_t)
-	[RSP+2C0] 0x0                (size_t)
-	[RSP+2C8] 0x0                (size_t)
-	[RSP+2D0] 0x7FF700000000     (size_t)
-	[RSP+2D8] 0x22E00000000      (void*)
-	[RSP+2E0] 0x22E06BE2860      (void*)
-	[RSP+2E8] 0x3C9BA5E4         (size_t)
-	[RSP+2F0] 0x7FFCA920BDCE     (void* -> Buffout4.dll+004BDCE)
-	[RSP+2F8] 0x0                (size_t)
-	[RSP+300] 0x0                (size_t)
-	[RSP+308] 0x0                (size_t)
-	[RSP+310] 0xA1452CF5E0       (void*)
-	[RSP+318] 0x3C9BA5E4         (size_t)
-	[RSP+320] 0x0                (size_t)
-	[RSP+328] 0x1                (size_t)
-	[RSP+330] 0x7FF793B4D0B9     (void* -> Fallout4.exe+0D7D0B9)
-	[RSP+338] 0x2                (size_t)
-	[RSP+340] 0x22E533E1D00      (Actor*)
-		Object Reference: 
-			File: "unofficial fallout 4 patch.esp"
-			Flags: 0x00440009
-			Form ID: 0x0002740E
-			Form Type: 45
-		File: "Fallout4.esm"
-		Flags: 0x00500449
-		Form ID: 0x0002A8A7
-		Form Type: 65
-	[RSP+348] 0xA1452CF5E0       (void*)
-	[RSP+350] 0x22E06BE2860      (void*)
-	[RSP+358] 0x0                (size_t)
-	[RSP+360] 0x7FF700000000     (size_t)
-	[RSP+368] 0x0                (size_t)
-	[RSP+370] 0x22E00000000      (void*)
-	[RSP+378] 0x0                (size_t)
-	[RSP+380] 0x0                (size_t)
-	[RSP+388] 0x0                (size_t)
-	[RSP+390] 0x7FF792DF44E3     (void* -> Fallout4.exe+00244E3)
-	[RSP+398] 0x0                (size_t)
-	[RSP+3A0] 0x22E00000000      (void*)
-	[RSP+3A8] 0x0                (size_t)
-	[RSP+3B0] 0x22E00000000      (void*)
-	[RSP+3B8] 0x22F00000000      (void*)
-	[RSP+3C0] 0x7FF793CF9C7B     (void* -> Fallout4.exe+0F29C7B)
-	[RSP+3C8] 0x22E00000000      (void*)
-	[RSP+3D0] 0x22EBF9F7890      (void*)
-	[RSP+3D8] 0x22F3F0EC2C0      (BSAnimationGraphManager*)
-	[RSP+3E0] 0x22E533E1D00      (Actor*)
-		Object Reference: 
-			File: "unofficial fallout 4 patch.esp"
-			Flags: 0x00440009
-			Form ID: 0x0002740E
-			Form Type: 45
-		File: "Fallout4.esm"
-		Flags: 0x00500449
-		Form ID: 0x0002A8A7
-		Form Type: 65
-	[RSP+3E8] 0x0                (size_t)
-	[RSP+3F0] 0x0                (size_t)
-	[RSP+3F8] 0x0                (size_t)
-	[RSP+400] 0x7FFC00000000     (size_t)
-	[RSP+408] 0x22C7FB3E401      (void*)
-	[RSP+410] 0x7FF793B943D2     (void* -> Fallout4.exe+0DC43D2)
-	[RSP+418] 0x22C7FB3E401      (void*)
-	[RSP+420] 0x7FF7948E093F     (void* -> Fallout4.exe+1B1093F)
-	[RSP+428] 0x22F6FE99700      (void*)
-	[RSP+430] 0x22E533E1D00      (Actor*)
-		Object Reference: 
-			File: "unofficial fallout 4 patch.esp"
-			Flags: 0x00440009
-			Form ID: 0x0002740E
-			Form Type: 45
-		File: "Fallout4.esm"
-		Flags: 0x00500449
-		Form ID: 0x0002A8A7
-		Form Type: 65
-	[RSP+438] 0x22E533E1D00      (Actor*)
-		Object Reference: 
-			File: "unofficial fallout 4 patch.esp"
-			Flags: 0x00440009
-			Form ID: 0x0002740E
-			Form Type: 45
-		File: "Fallout4.esm"
-		Flags: 0x00500449
-		Form ID: 0x0002A8A7
-		Form Type: 65
-	[RSP+440] 0x7FF793B4D870     (void* -> Fallout4.exe+0D7D870)
-	[RSP+448] 0x22EBF9F7740      (MovementControllerNPC*)
-	[RSP+450] 0x7FF7952BC96D     (void* -> Fallout4.exe+24EC96D)
-	[RSP+458] 0x22EBF9F7848      (void*)
-	[RSP+460] 0x0                (size_t)
-	[RSP+468] 0x0                (size_t)
-	[RSP+470] 0x0                (size_t)
-	[RSP+478] 0x22C7FB3E400      (void*)
-	[RSP+480] 0x7FF793B4CE0A     (void* -> Fallout4.exe+0D7CE0A)
-	[RSP+488] 0x22E533E1D00      (Actor*)
-		Object Reference: 
-			File: "unofficial fallout 4 patch.esp"
-			Flags: 0x00440009
-			Form ID: 0x0002740E
-			Form Type: 45
-		File: "Fallout4.esm"
-		Flags: 0x00500449
-		Form ID: 0x0002A8A7
-		Form Type: 65
-	[RSP+490] 0xA1452CF688       (void*)
-	[RSP+498] 0x22E533E1D00      (Actor*)
-		Object Reference: 
-			File: "unofficial fallout 4 patch.esp"
-			Flags: 0x00440009
-			Form ID: 0x0002740E
-			Form Type: 45
-		File: "Fallout4.esm"
-		Flags: 0x00500449
-		Form ID: 0x0002A8A7
-		Form Type: 65
-	[RSP+4A0] 0x22E55059E10      (Actor*)
+	[RSP+208] 0x7FF793BCF6A7     (void* -> Fallout4.exe+0DFF6A7)
+	[RSP+210] 0x2790040163C      (void*)
+	[RSP+218] 0x0                (size_t)
+	[RSP+220] 0x5B00000800       (size_t)
+	[RSP+228] 0x279853285D4      (void*)
+	[RSP+230] 0x279FB7C9600      (Actor*)
 		Object Reference: 
 			File: ""
 			Flags: 0x00000008
-			Form ID: 0xFF0DB326
+			Form ID: 0xFF0D562D
 			Form Type: 45
 		File: "Fallout4.esm"
-		Flags: 0x00430409
-		Form ID: 0x00046459
+		Flags: 0x0041040B
+		Form ID: 0x001F4BA3
 		Form Type: 65
-	[RSP+4A8] 0x3C9BA5E4         (size_t)
-	[RSP+4B0] 0x0                (size_t)
-	[RSP+4B8] 0x0                (size_t)
-	[RSP+4C0] 0x0                (size_t)
-	[RSP+4C8] 0x1                (size_t)
-	[RSP+4D0] 0x7FF7989B8088     (void* -> Fallout4.exe+5BE8088)
-	[RSP+4D8] 0x7FF7989B8084     (void* -> Fallout4.exe+5BE8084)
-	[RSP+4E0] 0x22C7FB3E400      (void*)
-	[RSP+4E8] 0x0                (size_t)
-	[RSP+4F0] 0x7FF793B4C865     (void* -> Fallout4.exe+0D7C865)
-	[RSP+4F8] 0x2                (size_t)
-	[RSP+500] 0x22E533E1D00      (Actor*)
+	[RSP+238] 0x0                (size_t)
+	[RSP+240] 0x279298A0530      (void*)
+	[RSP+248] 0x5B0AB1D147       (size_t)
+	[RSP+250] 0x7C71EBFA70       (char*) "b"
+	[RSP+258] 0x7FF792DD0000     (void*)
+	[RSP+260] 0x2                (size_t)
+	[RSP+268] 0x7C71EBF660       (void*)
+	[RSP+270] 0x27975E89D00      (Actor*)
 		Object Reference: 
 			File: "unofficial fallout 4 patch.esp"
 			Flags: 0x00440009
 			Form ID: 0x0002740E
 			Form Type: 45
 		File: "Fallout4.esm"
-		Flags: 0x00500449
+		Flags: 0x00540449
 		Form ID: 0x0002A8A7
 		Form Type: 65
+	[RSP+278] 0x7FF793B325BB     (void* -> Fallout4.exe+0D625BB)
+	[RSP+280] 0x27900000000      (void*)
+	[RSP+288] 0x277A4307F18      (BSTCommonScrapHeapMessageQueue<BSPackedTask>*)
+	[RSP+290] 0x7C71EBF660       (void*)
+	[RSP+298] 0x2                (size_t)
+	[RSP+2A0] 0x2795D5CE080      (hknpBSWorld*)
+	[RSP+2A8] 0x7FF7942870EA     (void* -> Fallout4.exe+14B70EA)
+	[RSP+2B0] 0x279600FA180      (void*)
+	[RSP+2B8] 0x27925B84E00      (hknpBodyQualityLibrary*)
+	[RSP+2C0] 0x2794DF4D100      (void*)
+	[RSP+2C8] 0x0                (size_t)
+	[RSP+2D0] 0x279298A0530      (void*)
+	[RSP+2D8] 0x2795D5CE200      (void*)
+	[RSP+2E0] 0x7C71EBF6E0       (void*)
+	[RSP+2E8] 0x7C71EBF6F0       (void*)
+	[RSP+2F0] 0x27977F71D00      (Actor*)
+		Object Reference: 
+			File: ""
+			Flags: 0x00000008
+			Form ID: 0xFF0D5631
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00410409
+		Form ID: 0x000358FC
+		Form Type: 65
+	[RSP+2F8] 0x7FF794B3DA2F     (void* -> Fallout4.exe+1D6DA2F)
+	[RSP+300] 0x2795D5CE710      (void*)
+	[RSP+308] 0x7FF794283D52     (void* -> Fallout4.exe+14B3D52)
+	[RSP+310] 0x2794DF4D100      (void*)
+	[RSP+318] 0xBB0              (size_t)
+	[RSP+320] 0x27900000BB0      (void*)
+	[RSP+328] 0x2794DF4D100      (void*)
+	[RSP+330] 0x27A724A3BB0      (bhkNPCollisionObject*)
+	[RSP+338] 0x7FF795271E25     (void* -> Fallout4.exe+24A1E25)
+	[RSP+340] 0x7C71EBF6F0       (void*)
+	[RSP+348] 0x7C71EBF6E0       (void*)
+	[RSP+350] 0x27A2A103600      (void*)
+	[RSP+358] 0x7FF794B3D0A0     (void* -> Fallout4.exe+1D6D0A0)
+	[RSP+360] 0x46B811EDC7A34C85 (size_t)
+	[RSP+368] 0x45921000         (size_t)
+	[RSP+370] 0x46B81008C7A34BB4 (size_t)
+	[RSP+378] 0x27945921000      (void*)
+	[RSP+380] 0x46B97E7CC7A3E9D5 (size_t)
+	[RSP+388] 0x45921000         (size_t)
+	[RSP+390] 0x3C9374BD         (size_t)
+	[RSP+398] 0x0                (size_t)
+	[RSP+3A0] 0x0                (size_t)
+	[RSP+3A8] 0x0                (size_t)
+	[RSP+3B0] 0x0                (size_t)
+	[RSP+3B8] 0x4082AB00000000   (size_t)
+	[RSP+3C0] 0x0                (size_t)
+	[RSP+3C8] 0x0                (size_t)
+	[RSP+3D0] 0x0                (size_t)
+	[RSP+3D8] 0x0                (size_t)
+	[RSP+3E0] 0x0                (size_t)
+	[RSP+3E8] 0x0                (size_t)
+	[RSP+3F0] 0x0                (size_t)
+	[RSP+3F8] 0x0                (size_t)
+	[RSP+400] 0x4355C500000000   (size_t)
+	[RSP+408] 0x0                (size_t)
+	[RSP+410] 0x0                (size_t)
+	[RSP+418] 0x40163C40062311   (size_t)
+	[RSP+420] 0x3C9374BD         (size_t)
+	[RSP+428] 0x0                (size_t)
+	[RSP+430] 0x0                (size_t)
+	[RSP+438] 0x0                (size_t)
+	[RSP+440] 0x0                (size_t)
+	[RSP+448] 0x0                (size_t)
+	[RSP+450] 0x80000000         (size_t)
+	[RSP+458] 0x0                (size_t)
+	[RSP+460] 0x0                (size_t)
+	[RSP+468] 0x279FB7C9600      (Actor*)
+		Object Reference: 
+			File: ""
+			Flags: 0x00000008
+			Form ID: 0xFF0D562D
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x0041040B
+		Form ID: 0x001F4BA3
+		Form Type: 65
+	[RSP+470] 0x0                (size_t)
+	[RSP+478] 0x0                (size_t)
+	[RSP+480] 0x0                (size_t)
+	[RSP+488] 0x0                (size_t)
+	[RSP+490] 0x0                (size_t)
+	[RSP+498] 0x0                (size_t)
+	[RSP+4A0] 0x3F20284BBF8A3903 (size_t)
+	[RSP+4A8] 0x41000000         (size_t)
+	[RSP+4B0] 0x41DEDB74         (size_t)
+	[RSP+4B8] 0x0                (size_t)
+	[RSP+4C0] 0x7C71EBFA18       (void*)
+	[RSP+4C8] 0x7FF794981156     (void* -> Fallout4.exe+1BB1156)
+	[RSP+4D0] 0x27900000000      (void*)
+	[RSP+4D8] 0x0                (size_t)
+	[RSP+4E0] 0xBF1DAE8F00000000 (size_t)
+	[RSP+4E8] 0x0                (size_t)
+	[RSP+4F0] 0xBF5D82C9BF0054D2 (size_t)
+	[RSP+4F8] 0x41DEDB7400000000 (size_t)
+	[RSP+500] 0xBF0054D23F5D82C9 (size_t)
 	[RSP+508] 0x0                (size_t)
-	[RSP+510] 0x7FF793BE4901     (void* -> Fallout4.exe+0E14901)
-	[RSP+518] 0x0                (size_t)
+	[RSP+510] 0x7C71EBF970       (void*)
+	[RSP+518] 0x7FF79496967A     (void* -> Fallout4.exe+1B9967A)
 	[RSP+520] 0x0                (size_t)
 	[RSP+528] 0x0                (size_t)
 	[RSP+530] 0x0                (size_t)
 	[RSP+538] 0x0                (size_t)
-	[RSP+540] 0x0                (size_t)
-	[RSP+548] 0x0                (size_t)
-	[RSP+550] 0x7FF793CEB118     (void* -> Fallout4.exe+0F1B118)
-	[RSP+558] 0x22C7FC13580      (void*)
-	[RSP+560] 0x0                (size_t)
-	[RSP+568] 0x22C7FB3E400      (void*)
-	[RSP+570] 0x1                (size_t)
-	[RSP+578] 0x7FF7989BAB20     (void* -> Fallout4.exe+5BEAB20)
-	[RSP+580] 0x7FF794920F26     (void* -> Fallout4.exe+1B50F26)
-	[RSP+588] 0x7FF7989BAB20     (void* -> Fallout4.exe+5BEAB20)
-	[RSP+590] 0x0                (size_t)
-	[RSP+598] 0x0                (size_t)
-	[RSP+5A0] 0x0                (size_t)
-	[RSP+5A8] 0x0                (size_t)
-	[RSP+5B0] 0x0                (size_t)
-	[RSP+5B8] 0x0                (size_t)
-	[RSP+5C0] 0x1                (size_t)
-	[RSP+5C8] 0x7FF7989BAAB0     (BSJobs::JobThread*)
-	[RSP+5D0] 0x7FF794921432     (void* -> Fallout4.exe+1B51432)
-	[RSP+5D8] 0x1                (size_t)
-	[RSP+5E0] 0x7FF7989BAAD0     (void* -> Fallout4.exe+5BEAAD0)
-	[RSP+5E8] 0x0                (size_t)
+	[RSP+540] 0x7C71EBF970       (void*)
+	[RSP+548] 0x7FF79496968E     (void* -> Fallout4.exe+1B9968E)
+	[RSP+550] 0x277A42E2800      (SceneGraph*)
+		Name: "WorldRoot Node"
+	[RSP+558] 0x0                (size_t)
+	[RSP+560] 0x7C71EBF970       (void*)
+	[RSP+568] 0x7FF794973F08     (void* -> Fallout4.exe+1BA3F08)
+	[RSP+570] 0x7C71EBF970       (void*)
+	[RSP+578] 0x7FF7948E093F     (void* -> Fallout4.exe+1B1093F)
+	[RSP+580] 0x27975E89D00      (Actor*)
+		Object Reference: 
+			File: "unofficial fallout 4 patch.esp"
+			Flags: 0x00440009
+			Form ID: 0x0002740E
+			Form Type: 45
+		File: "Fallout4.esm"
+		Flags: 0x00540449
+		Form ID: 0x0002A8A7
+		Form Type: 65
+	[RSP+588] 0x0                (size_t)
+	[RSP+590] 0x27A4ACCAE00      (BSTriShape*)
+		Name: "MarkerX:0"
+	[RSP+598] 0x7FF794980D98     (void* -> Fallout4.exe+1BB0D98)
+	[RSP+5A0] 0x279D1577880      (void*)
+	[RSP+5A8] 0x7FF792E136DE     (void* -> Fallout4.exe+00436DE)
+	[RSP+5B0] 0x279D15778A0      (void*)
+	[RSP+5B8] 0x3F80000045921000 (size_t)
+	[RSP+5C0] 0x0                (size_t)
+	[RSP+5C8] 0x7FF7949692D2     (void* -> Fallout4.exe+1B992D2)
+	[RSP+5D0] 0x0                (size_t)
+	[RSP+5D8] 0x7FF792E5C4C7     (void* -> Fallout4.exe+008C4C7)
+	[RSP+5E0] 0x7C71EBF950       (void*)
+	[RSP+5E8] 0x279D1577880      (void*)
 	[RSP+5F0] 0x0                (size_t)
 	[RSP+5F8] 0x0                (size_t)
-	[RSP+600] 0x0                (size_t)
-	[RSP+608] 0x0                (size_t)
-	[RSP+610] 0x7FF794923F67     (void* -> Fallout4.exe+1B53F67)
-	[RSP+618] 0x7FF7989BAAB0     (BSJobs::JobThread*)
-	[RSP+620] 0x0                (size_t)
-	[RSP+628] 0x0                (size_t)
-	[RSP+630] 0x0                (size_t)
-	[RSP+638] 0x7FF7989BAAB0     (BSJobs::JobThread*)
-	[RSP+640] 0x7FF7948ECFED     (void* -> Fallout4.exe+1B1CFED)
-	[RSP+648] 0x5B48             (size_t)
-	[RSP+650] 0xA1452CF810       (void*)
-	[RSP+658] 0x22C7FB1BC90      (void*)
+	[RSP+600] 0x27A7BB057C0      (BSFadeNode*)
+		Name: "MarkerX"
+	[RSP+608] 0x7FF793252284     (void* -> Fallout4.exe+0482284)
+	[RSP+610] 0x279D15778A0      (void*)
+	[RSP+618] 0x7C71EBFA19       (void*)
+	[RSP+620] 0x279D15802C0      (TESObjectREFR*)
+		Object Reference: 
+			File: "Fallout4.esm"
+			Flags: 0x00800009
+			Form ID: 0x0000003B
+			Form Type: 36
+		File: ""
+		Flags: 0x00400408
+		Form ID: 0xFF0B0A43
+		Form Type: 64
+	[RSP+628] 0x279D15802C0      (TESObjectREFR*)
+		Object Reference: 
+			File: "Fallout4.esm"
+			Flags: 0x00800009
+			Form ID: 0x0000003B
+			Form Type: 36
+		File: ""
+		Flags: 0x00400408
+		Form ID: 0xFF0B0A43
+		Form Type: 64
+	[RSP+630] 0x27A7BB057C0      (BSFadeNode*)
+		Name: "MarkerX"
+	[RSP+638] 0x7FF792E5B4B0     (void* -> Fallout4.exe+008B4B0)
+	[RSP+640] 0x7C71EBF9D0       (void*)
+	[RSP+648] 0x0                (size_t)
+	[RSP+650] 0x279BF5D82C9      (void*)
+	[RSP+658] 0x0                (size_t)
 	[RSP+660] 0x0                (size_t)
-	[RSP+668] 0x7FF7989BAAB0     (BSJobs::JobThread*)
+	[RSP+668] 0x7FF7931BE3FB     (void* -> Fallout4.exe+03EE3FB)
 	[RSP+670] 0x0                (size_t)
-	[RSP+678] 0x0                (size_t)
-	[RSP+680] 0x7FFD37C1DDA7     (void* -> KERNEL32.DLL+002DDA7)
-	[RSP+688] 0x0                (size_t)
-	[RSP+690] 0x0                (size_t)
+	[RSP+678] 0x279D15802C0      (TESObjectREFR*)
+		Object Reference: 
+			File: "Fallout4.esm"
+			Flags: 0x00800009
+			Form ID: 0x0000003B
+			Form Type: 36
+		File: ""
+		Flags: 0x00400408
+		Form ID: 0xFF0B0A43
+		Form Type: 64
+	[RSP+680] 0x0                (size_t)
+	[RSP+688] 0x2795D5BDC00      (TESWorldSpace*)
+		File: "Rebuild_TaffingtonBoathouse_Previs.esp"
+		Flags: 0x0000000B
+		Form ID: 0x0000003C
+		Form Type: 74
+		Full Name: "Commonwealth"
+	[RSP+690] 0x7C00000000       (size_t)
 	[RSP+698] 0x0                (size_t)
-	[RSP+6A0] 0x0                (size_t)
-	[RSP+6A8] 0x0                (size_t)
-	[RSP+6B0] 0x7FFD39039C5C     (void* -> ntdll.dll+00C9C5C)
-	[RSP+6B8] 0x0                (size_t)
+	[RSP+6A0] 0x100080100        (size_t)
+	[RSP+6A8] 0x7FFCA789BDCE     (void* -> Buffout4.dll+004BDCE)
+	[RSP+6B0] 0xBF5D82C9BF0054D2 (size_t)
+	[RSP+6B8] 0x7FF792E3697A     (void* -> Fallout4.exe+006697A)
 	[RSP+6C0] 0x0                (size_t)
-	[RSP+6C8] 0x4F0FFFFFB30      (size_t)
-	[RSP+6D0] 0x4D0FFFFFB30      (size_t)
-	[RSP+6D8] 0x21               (size_t)
-	[RSP+6E0] 0x7FFD3668F8B0     (void* -> KERNELBASE.dll+010F8B0)
-	[RSP+6E8] 0xA1452CE2B0       (void*)
-	[RSP+6F0] 0xA1452CE2B0       (void*)
-	[RSP+6F8] 0x0                (size_t)
-	[RSP+700] 0x0                (size_t)
-	[RSP+708] 0x0                (size_t)
-	[RSP+710] 0x0                (size_t)
+	[RSP+6C8] 0x0                (size_t)
+	[RSP+6D0] 0x7FFCA7B68CA0     (void* -> Buffout4.dll+0318CA0)
+	[RSP+6D8] 0x7FFCA789C289     (void* -> Buffout4.dll+004C289)
+	[RSP+6E0] 0x27982DB5940      (void*)
+	[RSP+6E8] 0x0                (size_t)
+	[RSP+6F0] 0x27ACB746CD8      (void*)
+	[RSP+6F8] 0x7CA7563598       (size_t)
+	[RSP+700] 0x1                (size_t)
+	[RSP+708] 0x7FF793B1CF36     (void* -> Fallout4.exe+0D4CF36)
+	[RSP+710] 0x40A00000         (size_t)
 	[RSP+718] 0x0                (size_t)
-	[RSP+720] 0x0                (size_t)
+	[RSP+720] 0x4                (size_t)
 	[RSP+728] 0x0                (size_t)
-	[RSP+730] 0x0                (size_t)
-	[RSP+738] 0x0                (size_t)
-	[RSP+740] 0x0                (size_t)
-	[RSP+748] 0x0                (size_t)
-	[RSP+750] 0x0                (size_t)
+	[RSP+730] 0x5B0AB1D147       (size_t)
+	[RSP+738] 0x277A4307F18      (BSTCommonScrapHeapMessageQueue<BSPackedTask>*)
+	[RSP+740] 0x277A42C8180      (void*)
+	[RSP+748] 0x8                (size_t)
+	[RSP+750] 0x5490             (size_t)
 	[RSP+758] 0x0                (size_t)
 	[RSP+760] 0x0                (size_t)
-	[RSP+768] 0x0                (size_t)
-	[RSP+770] 0x0                (size_t)
-	[RSP+778] 0x0                (size_t)
-	[RSP+780] 0x0                (size_t)
+	[RSP+768] 0x7FF793B280DB     (void* -> Fallout4.exe+0D580DB)
+	[RSP+770] 0x277A4307F18      (BSTCommonScrapHeapMessageQueue<BSPackedTask>*)
+	[RSP+778] 0x27A293582B0      (void*)
+	[RSP+780] 0x7FF7989B8088     (void* -> Fallout4.exe+5BE8088)
 	[RSP+788] 0x0                (size_t)
-	[RSP+790] 0x0                (size_t)
-	[RSP+798] 0x0                (size_t)
+	[RSP+790] 0x62               (size_t)
+	[RSP+798] 0x40163C           (void* -> XINPUT1_3.dll+000163C)
 	[RSP+7A0] 0x0                (size_t)
 	[RSP+7A8] 0x0                (size_t)
 	[RSP+7B0] 0x0                (size_t)
@@ -410,72 +491,72 @@ STACK:
 	[RSP+808] 0x0                (size_t)
 	[RSP+810] 0x0                (size_t)
 	[RSP+818] 0x0                (size_t)
-	[RSP+820] 0x0                (size_t)
-	[RSP+828] 0x0                (size_t)
-	[RSP+830] 0x0                (size_t)
-	[RSP+838] 0x0                (size_t)
-	[RSP+840] 0x0                (size_t)
+	[RSP+820] 0x7FF7989B8084     (void* -> Fallout4.exe+5BE8084)
+	[RSP+828] 0x1                (size_t)
+	[RSP+830] 0x7FF7989B8080     (void* -> Fallout4.exe+5BE8080)
+	[RSP+838] 0x7FF7989B8088     (void* -> Fallout4.exe+5BE8088)
+	[RSP+840] 0x277A42EDEC0      (void*)
 	[RSP+848] 0x0                (size_t)
 	[RSP+850] 0x0                (size_t)
-	[RSP+858] 0x0                (size_t)
-	[RSP+860] 0x0                (size_t)
-	[RSP+868] 0x0                (size_t)
-	[RSP+870] 0x0                (size_t)
-	[RSP+878] 0x0                (size_t)
-	[RSP+880] 0x0                (size_t)
-	[RSP+888] 0x0                (size_t)
-	[RSP+890] 0x0                (size_t)
-	[RSP+898] 0x0                (size_t)
+	[RSP+858] 0x7FFCAEA265AC     (void* -> f4se_1_10_163.dll+00165AC)
+	[RSP+860] 0xC350             (size_t)
+	[RSP+868] 0x277A4307D80      (Main*)
+	[RSP+870] 0x7FF700000008     (size_t)
+	[RSP+878] 0x7FF700000000     (size_t)
+	[RSP+880] 0x277A42EDEC0      (void*)
+	[RSP+888] 0x7FF793B0B503     (void* -> Fallout4.exe+0D3B503)
+	[RSP+890] 0x277A42EDEC0      (void*)
+	[RSP+898] 0x7FF7989B8BB8     (void* -> Fallout4.exe+5BE8BB8)
 	[RSP+8A0] 0x0                (size_t)
 	[RSP+8A8] 0x0                (size_t)
-	[RSP+8B0] 0x0                (size_t)
-	[RSP+8B8] 0x0                (size_t)
-	[RSP+8C0] 0x0                (size_t)
-	[RSP+8C8] 0x0                (size_t)
-	[RSP+8D0] 0x0                (size_t)
-	[RSP+8D8] 0x0                (size_t)
+	[RSP+8B0] 0x7FF7989B8BB8     (void* -> Fallout4.exe+5BE8BB8)
+	[RSP+8B8] 0x7FF794920F26     (void* -> Fallout4.exe+1B50F26)
+	[RSP+8C0] 0x7FF7989B8BB8     (void* -> Fallout4.exe+5BE8BB8)
+	[RSP+8C8] 0x7FF7989B8B68     (void* -> Fallout4.exe+5BE8B68)
+	[RSP+8D0] 0x7FF7989B8B48     (BSJobs::JobThread*)
+	[RSP+8D8] 0x277A42EDEC0      (void*)
 	[RSP+8E0] 0x0                (size_t)
 	[RSP+8E8] 0x0                (size_t)
-	[RSP+8F0] 0x0                (size_t)
-	[RSP+8F8] 0x0                (size_t)
-	[RSP+900] 0x0                (size_t)
-	[RSP+908] 0x0                (size_t)
-	[RSP+910] 0x0                (size_t)
-	[RSP+918] 0x0                (size_t)
+	[RSP+8F0] 0x11               (size_t)
+	[RSP+8F8] 0x1                (size_t)
+	[RSP+900] 0x7FF7989B8B48     (BSJobs::JobThread*)
+	[RSP+908] 0x7FF794921432     (void* -> Fallout4.exe+1B51432)
+	[RSP+910] 0x1                (size_t)
+	[RSP+918] 0x7FF7989B8B68     (void* -> Fallout4.exe+5BE8B68)
 	[RSP+920] 0x0                (size_t)
 	[RSP+928] 0x0                (size_t)
 	[RSP+930] 0x0                (size_t)
 	[RSP+938] 0x0                (size_t)
 	[RSP+940] 0x0                (size_t)
-	[RSP+948] 0x0                (size_t)
-	[RSP+950] 0x0                (size_t)
+	[RSP+948] 0x7FF794923F67     (void* -> Fallout4.exe+1B53F67)
+	[RSP+950] 0x7FF7989B8B48     (BSJobs::JobThread*)
 	[RSP+958] 0x0                (size_t)
 	[RSP+960] 0x0                (size_t)
 	[RSP+968] 0x0                (size_t)
-	[RSP+970] 0x0                (size_t)
-	[RSP+978] 0x0                (size_t)
-	[RSP+980] 0x0                (size_t)
-	[RSP+988] 0x0                (size_t)
-	[RSP+990] 0x0                (size_t)
+	[RSP+970] 0x7FF7989B8B48     (BSJobs::JobThread*)
+	[RSP+978] 0x7FF7948ECFED     (void* -> Fallout4.exe+1B1CFED)
+	[RSP+980] 0x5F5C             (size_t)
+	[RSP+988] 0x7C71EBFC80       (void*)
+	[RSP+990] 0x277A42CBC90      (void*)
 	[RSP+998] 0x0                (size_t)
-	[RSP+9A0] 0x0                (size_t)
+	[RSP+9A0] 0x7FF7989B8B48     (BSJobs::JobThread*)
 	[RSP+9A8] 0x0                (size_t)
 	[RSP+9B0] 0x0                (size_t)
-	[RSP+9B8] 0x0                (size_t)
+	[RSP+9B8] 0x7FFD37C1DDA7     (void* -> KERNEL32.DLL+002DDA7)
 	[RSP+9C0] 0x0                (size_t)
 	[RSP+9C8] 0x0                (size_t)
 	[RSP+9D0] 0x0                (size_t)
 	[RSP+9D8] 0x0                (size_t)
 	[RSP+9E0] 0x0                (size_t)
-	[RSP+9E8] 0x0                (size_t)
+	[RSP+9E8] 0x7FFD39039C5C     (void* -> ntdll.dll+00C9C5C)
 	[RSP+9F0] 0x0                (size_t)
 	[RSP+9F8] 0x0                (size_t)
-	[RSP+A00] 0x0                (size_t)
-	[RSP+A08] 0x0                (size_t)
-	[RSP+A10] 0x0                (size_t)
-	[RSP+A18] 0x0                (size_t)
-	[RSP+A20] 0x0                (size_t)
-	[RSP+A28] 0x0                (size_t)
+	[RSP+A00] 0x4F0FFFFFB30      (size_t)
+	[RSP+A08] 0x4D0FFFFFB30      (size_t)
+	[RSP+A10] 0x21               (size_t)
+	[RSP+A18] 0x7FFD3668F8B0     (void* -> KERNELBASE.dll+010F8B0)
+	[RSP+A20] 0x7C71EBE3F0       (void*)
+	[RSP+A28] 0x7C71EBE3F0       (void*)
 	[RSP+A30] 0x0                (size_t)
 	[RSP+A38] 0x0                (size_t)
 	[RSP+A40] 0x0                (size_t)
@@ -570,190 +651,145 @@ STACK:
 	[RSP+D08] 0x0                (size_t)
 	[RSP+D10] 0x0                (size_t)
 	[RSP+D18] 0x0                (size_t)
-	[RSP+D20] 0x0                (size_t)
-	[RSP+D28] 0x0                (size_t)
-	[RSP+D30] 0x0                (size_t)
-	[RSP+D38] 0x0                (size_t)
-	[RSP+D40] 0x0                (size_t)
-	[RSP+D48] 0x0                (size_t)
-	[RSP+D50] 0x0                (size_t)
-	[RSP+D58] 0x0                (size_t)
-	[RSP+D60] 0x0                (size_t)
-	[RSP+D68] 0x0                (size_t)
-	[RSP+D70] 0x0                (size_t)
-	[RSP+D78] 0x0                (size_t)
-	[RSP+D80] 0x0                (size_t)
-	[RSP+D88] 0x0                (size_t)
-	[RSP+D90] 0x0                (size_t)
-	[RSP+D98] 0x0                (size_t)
-	[RSP+DA0] 0x0                (size_t)
-	[RSP+DA8] 0x0                (size_t)
-	[RSP+DB0] 0x0                (size_t)
-	[RSP+DB8] 0x0                (size_t)
-	[RSP+DC0] 0x0                (size_t)
-	[RSP+DC8] 0x0                (size_t)
-	[RSP+DD0] 0x0                (size_t)
-	[RSP+DD8] 0x0                (size_t)
-	[RSP+DE0] 0x0                (size_t)
-	[RSP+DE8] 0x0                (size_t)
-	[RSP+DF0] 0x0                (size_t)
-	[RSP+DF8] 0x0                (size_t)
-	[RSP+E00] 0x0                (size_t)
-	[RSP+E08] 0x0                (size_t)
-	[RSP+E10] 0x0                (size_t)
-	[RSP+E18] 0x0                (size_t)
-	[RSP+E20] 0x0                (size_t)
-	[RSP+E28] 0x0                (size_t)
-	[RSP+E30] 0x0                (size_t)
-	[RSP+E38] 0x0                (size_t)
-	[RSP+E40] 0x0                (size_t)
-	[RSP+E48] 0x0                (size_t)
-	[RSP+E50] 0x0                (size_t)
 
 MODULES:
 	XINPUT1_3.dll                                 0x000000400000
 	X3DAudio1_7.dll                               0x000071BF0000
 	steam_api64.dll                               0x000071C00000
 	d3d11.dll                                     0x000180000000
-	ActorVelocityFramework.dll                    0x022AEC080000
-	RTSSHooks64.dll                               0x022C83B90000
-	wintrust.dll                                  0x022C8E160000
+	CompanionTakeAll_KeepEquippedItems.dll        0x0276737B0000
+	RTSSHooks64.dll                               0x0277A9D60000
+	wintrust.dll                                  0x0277B46D0000
 	Fallout4.exe                                  0x7FF792DD0000
 	nvngx_dlssnr.dll                              0x7FFC1EA50000
-	nvngx_dlssd.dll                               0x7FFC419E0000
-	nvngx_dlss.dll                                0x7FFC44820000
+	libxess_fg.dll                                0x7FFC37480000
+	nvngx_dlssd.dll                               0x7FFC3A1A0000
+	nvngx_dlss.dll                                0x7FFC3CFE0000
 	nvspcap64.dll                                 0x7FFC4CB60000
-	libxess_fg.dll                                0x7FFC531D0000
-	XAudio2_7.dll                                 0x7FFC5DA80000
-	D3DSCache.dll                                 0x7FFC5E130000
-	D3D12Core.dll                                 0x7FFC5E600000
-	sl.reflex.dll                                 0x7FFC5E960000
-	sl.nis.dll                                    0x7FFC5E9C0000
-	libxell.dll                                   0x7FFC5EB10000
-	sl.pcl.dll                                    0x7FFC5EC00000
-	160_E658703.bin                               0x7FFC5F350000
-	_nvngx.dll                                    0x7FFC5F760000
-	sl.common.dll                                 0x7FFC5F8E0000
-	sl.dlss.dll                                   0x7FFC5FE60000
-	d3dcompiler_47_64.dll                         0x7FFC5FED0000
-	NvCamera64.dll                                0x7FFC60370000
-	d3dcompiler_46e.dll                           0x7FFC60C00000
-	gameoverlayrenderer64.dll                     0x7FFC64850000
-	ZKFluidMovement.dll                           0x7FFC64A30000
-	wsfw_identifier.dll                           0x7FFC65080000
-	WorkshopAndSettlementFixes.dll                0x7FFC65110000
-	WeaponSwapLagFix.dll                          0x7FFC65220000
-	WeaponDebrisCrashFix.dll                      0x7FFC65340000
-	WastelandWardrobe.dll                         0x7FFC65390000
-	VisibleFavorites.dll                          0x7FFC654E0000
-	WadeInWaterRD.dll                             0x7FFC678F0000
-	VATSUnchainedRD.dll                           0x7FFC679E0000
-	Upscaling.dll                                 0x7FFC67B40000
-	TrueThirdPerson.dll                           0x7FFC67D10000
-	PapyrusCommonLibrary.dll                      0x7FFC67E70000
-	VoiceFXFramework.dll                          0x7FFC6C800000
-	SubgraphAccelerator.dll                       0x7FFC6C900000
+	D3D12Core.dll                                 0x7FFC51C50000
+	XAudio2_7.dll                                 0x7FFC52E40000
+	D3DSCache.dll                                 0x7FFC52ED0000
+	sl.reflex.dll                                 0x7FFC52FC0000
+	sl.nis.dll                                    0x7FFC53020000
+	160_E658703.bin                               0x7FFC53140000
+	_nvngx.dll                                    0x7FFC53550000
+	d3dcompiler_47_64.dll                         0x7FFC536D0000
+	NvCamera64.dll                                0x7FFC53B70000
+	d3dcompiler_46e.dll                           0x7FFC54400000
+	sl.pcl.dll                                    0x7FFC5DA90000
+	libxell.dll                                   0x7FFC5DB20000
+	sl.common.dll                                 0x7FFC5DB90000
+	gameoverlayrenderer64.dll                     0x7FFC5DC80000
+	wsfw_identifier.dll                           0x7FFC5DE60000
+	WorkshopAndSettlementFixes.dll                0x7FFC5DEF0000
+	WeaponSwapLagFix.dll                          0x7FFC5E000000
+	WastelandWardrobe.dll                         0x7FFC5E120000
+	VisibleFavorites.dll                          0x7FFC5E270000
+	VATSUnchainedRD.dll                           0x7FFC5E410000
+	Upscaling.dll                                 0x7FFC5E570000
+	FusionFramework.dll                           0x7FFC5E740000
+	VoiceFXFramework.dll                          0x7FFC5FE80000
+	DrawCallsReducer.dll                          0x7FFC5FF80000
+	WadeInWaterRD.dll                             0x7FFC64820000
+	sl.interposer.dll                             0x7FFC64910000
+	BackportedBA2Support.dll                      0x7FFC649C0000
+	sl.dlss.dll                                   0x7FFC678C0000
+	PapyrusCommonLibrary.dll                      0x7FFC67930000
+	dxgi.dll                                      0x7FFC67D40000
+	WeaponDebrisCrashFix.dll                      0x7FFC6C7E0000
+	UnlimitedSurvivalMode.dll                     0x7FFC6C830000
+	UneducatedShooter.dll                         0x7FFC6C880000
+	SprintSpeedController.dll                     0x7FFC6C8E0000
+	SmoothCellLoadingRD.dll                       0x7FFC6C930000
 	XInput1_4.dll                                 0x7FFC6D340000
-	sl.interposer.dll                             0x7FFC6D390000
-	UnlimitedSurvivalMode.dll                     0x7FFC6D440000
-	SmoothCellLoadingRD.dll                       0x7FFC6D490000
+	RobCo_Patcher.dll                             0x7FFC6D3B0000
+	RainBugFixRD.dll                              0x7FFC6D490000
 	steamclient64.dll                             0x7FFC6D580000
 	SmoothHeadtracking.dll                        0x7FFC6EF90000
-	UneducatedShooter.dll                         0x7FFC6F3A0000
-	RobCo_Patcher.dll                             0x7FFC6F400000
-	RainBugFixRD.dll                              0x7FFC6F4E0000
-	OutfitChangeMenu.dll                          0x7FFC6F8D0000
-	NoLimbHealingStimpaksRD.dll                   0x7FFC6F990000
-	ModernCombatAIRD.dll                          0x7FFC6FA80000
-	SprintSpeedController.dll                     0x7FFC6FFA0000
-	NoEssentialDecapitation.dll                   0x7FFC6FFF0000
-	NoCombatLockoutRD.dll                         0x7FFC700E0000
-	SoundConditionFix.dll                         0x7FFC74A70000
-	MotionVectorFixes.dll                         0x7FFC74B10000
-	SettlementOfUnlimitedSize.dll                 0x7FFC83D50000
+	SoundConditionFix.dll                         0x7FFC6F380000
+	OutfitChangeMenu.dll                          0x7FFC6F420000
+	NoLimbHealingStimpaksRD.dll                   0x7FFC6F4E0000
+	NoEssentialDecapitation.dll                   0x7FFC6F8F0000
+	MotionVectorFixes.dll                         0x7FFC6F9E0000
+	LighthousePapyrusExtender.dll                 0x7FFC6FAB0000
+	LightGoboFixRD.dll                            0x7FFC6FC00000
+	GardenOfEdenPapyrusExtender.dll               0x7FFC6FF00000
+	SettlementOfUnlimitedSize.dll                 0x7FFC74A80000
+	InventoryLagFix.dll                           0x7FFC74AD0000
+	RandomMainMenu.dll                            0x7FFC74CB0000
+	mcm.dll                                       0x7FFC83D00000
 	vstdlib_s64.dll                               0x7FFC851B0000
 	tier0_s64.dll                                 0x7FFC85240000
 	nvcuda.dll                                    0x7FFC87E60000
 	msdmo.dll                                     0x7FFC88360000
 	ResampleDmo.DLL                               0x7FFC88380000
 	DSOUND.DLL                                    0x7FFC88440000
+	PowerGridTools.dll                            0x7FFC889B0000
 	place.dll                                     0x7FFC88D10000
 	winmmbase.dll                                 0x7FFC893E0000
 	MSVCP140_ATOMIC_WAIT.dll                      0x7FFC9DBC0000
-	PowerGridTools.dll                            0x7FFCA3ED0000
-	LighthousePapyrusExtender.dll                 0x7FFCA3F40000
-	RandomMainMenu.dll                            0x7FFCA40D0000
-	MGEFConditionFix.dll                          0x7FFCA4130000
-	LightGoboFixRD.dll                            0x7FFCA4180000
-	HighFPSPhysicsFix.dll                         0x7FFCA4270000
-	InventoryLagFix.dll                           0x7FFCA4720000
-	GardenOfEdenPapyrusExtender.dll               0x7FFCA4830000
-	mcm.dll                                       0x7FFCA5D30000
-	InteriorDALCFix.dll                           0x7FFCA5DD0000
-	FusionTools.dll                               0x7FFCA5E60000
-	FusionFramework.dll                           0x7FFCA61C0000
-	FO76EmoteWheel.dll                            0x7FFCA67B0000
-	F4SEMenuFramework.dll                         0x7FFCA69F0000
-	DrawCallsReducer.dll                          0x7FFCA6D50000
-	BackportedBA2Support.dll                      0x7FFCA7D90000
-	dxgi.dll                                      0x7FFCA8A50000
-	CONCRT140.dll                                 0x7FFCA8F90000
-	Interior-NavCut-Fix.dll                       0x7FFCA8FF0000
-	FastDecompress.dll                            0x7FFCA9040000
-	Buffout4.dll                                  0x7FFCA91C0000
-	HeadBodyColorMatch.dll                        0x7FFCAA620000
-	FalloutHandleCapRaise.dll                     0x7FFCAA6E0000
-	HaBCR.dll                                     0x7FFCAAFA0000
-	GrabAtCamera.dll                              0x7FFCAB000000
-	FollowerStrayBulletFix.dll                    0x7FFCAB060000
-	GLXRM_ManualReload.dll                        0x7FFCAB270000
-	FO76PhotoMode.dll                             0x7FFCAB2C0000
-	ExamineLagFix.dll                             0x7FFCAB380000
-	GLXRM_HoldToSprint.dll                        0x7FFCAB690000
-	FallSouls.dll                                 0x7FFCAB6E0000
-	AtmosphereP0.dll                              0x7FFCAB740000
-	EngineFixesF4SE.dll                           0x7FFCACD80000
-	DynamicBottleLiquids.dll                      0x7FFCACE90000
-	D3DCOMPILER_43.dll                            0x7FFCACFF0000
-	DecalFix.dll                                  0x7FFCAD620000
-	CraftingMenuFix.dll                           0x7FFCAD6B0000
-	CommonwealthCameraRD.dll                      0x7FFCAD7D0000
-	ConditionDeadlockFixRD.dll                    0x7FFCAD910000
-	CompanionTakeAll_KeepEquippedItems.dll        0x7FFCADD10000
-	CCBCL.dll                                     0x7FFCADDB0000
-	BlackLandscapeFixRD.dll                       0x7FFCAE980000
-	GFSDK_SSAO_D3D11.win64.dll                    0x7FFCAEA70000
-	FacialExpressionAndEyeTrackingEngineFixes.dll 0x7FFCAEB10000
-	BakaMaxPapyrusOps.dll                         0x7FFCAEB70000
-	BakaFramework.dll                             0x7FFCAEC20000
-	ArchiveLimitBreakerRD.dll                     0x7FFCAED10000
+	HighFPSPhysicsFix.dll                         0x7FFCA3ED0000
+	FusionTools.dll                               0x7FFCA40D0000
+	MGEFConditionFix.dll                          0x7FFCA46E0000
+	InteriorDALCFix.dll                           0x7FFCA4730000
+	CONCRT140.dll                                 0x7FFCA47C0000
+	HeadBodyColorMatch.dll                        0x7FFCA4820000
+	FO76EmoteWheel.dll                            0x7FFCA48E0000
+	HaBCR.dll                                     0x7FFCA5D60000
+	GrabAtCamera.dll                              0x7FFCA5DC0000
+	FastDecompress.dll                            0x7FFCA5E20000
+	Interior-NavCut-Fix.dll                       0x7FFCA7450000
+	GLXRM_ManualReload.dll                        0x7FFCA74A0000
+	F4SEMenuFramework.dll                         0x7FFCA74F0000
+	Buffout4.dll                                  0x7FFCA7850000
+	FalloutHandleCapRaise.dll                     0x7FFCA7D20000
+	D3DCOMPILER_43.dll                            0x7FFCA7E80000
+	FO76PhotoMode.dll                             0x7FFCA9250000
+	ExamineLagFix.dll                             0x7FFCA9310000
+	EngineFixesF4SE.dll                           0x7FFCA9410000
+	FollowerStrayBulletFix.dll                    0x7FFCAA5F0000
+	DynamicBottleLiquids.dll                      0x7FFCAA6E0000
+	GLXRM_HoldToSprint.dll                        0x7FFCAAFA0000
+	CraftingMenuFix.dll                           0x7FFCAAFF0000
+	FallSouls.dll                                 0x7FFCAB270000
+	ConditionDeadlockFixRD.dll                    0x7FFCAB2D0000
+	BlackLandscapeFixRD.dll                       0x7FFCACDC0000
+	AtmosphereP0.dll                              0x7FFCACEB0000
+	BakaFramework.dll                             0x7FFCAD910000
+	DecalFix.dll                                  0x7FFCADCE0000
+	ArchiveLimitBreakerRD.dll                     0x7FFCADD70000
+	f4se_1_10_163.dll                             0x7FFCAEA10000
 	flexRelease_x64.dll                           0x7FFCAF020000
 	GLXRM_FlashlightHolster.dll                   0x7FFCAF6E0000
-	EnergyWeaponCalcFix.dll                       0x7FFCAF770000
-	MSVCR110.dll                                  0x7FFCAF7C0000
-	DynamicDismemberSystem.dll                    0x7FFCAF930000
-	f4se_1_10_163.dll                             0x7FFCAFEA0000
+	BakaMaxPapyrusOps.dll                         0x7FFCAF760000
+	GFSDK_SSAO_D3D11.win64.dll                    0x7FFCAF810000
+	FacialExpressionAndEyeTrackingEngineFixes.dll 0x7FFCAF920000
+	EnergyWeaponCalcFix.dll                       0x7FFCAFDA0000
+	MSVCR110.dll                                  0x7FFCAFDF0000
 	MSVCP110.dll                                  0x7FFCB01B0000
-	d3dx11_43.dll                                 0x7FFCB11A0000
-	bink2w64.dll                                  0x7FFCB1610000
-	cudart64_75.dll                               0x7FFCB1990000
-	f4se_steam_loader.dll                         0x7FFCB2650000
-	crafting_highlight_fix.dll                    0x7FFCB26B0000
-	GFSDK_GodraysLib.x64.dll                      0x7FFCB3400000
-	flexExtRelease_x64.dll                        0x7FFCB3510000
+	DynamicDismemberSystem.dll                    0x7FFCB11A0000
+	f4se_steam_loader.dll                         0x7FFCB1620000
+	bink2w64.dll                                  0x7FFCB1660000
+	d3dx11_43.dll                                 0x7FFCB19A0000
+	cudart64_75.dll                               0x7FFCB3400000
+	GFSDK_GodraysLib.x64.dll                      0x7FFCB3510000
 	d3d12.dll                                     0x7FFCB5740000
+	flexExtRelease_x64.dll                        0x7FFCB5C20000
 	nvobjectloader64.dll                          0x7FFCBAF50000
 	nvdiagclt64.dll                               0x7FFCBC140000
 	nvcuda64.dll                                  0x7FFCBC420000
 	DINPUT8.dll                                   0x7FFCD4C20000
 	nvdxgdmal64.dll                               0x7FFCD4EC0000
-	FootstepMaterialFix.dll                       0x7FFCE6730000
-	encounter_zone_recalculation.dll              0x7FFCE80E0000
+	FootstepMaterialFix.dll                       0x7FFCDB110000
+	encounter_zone_recalculation.dll              0x7FFCDB1D0000
+	crafting_highlight_fix.dll                    0x7FFCDB200000
+	XINPUT9_1_0.dll                               0x7FFCFDF00000
 	nvppex.dll                                    0x7FFCFE530000
+	FO4StereoSpatialFix.dll                       0x7FFCFFB30000
 	usvfs_x64.dll                                 0x7FFD07170000
-	XINPUT9_1_0.dll                               0x7FFD07CC0000
+	FixCameraClipping.dll                         0x7FFD07C90000
+	nvToolsExt64_1.dll                            0x7FFD07CC0000
 	ondemandconnroutehelper.dll                   0x7FFD08850000
-	nvToolsExt64_1.dll                            0x7FFD09860000
 	inputhost.dll                                 0x7FFD0A030000
 	textinputframework.dll                        0x7FFD0A740000
 	webio.dll                                     0x7FFD0B300000
@@ -799,8 +835,6 @@ MODULES:
 	CoreUIComponents.dll                          0x7FFD2F900000
 	avrt.dll                                      0x7FFD30480000
 	directxdatabasehelper.dll                     0x7FFD30560000
-	FO4StereoSpatialFix.dll                       0x7FFD30E70000
-	FixCameraClipping.dll                         0x7FFD30E80000
 	WINNSI.DLL                                    0x7FFD30F80000
 	D3DCOMPILER_47.dll                            0x7FFD312A0000
 	Microsoft.Internal.WarpPal.dll                0x7FFD31730000
@@ -874,7 +908,6 @@ MODULES:
 	ntdll.dll                                     0x7FFD38F70000
 
 F4SE PLUGINS:
-	ActorVelocityFramework.dll v1.5.2
 	ArchiveLimitBreakerRD.dll v1
 	AtmosphereP0.dll v0.1
 	BackportedBA2Support.dll v1
@@ -882,8 +915,6 @@ F4SE PLUGINS:
 	BakaMaxPapyrusOps.dll v1.1
 	BlackLandscapeFixRD.dll
 	Buffout4.dll v1.28.6
-	CCBCL.dll
-	CommonwealthCameraRD.dll v1.5.5
 	CompanionTakeAll_KeepEquippedItems.dll v1
 	ConditionDeadlockFixRD.dll v1
 	crafting_highlight_fix.dll
@@ -926,9 +957,7 @@ F4SE PLUGINS:
 	LighthousePapyrusExtender.dll v1.13
 	mcm.dll
 	MGEFConditionFix.dll v1
-	ModernCombatAIRD.dll v1.4
 	MotionVectorFixes.dll v1.0.4
-	NoCombatLockoutRD.dll v1
 	NoEssentialDecapitation.dll
 	NoLimbHealingStimpaksRD.dll v0.0.2
 	OutfitChangeMenu.dll v1
@@ -943,8 +972,6 @@ F4SE PLUGINS:
 	SmoothHeadtracking.dll v2.4
 	SoundConditionFix.dll v1
 	SprintSpeedController.dll v1
-	SubgraphAccelerator.dll
-	TrueThirdPerson.dll
 	UneducatedShooter.dll v1
 	UnlimitedSurvivalMode.dll
 	Upscaling.dll
@@ -957,7 +984,6 @@ F4SE PLUGINS:
 	WeaponSwapLagFix.dll
 	WorkshopAndSettlementFixes.dll
 	wsfw_identifier.dll
-	ZKFluidMovement.dll v1.4
 
 PLUGINS:
 	[ 0]     Fallout4.esm
@@ -1418,8 +1444,7 @@ PLUGINS:
 	[FE:14B] Rebuild_TaffingtonBoathouse_Previs.esp
 	[FE:14C] Fallout 76 - Emote Wheel.esp
 	[FE:14D] Fallout 76 - Photo Mode.esp
-	[FE:14E] ZKFluidMovement.esp
-	[FE:14F] CenteredPlayerFootsteps.esp
-	[FE:150] TPClassicLeatherArmor.esp
-	[FE:151] ShelterCheck.esp
-	[FE:152] RadstormShelter.esp
+	[FE:14E] CenteredPlayerFootsteps.esp
+	[FE:14F] TPClassicLeatherArmor.esp
+	[FE:150] ShelterCheck.esp
+	[FE:151] RadstormShelter.esp
