@@ -100,7 +100,7 @@ set_prone_bones_visible = function(actor, visible)
 		"bip01_l_thigh",
 		"bip01_r_thigh",
 		"bip01_l_upperarm",
-		"bip01_r_upperarm,
+		"bip01_r_upperarm",
 	}
 
 	-- Apply visibility to both the world model and first-person HUD skeleton.
@@ -113,7 +113,7 @@ set_prone_bones_visible = function(actor, visible)
 			end
 		end
 	end
-
+end
 local function actor_cam_height(actor)
 	return device().cam_pos.y - actor:position().y
 end
