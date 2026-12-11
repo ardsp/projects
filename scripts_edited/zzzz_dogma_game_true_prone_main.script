@@ -103,13 +103,19 @@ set_prone_bones_visible = function(actor, visible)
 		"bip01_r_upperarm",
 	}
 
-	-- Apply visibility to both the world model and first-person HUD skeleton.
+	-- Apply visibility to both the world model and first-person HUD skeleton,
+	-- then read the engine state back to verify whether it actually changed.
 	for _, bone in ipairs(bones) do
 		for _, is_hud in ipairs({false, true}) do
 			local ok, err = pcall(actor.set_bone_visible, actor, bone, visible, true, is_hud)
 			if not ok then
 				log("bone visibility failed: " .. bone .. ", hud=" .. tostring(is_hud)
 					.. ", error=" .. tostring(err))
+			else
+				local read_ok, actual = pcall(actor.bone_visible, actor, bone, is_hud)
+				log("bone visibility check: " .. bone .. ", hud=" .. tostring(is_hud)
+					.. ", requested=" .. tostring(visible)
+					.. ", read=" .. (read_ok and tostring(actual) or ("ERROR: " .. tostring(actual))))
 			end
 		end
 	end
