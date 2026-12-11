@@ -98,10 +98,21 @@ set_prone_bones_visible = function(actor, visible)
 		log("bones: hidden")
 	end
 
-	pcall(actor.set_bone_visible, actor, "bip01_l_thigh", visible, true, false)
-	pcall(actor.set_bone_visible, actor, "bip01_r_thigh", visible, true, false)
-	pcall(actor.set_bone_visible, actor, "bip01_l_upperarm", visible, true, false)
-	pcall(actor.set_bone_visible, actor, "bip01_r_upperarm", visible, true, false)
+	local bones = {
+		"bip01_l_thigh",
+		"bip01_r_thigh",
+		"bip01_l_upperarm",
+		"bip01_r_upperarm",
+	}
+	for _, bone in ipairs(bones) do
+		-- false targets the world/third-person skeleton; true targets HUD.
+		for _, is_hud in ipairs({false, true}) do
+			local ok, err = pcall(actor.set_bone_visible, actor, bone, visible, true, is_hud)
+			if not ok then
+				log("set_bone_visible failed (" .. bone .. ", hud=" .. tostring(is_hud) .. "): " .. tostring(err))
+			end
+		end
+	end
 end
 
 local function actor_cam_height(actor)
