@@ -17,50 +17,9 @@ end
 local staggered_npcs = {}
 local RESET_COOLDOWN = 60000 -- Reset eligibility after 60 seconds
 
--- Register the custom state and its animation in Anomaly's state libraries.
-local function register_stagger_states()
-	if not (state_lib and state_lib.states and state_mgr_animation_list and state_mgr_animation_list.animations) then
-		dbg("register_stagger_states skipped: missing state library tables")
-		return
-	end
-
-	state_mgr_animation_list.animations["stealth_stagger_anim"] = {
-		prop = { maxidle = 1, sumidle = 1, rnd = 100 },
-		into = {
-			[0] = { "norm_2_critical_hit_torso_0" },
-			[1] = { "norm_2_critical_hit_torso_0" },
-			[2] = { "norm_2_critical_hit_torso_0" },
-			[3] = { "norm_2_critical_hit_torso_0" },
-			[4] = { "norm_2_critical_hit_torso_0" },
-			[8] = { "norm_2_critical_hit_torso_0" },
-			[9] = { "norm_2_critical_hit_torso_0" },
-			[10] = { "norm_2_critical_hit_torso_0" }
-		},
-		out = nil,
-		idle = {
-			[0] = "norm_2_idle_0",
-			[1] = "norm_2_idle_0",
-			[2] = "norm_2_idle_0",
-			[3] = "norm_2_idle_0",
-			[4] = "norm_2_idle_0",
-			[8] = "norm_2_idle_0",
-			[9] = "norm_2_idle_0",
-			[10] = "norm_2_idle_0"
-		},
-		rnd = nil
-	}
-
-	state_lib.states["stealth_stagger"] = {
-		weapon = "unstrapped",
-		movement = move.stand,
-		mental = anim.danger,
-		bodystate = move.standing,
-		animstate = nil,
-		animation = "stealth_stagger_anim"
-	}
-
-	dbg("Registered stealth_stagger_anim and stealth_stagger state")
-end
+-- The animation is played directly, following GAMMA's own NPC hit-animation
+-- implementation in perk_based_artefacts.script (who:play_cycle(..., true)).
+local STAGGER_ANIMATION = "norm_2_critical_hit_torso_0"
 
 -- Check whether the NPC is unaware of the player before the hit alerts the AI.
 local function is_npc_unaware(npc)
@@ -97,42 +56,35 @@ local function apply_stagger(target, id)
 		return
 	end
 
-	if not (state_mgr and state_mgr.set_state) then
-		dbg("trigger_%s: FAILED (state_mgr.set_state unavailable)", tostring(id))
-		return
-	end
+	-- Match the setup used by GAMMA's own hit-animation code before playing
+	-- the animation directly. This bypasses custom state_mgr registration.
+	local ok, err = pcall(function()
+		target:set_movement_type(move.stand)
+		target:set_body_state(move.standing)
+		target:set_mental_state(anim.panic)
+		target:play_cycle(STAGGER_ANIMATION, true)
+	end)
 
-	local storage = db and db.storage and db.storage[id]
-	if not (storage and storage.state_mgr) then
-		dbg("trigger_%s: FAILED (NPC has no state_mgr in db.storage)", tostring(id))
-		return
-	end
-
-	-- Do not play a sound here: the previous xr_sound.set_sound_play(id, "pain")
-	-- call was rejected by the installed sound-theme handler and aborted this callback.
-	local ok, err = pcall(state_mgr.set_state, target, "stealth_stagger", nil, nil, nil, { fast_set = true })
 	if not ok then
-		dbg("trigger_%s: state_mgr.set_state ERROR: %s", tostring(id), tostring(err))
+		dbg("trigger_%s: direct play_cycle ERROR: %s", tostring(id), tostring(err))
 		return
 	end
 
-	local current_state = state_mgr.get_state and state_mgr.get_state(target) or storage.state_mgr.target_state
-	dbg("trigger_%s: requested stealth_stagger; state_mgr now reports '%s'", tostring(id), tostring(current_state))
+	dbg("trigger_%s: direct play_cycle requested '%s'", tostring(id), STAGGER_ANIMATION)
 
-	-- Return control to the normal combat AI after the stagger animation has had time to play.
+	-- Leave the NPC in the animation briefly, then return control to combat AI.
 	CreateTimeEvent("stealth_stagger", "release_" .. tostring(id), 1.2, function()
 		local release_target = level and level.object_by_id and level.object_by_id(id) or nil
 		if release_target and release_target:alive() then
-			local release_storage = db and db.storage and db.storage[id]
-			if release_storage and release_storage.state_mgr then
-				local release_ok, release_err = pcall(state_mgr.set_state, release_target, "threat_na", nil, nil, nil, { fast_set = true })
-				if release_ok then
-					dbg("release_%s: requested threat_na", tostring(id))
-				else
-					dbg("release_%s: state reset ERROR: %s", tostring(id), tostring(release_err))
-				end
+			local release_ok, release_err = pcall(function()
+				release_target:set_mental_state(anim.danger)
+				release_target:set_movement_type(move.stand)
+				release_target:set_body_state(move.standing)
+			end)
+			if release_ok then
+				dbg("release_%s: restored standing/danger AI parameters", tostring(id))
 			else
-				dbg("release_%s: skipped (NPC state_mgr unavailable)", tostring(id))
+				dbg("release_%s: reset ERROR: %s", tostring(id), tostring(release_err))
 			end
 		else
 			dbg("release_%s: skipped (NPC nil or dead)", tostring(id))
