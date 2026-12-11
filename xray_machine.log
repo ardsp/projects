@@ -6,11 +6,11 @@ Found commandline file!
 Initializing File System...
 using fs-ltx ../fsgame.ltx
 File System Ready...
-FS: 145724 files cached 74 archives, 96708Kb memory used.
-Init FileSystem 4.904061 sec
+FS: 145724 files cached 74 archives, 96428Kb memory used.
+Init FileSystem 4.567868 sec
 'xrCore' build 10161, Dec  3 2026
 2026.9.12 DLSS/FSR3 MT + Immersive Bodycam
-Game started: 11.12.2026 02:46:06.392
+Game started: 11.12.2026 03:02:11.142
 -----loading e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_trader_squad]:online_offline_group, mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_tech_squad]:online_offline_group, mark section to delete
@@ -27,34 +27,34 @@ Game started: 11.12.2026 02:46:06.392
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_usp_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_walther_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_ak_5.56x45_default]], mark section to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended1 to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended1
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_extended
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_usp_9x19_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_usp_9x19_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_usp_9x19_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_usp_9x19_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended2 to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended2
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_extended to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_extended
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended1 to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended1
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
 X-Ray Monolith v1.5.3
 [DLSS/FSR] xray-monolith DLSS/FSR 0.72 (DX11-AVX), built Dec  3 2026
 * LuaJIT low-address pool: reserved=1664/1664 MiB at 0000000011AC0000 (virtual; committed on demand)
@@ -1036,25 +1036,25 @@ snd_efx on
 snd_efx_environment_change_time 1.66
 snd_efx_reverb_overwrite 1
 snd_efx_reverb_overwrite_air_absorption_gain_hf 0.9943
-snd_efx_reverb_overwrite_decay_hf_limit 0
-snd_efx_reverb_overwrite_decay_hf_ratio 0.69544
-snd_efx_reverb_overwrite_decay_lf_ratio 1.23174
-snd_efx_reverb_overwrite_decay_time 1.31103
-snd_efx_reverb_overwrite_density 0.52493
-snd_efx_reverb_overwrite_diffusion 0.86544
-snd_efx_reverb_overwrite_echo_depth 0.05233
-snd_efx_reverb_overwrite_echo_time 0.15207
-snd_efx_reverb_overwrite_gain 0.23638
-snd_efx_reverb_overwrite_gain_hf 0.59378
-snd_efx_reverb_overwrite_gain_lf 0.37467
-snd_efx_reverb_overwrite_hf_reference 4074.97949
-snd_efx_reverb_overwrite_late_reverb_delay 0.02072
-snd_efx_reverb_overwrite_late_reverb_gain 1.64718
-snd_efx_reverb_overwrite_lf_reference 334.09958
+snd_efx_reverb_overwrite_decay_hf_limit 1
+snd_efx_reverb_overwrite_decay_hf_ratio 0.65
+snd_efx_reverb_overwrite_decay_lf_ratio 1.31
+snd_efx_reverb_overwrite_decay_time 1.72
+snd_efx_reverb_overwrite_density 0.3645
+snd_efx_reverb_overwrite_diffusion 0.82
+snd_efx_reverb_overwrite_echo_depth 0.07
+snd_efx_reverb_overwrite_echo_time 0.119
+snd_efx_reverb_overwrite_gain 0.3162
+snd_efx_reverb_overwrite_gain_hf 0.7943
+snd_efx_reverb_overwrite_gain_lf 0.5012
+snd_efx_reverb_overwrite_hf_reference 3762.6001
+snd_efx_reverb_overwrite_late_reverb_delay 0.024
+snd_efx_reverb_overwrite_late_reverb_gain 1.7783
+snd_efx_reverb_overwrite_lf_reference 362.5
 snd_efx_reverb_overwrite_modulation_depth 0.
 snd_efx_reverb_overwrite_modulation_time 0.25
-snd_efx_reverb_overwrite_reflections_delay 0.00924
-snd_efx_reverb_overwrite_reflections_gain 0.54181
+snd_efx_reverb_overwrite_reflections_delay 0.01
+snd_efx_reverb_overwrite_reflections_gain 0.7079
 snd_efx_reverb_overwrite_room_rolloff_factor 0.
 snd_gain_limit 1.
 snd_max_ai_distance_multiplier 1.
@@ -1146,14 +1146,14 @@ wpn_degradation 1.
 zoom_step_count 3.
 - --- Console variables: end ---
 SOUND: Selected device is Default Device
-* [win32]: free[137431750396 K], reserved[5998136 K], committed[1204876 K]
+* [win32]: free[137431745932 K], reserved[5998128 K], committed[1209348 K]
 * [ D3D ]: textures[0 K]
-* [x-ray]: process heap[982464 K]
+* [x-ray]: process heap[982552 K]
 * [x-ray]: shared strings: memory[394785 K], count[92693], unique[92693]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 2, Sections Total 24985, Usage: 235.87 MB
 SOUND: OpenAL: EFX supported
-* [memory-policy] RAM installed=32768MB usable=32509MB available=21537MB load=33% tier=performance sound_cache=384MB
+* [memory-policy] RAM installed=32768MB usable=32509MB available=21846MB load=32% tier=performance sound_cache=384MB
 * sound : cache capacity: 786444 kb, 58272 lines, 13820 bpl, lazy=1
 * [memory-policy] sound source prewarm: forced
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\$no_sound.ogg
@@ -1174,11 +1174,11 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\human\step\n_earth_7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\music\level\ambientmusicpack\acclb_deeper_dream.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm2.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm4.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm5.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm8.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\dist_5.ogg
@@ -1189,9 +1189,9 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\bizon\bizon_switch_mode.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\knife_holster.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_3.ogg
@@ -1199,13 +1199,13 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_6.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\nosound\no_sound.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_6.ogg
-Finished creating 37715 sound sources (37715 headers from cache). Duration: 73 ms
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_2.ogg
+Finished creating 37715 sound sources (37715 headers from cache). Duration: 79 ms
 Starting RENDER device...
 * GPU [vendor:10DE]-[device:2489]: NVIDIA GeForce RTX 3060 Ti
 [DX11] Device feature level: 11.1
@@ -3280,7 +3280,7 @@ found script ui_mcm in unlocalizers data
 found variable hold to unlocal
 * loading script dph_mcm_save_storage.script
 MCM options reset.
-MCM Session ID:2190
+MCM Session ID:2192
 * loading script __dogma_key_mirror_mcm.script
 * loading script __dogma_mcm.script
 * loading script __dogma_xmcm.script
@@ -3396,11 +3396,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 34808
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 33330
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 34808
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 33330
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -3413,7 +3413,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 34808
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 33330
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -3908,16 +3908,13 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:nil
 * loading script debug_cmd_list.script
 * loading script axr_keybind.script
 * [x-ray]: Full Memory Stats
-* [x-ray]: shared strings: pool blocks[5], count[384822], unique[384822], load factor[0.73], max_collisions[8], shared_str objects[32797962]
-* [win32]: free[137369428492 K], reserved[59435000 K], committed[10089916 K]
+* [x-ray]: shared strings: pool blocks[5], count[384824], unique[384824], load factor[0.73], max_collisions[8], shared_str objects[32797951]
+* [win32]: free[137369378408 K], reserved[59443840 K], committed[10131160 K]
 * [ D3D ]: textures[540468 K]
-* [x-ray]: process heap[7459196 K]
-* [x-ray]: shared strings: memory[552076 K], count[384822], unique[384822]
+* [x-ray]: process heap[7466368 K]
+* [x-ray]: shared strings: memory[552076 K], count[384824], unique[384824]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 27010, Sections Total 391191, Usage: 468.31 MB
-* CPU placement: main thread core LP0 -> LP5
-* CPU placement: main thread core LP5 -> LP1
-* CPU placement: main thread core LP1 -> LP2
 * loading script ui_load_dialog.script
 * [font] h=1080 [ui_font_letterica18_russian] texture1600 = ui\ui_font_letter_18_1600 (authored 1200, +11.1%)
 CLevel::CLevel() Spawn Antifreeze initialized
@@ -3936,12 +3933,12 @@ Loading models...
 ! Can't find sound 'weapons\asval_s2\mono\asval_very_close_distance_outdoor_npc8'
 ! Can't find sound '%no_sound'
 Loading textures...
+CResourceManager::DeferredUpload -> START, size = 2103
+* [TexRes] load summary: 153 textures in VRAM (332 MB), 1951 staging in RAM (6334 MB), process private 9536 MB
+texture loading time: 24
 * [x-ray]: Prefetched Data
-* [prefetch] time:   1378 ms
-* [prefetch] memory: 1821240Kb
-CResourceManager::DeferredUpload -> START, size = 2109
-* [TexRes] load summary: 153 textures in VRAM (332 MB), 1956 staging in RAM (6337 MB), process private 9563 MB
-texture loading time: 10
+* [prefetch] time:   1309 ms
+* [prefetch] memory: 1833476Kb
 * loading script _G.script
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\emission_fix_task_defense_mdata.ltx
 creating unlocalizer for script tasks_defense
@@ -4720,11 +4717,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 169062
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 67118
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 169062
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 67118
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -4737,7 +4734,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 169062
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 67118
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -5988,7 +5985,7 @@ found variable spare_parts to unlocal
 * loading script momopate_pba_tweaks.script
 * loading script momopate_proper_jam_chance.script
 * loading script momopate_savescummer_v2.script
-Time continual is:169062
+Time continual is:67118
 /// SAVESCUMMER: WPO is loaded!
 * loading script monke_patch_ui.script
 * loading script monkey_axr_task_manager.script
@@ -6398,7 +6395,7 @@ found variable allow_anm_play to unlocal
 * loading script ubgl_zoom_bug_fix.script
 * loading script ui_addon_companion_quick_menu.script
 * loading script ui_circular_progress.script
-Loaded ui_circular_progress v1.1 (rel 20260205) at 169062 
+Loaded ui_circular_progress v1.1 (rel 20260205) at 67118 
 * loading script ui_companion_inv.script
 * loading script ui_ctrl_lighting.script
 * loading script ui_debug_item.script
@@ -6876,16 +6873,16 @@ DOGMA.db: STALKER_DB not open
 	... _g.script (line: 82) in function <... _g.script:73>
 ~ ------------------------------------------------------------------------
 assigning ammo ammo_20x70_buck recipe 5,recipe_ammo_0,casing_s,1,powder_1,1,bullet_shotgun,1
-workshop auto: | 169062 |  Recipe ammo_20x70_buck already has an override recipe, returning
+workshop auto: | 67118 |  Recipe ammo_20x70_buck already has an override recipe, returning
 assigning ammo ammo_23_eco recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
 assigning ammo ammo_23x75_barrikada recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
-workshop auto: | 169062 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
+workshop auto: | 67118 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
 assigning ammo ammo_23x75_shrapnel recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun,2
-workshop auto: | 169062 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
+workshop auto: | 67118 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
 assigning ammo ammo_338_federal recipe 5,recipe_ammo_2,casing_r7,1,powder_3,3,bullet_r7_ap,1
-workshop auto: | 169062 |  Recipe ammo_338_federal already has an override recipe, returning
+workshop auto: | 67118 |  Recipe ammo_338_federal already has an override recipe, returning
 assigning ammo ammo_9x21_sp10 recipe 5,recipe_ammo_0,casing_p,1,powder_1,3,bullet_pistol_ap,1
-workshop auto: | 169062 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
+workshop auto: | 67118 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
 [SHADER-BUS] lane bc_sh_settings registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_surface registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_plume_a registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
@@ -6905,7 +6902,7 @@ Building sound table for tank
 ! [inventory_grid_refresh] stack first fill left out, sort_by_kind_factory does not match
 ! [inventory_grid_refresh] callback order left out, callback_set does not match
 # not compatible with 'new_name.script'.
-Task State Monitor activated at 169062 by Milspec PDA
+Task State Monitor activated at 67118 by Milspec PDA
 !MCM given bad path:milpda/milpdagen/kiltrak
 !MCM given bad path:milpda/cfg_device_pda_0/enabled
 !MCM given bad path:milpda/cfg_device_pda_4/enabled
@@ -6961,961 +6958,1094 @@ Task State Monitor activated at 169062 by Milspec PDA
 ~ ------------------------------------------------------------------------
 # Loading ini: misc\smart_profiles.ltx
 [stealth_stagger] on_game_start: initializing stealth stagger
-[stealth_stagger] Registered stealth_stagger_anim and stealth_stagger state
-[Soulslike] DEBUG: Version: 0.50-beta
-~ Invalid syntax in call to 'ssfx_water'
-~ Valid arguments: vector4 in range [1.000000e+00,0.000000e+00,0.000000e+00,0.000000e+00]-[8.000000e+00,1.000000e+00,1.000000e+00,0.000000e+00]
-!MCM given bad path:pawsys/pawgen/disable_load_warning
-!MCM given bad path:pawsys/pawgen/mcm_update_throttle
-!MCM given bad path:pawsys/pawgen/mwheel_poll_interval
-!MCM given bad path:targetID/timeID
-!MCM given bad path:targetID/deadID
-!MCM given bad path:pawsys/targetID/speedID
-!MCM given bad path:pawsys/targetID/targL
-!MCM given bad path:pawsys/pawmenu/tag_signal_source
-!MCM given bad path:pawsys/pawmenu/my_stash_icon
-[enable_tutorial_ask_prompt] prompt for NPE tutorial vehicle is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial ammo is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial heal is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial artefact is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial task is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial gun is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial armor is now enablednil
-[utlf] wrapped engine torch toggle
-[utlf] loaded; registered sections: 0
-[utlf] registered wpn_helix from Muh Helix
-[utlf] registered wpn_benellim3_tactical from Benelli M3 Tactical
-[utlf] registered wpn_benellim3_tactical_hud from Benelli M3 Tactical
-[utlf] registered wpn_benellim3_tactical_off from Benelli M3 Tactical
-[utlf] registered wpn_desert_eagle_nimble from GAMMA Weapons
-[utlf] registered wpn_eft_rsh12 from GAMMA Weapons
-[utlf] registered wpn_vityaz_vitup from GAMMA Weapons
-[utlf] registered wpn_sr2_veresk_sr2_upkit from GAMMA Weapons
-[utlf] registered wpn_ump45_custom from GAMMA Weapons
-[utlf] registered wpn_rpk74_16 from GAMMA Weapons
-[utlf] registered wpn_rpk74_16_drum from GAMMA Weapons
-[utlf] registered wpn_groza_nimble from GAMMA Weapons
-[utlf] registered wpn_g36ka4_rwap from GAMMA Weapons
-[utlf] registered wpn_g36nimble_rwap from GAMMA Weapons
-[utlf] registered wpn_sig550_custom from GAMMA Weapons
-[utlf] registered wpn_m4_tac from GAMMA Weapons
-[utlf] registered wpn_m4_ru556 from GAMMA Weapons
-[utlf] registered wpn_ak74_pmc from GAMMA Weapons
-[utlf] registered wpn_ak105_shakal from GAMMA Weapons
-[utlf] registered wpn_ak74u_tac from GAMMA Weapons
-[utlf] registered wpn_ak105_swamp from GAMMA Weapons
-[utlf] registered wpn_ak104_alfa from GAMMA Weapons
-[utlf] registered wpn_akm_alfa from GAMMA Weapons
-[utlf] registered wpn_mk47_sup from GAMMA Weapons
-[utlf] registered wpn_akm_isg from GAMMA Weapons
-[utlf] registered wpn_ak74u_m1_isg from GAMMA Weapons
-[utlf] registered wpn_ash12_sup from GAMMA Weapons
-[utlf] registered wpn_ace52 from GAMMA Weapons
-[utlf] registered wpn_scar_new from GAMMA Weapons
-[utlf] registered wpn_scar_siber from GAMMA Weapons
-[utlf] registered wpn_k98_mod_silen98 from GAMMA Weapons
-[utlf] registered wpn_remington700 from GAMMA Weapons
-[utlf] registered wpn_remington700_mod_x_gen3 from GAMMA Weapons
-[utlf] registered wpn_svds_pmc from GAMMA Weapons
-[utlf] registered wpn_svu_nimble from GAMMA Weapons
-[utlf] registered wpn_m98b from GAMMA Weapons
-[utlf] registered wpn_sv98_custom from GAMMA Weapons
-[utlf] registered wpn_sr25 from GAMMA Weapons
-[utlf] registered wpn_dvl10 from GAMMA Weapons
-[utlf] registered wpn_protecta_nimble from GAMMA Weapons
-[utlf] registered wpn_saiga12s_isg from GAMMA Weapons
-[utlf] registered wpn_ksg23 from GAMMA Weapons
-[utlf] registered wpn_colt1911_custom from GAMMA Weapons
-[utlf] registered wpn_m45a1 from GAMMA Weapons
-[utlf] registered wpn_usp from GAMMA Weapons
-[utlf] registered wpn_usp_tac_45 from GAMMA Weapons
-[utlf] registered wpn_korth_custom from GAMMA Weapons
-[utlf] registered wpn_pl15_tan_pl15_scolaz from GAMMA Weapons
-[utlf] registered wpn_sr1m_gurza_up from GAMMA Weapons
-[utlf] registered wpn_sr1m_sr1upgr1 from GAMMA Weapons
-[utlf] registered wpn_sig220_n_upg220 from GAMMA Weapons
-[utlf] registered wpn_sig220_upg220 from GAMMA Weapons
-[utlf] registered wpn_walther_mod9 from GAMMA Weapons
-[utlf] registered wpn_walther_p99_mod9 from GAMMA Weapons
-[utlf] registered wpn_mp5_nimble from GAMMA Weapons
-[utlf] registered wpn_aug_freedom_spectre_tactical_kit from GAMMA Weapons
-[utlf] registered wpn_p90gamma from GAMMA Weapons
-[utlf] registered wpn_kriss_vector from GAMMA Weapons
-[utlf] registered wpn_brn180 from GAMMA Weapons
-[utlf] registered wpn_dtmdr_black_sup from GAMMA Weapons
-[utlf] registered wpn_xm4_admin from GAMMA Weapons
-[utlf] registered wpn_xm4_bd from GAMMA Weapons
-[utlf] registered wpn_amb17 from GAMMA Weapons
-[utlf] registered wpn_ak74m_beard from GAMMA Weapons
-[utlf] registered wpn_g36v_rwap_cut_kit from GAMMA Weapons
-[utlf] registered wpn_fal_sa58_osw from GAMMA Weapons
-[utlf] registered wpn_fal_aus_kit_aus_tri from GAMMA Weapons
-[utlf] registered wpn_fal_aus_kit_fal_leup from GAMMA Weapons
-[utlf] registered wpn_fal_aus_kit_sa5x_spec from GAMMA Weapons
-[utlf] registered wpn_ak74_isg from GAMMA Weapons
-[utlf] registered wpn_ak5c_bas_5c_tik from GAMMA Weapons
-[utlf] registered wpn_vintorez_isg from GAMMA Weapons
-[utlf] registered wpn_howa20 from GAMMA Weapons
-[utlf] registered wpn_raptr from GAMMA Weapons
-[utlf] registered wpn_mp7_navy_kit from Kmack MP7
-[utlf] registered wpn_pdx from Kmack Maxim PDX
-[utlf] registered wpn_pdx_terminal from Kmack Maxim PDX
-[utlf] registered wpn_pdx_terminal_off from Kmack Maxim PDX
-!MCM given bad path:utlf/m1_garand/color
-[utlf] registered wpn_fmgarand from Full Metal Garand
-[utlf] registered wpn_fmgarand_hud from Full Metal Garand
-[utlf] registered wpn_fmgarand_off from Full Metal Garand
-!MCM given bad path:utlf/m4_sopmod/color
-[utlf] registered wpn_m4_sopmod from M4 SOPMOD
-[utlf] registered wpn_wpnm4_sopmod_hud from M4 SOPMOD
-[utlf] registered wpn_m4_sopmod_off from M4 SOPMOD
-!MCM given bad path:utlf/AK-105 Tactical/cone_deg
-!MCM given bad path:utlf/AK-105 Tactical/range
-!MCM given bad path:utlf/AK-105 Tactical/color
-[utlf] registered wpn_ak105_tactical_custom from AK-105 Tactical
-[utlf] registered wpn_ak105_tactical_custom_hud from AK-105 Tactical
-[utlf] registered wpn_ak105_tactical_custom_off from AK-105 Tactical
-!MCM given bad path:utlf/ar15_viper2_custom/color
-[utlf] registered wpn_ar15_viper2_custom from AR15 VIPER 2 CUSTOM
-[utlf] registered wpn_ar15_viper2_custom_hud from AR15 VIPER 2 CUSTOM
-[utlf] registered wpn_ar15_viper2_custom_off from AR15 VIPER 2 CUSTOM
-!MCM given bad path:utlf/ar15_viper_custom/color
-[utlf] registered wpn_ar15_viper_custom from AR15 VIPER CUSTOM
-[utlf] registered wpn_ar15_viper_custom_hud from AR15 VIPER CUSTOM
-[utlf] registered wpn_ar15_viper_custom_off from AR15 VIPER CUSTOM
-!MCM given bad path:utlf/m1a_tactical/color
-[utlf] registered wpn_m1a_tactical from Springfield M1A Tactical
-[utlf] registered wpn_m1a_tactical_hud from Springfield M1A Tactical
-[utlf] registered wpn_m1a_tactical_off from Springfield M1A Tactical
-!MCM given bad path:utlf/MCX Canebrake Spectre/cone_deg
-!MCM given bad path:utlf/MCX Canebrake Spectre/range
-!MCM given bad path:utlf/MCX Canebrake Spectre/color
-[utlf] registered wpn_mcx_r_c_spectre from MCX Canebrake Spectre
-[utlf] registered wpn_mcx_r_c_spectre_hud from MCX Canebrake Spectre
-[utlf] registered wpn_mcx_r_c_spectre_off from MCX Canebrake Spectre
-!MCM given bad path:utlf/wpn_ppshtac41/cone_deg
-!MCM given bad path:utlf/wpn_ppshtac41/range
-!MCM given bad path:utlf/wpn_ppshtac41/color
-[utlf] registered wpn_ppshtac41 from PPSH-41 Tactical
-[utlf] registered wpn_ppshtac41_hud from PPSH-41 Tactical
-[utlf] registered wpn_ppshtac41_off from PPSH-41 Tactical
-!MCM given bad path:utlf/Vityaz Shorty/cone_deg
-!MCM given bad path:utlf/Vityaz Shorty/range
-!MCM given bad path:utlf/Vityaz Shorty/color
-[utlf] registered wpn_vityaz_shorty from Vityaz Shorty
-[utlf] registered wpn_vityaz_shorty_hud from Vityaz Shorty
-[utlf] registered wpn_vityaz_shorty_off from Vityaz Shorty
-!MCM given bad path:utlf/Vityaz Sports/cone_deg
-!MCM given bad path:utlf/Vityaz Sports/range
-!MCM given bad path:utlf/Vityaz Sports/color
-[utlf] registered wpn_vityaz_sports from Vityaz Sports
-[utlf] registered wpn_vityaz_sports_hud from Vityaz Sports
-[utlf] registered wpn_vityaz_sports_off from Vityaz Sports
-!MCM given bad path:utlf/VSK-94 Tactical/range
-!MCM given bad path:utlf/VSK-94 Tactical/cone_deg
-[utlf] registered wpn_vsk94_tactical from VSK-94 Tactical
-[utlf] registered wpn_vsk94_tactical_hud from VSK-94 Tactical
-[utlf] registered wpn_vsk94_tactical_off from VSK-94 Tactical
-![axr_main callback_set] callback npc_on_weapon_fired doesn't exist!
-~ ------------------------------------------------------------------------
-~ STACK TRACEBACK:
+! [LUA]  0 : [C  ] register_stagger_states
+! [LUA]  1 : [Lua] ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script(146) : on_game_start
+! [LUA]  2 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(333) : on_game_start
+! [LUA]  3 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(82) : 
+! [LUA] SCRIPT RUNTIME ERROR
+! [LUA]  0 : [C  ] register_stagger_states
+! [LUA]  1 : [Lua] ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script(146) : on_game_start
+! [LUA]  2 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(333) : on_game_start
+! [LUA]  3 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(82) : 
+! [LUA] ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script:146: attempt to call global 'register_stagger_states' (a nil value)
+! [LUA]  0 : [C  ] register_stagger_states
+! [LUA]  1 : [Lua] ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script(146) : on_game_start
+! [LUA]  2 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(333) : on_game_start
+! [LUA]  3 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(82) : 
+! [SCRIPT ERROR]: ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script:146: attempt to call global 'register_stagger_states' (a nil value)
 
-	... axr_main.script (line: 267) in function 'callback_set'
-	... _g_patches.script (line: 428) in function 'RSC'
-	... dxml_core.script (line: 27) in function 'RegisterScriptCallback'
-	... visual_memory_manager.script (line: 1247) in function 'on_game_start'
-	... axr_main.script (line: 333) in function 'on_game_start'
-	... _g.script (line: 82) in function <... _g.script:73>
-~ ------------------------------------------------------------------------
-end setup
-! ERROR: NPC Loadouts | something is wrong in [blackops_secondary] - wpn_usp_match
-[3DSS CAMO] Loaded 12 camo config file(s)
-~ [SHADER-BUS] shader_param_5 written from ...in/..\gamedata\scripts\z_3dss_reflex_lens_control.script:27, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_5 written from ...ly/bin/..\gamedata\scripts\z_3dss_shader_switcher.script:71, register a shader_bus lane instead
-[ZoneActions] 0.1.114 registering callbacks
-[ZoneActions] GAMMA finalized damage observer connected
-[Overheat Bone Fix] skipped: implementation already fixed, unknown or source unavailable
-! Can't find texture 'ui_ingame2_inv_state_p_thirst'
-! Can't find texture 'ui_ingame2_inv_state_n_thirst'
-! Can't find texture 'ui_ingame2_inv_state_p_sleep'
-! Can't find texture 'ui_ingame2_inv_state_n_sleep'
-! FIXHD| weight rounding fix inactive: utils_ui.stats_round_idp is nil. Either the winning utils_ui.script declares no such local, or it captured nil because ui_inventory has no stats_round_idp (only Sota's UI Rework defines it), or unlocalizer_fix_hd_stats_rounding.ltx did not apply (needs modded exes).
-[SVP-CONFIG] typed api version=%d schema=%d hash=3 hybrid_reflex=3
-[GROK BO TABLES] Installed: integrated_silencers=12 snipers=23 lmgs=16 artigrok=false
-[CANTED AIM TRACE] Installed: HUD writes and alife_create; 200 unique records per canted-aim session
-[dogma_game_true_prone][36610396] loaded
-[dogma_gui_hide_torn_off_patches][36610396] hook functors=11
-[dogma_gui_hide_torn_off_patches][36610396] wrapped patch action captured=true
-[DORN] dorn_dont_reequip_pda: common loaded (commit f575cc9b)
-[DBG][dorn_dont_reequip_pda] on_game_start: mod loaded
-# LOADING: Sleep deprivation | last_sleep: 498.8
-# LOADING: Water deprivation | last_drink: 460
-# LOADING: NPC items | number of saved npcs: 0
-$ NPE Load State
-loading mdata
-dep not set
-* Loading spawn registry...
-* [spawn_overlays] graph_links: l01_escape(427) <-> y04_pole(5342) d=539.4 (mod_spawn_overlays_meadow.ltx)
-* [spawn_overlays] graph_links: l04_darkvalley(1446) <-> y04_pole(5340) d=893.4 (mod_spawn_overlays_meadow.ltx)
-* [spawn_overlays] graph: +0 levels, 0 levels moved, +4 edges, -0 edges, 5345 vertices
-[PP] e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\patrol_paths.ltx initialized
-[PP] Done reading patrol paths from configs
-* 18677 spawn points are successfully loaded
-* Loading objects...
-* 33691 objects are successfully loaded
-* [SHADER-WARMUP] 47 pixel and 7 vertex shaders, 1 to compile on 1 threads
-DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
-DXML is patching mapspots for PAW in ui\map_spots_16.xml
-adding 211, af_grid0211 to se_obj state
-adding 6085, af_ah_g16085 to se_obj state
-adding 6086, af_ah_g26086 to se_obj state
-adding 6087, af_ah_h16087 to se_obj state
-adding 14711, hide_flesh14711 to se_obj state
-validate_patrol_path WARNING: pol_smart_terrain_1_1_guard_1_walk: invalid game_vertex_id for point 2
-validate_patrol_path WARNING: pol_smart_terrain_1_1_guard_1_walk: invalid game_vertex_id for point 3
-validate_patrol_path WARNING: pol_smart_terrain_1_1_guard_1_walk: invalid game_vertex_id for point 2
-validate_patrol_path WARNING: pol_smart_terrain_1_1_guard_1_walk: invalid game_vertex_id for point 3
-! [CPatrolPathStorage::safe_path]: path [pol_smart_terrain_2_1_patrol_1_walk] pp [wp07] level_vertex_id [4294967295] -> 83221
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 7
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 8
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 15
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 16
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 7
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 8
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 15
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 16
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 7
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 8
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 15
-validate_patrol_path WARNING: pol_smart_terrain_2_2_patrol_1_walk: invalid game_vertex_id for point 16
-adding 20228, af_frames to se_obj state
-adding 20242, af_camelbak to se_obj state
-adding 20244, af_freon to se_obj state
-adding 20245, af_surge to se_obj state
-adding 20298, af_cooler to se_obj state
-adding 20301, af_grid to se_obj state
-adding 20302, af_kevlar to se_obj state
-~ Story Objects | Multiple objects trying to use same story_id sar_monolith_guard_squad
-~ Story Objects | Multiple objects trying to use same story_id zat_b40_merc_squad
-~ Story Objects | Multiple objects trying to use same story_id zat_b40_merc_squad
-adding 26426, af_camelbak to se_obj state
-adding 26427, af_cooler to se_obj state
-adding 26428, af_frames to se_obj state
-adding 26429, af_freon to se_obj state
-adding 26430, af_grid to se_obj state
-adding 26431, af_kevlar to se_obj state
-adding 26432, af_surge to se_obj state
-adding 29701, af_electra_flash to se_obj state
-adding 29702, af_electra_moonlight to se_obj state
-adding 40462, hide_boar40462 to se_obj state
-adding 41242, af_fuzz_kolobok41242 to se_obj state
-adding 51071, hide_boar51071 to se_obj state
-adding 60677, hide_psysucker60677 to se_obj state
-* Game test is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\test.scop' (3.732s)
-! Can't find texture 'terrain\terrain_pole_puddles_mask'
-* [Loading VB] 65535 verts, 2047 Kb
-* [Loading VB] 65531 verts, 2047 Kb
-* [Loading VB] 65532 verts, 2047 Kb
-* [Loading VB] 65520 verts, 2047 Kb
-* [Loading VB] 65528 verts, 2047 Kb
-* [Loading VB] 65523 verts, 2047 Kb
-* [Loading VB] 65511 verts, 2047 Kb
-* [Loading VB] 63902 verts, 1996 Kb
-* [Loading VB] 8872 verts, 277 Kb
-* [Loading VB] 65530 verts, 2047 Kb
-* [Loading VB] 65535 verts, 2047 Kb
-* [Loading VB] 65534 verts, 2047 Kb
-* [Loading VB] 65454 verts, 2045 Kb
-* [Loading VB] 65535 verts, 2047 Kb
-* [Loading VB] 15007 verts, 468 Kb
-* [Loading VB] 65533 verts, 2047 Kb
-* [Loading VB] 65535 verts, 2047 Kb
-* [Loading VB] 65535 verts, 2047 Kb
-* [Loading VB] 65535 verts, 2047 Kb
-* [Loading VB] 8656 verts, 270 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 150144 indices, 293 Kb
-* [TREE-IB] ranges 1838 cache 199 overdraw 199 dup 1639 skipped 0 ms 19
-* [Loading VB] 65535 verts, 767 Kb
-* [Loading VB] 65533 verts, 767 Kb
-* [Loading VB] 65535 verts, 767 Kb
-* [Loading VB] 65533 verts, 767 Kb
-* [Loading VB] 65534 verts, 767 Kb
-* [Loading VB] 32568 verts, 381 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 1048575 indices, 2047 Kb
-* [Loading IB] 423222 indices, 826 Kb
-* [DETAILS] VertexConsts(256), Batch(61)
-* [DETAILS] 196725 v(20), 114680 p
-* [DETAILS] Batch(61), VB(3842K), IB(671K)
-* Loading HOM: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\levels\y04_pole\level.hom
-* [MOC-TERR] materials materials\asphalt materials\dirt materials\earth materials\earth_death materials\earth_slide materials\grass materials\gravel materials\sand
-* [MOC-TERR] faces 1291241 kept 53344 cells 16249 of 16384 cell 8.6x8.6m 591kb cap 16384
-* [ShaderPrewarm] 242 PS, 166 VS, 0 GS ready from the shader cache in 779 ms (3 skipped: no cached variant for these settings)
-[SHADER-BUS] 21 lanes
-[SHADER-BUS] bus_erandis owner 'Glossy Puddles' from '...amma/anomaly/bin/..\gamedata\scripts\monkey_gloss.script' = (0.000000, 0.000000, 0.000000, 0.000000) Puddle reflection strength in w
-[SHADER-BUS] bus_erandis_puddles_look owner 'Glossy Puddles' from '...nomaly/bin/..\gamedata\scripts\glossy_puddles_mcm.script' = (0.000000, 0.000000, 0.000000, 0.000000) settings_screenspace_PUDDLES.h / pbr_brdf_terrain.h / screenspace_reflections.h: refraction intensity, sharp roughness, steep angle sky
-[SHADER-BUS] bus_erandis_puddles_depth owner 'Glossy Puddles' from '...nomaly/bin/..\gamedata\scripts\glossy_puddles_mcm.script' = (0.000000, 0.000000, 0.000000, 0.000000) settings_screenspace_PUDDLES.h: terrain/flat depth range, damp intensity, damp gloss
-[SHADER-BUS] bus_bc_sh_rain owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat rain
-[SHADER-BUS] bus_bc_sh_plume_up owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat plume_up
-[SHADER-BUS] bus_bc_sh_plume_b owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat plume_b
-[SHADER-BUS] bus_bc_sh_plume_a owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat plume_a
-[SHADER-BUS] bus_bc_sh_settings owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat settings
-[SHADER-BUS] bus_bc_sh_surface owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat surface
-[SHADER-BUS] bus_engine_sun_los owner 'engine' from 'engine' = (0.000000, 0.000000, 0.000000, 0.000000) 1 when nothing blocks the ray from the camera toward the sun, else 0
-[SHADER-BUS] bus_engine_sky_open owner 'engine' from 'engine' = (0.000000, 0.000000, 0.000000, 0.000000) open sky over the view entity from 0 to 1, the value level.rain_hemi returns
-[SHADER-BUS] bus_bc_sh_local_min owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat local_min
-[SHADER-BUS] bus_bc_sh_local_max owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat local_max
-~ [SHADER-BUS] bus_erandis_ring7 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring6 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring5 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring4 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring3 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring2 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring1 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring0 is declared by a shader and registered by nobody
-Device.LuaGC bind
-* client : connection accepted - <All Ok>
-Device.LuaGC bind
-CResourceManager::DeferredUpload -> START, size = 3219
-* [TexRes] load summary: 157 textures in VRAM (345 MB), 3062 staging in RAM (10448 MB), process private 14499 MB
-texture loading time: 2
-Time continual is:182764
-# LOADING: level_weather | cycle: cloudy - preset: w_cloudy2_dark - is_underground: false - weather_storage size: 8
-WeatherManager.load_state loading fields self.weather_file w_cloudy2_dark, self.last_weather_file w_cloudy2_dark, self.weather_weight 0.10725586116314, self.cycle cloudy, self.last_cycle partly, self.next_weather w_cloudy2_dark, self.curr_weather w_cloudy2_dark
-!MCM given bad path:dogma/debug/grain_add_radiation_key
-!MCM given bad path:dogma/debug/grain_clear_radiation_key
-Executing config-script "atmos_neutral"...
-~ [SHADER-BUS] shader_param_1 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_2 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_3 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_4 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_5 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_6 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_7 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-~ [SHADER-BUS] shader_param_8 written from ...ma/anomaly/bin/..\gamedata\scripts\custom_startup.script:2, register a shader_bus lane instead
-[e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\atmos_neutral.ltx] successfully loaded.
-g_game_difficulty gd_veteran
-g_hit_pwr_modif 1
+FATAL ERROR
+
+[error]Expression    : <no expression>
+[error]Function      : CScriptEngine::lua_pcall_failed
+[error]File          : C:\Users\Walter\Tools\engine_merge\wt-v073\src\xrServerEntities\script_engine.cpp
+[error]Line          : 2357
+[error]Description   : fatal error
+[error]Arguments     : 
+ 1 : [Lua] ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script(146) : on_game_start
+
+LUA error: ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script:146: attempt to call global 'register_stagger_states' (a nil value)
+
+Check log for details
+
+stack trace:
+! [LUA]  0 : [C  ] register_stagger_states
+! [LUA]  1 : [Lua] ...maly/bin/..\gamedata\scripts\sneak_attack_stagger.script(146) : on_game_start
+! [LUA]  2 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(333) : on_game_start
+! [LUA]  3 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(82) : 
+
+SymInit: Symbol-SearchPath: '.;E:\SteamLibrary\steamapps\common\S.T.A.L.K.E.R. GAMMA\Anomaly\bin;E:\SteamLibrary\steamapps\common\S.T.A.L.K.E.R. GAMMA\Anomaly\bin;C:\WINDOWS;C:\WINDOWS\system32;', symOptions: 530, UserName: 'MACHINE'
+OS-Version: 6.2.9200 () 0x100-0x1
+E:\SteamLibrary\steamapps\common\S.T.A.L.K.E.R. GAMMA\Anomaly\bin\AnomalyDX11AVX.exe:AnomalyDX11AVX.exe (0000000140000000), size: 36249600 (result: 0), SymType: '-exported-', PDB: 'E:\SteamLibrary\steamapps\common\S.T.A.L.K.E.R. GAMMA\Anomaly\bin\AnomalyDX11AVX.exe'
+C:\ProgramData\NVIDIA\NGX\models\dlisp\versions\20316160\files\160_E658703.bin:160_E658703.bin (00007FFB1B4D0000), size: 4259840 (result: 0), SymType: '-exported-', PDB: 'C:\ProgramData\NVIDIA\NGX\models\dlisp\versions\20316160\files\160_E658703.bin'
+- --- Console variables: start ---
+_preset Default
+ai_aim_fire_angle 0.3927
+ai_aim_inertia_time 500
+ai_aim_max_angle 0.7854
+ai_aim_min_angle 0.19635
+ai_aim_min_speed 0.24
+ai_aim_predict_time 0.4
+ai_aim_queue_inertia_time 300
+ai_aim_use_smooth_aim 1
+ai_close_move_distance 1.5
+ai_cover_danger_radius 3.
+ai_cover_danger_time 120000
+ai_cover_default_max_dist 20.
+ai_cover_detour_radius 5.
+ai_cover_detour_time 120000
+ai_cover_pistol_max_dist 10.
+ai_cover_search_far_radius 30.
+ai_cover_search_near_radius 10.
+ai_cover_shotgun_max_dist 5.
+ai_cover_sniper_min_dist 20.
+ai_cover_unknown_radius 5.
+ai_cover_unknown_time 120000
+ai_crouch_look_out_delta 5000
+ai_danger_attack_sound_mult 1.
+ai_danger_attacked_mult 1.
+ai_danger_corpse_mult 1.
+ai_danger_enemy_sound_mult 1.
+ai_danger_entity_attacked_mult 1.
+ai_danger_entity_death_mult 1.
+ai_danger_grenade_mult 1.
+ai_danger_ricochet_mult 1.
+ai_die_in_anomaly 0
+ai_enemy_inertia_time_from_actor 6000
+ai_enemy_inertia_time_to_actor 0
+ai_enemy_inertia_time_to_somebody 3000
+ai_enhanced_vision 0
+ai_fire_make_sense_interval 10000
+ai_fire_max_height_diff 2.
+ai_fire_min_dist 2.5
+ai_fire_range_extension 2.5
+ai_grenade_throw_delay_base 1000
+ai_grenade_throw_delay_step 500
+ai_hold_position_inertia_base 1000
+ai_hold_position_inertia_random 2000
+ai_move_to_cover_run 0
+ai_reload_threshold 0.5
+ai_search_inertia_time 15000
+ai_use_old_vision 0
+ai_use_torch_dynamic_lights on
+ai_vision_speed_boost 1.
+ai_wait_in_smart_cover_time 30000
+aimmode_remember 1
+allow_accel_during_lookout 0
+allow_outfit_control_inertion_factor 0
+allow_silencer_hide_tracer 0
+allow_weapon_control_inertion_factor 0
+apply_pdm_to_ads 0
+binoculars_dynamic_zoom_check 0
+blend_move_anims on
+bodycam_ads_camera_deadzone_pitch 0.55
+bodycam_ads_camera_deadzone_yaw 0.8
+bodycam_ads_camera_follow_damping 1.
+bodycam_ads_camera_follow_speed 14.
+bodycam_ads_camera_inner_zone_response 0.
+bodycam_ads_camera_max_pitch_offset 2.
+bodycam_ads_camera_max_yaw_offset 3.
+bodycam_ads_camera_position_scale 0.006
+bodycam_ads_camera_soft_follow_pitch 1.2
+bodycam_ads_camera_soft_follow_yaw 1.8
+bodycam_ads_fire_weapon_impulse 1.35
+bodycam_camera_continuous_follow_enable 1
+bodycam_camera_decoupling_enable 0
+bodycam_camera_follow_aim_smoothing 25.
+bodycam_camera_follow_lag_response 5.
+bodycam_camera_follow_lag_speed_max 16.
+bodycam_camera_follow_lag_speed_min 2.
+bodycam_camera_reference_roll 0.43
+bodycam_camera_reference_shake 1.
+bodycam_classic_recoil_ads_intensity 1.
+bodycam_classic_recoil_enable 1
+bodycam_classic_recoil_fire_impulse_share 0.5
+bodycam_classic_recoil_hip_intensity 0.39
+bodycam_classic_regrip_1_intensity 0.54
+bodycam_classic_regrip_2_intensity 0.6
+bodycam_classic_regrip_3_intensity 0.54
+bodycam_classic_regrip_4_intensity 0.57
+bodycam_classic_regrip_enable 0
+bodycam_directional_weapon_inertia_enable 1
+bodycam_fire_impulse_ads_scale 0.18
+bodycam_fire_impulse_damping 0.78
+bodycam_fire_impulse_decay_speed 8.
+bodycam_fire_impulse_enable 1
+bodycam_fire_impulse_follow_speed 9.
+bodycam_fire_impulse_kick_back 0.004
+bodycam_fire_impulse_kick_drop 0.002
+bodycam_fire_impulse_kick_pitch 0.32
+bodycam_fire_impulse_kick_roll 0.1
+bodycam_fire_impulse_max_position_offset 0.08
+bodycam_fire_impulse_max_rotation_offset 8.
+bodycam_footstep_camera_ads 1.
+bodycam_footstep_camera_bob 0.75
+bodycam_footstep_camera_enable 1
+bodycam_footstep_camera_posture 0.
+bodycam_footstep_camera_sprint_lunge 2.
+bodycam_hip_camera_deadzone_pitch 1.
+bodycam_hip_camera_deadzone_yaw 1.5
+bodycam_hip_camera_follow_damping 0.85
+bodycam_hip_camera_follow_speed 2.
+bodycam_hip_camera_inner_zone_response 0.
+bodycam_hip_camera_max_pitch_offset 19.
+bodycam_hip_camera_max_yaw_offset 19.
+bodycam_hip_camera_position_scale 0.025
+bodycam_hip_camera_soft_follow_pitch 3.
+bodycam_hip_camera_soft_follow_yaw 4.
+bodycam_hip_fire_weapon_impulse 5.
+bodycam_motion_mode 0
+bodycam_mouse_smoothing_speed 18.
+bodycam_movement_acceleration_time 0.1
+bodycam_movement_camera_position_scale 0.02
+bodycam_movement_deceleration_time 0.2
+bodycam_movement_inertia_disable_ads 0
+bodycam_movement_inertia_enable 1
+bodycam_movement_linked_handling_enable 1
+bodycam_movement_smoothing_speed 8.
+bodycam_movement_sprint_speed_scale 1.
+bodycam_movement_stop_response 0.45
+bodycam_movement_turn_response 0.55
+bodycam_reference_camera_shake_enable 1
+bodycam_reference_movement_enable 1
+bodycam_reference_sight_regrip_enable 1
+bodycam_reference_stress_enable 1
+bodycam_reference_weapon_sway_enable 1
+bodycam_scope_effects_enable 1
+bodycam_sprint_camera_sway_smoothing 1.
+bodycam_sprint_camera_sway_strength 1.5
+bodycam_sprint_transition_enable 0
+bodycam_sprint_transition_gun_bob 0.15
+bodycam_stalker2_arm_ik_ads_scale 0.2
+bodycam_stalker2_arm_ik_follow_response 8.33333
+bodycam_stalker2_arm_ik_follow_scale 0.
+bodycam_stalker2_arm_ik_layer_weight 1.
+bodycam_stalker2_arm_ik_mouse_max_pitch 18.
+bodycam_stalker2_arm_ik_mouse_max_roll 15.5
+bodycam_stalker2_arm_ik_mouse_max_yaw 0.
+bodycam_stalker2_arm_ik_mouse_pitch 18.
+bodycam_stalker2_arm_ik_mouse_roll 28.
+bodycam_stalker2_arm_ik_mouse_sensitivity 1.5
+bodycam_stalker2_arm_ik_mouse_strength 0.5
+bodycam_stalker2_arm_ik_mouse_yaw 0.
+bodycam_stalker2_arm_ik_movement_response 5.
+bodycam_stalker2_arm_ik_movement_strength 1.
+bodycam_stalker2_arm_ik_response 20.
+bodycam_stalker2_arm_ik_slow_walk_scale 0.5
+bodycam_stalker2_arm_ik_strength 0.4
+bodycam_stalker2_arm_ik_wrist_scale 1.
+bodycam_stalker2_style_arm_ik_enable 1
+bodycam_vm_lowering_ads_release_time 0.005
+bodycam_vm_lowering_combat_suppression_time 2.
+bodycam_vm_lowering_disable_in_combat 1
+bodycam_vm_lowering_enable 0
+bodycam_vm_lowering_enter_speed 0.05
+bodycam_vm_lowering_fire_suppression_time 0.03
+bodycam_vm_lowering_layer_weight 1.
+bodycam_vm_lowering_movement_influence 1.
+bodycam_vm_lowering_pitch 0.
+bodycam_vm_lowering_return_speed 0.4
+bodycam_vm_lowering_roll 0.
+bodycam_vm_lowering_slow_walk_influence 0.5
+bodycam_vm_lowering_walk_influence 1.
+bodycam_vm_lowering_x 0.
+bodycam_vm_lowering_y 0.
+bodycam_vm_lowering_yaw 0.
+bodycam_vm_lowering_z 0.1
+bodycam_vm_safemode_lowering_y_offset 0.015
+cam_inert 0.
+cam_slide_inert 0.25
+cl_cod_pickup_mode on
+cl_dynamiccrosshair on
+con_sensitive 0.15
+crash_save 0
+crash_save_count 10
+dbg_log_spawns 0
+demo_set_cam_direction (0.000000, 0.000000, 0.000000)
+demo_set_cam_position (0.000000, 0.000000, 0.000000)
+disable_actor_body_rotation_delay 1
+discord_status on
+discord_update_rate 0.5
+dltx_use_cache 1
+dsr_test (0.000000, 0.000000, 0.000000)
+dsr_test1 (0.000000, 0.000000, 0.000000)
+dsr_test2 (0.000000, 0.000000, 0.000000)
+dump_cvar_enable 1
+duplicate_story_id_crash 1
+first_person_death 1
+first_person_death_direction_offset (0.000000, 0.000000, 0.000000)
+first_person_death_direction_smoothing 12
+first_person_death_head_scale 3.
+first_person_death_near_plane_offset 0.
+first_person_death_position_offset (0.000000, 0.000000, 0.000000)
+first_person_death_position_smoothing 6
+fix_avelocity_spread 0
+fov 90.
+freelook_cam_limit 1.5708
+freelook_while_reloading 1
+fun_allowed 0
+g_3d_pda on
+g_ai_unlimited_ammo 1
+g_aimpos on
+g_aimpos_zoom on
+g_always_active on
+g_auto_reload 0
+g_autopickup on
+g_backrun on
+g_clamp_actor_camera_collision 0
+g_crosshair_camera_far on
+g_crosshair_camera_far_color (255, 255, 255, 255)
+g_crosshair_camera_far_depth 25.
+g_crosshair_camera_far_recon on
+g_crosshair_camera_far_recon_max_opacity 0.5
+g_crosshair_camera_far_shader hud\cursor
+g_crosshair_camera_far_size 1.
+g_crosshair_camera_far_texture ui\cursor_dot
+g_crosshair_camera_far_use_shader off
+g_crosshair_camera_near off
+g_crosshair_camera_near_color (255, 255, 255, 255)
+g_crosshair_camera_near_depth 0.
+g_crosshair_camera_near_distance_lerp off
+g_crosshair_camera_near_distance_lerp_rate 40.
+g_crosshair_camera_near_recon off
+g_crosshair_camera_near_recon_max_opacity 0.5
+g_crosshair_camera_near_shader hud\cursor
+g_crosshair_camera_near_size 16.
+g_crosshair_camera_near_texture ui\cursor_cross
+g_crosshair_camera_near_use_shader on
+g_crosshair_color (255, 255, 255, 255)
+g_crosshair_device_far off
+g_crosshair_device_far_color (255, 255, 255, 255)
+g_crosshair_device_far_depth 25.
+g_crosshair_device_far_line off
+g_crosshair_device_far_recon on
+g_crosshair_device_far_recon_max_opacity 0.5
+g_crosshair_device_far_shader hud\cursor
+g_crosshair_device_far_size 1.
+g_crosshair_device_far_texture ui\cursor_plus
+g_crosshair_device_far_use_shader off
+g_crosshair_device_near off
+g_crosshair_device_near_color (255, 255, 255, 255)
+g_crosshair_device_near_depth 0.
+g_crosshair_device_near_distance_lerp off
+g_crosshair_device_near_distance_lerp_rate 40.
+g_crosshair_device_near_line off
+g_crosshair_device_near_occluded_opacity 0.25
+g_crosshair_device_near_occlusion_fade_rate 40.
+g_crosshair_device_near_recon on
+g_crosshair_device_near_recon_max_opacity 0.5
+g_crosshair_device_near_shader hud\cursor
+g_crosshair_device_near_size 16.
+g_crosshair_device_near_texture ui\cursor_cross
+g_crosshair_device_near_use_shader on
+g_crosshair_independent off
+g_crosshair_show_always off
+g_crosshair_weapon_far on
+g_crosshair_weapon_far_color (255, 255, 255, 255)
+g_crosshair_weapon_far_depth 25.
+g_crosshair_weapon_far_line off
+g_crosshair_weapon_far_recon on
+g_crosshair_weapon_far_recon_max_opacity 0.5
+g_crosshair_weapon_far_shader hud\cursor
+g_crosshair_weapon_far_size 1.
+g_crosshair_weapon_far_texture ui\cursor_plus
+g_crosshair_weapon_far_use_shader off
+g_crosshair_weapon_near off
+g_crosshair_weapon_near_color (255, 255, 255, 255)
+g_crosshair_weapon_near_depth 0.
+g_crosshair_weapon_near_distance_lerp off
+g_crosshair_weapon_near_distance_lerp_rate 40.
+g_crosshair_weapon_near_line off
+g_crosshair_weapon_near_occluded_opacity 0.25
+g_crosshair_weapon_near_occlusion_fade_rate 40.
+g_crosshair_weapon_near_recon on
+g_crosshair_weapon_near_recon_max_opacity 0.5
+g_crosshair_weapon_near_shader hud\cursor
+g_crosshair_weapon_near_size 16.
+g_crosshair_weapon_near_texture ui\cursor_cross
+g_crosshair_weapon_near_use_shader on
+g_crouch_toggle on
+g_dead_body_collision actor_only
+g_decouple_horz_recoil 0
 g_dispersion_base 1.7
 g_dispersion_factor 1.7
-- Water deprivation | Enabled
-- Sleep deprivation | Enabled
---- Loading TBs_RF_Receiver_Hidden_Package_Sidequests_v1.8 ---
--Smart terrains can spawn squads normaly
-category: processing encyclopedia_addons
-category: processing encyclopedia_gamma
-article: processing articles_exo
-article: processing articles_gamma
-article: processing articles_mags
-article: processing articles_wpo
-! Fallback to default bump map: item\item_diolator_radio_bump#
-! Fallback to default bump map: item\item_diolator_dosimeter_bump#
-c_outfit.m_fPowerRestoreSpeed
-OVERALL
-0
-! Fallback to default bump map: usable_items\injectors\syringe_bump#
-! Fallback to default bump map: wpn\eft_powder\powder_green_bump#
-! Fallback to default bump map: item\item_diolator_anomalous_bump#
-! Fallback to default bump map: wpn\wpn_mp433\world_grach_bump#
-! Fallback to default bump map: wpn\wpn_ots33\world_ots33_bump#
-! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_Upper_bump#
-! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_Lower_bump#
-! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_attachments_bump#
-! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_Silencer_bump#
-! Fallback to default bump map: wpn\m1a1\m1a1_bump#
-! Fallback to default bump map: wpn\m1a1\45acp_bump#
-! Fallback to default bump map: wpn\eft_mts_255\mts_255_handguard_bump#
-! Fallback to default bump map: wpn\eft_mts_255\mts_255_muzzle_bump#
-! Fallback to default bump map: wpn\eft_mts_255\mts_255_body_bump#
-! Fallback to default bump map: wpn\eft_mts_255\mts_255_stock_bump#
-! Fallback to default bump map: wpn\eft_mts_255\mts_255_barrel_bump#
-! Fallback to default bump map: wpn\mp9\internals_bump#
-! Fallback to default bump map: wpn\mp9\grip_bump#
-! Fallback to default bump map: wpn\mp9\reciever_bump#
-! Fallback to default bump map: wpn\mp9\mag_bump#
-! Fallback to default bump map: wpn\mp9\muzzle_bump#
-! Fallback to default bump map: wpn\mp9\silencer_bump#
-! Fallback to default bump map: wpn\mp9\sight_bump#
-! Fallback to default bump map: wpn\mp9\stock_bump#
-! Fallback to default bump map: wpn\mp9\body_bump#
-! Fallback to default bump map: wpn\mp9\charge_bump#
-! Fallback to default bump map: wpn\mp9\barrel_bump#
-~ [SHADER-BUS] shader_param_6 written from ...aly/bin/..\gamedata\scripts\zzz_bas_laser_control.script:516, register a shader_bus lane instead
-[MAGS QAW FIELD LOAD] installed magazine field-load flow into QAW
-[MAGS BONE HIDER QAW] installed delay_load_weapon fallback
-[MAGS BONE HIDER QAW] installed QAW class method wrappers (mag=true ammo=true)
-[QAW MAGS AMMO DISPLAY] installed magazine hover title patch
-* [MOC] engine 1 res 768x432 near 0.200
-* Texture residency: off (r__tex_res_budget_target 0; MCM > Texture Residency to turn it on).
-* [SVP-PREWARM] scope target 352x352, Reference passes ready in 6 ms
-[SVP-LEAN] lut identity
-s != u32(-1)
-[VSLR] capture created in 13.3 ms
-- [DLSS] ACTIVE - first scene evaluation succeeded: frame=7782, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
-Time continual is:187937
-!MCM given bad path:EA_settings/take_item_anim
-!MCM given bad path:EA_settings/enable_animations
-[CAT] Settings changed
-![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
-! [LUA]  0 : [C  ] stop_hud_motion
-! [LUA]  1 : [Lua] ...mma/anomaly/bin/..\gamedata\scripts\actor_effects.script(1878) : func_or_userdata
-! [LUA]  2 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
-! [LUA]  3 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
-! [LUA]  4 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(77) : actor_on_first_update
-! [LUA]  5 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(218) : 
-[pistol_swap]next_kind_pistol is false!
-tbl is not empty
-[SHADER-BUS] lane cfrw_ember registered by 'Campfire Visual Rework' from '...maly/bin/..\gamedata\scripts\campfire_rework_logs.script'
-[SHADER-BUS] lane obj_cfrw_ember registered by 'Campfire Visual Rework' from '...maly/bin/..\gamedata\scripts\campfire_rework_logs.script'
-[SHADER-BUS] lane obj_cfrw_surf registered by 'Campfire Visual Rework' from '...maly/bin/..\gamedata\scripts\campfire_rework_logs.script'
-[FFT] Loading settings from MCM - warnings about invalid paths are harmless and expected, ignore
-!MCM given bad path:fftd/gen/tick_interval
-!MCM given bad path:fftd/bpcfg/allow_pin_travel
-* [dynamic_items_by_level] positions: 4194 given their level's nearest game vertex (1310 differ from the recorded one), 0 dropped (level not in the game graph)
-# LOADING: Ironman mode - Second Wind | Life Granting is off
-- Default community: stalker
-y04_pole
-![SLHT] Storyline | Hidden Threat : disabled
-!MCM given bad path:milpda/milpdagen/kiltrak
-!MCM given bad path:milpda/cfg_device_pda_0/enabled
-!MCM given bad path:milpda/cfg_device_pda_4/enabled
-!MCM given bad path:milpda/cfg_device_pda_actor/enabled
-!MCM given bad path:milpda/cfg_device_pda_getac/enabled
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-234.169998][9.860000][-190.009995]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [520.169983][-1.350000][-429.540009]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-455.799988][0.000000][-345.899994]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-59.000000][-30.000000][-477.000000]
-[FDDA headgear trace] registering callbacks: predicate=function: 0x129a2418, on_equip=function: 0x132d1050, on_unequip=function: 0x13046998, on_drop=function: 0x12a860f8, on_swap=function: 0x138edd58
-! Can't find texture 'ui_mags_bkg'
-[enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_unlocked is now enablednil
-[enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_psyblocked is now enablednil
-//[NPE][MCM] npe_get_setting logs logging_level
-Log level: 0
-//[NPE][MCM] npe_get_setting logs conf_logs
-CONF enabled: false
-//[NPE][MCM] npe_get_setting logs overr_logs
-//[NPE][MCM] npe_get_setting logs rgstr_logs
-//[NPE][MCM] npe_get_setting logs pool_logs
-//[NPE][MCM] npe_get_setting logs exec_logs
-//[NPE][MCM] npe_get_setting logs activ_logs
-//[NPE][MCM] npe_get_setting logs queue_logs
-//[NPE][MCM] npe_get_setting logs play_logs
-//[NPE][MCM] npe_get_setting logs event_logs
-//[NPE][MCM] npe_get_setting logs action_logs
-//[NPE][MCM] npe_get_setting logs ui_logs
-//[NPE][MCM] npe_get_setting logs ui_exec_logs
-//[NPE][MCM] npe_get_setting general enable
-//[NPE][MCM] npe_get_setting general execution_loop
-//[NPE][MCM] npe_get_setting general play_loop
-//[NPE][MCM] npe_get_setting general sounds_set
-//[NPE][MCM] npe_get_setting general pause_game
-//[NPE][MCM] npe_get_setting general disable_dof
-//[NPE][MCM] npe_get_setting general safe_distance_threat
- Settings:
-enable: false
-actions_execution_loop: 1
-disable_dof: false
-play_loop: 3
-sounds_set: NPE_MEDIUM
-pause_game: false
-safe_distance_threat: 60
-execution_loop: 1
-//[NPE][MCM] npe_get_setting general enable
-!MCM given bad path:dotmarks/dmarkadv/hide_action_text
-[Soulslike] DEBUG: actor_on_first_update
-c_outfit.m_fPowerRestoreSpeed
-!MCM given bad path:pawsys/pawgen/disable_load_warning
-!MCM given bad path:pawsys/pawgen/mcm_update_throttle
-!MCM given bad path:pawsys/pawgen/mwheel_poll_interval
-!MCM given bad path:targetID/timeID
-!MCM given bad path:targetID/deadID
-!MCM given bad path:pawsys/targetID/speedID
-!MCM given bad path:pawsys/targetID/targL
-!MCM given bad path:pawsys/pawmenu/tag_signal_source
-!MCM given bad path:pawsys/pawmenu/my_stash_icon
-!Found nil option value [revision/debug_type]
-!MCM given bad path:revision/weather_default
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-184.669022][-17.456993][-80.180092]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-191.197037][-17.456993][-82.047485]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-196.894730][-17.456993][-81.253799]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-202.659943][-17.456993][-80.735794]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.369736][0.400000][200.231567]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.004898][0.400000][194.237930]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [124.590202][0.400000][197.304016]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [122.696220][0.400000][192.134369]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [121.949326][0.400000][202.611008]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [120.095230][0.400000][186.818253]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [120.165588][0.400000][208.210938]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.157394][0.400000][182.397003]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.605019][0.400000][213.725082]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [116.541153][0.400000][218.834915]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [85.183319][0.400000][228.013779]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-122.525993][-19.821131][-81.118561]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-107.958824][-19.821131][-81.973831]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-114.407028][-19.821131][-85.409653]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-117.451385][-19.821131][-84.948921]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-123.658913][-19.821131][-86.006279]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-128.317795][-19.821131][-85.504211]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-134.661179][-19.821131][-83.045769]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-139.268494][-19.821131][-80.942688]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-99.757576][-19.821131][-80.954025]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-105.177124][-19.821131][-84.060913]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-107.813522][-19.821131][-87.483650]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-115.049660][-19.821131][-90.582878]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-117.330330][-19.821131][-92.892540]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-125.353699][-19.821131][-93.608490]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-131.474808][-19.821131][-92.211060]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-136.033585][-19.821131][-89.347656]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-140.522278][-19.821131][-89.298462]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-144.686996][-19.821131][-84.596771]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-169.135681][-20.631113][-80.955872]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-175.166489][-20.631113][-82.069374]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.801903][4.176400][146.324707]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.279053][4.176400][140.004852]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [115.883041][4.176400][154.308777]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [116.072021][4.176400][158.454193]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [122.051712][4.176400][149.919800]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [124.559402][4.176400][142.831955]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [121.425903][4.176400][153.779480]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [120.435303][4.176400][139.420731]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [121.295006][4.176400][161.995422]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [118.582687][4.176400][134.725632]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.804550][4.176400][165.481659]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [130.662277][4.176400][146.180374]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [128.713409][4.176400][142.607498]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [130.522156][4.176400][154.169357]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [124.857895][4.176400][135.717957]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [126.186592][4.176400][158.758255]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [123.818581][4.176400][131.724014]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [127.541504][4.176400][163.542770]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [120.634995][4.176400][126.009293]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [122.970581][4.176400][170.352951]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [116.102196][4.176400][122.796661]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.483421][4.176400][172.496857]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [118.335754][0.400000][124.805786]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [117.140427][0.400000][121.772736]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [116.332596][0.400000][132.058350]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [116.975090][0.400000][115.801460]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [123.399940][0.400000][121.969154]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [121.792114][0.400000][118.275635]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [123.688515][0.400000][130.634155]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [119.495453][0.400000][113.008369]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [120.832748][0.400000][135.812088]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [118.185318][0.400000][106.605064]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [120.281120][0.400000][138.496582]
-# --ZLM 4.0--
-# ZCP Loot Module revised succesfully activated.
-# --May the loot be ever in your favor !--
-[ZoneActions] Voice faction: stalker; profile=stalker
-[ZoneActions] 0.1.114 actor ready; menu key=341
------------------Loaded YESMANs Device Selector GAMMA Patch-------------
-collectgarbage before=155818297Kb
-collectgarbage after=73152470Kb
-/ esc_2_12_stalker_wolf_task_2 | Faction [bandit] is re-added to cache_func table
-/ simulation_task_142 | Faction [monster_predatory_day] is re-added to cache_assault_func table
-/ simulation_task_142 | Faction [monster_predatory_night] is re-added to cache_assault_func table
-/ simulation_task_142 | Faction [monster_vegetarian] is re-added to cache_assault_func table
-/ simulation_task_142 | Faction [monster_special] is re-added to cache_assault_func table
-[SHADER-BUS] lane erandis_ring0 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring1 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring2 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring3 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring4 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring5 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring6 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-[SHADER-BUS] lane erandis_ring7 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-Spawning artefacts in 105063.7911176
-[sound_ambient] underground: false, indoor: false
-[sound_ambient] Wind | velocity: 523.94860839844, outdoor: 0/0/0.01, indoor: 0/0/0
-[sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
-~ [SHADER-BUS] s3ds_param_1 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:299, register a shader_bus lane instead
-~ [SHADER-BUS] s3ds_param_2 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:306, register a shader_bus lane instead
-~ [SHADER-BUS] s3ds_param_3 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:272, register a shader_bus lane instead
-~ [SHADER-BUS] s3ds_param_4 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:315, register a shader_bus lane instead
-![SVP-CONFIG] scope identity engine=none diagnostic=0kp2 hint=none key=wpn_scorpionevo_0kp2|43274|||0
-[PIP-MAS-STALE] section=wpn_scorpionevo_0kp2 scope=0kp2 action=hint_not_applied
-[dogma_game_true_prone][36625201] bones: shown
-[dogma_game_true_prone][36625201] state: start not prone
-- OCS | Full simulation = ON
-loaded condition for af_repei 1
-loaded condition for af_grid 1
-[DT-RES] ex on cap=26657
-[DT-RES] ex on cap=35188
-[DT-RES] ex on cap=44927
-[DT-RES] ex on cap=56513
-[DT-RES] ex on cap=71196
-intro_start game_loaded
-Time continual is:191708
-~[luagc_cleanup] collectgarbage before=82065264Kb
-~[luagc_cleanup] collectgarbage after=73933726Kb
-* [x-ray]: Handled Necessary Textures Destruction
-Time continual is:233258
-[Sloptimizer 9000] Shared clock: SKIPPED - time helper differs from reviewed device():time_global() wrapper
-[Sloptimizer 9000] Markers: SKIPPED - optional script missing: ui_hud_dotmarks
-[Sloptimizer 9000] Injury display: SKIPPED - HUDUpdate closure unavailable
-[Sloptimizer 9000] Ledge rays: SKIPPED - ledge implementation differs
-[Sloptimizer 9000] Callback cache: SKIPPED - dispatcher or sort implementation differs from reviewed build
-[Sloptimizer 9000] Ray query inputs: ACTIVE - one independent endpoint vector; native queries and result fields preserved
-[Sloptimizer 9000] Light scans: ACTIVE - live scan on every call; reusable visit callback; no cached lighting results
-[Sloptimizer 9000] Offline peer panel: SKIPPED - optional script missing: xrr_peer_hud
-[Sloptimizer 9000] Peer field cache: SKIPPED - optional script missing: xrr_peer_hud
-[Sloptimizer 9000] Artifact metadata: SKIPPED - artifact update differs from reviewed build
-[Sloptimizer 9000] Item update: ACTIVE - current binder object/ID read per update; live condition/uses and save-state tables preserved
-[Sloptimizer 9000] Artifact update: SKIPPED - artifact source differs
-[Sloptimizer 9000] Projection: SKIPPED - optional script missing: ui_hud_dotmarks
-[Sloptimizer 9000] Radiation: SKIPPED - radiation display differs or is wrapped
-[Sloptimizer 9000] Task checks: ACTIVE - retained device wrapper in task status checks; actor, precache and task state read live
-[Sloptimizer 9000] Vision world light: DISABLED - disabled in sloptimizer_config
-[Sloptimizer 9000] Visibility read reduction: SKIPPED - visibility implementation differs
-[Sloptimizer 9000] Device read reduction: ACTIVE - current binder identity; live power logic preserved
-[Sloptimizer 9000] Lamp save buffers: SKIPPED - lamp save implementation differs
-Time continual is:248274
-[sound_ambient] underground: false, indoor: true
-[sound_ambient] Wind | velocity: 515.57989501953, outdoor: 0/0/0, indoor: 0/0/0.15467396850586
-[sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
-stab weapon ok
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): player hit bone=33, power=0.177, impulse=10.47
-[stealth_stagger] is_npc_unaware(21573): true
-[stealth_stagger] npc_on_before_hit(21573): stealth confirmed; impulse 10.47 -> 150.00; scheduling stagger
-[stealth_stagger] trigger_21573: requested stealth_stagger; state_mgr now reports 'stealth_stagger'
-stab weapon ok
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): ignored (cooldown, 59752 ms remaining)
-Time continual is:249275
-stab weapon ok
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): ignored (cooldown, 59586 ms remaining)
-stab weapon ok
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): ignored (cooldown, 59403 ms remaining)
-stab weapon ok
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): ignored (cooldown, 59403 ms remaining)
-stab weapon ok
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): ignored (cooldown, 59220 ms remaining)
-[stealth_stagger] npc_on_before_hit(21573 [sim_default_bandit_2]): ignored (cooldown, 59053 ms remaining)
-[stealth_stagger] release_21573: skipped (NPC nil or dead)
-[DT-RES] ex on cap=89795
-* [font] h=1080 [hud_font_di] texture = ui\ui_font_console_02 (authored 768, -28.9%)
-* [font] h=1080 [hud_font_di2] texture = ui\ui_font_console_02 (authored 768, -28.9%)
-Time continual is:253791
-MCM options reset.
-path:3d_scopes/magnifier_switch/switch_bind, key:47, old:47
-path:3d_scopes/mark_switch/keybind, key:13, old:13
-path:3d_scopes/mark_switch/keybind_reverse, key:12, old:12
-path:3d_scopes/camo_system/camo_keybind, key:-1, old:-1
-path:scop/keybind_add, key:78, old:78
-path:scop/keybind_subtract, key:74, old:74
-path:scop/keybind_reset, key:14, old:14
-path:pawsys/pawbinds/bind_cartmode, key:53, old:53
-path:pawsys/pawbinds/bind_wp_target_obj, key:39, old:39
-path:pawsys/pawbinds/bind_pin_target_obj, key:40, old:40
-path:pawsys/pawbinds/bind_wptoggle, key:39, old:39
-path:pawsys/pawbinds/bind_quickpin, key:40, old:40
-path:pawsys/pawbinds/bind_set_next, key:52, old:52
-path:pawsys/pawbinds/bind_set_prev, key:51, old:51
-path:pawsys/pawbinds/bind_ico_next, key:52, old:52
-path:pawsys/pawbinds/bind_ico_prev, key:51, old:51
-path:pawsys/pawbinds/bind_set_scroll, key:71, old:71
-path:pawsys/pawbinds/bind_ico_scroll, key:77, old:77
-path:rax_ammo_check/keybind/keybind, key:43, old:43
-path:rax_ammo_check/firemode/key, key:45, old:45
-path:rax_ammo_check/onekey/key_reload, key:19, old:19
-path:rax_ammo_check/eject/key, key:1, old:1
-path:auto_looter/looter_key, key:73, old:73
-path:body_health_system/hud_toggle_key_bind, key:53, old:53
-path:dogma/debug/inc_radiation_key, key:-1, old:-1
-path:dogma/debug/dec_radiation_key, key:-1, old:-1
-path:dogma/debug/inc_bleed_key, key:-1, old:-1
-path:dogma/debug/dec_bleed_key, key:-1, old:-1
-path:dogma/debug/inc_health_key, key:-1, old:-1
-path:dogma/debug/dec_health_key, key:-1, old:-1
-path:dogma/debug/inc_limb_head_key, key:-1, old:-1
-path:dogma/debug/dec_limb_head_key, key:-1, old:-1
-path:dogma/debug/inc_limb_torso_key, key:-1, old:-1
-path:dogma/debug/dec_limb_torso_key, key:-1, old:-1
-path:dogma/debug/inc_limb_leftarm_key, key:-1, old:-1
-path:dogma/debug/dec_limb_leftarm_key, key:-1, old:-1
-path:dogma/debug/inc_limb_rightarm_key, key:-1, old:-1
-path:dogma/debug/dec_limb_rightarm_key, key:-1, old:-1
-path:dogma/debug/inc_limb_leftleg_key, key:-1, old:-1
-path:dogma/debug/dec_limb_leftleg_key, key:-1, old:-1
-path:dogma/debug/inc_limb_rightleg_key, key:-1, old:-1
-path:dogma/debug/dec_limb_rightleg_key, key:-1, old:-1
-path:detector_selector/keybind_anomaly, key:35, old:35
-path:detector_selector/keybind_detector_anomaly, key:35, old:35
-path:detector_selector/keybind_geiger, key:35, old:35
-path:detector_selector/keybind_glowsticks, key:35, old:35
-path:detector_selector/keybind_lights, key:35, old:35
-path:detector_selector/keybind_radio, key:35, old:35
-path:drop_item/key_drop, key:42, old:42
-path:dynamic_leans_and_crouch/lean_dlac/adjustment_keybind, key:340, old:340
-path:dynamic_leans_and_crouch/lean_dlac/adjustment_keybind_left, key:30, old:30
-path:dynamic_leans_and_crouch/lean_dlac/adjustment_keybind_right, key:32, old:32
-path:dynamic_leans_and_crouch/crouch_dlac/adjustment_keybind, key:340, old:340
-path:dynamic_leans_and_crouch/crouch_dlac/adjustment_keybind_up, key:17, old:17
-path:dynamic_leans_and_crouch/crouch_dlac/adjustment_keybind_down, key:31, old:31
-path:era_immersive_hud/toggle_key, key:86, old:86
-path:exo_power/keybind, key:35, old:35
-path:fddar/headgear_anm/keybind, key:20, old:20
-path:fddar/outfit_anm/keybind, key:20, old:20
-path:fftd/gen/squad_tp_bind, key:72, old:72
-path:free_zoom/key_bind_toggle, key:115, old:115
-path:glowsticks/keybind, key:33, old:33
-path:aol_hf/controls/bind_collision, key:15, old:15
-path:aol_hf/controls/bind_alignment, key:58, old:58
-path:aol_hf/controls/bind_place_mode, key:199, old:199
-path:aol_hf/world_obj/bind_record, key:40, old:40
-path:aol_hf/debug/bind_creative_mode, key:39, old:39
-path:zone_actions/key, key:341, old:341
-path:zone_actions/exit_key, key:207, old:207
-path:zone_actions/view_key, key:70, old:70
-path:fail_task_mod/fail_task_mod/hotkey, key:207, old:207
-path:laser_settings/config_key, key:25, old:25
-path:demonized_ledge_grabbing/keybind, key:57, old:57
-path:lower_weapon_sprint/keybind, key:39, old:39
-path:magazines/hotkeys/key_load_mag, key:53, old:53
-path:magazines/hotkeys/key_unload_mag, key:53, old:53
-path:magazines/hotkeys/key_loadout_mag, key:53, old:53
-path:magazines/aml_compat/key_direct_load, key:26, old:26
-path:rax_mmt/keybind, key:53, old:53
-path:nerfs/nerfpresets/kb_preset1, key:2, old:2
-path:nerfs/nerfpresets/kb_preset2, key:3, old:3
-path:nerfs/nerfpresets/kb_preset3, key:4, old:4
-path:nerfs/nerfpresets/kb_preset4, key:5, old:5
-path:nerfs/nerfpresets/kb_preset5, key:6, old:6
-path:nerfs/nerfpresets/kb_preset6, key:7, old:7
-path:nerfs/nerfpresets/kb_preset7, key:8, old:8
-path:nerfs/nerfpresets/kb_preset8, key:9, old:9
-path:nerfs/nerfpresets/kb_preset9, key:10, old:10
-path:pda_taskboard/taskboard_key, key:36, old:36
-path:patches_by_hotkey/key, key:25, old:25
-path:haru_quick_action_wheel_mcm/controls/keybind, key:34, old:34
-path:toggle_scope/key_bind_toggle, key:78, old:78
-path:tooltip_manager/key_hide, key:20, old:20
-path:toxic_air/filter_keybind, key:0, old:0
-path:toxic_air/breath_keybind, key:73, old:73
-path:utlf/framework/toggle_key, key:44, old:44
-path:idiots/keybinds/point/select_key, key:-1, old:-1
-path:idiots/keybinds/point/deselect_key, key:-1, old:-1
-path:idiots/keybinds/point/move_key, key:79, old:79
-path:idiots/keybinds/point/look_key, key:79, old:79
-path:idiots/keybinds/point/away_key, key:-1, old:-1
-path:idiots/keybinds/point/addWaypoint_key, key:-1, old:-1
-path:idiots/keybinds/point/clearWaypoints_key, key:-1, old:-1
-path:idiots/keybinds/point/inventory_key, key:-1, old:-1
-path:idiots/keybinds/point/reload_key, key:-1, old:-1
-path:idiots/keybinds/point/reset_key, key:-1, old:-1
-path:idiots/keybinds/point/retreat_key, key:-1, old:-1
-path:idiots/keybinds/movement/cycle_movement_key, key:-1, old:-1
-path:idiots/keybinds/movement/follow_key, key:80, old:80
-path:idiots/keybinds/movement/wait_key, key:80, old:80
-path:idiots/keybinds/movement/cover_key, key:-1, old:-1
-path:idiots/keybinds/movement/relax_key, key:-1, old:-1
-path:idiots/keybinds/movement/patrol_key, key:-1, old:-1
-path:idiots/keybinds/speed/hurry_key, key:-1, old:-1
-path:idiots/keybinds/stance/cycle_stance_key, key:-1, old:-1
-path:idiots/keybinds/stance/stand_key, key:-1, old:-1
-path:idiots/keybinds/stance/sneak_key, key:-1, old:-1
-path:idiots/keybinds/stance/prone_key, key:-1, old:-1
-path:idiots/keybinds/distance/cycle_distance_key, key:-1, old:-1
-path:idiots/keybinds/distance/near_key, key:-1, old:-1
-path:idiots/keybinds/distance/normal_key, key:-1, old:-1
-path:idiots/keybinds/distance/far_key, key:-1, old:-1
-path:idiots/keybinds/combat/cycle_combat_key, key:-1, old:-1
-path:idiots/keybinds/combat/default_key, key:-1, old:-1
-path:idiots/keybinds/combat/assault_key, key:-1, old:-1
-path:idiots/keybinds/combat/support_key, key:-1, old:-1
-path:idiots/keybinds/combat/guard_key, key:-1, old:-1
-path:idiots/keybinds/combat/snipe_key, key:-1, old:-1
-path:idiots/keybinds/combat/monolith_key, key:-1, old:-1
-path:idiots/keybinds/combat/camper_key, key:-1, old:-1
-path:idiots/keybinds/combat/zombied_key, key:-1, old:-1
-path:idiots/keybinds/weapon/cycle_weapon_key, key:-1, old:-1
-path:idiots/keybinds/weapon/best_key, key:-1, old:-1
-path:idiots/keybinds/weapon/pistol_key, key:-1, old:-1
-path:idiots/keybinds/weapon/shotgun_key, key:-1, old:-1
-path:idiots/keybinds/weapon/smg_key, key:-1, old:-1
-path:idiots/keybinds/weapon/rifle_key, key:-1, old:-1
-path:idiots/keybinds/weapon/sniper_key, key:-1, old:-1
-path:idiots/keybinds/readiness/cycle_readiness_key, key:-1, old:-1
-path:idiots/keybinds/readiness/attack_key, key:-1, old:-1
-path:idiots/keybinds/readiness/defend_key, key:-1, old:-1
-path:idiots/keybinds/readiness/ignore_key, key:-1, old:-1
-path:idiots/keybinds/jobs/loot_items_key, key:-1, old:-1
-path:idiots/keybinds/jobs/loot_corpses_key, key:-1, old:-1
-path:idiots/keybinds/jobs/loot_artifacts_key, key:-1, old:-1
-path:idiots/keybinds/jobs/help_wounded_key, key:-1, old:-1
-path:idiots/keybinds/formation/cycle_formation_key, key:-1, old:-1
-path:idiots/keybinds/formation/bunch_key, key:-1, old:-1
-path:idiots/keybinds/formation/spread_key, key:-1, old:-1
-path:idiots/keybinds/formation/line_key, key:-1, old:-1
-path:idiots/keybinds/formation/covered_key, key:-1, old:-1
-path:idiots/keybinds/light/cycle_light_key, key:-1, old:-1
-path:idiots/keybinds/light/auto_key, key:-1, old:-1
-path:idiots/keybinds/light/off_key, key:-1, old:-1
-path:idiots/keybinds/light/on_key, key:-1, old:-1
-path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:51
-![RMM] 1 track(s) indexed: 
-music\_anomaly_ilya_ponomarenko_day_one
-![RMM] Track picked: music\_anomaly_ilya_ponomarenko_day_one
-- Disconnect
-Time continual is:255458
-clearing object 211, af_grid0211 from m_data
-clearing object 6085, af_ah_g16085 from m_data
-clearing object 6086, af_ah_g26086 from m_data
-clearing object 6087, af_ah_h16087 from m_data
-clearing object 14711, hide_flesh14711 from m_data
-clearing object 20228, af_frames from m_data
-clearing object 20242, af_camelbak from m_data
-clearing object 20244, af_freon from m_data
-clearing object 20245, af_surge from m_data
-clearing object 20298, af_cooler from m_data
-clearing object 20301, af_grid from m_data
-clearing object 20302, af_kevlar from m_data
-clearing object 26426, af_camelbak from m_data
-clearing object 26427, af_cooler from m_data
-clearing object 26428, af_frames from m_data
-clearing object 26429, af_freon from m_data
-clearing object 26430, af_grid from m_data
-clearing object 26431, af_kevlar from m_data
-clearing object 26432, af_surge from m_data
-clearing object 29701, af_electra_flash from m_data
-clearing object 29702, af_electra_moonlight from m_data
-clearing object 40462, hide_boar40462 from m_data
-clearing object 41242, af_fuzz_kolobok41242 from m_data
-clearing object 51071, hide_boar51071 from m_data
-clearing object 60677, hide_psysucker60677 from m_data
-Device.LuaGC clear
-- Destroying level
-* [ D3D ]: textures[581447 K]
-* [texture-warmup] saved 1 slow UI textures
-* [ModelPool] freed 206 unused base models
-DestroySingleton::RefCounter: 0
-DestroySingleton::RefCounter: 0
-Input:  1
-Config-file [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\user.ltx] saved successfully
-Destroying Direct3D...
-* RM_Dump: textures  : 82
-*        :   4: $user$albedo
-*        :   6: $user$position
-*        :   2: $user$smap_depth
-*        :   2: $user$ssfx_sss_tmp
-*        :   1: cinemavfx\debris_new\sq_particlesflying2_3
-*        :   1: cinemavfx\dirtburst_03
-*        :   1: crysis_3\anm_smoke_05a
-*        :   1: crysis_3\around
-*        :   1: crysis_3\cumulus_02
-*        :   1: crysis_3\dirt_d
-*        :   1: crysis_3\shockwave_c
-*        :   1: crysis_3\smoke_wispy_tiled_a
-*        :   1: fallout4\smokepuffssoftatlas_d
-*        :   1: farcry4\bulllet_burst_static_01
-*        :   1: farcry4\water_splash_01
-*        :   1: farcry4\white_flare
-*        :   1: glow\glow_orange
-*        :   3: internal\internal_light_torch_r2
-*        :   1: jdude\bloodsquirt1
-*        :   1: jdude\bodydustpuff1
-*        :   1: jdude\bodypuff1
-*        :   1: jdude\bodypuff2
-*        :   1: jdude\gauss2
-*        :   1: jdude\newblood\bloodburst06_var8
-*        :   1: jdude\newblood\bloodburst07_var4
-*        :   3: lights\lights_spot_wire_02
-*        :   1: pfx\pfx_anomaly_8
-*        :   1: pfx\pfx_dist2inv
-*        :   1: pfx\pfx_dist3
-*        :   1: pfx\pfx_dist8
-*        :   1: pfx\pfx_distortion
-*        :   1: pfx\pfx_gradient1
-*        :   1: pfx\pfx_leaves_01
-*        :   1: semitone\anomalies\acidic_mine\puffcolorsplash
-*        :   1: semitone\anomalies\acidic_mine\rain_drop2
-*        :   1: semitone\anomalies\electra\electricblast1
-*        :   1: semitone\anomalies\electra\smokefillvapor01atlassoft_d
-*        :   1: semitone\anomalies\gravitational\bushtrimmings_d
-*        :   1: semitone\anomalies\gravitational\clothbitanim
-*        :   1: semitone\anomalies\gravitational\cumulus_01
-*        :   1: semitone\anomalies\gravitational\leaf_01
-*        :   1: semitone\anomalies\gravitational\leaf_04
-*        :   1: semitone\anomalies\gravitational\leaf_06
-*        :   1: semitone\anomalies\gravitational_average\bushtrimmings_d
-*        :   1: semitone\anomalies\gravitational_average\leaf
-*        :   1: semitone\anomalies\gravitational_average\pfx_dist2inv
-*        :   1: semitone\anomalies\gravitational_average\pfx_distortion
-*        :   1: semitone\anomalies\gravitational_average\puff_00
-*        :   1: semitone\anomalies\gravitational_strong\bitsleavessprite
-*        :   1: semitone\anomalies\gravitational_strong\bitssmallrocky_d
-*        :   1: semitone\anomalies\gravitational_strong\brokenglass
-*        :   1: semitone\anomalies\gravitational_strong\bushtrimmings_d
-*        :   1: semitone\anomalies\gravitational_strong\leaf_10
-*        :   1: semitone\anomalies\gravitational_strong\pfx_dist3
-*        :   1: semitone\anomalies\gravitational_strong\pfx_distortion
-*        :   1: semitone\anomalies\gravitational_strong\pfx_teleport
-*        :   1: semitone\anomalies\gravitational_strong\puff_00
-*        :   1: semitone\anomalies\springboard\leaf
-*        :   1: semitone\anomalies\thorn\cumulus_02
-*        :   1: semitone\anomalies\thorn\dirtburst_01
-*        :   1: semitone\anomalies\thorn\flare_gray_v1
-*        :   1: semitone\anomalies\thorn\pfx_dist2
-*        :   1: semitone\anomalies\thorn\pfx_dist3_006
-*        :   1: semitone\anomalies\thorn\pfx_glass_shards2.2048
-*        :   1: semitone\anomalies\thorn\smokefillvapor01atlassoft_d
-*        :   1: semitone\anomalies\thorn\spark_tiled_a_1
-*        :   1: semitone\environmental\dandelion_seed_v1
-*        :   1: semitone\environmental\dandelion_seed_v2
-*        :   1: semitone\environmental\maple_seed_v1
-*        :   1: semitone\environmental\pfx_leaves_01
-*        :   1: semitone\environmental\seed_a
-*        :   1: srbd\srbd-finger-tracer
-*        :   1: ui\gamma_rich_base_000
-*        :   1: ui\gamma_rich_base_003
-*        :   1: ui\gamma_rich_base_004
-*        :   1: ui\ui_actor_hint_wnd
-*        :   1: ui\ui_actor_sleep_screen
-*        :   1: ui\ui_common
-*        :   1: unrealengine\electricblast1
-*        :   1: unrealengine\electricblast2
-*        :   1: unrealengine\electricblast3
-*        :   1: wpn\8bitcat_suppressor_heat\smoke_atlas
-* RM_Dump: rtargets  : 0
-* RM_Dump: vs        : 6
-*        :   6: accum_volume
-*        :   2: accum_volumetric
-*        :  74: particle
-*        :  63: particle-clip
-*        :   1: stub_notransform
-*        :   6: stub_notransform_t
-* RM_Dump: ps        : 11
-*        :   2: accum_spot_fullsize_nomsaa
-*        :   2: accum_spot_normal_nomsaa
-*        :   2: accum_spot_unshadowed_nomsaa
-*        :   2: accum_volumetric
-*        :   1: copy_nomsaa
-*        :   6: hud_default
-*        :  63: particle
-*        :  11: particle_distort
-*        :  16: particle_s-aadd
-*        :   6: particle_s-add
-*        :  41: particle_s-blend
-* RM_Dump: dcl       : 1
-* RM_Dump: states    : 10
-* RM_Dump: tex_list  : 83
-* RM_Dump: matrices  : 0
-* RM_Dump: lst_constants: 0
-* RM_Dump: v_passes  : 152
-* RM_Dump: v_elements: 152
-* RM_Dump: v_shaders : 84
-refCount:pBaseZB 1
-refCount:pBaseRT 1
-refCount:m_pSwapChain 1
-DeviceREF: 1
-refCount:m_pOutput 1
-refCount:m_pAdapter 1
-refCount:m_pFactory 1
-[xrLogger] InternalCloseLog called, terminating thread
+g_draw_pickup_item_names 0
+g_dynamic_music off
+g_end_modif 0.
+g_enemy_manager_useful_cache_time 200
+g_feel_grenade on
+g_firedir_third_person off
+g_firepos off
+g_firepos_zoom off
+g_freelook_toggle off
+g_game_difficulty gd_veteran
+g_god off
+g_hit_pwr_modif 1.
+g_important_save on
+g_interrupt_fire_on_aim_toggle 0
+g_ironsights_zoom_factor 1.
+g_launcher_dynamic_range_zoom 1
+g_legs 1
+g_legs_attach_to_camera 1
+g_legs_fwd_offset -0.5
+g_legs_in_demo_record 0
+g_legs_in_low_crouch 0
+g_legs_render_attachments_shadow 1
+g_legs_shadow_item_pose 1
+g_legs_spine_offset_y 0.35
+g_lookout_toggle off
+g_multi_item_pickup on
+g_nearwall 1
+g_nearwall_trace 0
+g_npcs_look_at_actor 1
+g_npcs_look_at_actor_min_distance 3.5
+g_progressive_stamina_cost 1
+g_recon_hide_speed 10.
+g_recon_maxdist 50.
+g_recon_maxspeed 10.
+g_recon_mindist 2.
+g_recon_minspeed 0.5
+g_recon_show_speed 0.5
+g_restriction_rebuild_frames 20
+g_simple_pda on
+g_sleep_time 9
+g_sprint_toggle off
+g_svp_authored_mags 1
+g_svp_crescent 0
+g_svp_hud_true_fov 0
+g_svp_sens 1.
+g_svp_sens_curve 1.
+g_svp_unify_cam_fx 1
+g_svp_world_cam_fx 1
+g_svp_zero 100.
+g_svp_zoom_base 1
+g_svp_zoom_sync 1
+g_unlimitedammo on
+g_use_non_linear_inertia 1
+g_use_tracers off
+g_walk_toggle on
+g_zoom_analog 0.
+g_zoom_clicks 1
+g_zoom_smooth 12.
+hanging_lamp_ignore_match_configuration 0
+head_bob_factor 0.
+heat_vision_args_1 (0.000000, 0.000000, 0.000000, 0.000000)
+heat_vision_args_2 (0.000000, 0.000000, 0.000000, 0.000000)
+heat_vision_blurring (15.000000, 4.000000, 60.000000, 0.000000)
+heat_vision_cooldown 1
+heat_vision_cooldown_time 20000.
+heat_vision_mode 0.
+heat_vision_steps (0.450000, 0.650000, 0.760000, 0.000000)
+heat_vision_zombie_cold 0
+hud_crosshair off
+hud_crosshair_dist off
+hud_draw on
+hud_fov 0.65
+hud_fov_aim_factor 0.
+hud_frequent_updates 1
+hud_info on
+hud_weapon on
+ik_always_calc_dist 20.
+ik_calc_dist 100.
+ik_calc_ssa 0.006
+keyboard_buffer_size 128
+keypress_on_start on
+log_missing_ini off
+log_timestamps 0
+lua_busy_hands_debug 1
+lua_debug 0
+lua_gcstep 718
+lua_parallel_gc 1
+lua_parallel_gc_call_amount 25
+lua_parallel_gc_debug 0
+lua_parallel_gcstep 75
+lua_use_functor_cache 0
+markswitch_color (0.000000, 0.000000, 0.000000, 0.000000)
+markswitch_count 6
+markswitch_current 5
+monster_stuck_fix 0
+mouse_buffer_size 1024
+mouse_invert off
+mouse_sens 0.098
+mouse_sens_aim 1.
+mouse_sens_vertical 1.
+mouse_wheel_change_weapon 1
+mouse_wheel_invert_change_weapon 0
+mouse_wheel_invert_zoom 0
+movement_manager_move_along_path_query_pos_threshold 0.25
+mt_bullets on
+mt_calc_bones 1
+mt_level_call 0
+mt_particles on
+mt_scheduler 1
+mt_schedulerRT 0
+mt_task_manager 0
+mt_ui 0
+mt_update_weapon_sounds 1
+new_zoom_delta_algorithm 0
+new_zoom_enable on
+npc_dont_drop_weapons_on_death 0
+npc_relaxed_idle_mode 0
+orchestration_threads on
+particle_update_mod 0.5
+pda_map_zoom_in_to_mouse 1
+pda_map_zoom_out_to_mouse 1
+pda_show_map_labels 1
+pfx_volumetric_debug 0
+pfx_volumetric_mode 0
+ph_frequency 100.00000
+ph_gravity 19.62
+ph_iterations 18
+ph_parallel_islands 1
+poltergeist_spawn_corpse_on_death 1
+power_loss_bias 0.3
+power_loss_factor 0.5
+print_bone_warnings 1
+print_dltx_warnings 0
+pseudogiant_can_damage_objects_on_stomp 0
+pseudogiant_dodge_stomp_while_falling 0
+r1_detail_textures on
+r1_dlights on
+r1_dlights_clip 40.
+r1_fog_luminance 1.
+r1_glows_per_frame 16
+r1_lmodel_lerp 0.1
+r1_pps_u 0.
+r1_pps_v 0.
+r1_software_skinning 0
+r1_ssa_lod_a 64.
+r1_ssa_lod_b 48.
+r2_aa off
+r2_aa_break (0.800000, 0.100000, 0.000000)
+r2_aa_kernel 0.5
+r2_aa_weight (0.250000, 0.250000, 0.000000)
+r2_allow_r1_lights off
+r2_detail_bump off
+r2_dof -1.000000,0.000000,800.000000
+r2_dof_enable on
+r2_dof_far 800.
+r2_dof_focus 0.
+r2_dof_near -1.
+r2_dof_radius 0.25
+r2_dof_sky 30.
+r2_drops_control (0.000000, 0.000000, 0.000000)
+r2_exp_donttest_shad off
+r2_gi off
+r2_gi_clip 0.001
+r2_gi_depth 1
+r2_gi_photons 16
+r2_gi_refl 0.9
+r2_gloss_factor 0.001
+r2_gloss_min 0.56
+r2_lights_details off
+r2_ls_bloom_fast off
+r2_ls_bloom_kernel_b 0.1
+r2_ls_bloom_kernel_g 1.
+r2_ls_bloom_kernel_scale 0.05
+r2_ls_bloom_speed 100.
+r2_ls_bloom_threshold 0.
+r2_ls_depth_bias -0.00005
+r2_ls_depth_scale 1.00001
+r2_ls_dsm_kernel 0.7
+r2_ls_psm_kernel 0.7
+r2_ls_squality 1.
+r2_ls_ssm_kernel 0.7
+r2_mask_control (0.000000, 0.000000, 0.000000, 0.000000)
+r2_mblur 0.
+r2_mblur_enabled off
+r2_mt on
+r2_parallax_h 0.02
+r2_qsync 0
+r2_shadow_cascede_old off
+r2_shadow_lod_min 0.02
+r2_shadow_omnipart_vischeck 1
+r2_slight_fade 0.5
+r2_smaa off
+r2_soft_particles off
+r2_soft_water on
+r2_ss_sunshafts_length 1.
+r2_ss_sunshafts_radius 1.
+r2_ssa_lod_a 64.
+r2_ssa_lod_b 48.
+r2_ssao st_opt_off
+r2_ssao_blur off
+r2_ssao_half_data off
+r2_ssao_hbao off
+r2_ssao_hdao off
+r2_ssao_mode disabled
+r2_ssao_opt_data off
+r2_steep_parallax off
+r2_sun on
+r2_sun_depth_far_bias -0.00002
+r2_sun_depth_far_scale 0.99988
+r2_sun_depth_near_bias 0.00001
+r2_sun_depth_near_scale 0.9998
+r2_sun_details off
+r2_sun_far 100.
+r2_sun_focus on
+r2_sun_lumscale 2.05
+r2_sun_lumscale_amb 0.65
+r2_sun_lumscale_color (1.000000, 1.000000, 1.000000)
+r2_sun_lumscale_hemi 0.3
+r2_sun_near 20.
+r2_sun_near_border 0.75
+r2_sun_quality st_opt_medium
+r2_sun_tsm on
+r2_sun_tsm_bias -0.01
+r2_sun_tsm_proj 0.3
+r2_sunshafts_min 0.02
+r2_sunshafts_mode combined
+r2_sunshafts_quality st_opt_high
+r2_sunshafts_value 0.55
+r2_terrain_z_prepass off
+r2_tnmp_a 0.15
+r2_tnmp_b 0.5
+r2_tnmp_c 0.1
+r2_tnmp_d 0.2
+r2_tnmp_e 0.2
+r2_tnmp_exposure 0.16033
+r2_tnmp_f 0.3
+r2_tnmp_gamma 0.76667
+r2_tnmp_onoff 0.
+r2_tnmp_w 1.12
+r2_tonemap on
+r2_tonemap_adaptation 3.
+r2_tonemap_amount 1.
+r2_tonemap_lowlum 0.21
+r2_tonemap_middlegray 1.1
+r2_volumetric_lights off
+r2_wait_sleep 0
+r2_water_reflections on
+r2_zfill off
+r2_zfill_depth 0.25
+r2em 0.
+r3_dynamic_wet_surfaces on
+r3_dynamic_wet_surfaces_far 30.
+r3_dynamic_wet_surfaces_near 70.
+r3_dynamic_wet_surfaces_sm_res 128
+r3_minmax_sm off
+r3_msaa st_opt_off
+r3_msaa_alphatest st_opt_atest_msaa_dx10_1
+r3_use_dx10_1 on
+r3_volumetric_smoke off
+r4_enable_tessellation off
+r4_full_detail_distance_scale 1.
+r4_hdr10_bloom_blur_passes 20
+r4_hdr10_bloom_blur_scale 1.
+r4_hdr10_bloom_intensity 0.06
+r4_hdr10_bloom_on 0
+r4_hdr10_brightness 0.
+r4_hdr10_colorspace 2
+r4_hdr10_contrast 0.
+r4_hdr10_contrast_middle_gray 0.5
+r4_hdr10_exposure 0.8
+r4_hdr10_flare_blur_passes 12
+r4_hdr10_flare_blur_scale 1.
+r4_hdr10_flare_center_falloff 1.1
+r4_hdr10_flare_ghost_ca 3.
+r4_hdr10_flare_ghost_dispersal 0.6
+r4_hdr10_flare_ghost_intensity 0.04
+r4_hdr10_flare_ghosts 1
+r4_hdr10_flare_halo_ca 10.
+r4_hdr10_flare_halo_intensity 0.04
+r4_hdr10_flare_halo_scale 0.47
+r4_hdr10_flare_lens_color (1.000000, 0.700000, 1.000000)
+r4_hdr10_flare_on 0
+r4_hdr10_flare_power 0.04
+r4_hdr10_flare_threshold 0.
+r4_hdr10_gamma 1.1
+r4_hdr10_on 0
+r4_hdr10_pda_intensity 1.
+r4_hdr10_saturation 0.1
+r4_hdr10_sun_dawn_begin 4.5
+r4_hdr10_sun_dawn_end 6.
+r4_hdr10_sun_dusk_begin 18.5
+r4_hdr10_sun_dusk_end 21.
+r4_hdr10_sun_inner_radius 0.2
+r4_hdr10_sun_intensity 80.
+r4_hdr10_sun_on 0
+r4_hdr10_sun_outer_radius 0.4
+r4_hdr10_tonemap_mode 1
+r4_hdr10_tonemapper 0
+r4_hdr10_ui_nits 400.
+r4_hdr10_ui_saturation 0.5
+r4_hdr10_whitepoint_nits 400.
+r4_wireframe off
+r__3Dfakescope 1
+r__3db_debug 0
+r__actor_shadow on
+r__actor_shadow_in_demo_record 1
+r__blood_decals_on_objects 0
+r__bloom_thresh (0.700000, 0.800000, 0.900000, 0.000000)
+r__bloom_weight (0.330000, 0.330000, 0.330000, 0.000000)
+r__cb_dirty_list 1
+r__clear_models_on_unload off
+r__clear_resources_on_unload off
+r__color_grading (0.700000, 0.700000, 0.700000)
+r__cp_scale_region 1
+r__detail_density 0.2
+r__detail_height 0.6
+r__detail_inst 1
+r__detail_inst_res 1
+r__detail_merge 1
+r__detail_occ 1
+r__detail_occ_first 1
+r__detail_radius 190
+r__detail_rows 1
+r__detail_shadow_cull 1
+r__detail_thin 0
+r__detail_thin_band 4.
+r__detail_thin_keep 0.25
+r__detail_thin_start 50.
+r__device_state_interval 1
+r__dsgraph_sort_memo 1
+r__dtex_range 50.
+r__dx11_layout_memo 1
+r__enable_grass_shadow off
+r__exposure 0.8
+r__fakescope 0
+r__fast_details_update off
+r__framelimit 62
+r__gamma 1.
+r__geometry_lod 1.5
+r__gpu_markers 0
+r__heatvision 0
+r__hom_dynamic off
+r__hom_engine 1
+r__hom_moc_res 3
+r__hom_terrain 1
+r__lens_flares on
+r__light_lean 0
+r__light_scissor 0
+r__max_frame_latency 0
+r__nightvision 0
+r__no_ram_textures off
+r__no_scale_on_fade off
+r__occq_debug 0
+r__optimize_calculate_bones 1
+r__optimize_dynamic_geom 0
+r__optimize_shadow_geom on
+r__optimize_static_geom 0
+r__optimize_torch 1
+r__portal_traverse_stats 0
+r__pp_lean 1
+r__rain_exp 1.
+r__rain_k 99.
+r__reticle_edit_status idle
+r__reticle_inspect 1.
+r__reticle_msdf_bloom_exclusion 1
+r__reticle_msdf_brightness 1.
+r__reticle_msdf_debug 0
+r__reticle_msdf_glow_exposure 1.
+r__reticle_msdf_glow_halo 0.55
+r__reticle_msdf_glow_lowlum 0.2
+r__reticle_msdf_glow_shoulder 1.
+r__reticle_msdf_glow_size (3.000000, 12.000000, 40.000000)
+r__reticle_msdf_glow_tint 0.5
+r__reticle_msdf_glow_weight (1.000000, 0.350000, 0.150000)
+r__reticle_msdf_holo_level 1.
+r__reticle_msdf_line_weight 0.
+r__reticle_msdf_speckle 1.
+r__reticle_svg 0
+r__saturation 1.
+r__scope_debug 0
+r__scope_glass 1
+r__scope_glass_debug 0
+r__scope_vslr 1
+r__scope_vslr_cost 0
+r__scope_vslr_debug 0
+r__scope_vslr_indirect 6.
+r__scope_vslr_move_interval 100
+r__scope_vslr_smooth 1
+r__shader_debug 0
+r__shader_prewarm 1
+r__smap_null_ps 1
+r__ssa_discard 7.
+r__ssa_discard_exp 0.5
+r__ssa_discard_fade_k 4.
+r__ssfx_bloom_hud 0
+r__ssfx_ssr_enable 1
+r__sun_lod_skip 1
+r__sun_minmax_lean 1
+r__supersample 1
+r__svp_adaptive_grow 0
+r__svp_adaptive_res 1.2
+r__svp_aperture 1
+r__svp_authored_optics 1
+r__svp_autoflip 1
+r__svp_autoflip_reticle 1
+r__svp_bloom 1
+r__svp_chroma 1
+r__svp_clean_optics 1
+r__svp_clipon 1
+r__svp_coating 0.
+r__svp_cop_diag 0
+r__svp_corner_mask 1
+r__svp_cull 1
+r__svp_cull_ssa 4.
+r__svp_diag 0
+r__svp_dim_curve_1_4 (1.000000, 1.000000, 1.000000, 1.000000)
+r__svp_dim_curve_6_20 (1.000000, 1.000000, 1.000000, 1.000000)
+r__svp_dim_offset 0.
+r__svp_dim_scale 1.
+r__svp_distort_guard 1
+r__svp_dlss 0
+r__svp_emissive 1
+r__svp_exit_curve_1_4 (1.000000, 1.000000, 1.000000, 1.000000)
+r__svp_exit_curve_6_20 (1.000000, 1.000000, 1.000000, 1.000000)
+r__svp_exit_offset 0.
+r__svp_exit_scale 1.
+r__svp_exposure_bias 0.
+r__svp_fg_lens_motion 1.
+r__svp_fg_reticle_mask 1
+r__svp_field_curve 1.
+r__svp_field_stop 1
+r__svp_flat_window 1
+r__svp_flip_fix 3
+r__svp_focal_derive 1
+r__svp_focus_m 100.
+r__svp_frame_burst 0
+r__svp_frame_burst_scale 4
+r__svp_glare_model 1
+r__svp_grass_cull 1
+r__svp_jitterfix 1
+r__svp_lens_blur 0.09
+r__svp_lens_body_motion 1.
+r__svp_lens_debug 0
+r__svp_lens_diagnostics 0
+r__svp_lens_direct 1.
+r__svp_lens_dirt 1.
+r__svp_lens_env_convention 0
+r__svp_lens_environment 1.
+r__svp_lens_ghosts 1.
+r__svp_lens_head 0.09
+r__svp_lens_head_albedo 0.2
+r__svp_lens_hue 0.175
+r__svp_lens_opacity 1.
+r__svp_lens_saturation 3.
+r__svp_lens_shooter 1
+r__svp_lens_shooter_ads 0.
+r__svp_lens_shooter_hip 1
+r__svp_lens_shooter_x -0.092
+r__svp_lens_shooter_y 0.064
+r__svp_lens_shooter_z 0.002
+r__svp_light_capture 1
+r__svp_light_cull 1
+r__svp_local_exposure 1
+r__svp_lod 1.
+r__svp_measured_optics 1
+r__svp_mirage 0.
+r__svp_near 0.
+r__svp_near_blur 1.
+r__svp_nearblur_scatter 0
+r__svp_npc_detail 1
+r__svp_nvg_bleach 0.
+r__svp_nvg_objective 1
+r__svp_nvg_sensitivity 1.
+r__svp_obj_dist 1.
+r__svp_obj_size 1.
+r__svp_optic_body_suppress 1
+r__svp_parallax 0.
+r__svp_photo_model 1
+r__svp_prewarm 1
+r__svp_rain_debug 0.
+r__svp_rain_optic 1.
+r__svp_reference_coating 1
+r__svp_reference_ghosts 1.
+r__svp_reference_native_compare 0
+r__svp_reflex_capture 1
+r__svp_render_scale 1.
+r__svp_report 0
+r__svp_reticle_fit 1
+r__svp_roll_stabilize 0
+r__svp_scope_res performance
+r__svp_sharpen 0.2
+r__svp_sharpen_falloff 0.
+r__svp_sharpen_inner 0.
+r__svp_skip_dof 0
+r__svp_skip_grass 0
+r__svp_skip_hud_distort 1
+r__svp_skip_lut 0
+r__svp_skip_motionblur 0
+r__svp_skip_ssr 1
+r__svp_skip_volumetric 0
+r__svp_smap_alloc 1
+r__svp_sss_sun 0
+r__svp_stats 0
+r__svp_supersample 1.
+r__svp_taa 1
+r__svp_taa_mask 1
+r__svp_target_grow 1
+r__svp_thermal_sim 1
+r__svp_tunnel_curve_1_4 (1.000000, 1.000000, 1.000000, 1.000000)
+r__svp_tunnel_curve_6_20 (1.000000, 1.000000, 1.000000, 1.000000)
+r__svp_tunnel_offset 0.
+r__svp_tunnel_scale 1.
+r__svp_twilight 1.
+r__svp_uv_debug 0
+r__svp_veiling_glare 0.
+r__svp_weapon_continuity 1
+r__svp_wpn_dof 1
+r__svpscope 2
+r__swapchain_buffers 2
+r__tex_evict_age_frames 1800
+r__tex_evict_batch_size 200
+r__tex_evict_enabled 0
+r__tex_evict_interval 600
+r__tex_holder_diag 0
+r__tex_nowait 1
+r__tex_res_batch_mb 256
+r__tex_res_budget_mb 0
+r__tex_res_budget_target 0
+r__tex_res_demotes_inflight 16
+r__tex_res_high_pct 96
+r__tex_res_idle_s 30
+r__tex_res_low_pct 90
+r__tex_res_preset 0
+r__tex_res_swap_mb 16
+r__tex_res_swaps_per_frame 4
+r__tex_vram_log 0
+r__tex_wait_log 0
+r__tf_aniso 16
+r__tf_mipbias -0.5
+r__tree_ib_reorder 1
+r__upscaler_camera_mv 0
+r__upscaler_jitter 1
+r__use_precompiled_shaders on
+r__wallmark_ttl 50.
+r_dlss_hdr_input 1
+r_dlss_preset default
+r_dlss_quality balanced
+r_dlss_sharpness 0.1
+r_fsr3_quality quality
+r_particles_real_dt 0
+r_screenshot_mode png
+r_upscaler dlss
+r_upscaler_debug 0
+r_upscaler_particles_after 1
+r_upscaler_post_after 0
+r_upscaler_scope_after 1
+r_upscaler_sunshafts smoothed
+r_upscaler_support dlss=1 fsr3=1 fsr_dx12=0 fg_dlss=0 fg_fsr=0
+r_wallmarks_dynamic 1
+r_wallmarks_ssa_k 0.5
+r_wallmarks_static 1
+render_short_tracers 1
+renderer renderer_r4
+rs_c_brightness 0.985
+rs_c_contrast 0.92
+rs_c_gamma 1.
+rs_cam_pos off
+rs_refresh_60hz off
+rs_render_portals off
+rs_screenmode borderless
+rs_skeleton_update 32
+rs_stats off
+rs_v_sync on
+rs_vis_distance 1.5
+run_script <script_name> (Specify script name!)
+run_string <script_name.function()> (Specify script and function name!)
+s3ds_adapt_speed 0.
+s3ds_exit_pupil_high_mm 0.
+s3ds_exit_pupil_low_mm 0.
+s3ds_eye_relief_high_mm 80.
+s3ds_eye_relief_low_mm 80.
+s3ds_eye_tracking_accel_mm_s2 80.
+s3ds_eye_tracking_limit_mm 7.
+s3ds_eye_tracking_speed 5.
+s3ds_middle_grey 0.
+s3ds_objective_mm 0.
+s3ds_param_1 (4.000000, 4.000000, 0.300000, 0.000000)
+s3ds_param_2 (0.650000, 1.250000, 0.000000, 1.201000)
+s3ds_param_3 (0.000000, 0.000000, 0.000000, 0.000000)
+s3ds_param_4 (1.000000, 1.000000, 1.000000, 31.110001)
+s3ds_pupil_field_high 0.55
+s3ds_pupil_field_low 0.55
+s3ds_pupil_parity -1.
+s3ds_transmission 1.
+s3ds_tunneling_max 0.06
+s3ds_tunneling_min 0.04
+s3ds_tunneling_parallax 0.035
+s3ds_tunneling_softness 0.018
+s3ds_twilight_strength 0.35
+scale_hud_motion_marks_by_speed 0
+scheduler_batch_size 256
+scheduler_log 0
+scope_2dtexactive 0
+scope_blur_inner 0.2
+scope_blur_outer 1.
+scope_brightness 1.
+scope_ca 0.0066
+scope_factor 1.
+scope_fog_interp 0.15
+scope_fog_radius 1.25
+scope_fog_sharp 4.
+scope_fog_swayAim 0.66
+scope_fog_swayMove 0.25
+scope_fog_travel 0.25
+scope_objective_lens_offset (0.000000, 0.000000, 0.000000, 0.000000)
+scope_radius 0.
+sds_enable on
+sds_speed_enable on
+sds_zoom_enable on
+shader_param_1 (1.000000, 1.000000, 1.000000, 0.100000)
+shader_param_2 (0.000000, 0.000000, 0.000000, 0.000000)
+shader_param_3 (0.838000, 0.847000, 0.852000, 0.100000)
+shader_param_4 (1.120000, 1.120000, 1.130000, -0.420000)
+shader_param_5 (0.000000, 0.800000, 0.000000, 0.000000)
+shader_param_6 (0.000000, 0.000000, 0.000000, 0.000000)
+shader_param_7 (0.000000, 0.000000, 1.000000, 0.000000)
+shader_param_8 (0.000000, 0.000000, 0.000000, 0.000000)
+shader_scope_params (0.000000, 0.000000, 0.000000, 0.000000)
+show_actor_body 0
+sil_glow_color (1.000000, 0.000000, 0.000000)
+sil_glow_cool_temp_rate 0.01
+sil_glow_max_temp 0.15
+sil_glow_shot_temp 0.004
+slot_0 medkit
+slot_1 bandage
+slot_2 medkit_army
+slot_3 stimpack_scientic
+smooth_ads_transition 0
+snd_acceleration on
+snd_cache_size 384
+snd_device Default Device
+snd_direct_stereo 1
+snd_distance_based_delay_min_distance 50.
+snd_distance_based_delay_power 1.
+snd_doppler_power 1.8
+snd_doppler_smoothing 15
+snd_efx on
+snd_efx_environment_change_time 1.66
+snd_efx_reverb_overwrite 1
+snd_efx_reverb_overwrite_air_absorption_gain_hf 0.9943
+snd_efx_reverb_overwrite_decay_hf_limit 1
+snd_efx_reverb_overwrite_decay_hf_ratio 0.65
+snd_efx_reverb_overwrite_decay_lf_ratio 1.31
+snd_efx_reverb_overwrite_decay_time 1.72
+snd_efx_reverb_overwrite_density 0.3645
+snd_efx_reverb_overwrite_diffusion 0.82
+snd_efx_reverb_overwrite_echo_depth 0.07
+snd_efx_reverb_overwrite_echo_time 0.119
+snd_efx_reverb_overwrite_gain 0.3162
+snd_efx_reverb_overwrite_gain_hf 0.7943
+snd_efx_reverb_overwrite_gain_lf 0.5012
+snd_efx_reverb_overwrite_hf_reference 3762.6001
+snd_efx_reverb_overwrite_late_reverb_delay 0.024
+snd_efx_reverb_overwrite_late_reverb_gain 1.7783
+snd_efx_reverb_overwrite_lf_reference 362.5
+snd_efx_reverb_overwrite_modulation_depth 0.
+snd_efx_reverb_overwrite_modulation_time 0.25
+snd_efx_reverb_overwrite_reflections_delay 0.01
+snd_efx_reverb_overwrite_reflections_gain 0.7079
+snd_efx_reverb_overwrite_room_rolloff_factor 0.
+snd_gain_limit 1.
+snd_max_ai_distance_multiplier 1.
+snd_max_distance_multiplier 1.
+snd_pitch_variation_power 0.
+snd_targets 256
+snd_volume_eff 0.5
+snd_volume_music 0.
+spawn_antifreeze 1
+spawn_antifreeze_debug 0
+spawn_time_log 0
+ssfx_ao (1.000000, 1.500000, 0.900000, 2.000000)
+ssfx_ao_quality 8
+ssfx_ao_setup1 (150.000000, 0.000000, 1.000000, 0.060000)
+ssfx_blood_decals (0.600000, 0.600000, 0.000000, 0.000000)
+ssfx_bloom_1 (1.000000, 1.000000, 0.000000, 0.000000)
+ssfx_bloom_2 (1.000000, 0.000000, 0.000000, 0.000000)
+ssfx_bloom_use_presets 1
+ssfx_florafixes_1 (0.150000, 0.300000, 0.500000, 0.550000)
+ssfx_florafixes_2 (2.300000, 1.000000, 0.000000, 0.000000)
+ssfx_floravariation (0.000000, 0.000000, 0.000000, 0.000000)
+ssfx_fog (20.000000, 1.500000, 0.110000, 0.000000)
+ssfx_fog_scattering 1.
+ssfx_gloss_factor 0.48
+ssfx_gloss_method 1
+ssfx_gloss_minmax (0.500000, 0.900000, 0.000000)
+ssfx_grass_interactive (1.000000, 8.000000, 2000.000000, 1.000000)
+ssfx_grass_shadows (1.000000, 0.350000, 30.000000, 0.000000)
+ssfx_hud_drops_1 (0.000000, 0.000000, 30.000000, 0.050000)
+ssfx_hud_drops_2 (0.225000, 1.250000, 0.000000, 2.000000)
+ssfx_hud_hemi 0.14
+ssfx_il (6.666667, 0.000000, 0.000000, 0.000000)
+ssfx_il_quality 16
+ssfx_il_setup1 (20.000000, 0.000000, 0.000000, 0.000000)
+ssfx_int_grass_params_1 (1.000000, 1.000000, 1.000000, 25.000000)
+ssfx_int_grass_params_2 (1.000000, 5.000000, 0.300000, 2.000000)
+ssfx_is_underground 0
+ssfx_lightsetup_1 (0.500000, 1.000000, 0.000000, 0.000000)
+ssfx_lut (1.000000, 0.000000, 0.000000, 0.000000)
+ssfx_motionblur (12.000000, 1.000000, 0.000000, 0.500000)
+ssfx_pom (24.000000, 12.000000, 0.035000, 0.500000)
+ssfx_pom_refine 1
+ssfx_rain_1 (0.700000, 0.050000, 0.100000, 2.000000)
+ssfx_rain_2 (0.300000, 0.400000, 0.000000, 0.500000)
+ssfx_rain_3 (0.200000, 10.000000, 0.000000, 0.000000)
+ssfx_rain_drops_setup (1000.000000, 15.000000, 0.000000, 0.000000)
+ssfx_shadow_bias (0.400000, 0.030000, 0.000000)
+ssfx_shadow_cascades (20.000000, 60.000000, 160.000000)
+ssfx_shadows (256.000000, 1536.000000, 0.000000)
+ssfx_ssr (1.000000, 0.200000, 0.000000, 0.000000)
+ssfx_ssr_2 (1.000000, 1.000000, 1.000000, 1.000000)
+ssfx_ssr_quality 0
+ssfx_sss (1.000000, 1.000000, 0.000000, 0.000000)
+ssfx_sss_quality (12.000000, 4.000000, 1.000000, 1.000000)
+ssfx_taa (0.000000, 0.500000, 0.600000, 0.000000)
+ssfx_terrain_grass_align 1
+ssfx_terrain_grass_slope 1.
+ssfx_terrain_offset (-0.070000, -0.050000, -0.070000, -0.070000)
+ssfx_terrain_pom (36.000000, 21.100000, 0.040000, 1.000000)
+ssfx_terrain_pom_refine 1
+ssfx_terrain_quality (8.000000, 0.000000, 0.000000, 0.000000)
+ssfx_volumetric (1.000000, 0.800000, 4.000000, 1.000000)
+ssfx_water (1.000000, 0.800000, 1.000000, 0.000000)
+ssfx_water_quality (1.000000, 2.000000, 0.000000)
+ssfx_water_setup1 (0.200000, 2.000000, 0.300000, 0.050000)
+ssfx_water_setup2 (1.000000, 6.000000, 0.200000, 0.200000)
+ssfx_wetness_multiplier (8.000000, 5.000000, 0.000000)
+ssfx_wetsurfaces_1 (0.800000, 1.400000, 0.700000, 1.250000)
+ssfx_wetsurfaces_2 (0.800000, 1.500000, 0.200000, 0.350000)
+ssfx_wind_grass (9.700000, 1.500000, 1.600000, 0.500000)
+ssfx_wind_trees (11.100000, 0.170000, 0.900000, 0.100000)
+ssfx_wpn_dof_1 (0.000000, 0.000000, 0.000000, 0.000000)
+ssfx_wpn_dof_2 0.
+step_particle_distance 50.
+step_sound_distance 50.
+string_table_error_msg 0
+telekinetic_objects_include_corpses 0
+texture_lod 0
+time_factor 1.000000
+use_english_text_for_missing_translations 1
+use_separate_ubgl_keybind 1
+vid_mode 1920x1080
+vid_monitor Auto
+viewport_near 0.2
+vignette_control (0.000000, 0.000000, 0.000000, 0.000000)
+weapon_sway on
+wpn_aim_toggle off
+wpn_degradation 1.
+zoom_step_count 3.
+- --- Console variables: end ---
+[SVP-CRASH] no scoped frames captured this session
