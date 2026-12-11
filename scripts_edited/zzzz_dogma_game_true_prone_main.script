@@ -222,6 +222,10 @@ local function on_actor_on_update()
 			console_exec("blend_move_anims on")
 		end
 		log("prone exit: live after restore=" .. tostring(console_bool("blend_move_anims")))
+
+		-- Reset first-person HUD movement after restoring native movement blending.
+		local reset_ok, reset_err = pcall(game.stop_hud_motion)
+		log("prone exit: stop_hud_motion " .. (reset_ok and "called" or ("failed: " .. tostring(reset_err))))
 	end
 	dogma.perf.stop()
 end
