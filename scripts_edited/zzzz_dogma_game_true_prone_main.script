@@ -119,6 +119,28 @@ set_prone_bones_visible = function(actor, visible)
 			end
 		end
 	end
+
+	-- Diagnostic only: inspect limb descendants on the world skeleton.
+	-- Do not change their visibility individually in this test.
+	local descendants = {
+		"bip01_l_calf",
+		"bip01_r_calf",
+		"bip01_l_foot",
+		"bip01_r_foot",
+		"bip01_l_toe0",
+		"bip01_r_toe0",
+		"bip01_l_forearm",
+		"bip01_r_forearm",
+		"bip01_l_hand",
+		"bip01_r_hand",
+		"bip01_l_clavicle",
+		"bip01_r_clavicle",
+	}
+	for _, bone in ipairs(descendants) do
+		local read_ok, actual = pcall(actor.bone_visible, actor, bone, false)
+		log("bone descendant check: " .. bone .. ", requested=" .. tostring(visible)
+			.. ", read=" .. (read_ok and tostring(actual) or ("ERROR: " .. tostring(actual))))
+	end
 end
 local function actor_cam_height(actor)
 	return device().cam_pos.y - actor:position().y
