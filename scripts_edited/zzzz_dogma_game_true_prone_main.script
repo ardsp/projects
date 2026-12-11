@@ -25,7 +25,6 @@ local LOG = {
 }
 
 local is_prone = nil
-local restore_bones_frames = 0
 local set_prone_bones_visible
 -- Lazy: get_console() can be nil while scripts load.
 local blend_move_anims = false
@@ -63,8 +62,7 @@ local function on_option_change()
 	CONFIG.loaded.debug_overlay = dogma.overlay.enabled()
 	CONFIG.loaded.hide_prone_bones = dogma.mcm.bool(CONFIG.MOD_ID, "hide_prone_bones")
 	CONFIG.loaded.prone_damage_mult = dogma.mcm.float(CONFIG.MOD_ID, "prone_damage_mult")
-	-- While prone, the cvar is intentionally forced off. Do not overwrite the
-	-- cached user setting with that temporary value.
+	-- Do not cache the temporary OFF value while prone.
 	if not is_prone then
 		blend_move_anims = console_bool("blend_move_anims")
 	end
@@ -98,21 +96,10 @@ set_prone_bones_visible = function(actor, visible)
 		log("bones: hidden")
 	end
 
-	local bones = {
-		"bip01_l_thigh",
-		"bip01_r_thigh",
-		"bip01_l_upperarm",
-		"bip01_r_upperarm",
-	}
-	for _, bone in ipairs(bones) do
-		-- false targets the world/third-person skeleton; true targets HUD.
-		for _, is_hud in ipairs({false, true}) do
-			local ok, err = pcall(actor.set_bone_visible, actor, bone, visible, true, is_hud)
-			if not ok then
-				log("set_bone_visible failed (" .. bone .. ", hud=" .. tostring(is_hud) .. "): " .. tostring(err))
-			end
-		end
-	end
+	pcall(actor.set_bone_visible, actor, "bip01_l_thigh", visible, true, false)
+	pcall(actor.set_bone_visible, actor, "bip01_r_thigh", visible, true, false)
+	pcall(actor.set_bone_visible, actor, "bip01_l_upperarm", visible, true, false)
+	pcall(actor.set_bone_visible, actor, "bip01_r_upperarm", visible, true, false)
 end
 
 local function actor_cam_height(actor)
@@ -196,13 +183,6 @@ local function on_actor_on_update()
 		end
 	end
 
-	-- Keep a short restoration window after leaving prone. Other animation
-	-- updates can run later in the same frame and reapply the hidden state.
-	if camera_posture ~= POSTURES.PRONE and restore_bones_frames > 0 then
-		set_prone_bones_visible(actor, true)
-		restore_bones_frames = restore_bones_frames - 1
-	end
-
 	-- enter prone
 	if camera_posture == POSTURES.PRONE then
 		-- spam prone motion
@@ -217,32 +197,31 @@ local function on_actor_on_update()
 				set_prone_bones_visible(actor, false)
 			end
 
-			-- disable 1st person player blend_move_anims
+			-- Record the actual state before changing it.
+			log("prone entry: cached blend_move_anims=" .. tostring(blend_move_anims)
+				.. ", live=" .. tostring(console_bool("blend_move_anims")))
 			if blend_move_anims then
 				console_exec("blend_move_anims off")
 			end
+			log("prone entry: live after command=" .. tostring(console_bool("blend_move_anims")))
 		end
 	-- leave prone
 	elseif is_prone then
 		is_prone = false
 
-		-- Restore normal movement blending and let the engine select the
-		-- appropriate idle/walk/run animation from the current input.
-		-- Restore unconditionally: this also covers the option being toggled
-		-- while prone. Repeat briefly to win against same-frame animation updates.
-		set_prone_bones_visible(actor, true)
-		restore_bones_frames = 10
-		if input_posture == POSTURES.STAND then
-			log("state: leave prone -> standing (native locomotion)")
-		elseif input_posture == POSTURES.CROUCH then
-			log("state: leave prone -> crouching (native locomotion)")
-		else
-			log("state: leave prone -> input still prone (native locomotion)")
+		-- Preserve the original third-person bone restoration unchanged.
+		if CONFIG.loaded.hide_prone_bones then
+			set_prone_bones_visible(actor, true)
 		end
 
+		-- Do not force an idle cycle here: let the engine resume locomotion.
+		log("state: leave prone -> native locomotion; input=" .. tostring(input_posture))
+		log("prone exit: cached blend_move_anims=" .. tostring(blend_move_anims)
+			.. ", live before restore=" .. tostring(console_bool("blend_move_anims")))
 		if blend_move_anims then
 			console_exec("blend_move_anims on")
 		end
+		log("prone exit: live after restore=" .. tostring(console_bool("blend_move_anims")))
 	end
 	dogma.perf.stop()
 end
@@ -287,6 +266,8 @@ end
 function on_game_start()
 	dogma.load(CONFIG.MOD_ID)
 	blend_move_anims = console_bool("blend_move_anims")
+	log("startup: cached blend_move_anims=" .. tostring(blend_move_anims)
+		.. ", live=" .. tostring(console_bool("blend_move_anims")))
 
 	is_prone = nil
 	RegisterScriptCallback("actor_on_update", on_actor_on_update)
