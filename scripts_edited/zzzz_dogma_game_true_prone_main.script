@@ -25,6 +25,7 @@ local LOG = {
 }
 
 local is_prone = nil
+local restore_bones_frames = 0
 local set_prone_bones_visible
 -- Lazy: get_console() can be nil while scripts load.
 local blend_move_anims = false
@@ -184,6 +185,13 @@ local function on_actor_on_update()
 		end
 	end
 
+	-- Keep a short restoration window after leaving prone. Other animation
+	-- updates can run later in the same frame and reapply the hidden state.
+	if camera_posture ~= POSTURES.PRONE and restore_bones_frames > 0 then
+		set_prone_bones_visible(actor, true)
+		restore_bones_frames = restore_bones_frames - 1
+	end
+
 	-- enter prone
 	if camera_posture == POSTURES.PRONE then
 		-- spam prone motion
@@ -209,9 +217,10 @@ local function on_actor_on_update()
 
 		-- Restore normal movement blending and let the engine select the
 		-- appropriate idle/walk/run animation from the current input.
-		if CONFIG.loaded.hide_prone_bones then
-			set_prone_bones_visible(actor, true)
-		end
+		-- Restore unconditionally: this also covers the option being toggled
+		-- while prone. Repeat briefly to win against same-frame animation updates.
+		set_prone_bones_visible(actor, true)
+		restore_bones_frames = 10
 		if input_posture == POSTURES.STAND then
 			log("state: leave prone -> standing (native locomotion)")
 		elseif input_posture == POSTURES.CROUCH then
