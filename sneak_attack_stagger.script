@@ -1,0 +1,184 @@
+local DEBUG_ENABLED = true
+
+local function dbg(fmt, ...)
+	if not DEBUG_ENABLED then
+		return
+	end
+	local ok, msg = pcall(string.format, "[stealth_stagger] " .. tostring(fmt), ...)
+	local out = ok and msg or ("[stealth_stagger] " .. tostring(fmt))
+	if type(printf) == "function" then
+		printf("%s", out)
+	elseif type(print) == "function" then
+		print(out)
+	end
+end
+
+-- Tracks NPCs that have already been staggered: [npc_id] = timestamp
+local staggered_npcs = {}
+local RESET_COOLDOWN = 60000 -- Reset eligibility after 60 seconds out of combat
+
+-- Register a custom state in state_lib so xr_combat cannot immediately override the animation
+local function register_stagger_states()
+	if not (state_lib and state_lib.states and state_mgr_animation_list and state_mgr_animation_list.animations) then
+		dbg("register_stagger_states skipped: missing state_lib or state_mgr_animation_list tables")
+		return
+	end
+
+	state_mgr_animation_list.animations["stealth_stagger_anim"] = {
+		prop = { maxidle = 1, sumidle = 1, rnd = 100 },
+		into = {
+			[0] = { "norm_2_critical_hit_torso_0" },
+			[1] = { "norm_2_critical_hit_torso_0" },
+			[2] = { "norm_2_critical_hit_torso_0" },
+			[3] = { "norm_2_critical_hit_torso_0" },
+			[4] = { "norm_2_critical_hit_torso_0" },
+			[8] = { "norm_2_critical_hit_torso_0" },
+			[9] = { "norm_2_critical_hit_torso_0" },
+			[10] = { "norm_2_critical_hit_torso_0" }
+		},
+		out = nil,
+		idle = {
+			[0] = "norm_2_idle_0",
+			[1] = "norm_2_idle_0",
+			[2] = "norm_2_idle_0",
+			[3] = "norm_2_idle_0",
+			[4] = "norm_2_idle_0",
+			[8] = "norm_2_idle_0",
+			[9] = "norm_2_idle_0",
+			[10] = "norm_2_idle_0"
+		},
+		rnd = nil
+	}
+
+	state_lib.states["stealth_stagger"] = {
+		weapon = "unstrapped",
+		movement = move.stand,
+		mental = anim.danger,
+		bodystate = move.standing,
+		animstate = nil,
+		animation = "stealth_stagger_anim"
+	}
+
+	dbg("Registered stealth_stagger_anim and stealth_stagger state")
+end
+
+-- Check if the NPC is unaware of the player before the hit lands
+local function is_npc_unaware(npc)
+	if not (npc and npc:alive() and db.actor) then
+		dbg("is_npc_unaware(%s): false (nil, dead, or missing actor)", tostring(npc and npc:id()))
+		return false
+	end
+
+	local id = npc:id()
+
+	-- Currently has line-of-sight on the player
+	if npc:see(db.actor) then
+		dbg("is_npc_unaware(%s): false (npc:see(actor) == true)", tostring(id))
+		return false
+	end
+
+	-- Player is already their active target and was seen/heard within the last 5 seconds
+	local best_enemy = npc:best_enemy()
+	if best_enemy and best_enemy:id() == db.actor:id() then
+		local mem_time = npc:memory_time(db.actor)
+		local age = mem_time and (time_global() - mem_time) or nil
+		dbg("is_npc_unaware(%s): best_enemy is actor, mem_time=%s, age_ms=%s", tostring(id), tostring(mem_time), tostring(age))
+		if mem_time and age < 5000 then
+			dbg("is_npc_unaware(%s): false (recent memory < 5000ms)", tostring(id))
+			return false
+		end
+	end
+
+	dbg("is_npc_unaware(%s): true", tostring(id))
+	return true
+end
+
+function npc_on_before_hit(npc, shit, bone_id, flags)
+	if not (db.actor and npc and shit) then
+		dbg("npc_on_before_hit skipped: missing actor, npc, or shit")
+		return
+	end
+
+	-- Only trigger on hits from the player
+	local draftsman_id = shit.draftsman and shit.draftsman:id() or nil
+	if draftsman_id ~= db.actor:id() then
+		return
+	end
+
+	local id = npc:id()
+	local now = time_global()
+	local sec = npc:section()
+
+	-- Ignore dead NPCs, companions, or NPCs staggered within the cooldown window
+	if not npc:alive() then
+		dbg("npc_on_before_hit(%s [%s]): ignored (dead)", tostring(id), tostring(sec))
+		return
+	end
+	if npc:has_info("npcx_is_companion") then
+		dbg("npc_on_before_hit(%s [%s]): ignored (companion)", tostring(id), tostring(sec))
+		return
+	end
+	if staggered_npcs[id] and (now - staggered_npcs[id]) < RESET_COOLDOWN then
+		local remaining = RESET_COOLDOWN - (now - staggered_npcs[id])
+		dbg("npc_on_before_hit(%s [%s]): ignored (on cooldown, %d ms remaining)", tostring(id), tostring(sec), remaining)
+		return
+	end
+
+	local orig_impulse = tonumber(shit.impulse) or 0
+	dbg("npc_on_before_hit(%s [%s]): player hit bone=%s, power=%.3f, impulse=%.2f", tostring(id), tostring(sec), tostring(bone_id), tonumber(shit.power) or 0, orig_impulse)
+
+	-- Verify stealth BEFORE the hit alerts the AI
+	if is_npc_unaware(npc) then
+		staggered_npcs[id] = now
+
+		-- Boost hit impulse so engine IK flinch triggers alongside the animation
+		shit.impulse = math.max(orig_impulse, 150)
+		dbg("npc_on_before_hit(%s): stealth confirmed, impulse %.2f -> %.2f, scheduling trigger in 0.01s", tostring(id), orig_impulse, shit.impulse)
+
+		-- Trigger the stagger state on the next tick so the hit event doesn't overwrite it
+		CreateTimeEvent("stealth_stagger", "trigger_" .. tostring(id), 0.01, function()
+			local target = level and level.object_by_id and level.object_by_id(id) or nil
+			if target and target:alive() then
+				dbg("trigger_%s: playing 'pain' sound and setting state 'stealth_stagger'", tostring(id))
+				if xr_sound and xr_sound.set_sound_play then
+					xr_sound.set_sound_play(id, "pain")
+				end
+				if state_mgr and state_mgr.set_state then
+					state_mgr.set_state(target, "stealth_stagger", nil, nil, nil, { fast_set = true })
+				end
+
+				-- Release back to normal combat AI after 1.2 seconds
+				CreateTimeEvent("stealth_stagger", "release_" .. tostring(id), 1.2, function()
+					local release_target = level and level.object_by_id and level.object_by_id(id) or nil
+					if release_target and release_target:alive() then
+						dbg("release_%s: restoring state 'threat_na'", tostring(id))
+						if state_mgr and state_mgr.set_state then
+							state_mgr.set_state(release_target, "threat_na", nil, nil, nil, { fast_set = true })
+						end
+					else
+						dbg("release_%s: skipped (npc nil or dead)", tostring(id))
+					end
+					return true
+				end)
+			else
+				dbg("trigger_%s: skipped (npc nil or dead)", tostring(id))
+			end
+			return true
+		end)
+	end
+end
+
+function npc_on_death(npc, who)
+	if npc then
+		local id = npc:id()
+		staggered_npcs[id] = nil
+		dbg("npc_on_death(%s): cleared stagger cooldown entry", tostring(id))
+	end
+end
+
+function on_game_start()
+	dbg("on_game_start: initializing stealth stagger callbacks")
+	register_stagger_states()
+	RegisterScriptCallback("npc_on_before_hit", npc_on_before_hit)
+	RegisterScriptCallback("npc_on_death", npc_on_death)
+end
