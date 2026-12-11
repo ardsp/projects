@@ -143,6 +143,5 @@ end
 
 function on_game_start()
 	dbg("on_game_start: initializing stealth stagger")
-	register_stagger_states()
 	RegisterScriptCallback("npc_on_before_hit", npc_on_before_hit)
 end
