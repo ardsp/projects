@@ -19,7 +19,7 @@ local RESET_COOLDOWN = 60000 -- Reset eligibility after 60 seconds
 
 -- The animation is played directly, following GAMMA's own NPC hit-animation
 -- implementation in perk_based_artefacts.script (who:play_cycle(..., true)).
-local STAGGER_ANIMATION = "play_guitar"
+local STAGGER_ANIMATION = "norm_2_critical_hit_torso_0"
 
 -- Check whether the NPC is unaware of the player before the hit alerts the AI.
 local function is_npc_unaware(npc)
