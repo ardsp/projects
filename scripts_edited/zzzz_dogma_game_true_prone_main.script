@@ -282,8 +282,16 @@ local function on_actor_on_update()
 			set_prone_bones_visible(actor, true)
 		end
 
-		-- Do not force an idle cycle here: let the engine resume locomotion.
-		log("state: leave prone -> native locomotion; input=" .. tostring(input_posture))
+		log("state: leave prone; input=" .. tostring(input_posture))
+
+		-- Explicitly replace the prone cycle with the known crouch idle layers.
+		-- These are the original mod's documented exit motions; movement blending
+		-- remains enabled so locomotion can take over while the player is moving.
+		if camera_posture == POSTURES.CROUCH and input_posture == POSTURES.CROUCH then
+			play_motion(actor, "cr_idle_0", true)
+			play_motion(actor, "cr_torso_10_aim_0", true)
+			log("prone exit: explicit crouch animation layers requested")
+		end
 		log("prone exit: cached blend_move_anims=" .. tostring(blend_move_anims)
 			.. ", live before restore=" .. tostring(console_bool("blend_move_anims")))
 		if blend_move_anims then
