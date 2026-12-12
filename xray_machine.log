@@ -1,4 +1,4 @@
-* Detected CPU: 12th Gen Intel(R) Core(TM) i5-12600K [GenuineIntel], F6/M7/S2, 3686.00 mhz, 21-clk 'rdtsc'
+* Detected CPU: 12th Gen Intel(R) Core(TM) i5-12600K [GenuineIntel], F6/M7/S2, 3686.00 mhz, 20-clk 'rdtsc'
 * CPU features: RDTSC, MMX, SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2
 * CPU cores/threads: 10/10
 * CPU placement: main thread on LP0 (P-core), other engine threads off that core
@@ -6,11 +6,11 @@ Found commandline file!
 Initializing File System...
 using fs-ltx ../fsgame.ltx
 File System Ready...
-FS: 145657 files cached 74 archives, 87708Kb memory used.
-Init FileSystem 5.144248 sec
+FS: 145657 files cached 74 archives, 87728Kb memory used.
+Init FileSystem 5.082820 sec
 'xrCore' build 10161, Dec  3 2026
 2026.9.12 DLSS/FSR3 MT + Immersive Bodycam
-Game started: 11.12.2026 18:04:40.767
+Game started: 11.12.2026 18:09:26.248
 -----loading e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_trader_squad]:online_offline_group, mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_tech_squad]:online_offline_group, mark section to delete
@@ -27,34 +27,34 @@ Game started: 11.12.2026 18:04:40.767
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_usp_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_walther_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_ak_5.56x45_default]], mark section to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended2 to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended2
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended1 to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended1
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_extended to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_extended
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_usp_9x19_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_usp_9x19_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended2 to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended2
 X-Ray Monolith v1.5.3
 [DLSS/FSR] xray-monolith DLSS/FSR 0.72 (DX11-AVX), built Dec  3 2026
 * LuaJIT low-address pool: reserved=1664/1664 MiB at 0000000011AC0000 (virtual; committed on demand)
@@ -478,7 +478,7 @@ lua_parallel_gc_debug 0
 lua_parallel_gcstep 75
 lua_use_functor_cache 0
 markswitch_color (0.000000, 0.000000, 0.000000, 0.000000)
-markswitch_count 1
+markswitch_count 6
 markswitch_current 0
 monster_stuck_fix 0
 mouse_buffer_size 1024
@@ -1146,14 +1146,14 @@ wpn_degradation 1.
 zoom_step_count 3.
 - --- Console variables: end ---
 SOUND: Selected device is Default Device
-* [win32]: free[137431743352 K], reserved[5998252 K], committed[1211804 K]
+* [win32]: free[137431741752 K], reserved[5998336 K], committed[1213320 K]
 * [ D3D ]: textures[0 K]
-* [x-ray]: process heap[989944 K]
+* [x-ray]: process heap[991380 K]
 * [x-ray]: shared strings: memory[394777 K], count[92663], unique[92663]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 2, Sections Total 24978, Usage: 235.87 MB
 SOUND: OpenAL: EFX supported
-* [memory-policy] RAM installed=32768MB usable=32509MB available=19560MB load=39% tier=performance sound_cache=384MB
+* [memory-policy] RAM installed=32768MB usable=32509MB available=22624MB load=30% tier=performance sound_cache=384MB
 * sound : cache capacity: 786444 kb, 58272 lines, 13820 bpl, lazy=1
 * [memory-policy] sound source prewarm: forced
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\$no_sound.ogg
@@ -1175,37 +1175,37 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\music\level\ambientmusicpack\acclb_deeper_dream.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm4.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm8.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm5.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm8.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\dist_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\far_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\close_distance.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\meduim_distance.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\medium_distance.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\meduim_distance.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\bizon\bizon_switch_mode.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\knife_holster.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_2.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_5.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_6.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\nosound\no_sound.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_1.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_6.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_5.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
-Finished creating 37696 sound sources (37696 headers from cache). Duration: 70 ms
+Finished creating 37696 sound sources (37696 headers from cache). Duration: 74 ms
 Starting RENDER device...
 * GPU [vendor:10DE]-[device:2489]: NVIDIA GeForce RTX 3060 Ti
 [DX11] Device feature level: 11.1
@@ -1306,12 +1306,12 @@ DX10: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamed
 ! Can't find texture 'semitone\all_tex\sphere_something_4096_v1'
 ! DDS runtime-loader fallback #2: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gold\acid_smoke_512.dds
 ! DDS runtime-loader fallback #3: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\leaf_01.dds
-! DDS runtime-loader fallback #4: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\branch_03.dds
-! DDS runtime-loader fallback #5: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\leaf_04.dds
+! DDS runtime-loader fallback #4: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\leaf_04.dds
+! DDS runtime-loader fallback #5: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational\branch_03.dds
 ! DDS runtime-loader fallback #6: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\springboard\leaf.dds
 ! DDS runtime-loader fallback #7: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational_average\leaf.dds
-! DDS runtime-loader fallback #8: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational_strong\leaf_10.dds
 * [font] h=1080 [stat_font] texture = ui\ui_font_hud_01 (authored 768, -28.9%)
+! DDS runtime-loader fallback #8: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\textures\semitone\anomalies\gravitational_strong\leaf_10.dds
 * [font] h=1080 [stat_font] texture = ui\ui_font_hud_01 (authored 768, -28.9%)
 * loading script _G.script
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\emission_fix_task_defense_mdata.ltx
@@ -1520,7 +1520,6 @@ opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/.
 creating unlocalizer for script _g
 adding variable ini_cache for unlocalizer for script _g
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizer_modded_exes_info_portions.ltx
-! Can't find texture 'semitone\anomalies\springboard\flash_particle'
 creating unlocalizer for script info_portions
 adding variable actor_on_info_callback for unlocalizer for script info_portions
 adding variable info_switches for unlocalizer for script info_portions
@@ -1607,6 +1606,7 @@ adding variable spawned_phantoms for unlocalizer for script xcv_phantoms
 adding variable tmr for unlocalizer for script xcv_phantoms
 found script _G in unlocalizers data
 found variable ini_cache to unlocal
+! Can't find texture 'semitone\anomalies\springboard\flash_particle'
 ! Can't find texture 'srbd\srbd-finger-tracer'
 ! Can't find texture 'pfx\pfx_yawm_snowflakes_light_02'
 ! Can't find texture 'pfx\pfx_yawm_snowflakes_light'
@@ -3280,7 +3280,7 @@ found script ui_mcm in unlocalizers data
 found variable hold to unlocal
 * loading script dph_mcm_save_storage.script
 MCM options reset.
-MCM Session ID:2222
+MCM Session ID:2223
 * loading script __dogma_key_mirror_mcm.script
 * loading script __dogma_mcm.script
 * loading script __dogma_xmcm.script
@@ -3396,11 +3396,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 51272
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 42838
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 51272
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 42838
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -3413,7 +3413,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 51272
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 42838
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -3910,13 +3910,15 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:nil
 * loading script debug_cmd_list.script
 * loading script axr_keybind.script
 * [x-ray]: Full Memory Stats
-* [x-ray]: shared strings: pool blocks[5], count[385349], unique[385349], load factor[0.73], max_collisions[8], shared_str objects[32796987]
-* [win32]: free[137369457544 K], reserved[59454716 K], committed[10041148 K]
+* [x-ray]: shared strings: pool blocks[5], count[385349], unique[385349], load factor[0.73], max_collisions[8], shared_str objects[32798379]
+* [win32]: free[137369398152 K], reserved[59454776 K], committed[10100480 K]
 * [ D3D ]: textures[540468 K]
-* [x-ray]: process heap[7393952 K]
-* [x-ray]: shared strings: memory[552081 K], count[385349], unique[385349]
+* [x-ray]: process heap[7494452 K]
+* [x-ray]: shared strings: memory[552103 K], count[385349], unique[385349]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 27010, Sections Total 391184, Usage: 468.31 MB
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
 * loading script ui_load_dialog.script
 * [font] h=1080 [ui_font_letterica18_russian] texture1600 = ui\ui_font_letter_18_1600 (authored 1200, +11.1%)
 CLevel::CLevel() Spawn Antifreeze initialized
@@ -3935,12 +3937,12 @@ Loading models...
 ! Can't find sound 'weapons\asval_s2\mono\asval_very_close_distance_outdoor_npc8'
 ! Can't find sound '%no_sound'
 Loading textures...
-CResourceManager::DeferredUpload -> START, size = 2106
 * [x-ray]: Prefetched Data
-* [prefetch] time:   1324 ms
-* [prefetch] memory: 1860320Kb
-* [TexRes] load summary: 153 textures in VRAM (332 MB), 1956 staging in RAM (6337 MB), process private 9545 MB
-texture loading time: 18
+* [prefetch] time:   1259 ms
+* [prefetch] memory: 1817508Kb
+CResourceManager::DeferredUpload -> START, size = 2108
+* [TexRes] load summary: 152 textures in VRAM (332 MB), 1956 staging in RAM (6337 MB), process private 9547 MB
+texture loading time: 15
 * loading script _G.script
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\emission_fix_task_defense_mdata.ltx
 creating unlocalizer for script tasks_defense
@@ -4719,11 +4721,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 86726
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 96643
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 86726
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 96643
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -4736,7 +4738,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 86726
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 96643
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -5989,7 +5991,7 @@ found variable spare_parts to unlocal
 * loading script momopate_pba_tweaks.script
 * loading script momopate_proper_jam_chance.script
 * loading script momopate_savescummer_v2.script
-Time continual is:86726
+Time continual is:96643
 /// SAVESCUMMER: WPO is loaded!
 * loading script monke_patch_ui.script
 * loading script monkey_axr_task_manager.script
@@ -6401,7 +6403,7 @@ found variable allow_anm_play to unlocal
 * loading script ubgl_zoom_bug_fix.script
 * loading script ui_addon_companion_quick_menu.script
 * loading script ui_circular_progress.script
-Loaded ui_circular_progress v1.1 (rel 20260205) at 86726 
+Loaded ui_circular_progress v1.1 (rel 20260205) at 96643 
 * loading script ui_companion_inv.script
 * loading script ui_ctrl_lighting.script
 * loading script ui_debug_item.script
@@ -6888,16 +6890,16 @@ DOGMA.db: STALKER_DB not open
 	... _g.script (line: 82) in function <... _g.script:73>
 ~ ------------------------------------------------------------------------
 assigning ammo ammo_20x70_buck recipe 5,recipe_ammo_0,casing_s,1,powder_1,1,bullet_shotgun,1
-workshop auto: | 86726 |  Recipe ammo_20x70_buck already has an override recipe, returning
+workshop auto: | 96643 |  Recipe ammo_20x70_buck already has an override recipe, returning
 assigning ammo ammo_23_eco recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
 assigning ammo ammo_23x75_barrikada recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
-workshop auto: | 86726 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
+workshop auto: | 96643 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
 assigning ammo ammo_23x75_shrapnel recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun,2
-workshop auto: | 86726 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
+workshop auto: | 96643 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
 assigning ammo ammo_338_federal recipe 5,recipe_ammo_2,casing_r7,1,powder_3,3,bullet_r7_ap,1
-workshop auto: | 86726 |  Recipe ammo_338_federal already has an override recipe, returning
+workshop auto: | 96643 |  Recipe ammo_338_federal already has an override recipe, returning
 assigning ammo ammo_9x21_sp10 recipe 5,recipe_ammo_0,casing_p,1,powder_1,3,bullet_pistol_ap,1
-workshop auto: | 86726 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
+workshop auto: | 96643 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
 [SHADER-BUS] lane bc_sh_settings registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_surface registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_plume_a registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
@@ -6917,7 +6919,7 @@ Building sound table for tank
 ! [inventory_grid_refresh] stack first fill left out, sort_by_kind_factory does not match
 ! [inventory_grid_refresh] callback order left out, callback_set does not match
 # not compatible with 'new_name.script'.
-Task State Monitor activated at 86726 by Milspec PDA
+Task State Monitor activated at 96643 by Milspec PDA
 !MCM given bad path:milpda/milpdagen/kiltrak
 !MCM given bad path:milpda/cfg_device_pda_0/enabled
 !MCM given bad path:milpda/cfg_device_pda_4/enabled
@@ -7156,9 +7158,9 @@ end setup
 [ZoneActions] 0.1.114 registering callbacks
 [ZoneActions] GAMMA finalized damage observer connected
 [Overheat Bone Fix] skipped: implementation already fixed, unknown or source unavailable
-[86726][NDA][HEAL_GUARD] Self-heal anomaly guard installed (xr_eat_medkit.consume_medkit)
-[86726][NDA][HEAL_GUARD] axr_otheal not loaded; otheal guard disabled (heal mod not installed)
-[86726][NDA][LOOT_GUARD] Corpse-loot anomaly guard installed
+[96643][NDA][HEAL_GUARD] Self-heal anomaly guard installed (xr_eat_medkit.consume_medkit)
+[96643][NDA][HEAL_GUARD] axr_otheal not loaded; otheal guard disabled (heal mod not installed)
+[96643][NDA][LOOT_GUARD] Corpse-loot anomaly guard installed
 ! Can't find texture 'ui_ingame2_inv_state_p_thirst'
 ! Can't find texture 'ui_ingame2_inv_state_n_thirst'
 ! Can't find texture 'ui_ingame2_inv_state_p_sleep'
@@ -7167,10 +7169,10 @@ end setup
 [SVP-CONFIG] typed api version=%d schema=%d hash=3 hybrid_reflex=3
 [GROK BO TABLES] Installed: integrated_silencers=12 snipers=23 lmgs=16 artigrok=false
 [CANTED AIM TRACE] Installed: HUD writes and alife_create; 200 unique records per canted-aim session
-[dogma_game_true_prone][08619490] startup: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][08619490] loaded
-[dogma_gui_hide_torn_off_patches][08619491] hook functors=11
-[dogma_gui_hide_torn_off_patches][08619491] wrapped patch action captured=true
+[dogma_game_true_prone][08913351] startup: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][08913351] loaded
+[dogma_gui_hide_torn_off_patches][08913351] hook functors=11
+[dogma_gui_hide_torn_off_patches][08913351] wrapped patch action captured=true
 [DORN] dorn_dont_reequip_pda: common loaded (commit f575cc9b)
 [DBG][dorn_dont_reequip_pda] on_game_start: mod loaded
 # LOADING: Sleep deprivation | last_sleep: 78.8
@@ -7220,7 +7222,7 @@ adding 40462, hide_boar40462 to se_obj state
 adding 41242, af_fuzz_kolobok41242 to se_obj state
 adding 51071, hide_boar51071 to se_obj state
 adding 60677, hide_psysucker60677 to se_obj state
-* Game 100 is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\100.scop' (4.326s)
+* Game 100 is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\100.scop' (3.761s)
 ! Fallback to default bump map: deta\decail_musor_00_bump#
 * [Loading VB] 65554 verts, 2048 Kb
 * [Loading VB] 65590 verts, 2049 Kb
@@ -7262,7 +7264,7 @@ adding 60677, hide_psysucker60677 to se_obj state
 * [Loading IB] 1049373 indices, 2049 Kb
 * [Loading IB] 1055091 indices, 2060 Kb
 * [Loading IB] 116412 indices, 227 Kb
-* [TREE-IB] ranges 11720 cache 528 overdraw 528 dup 11192 skipped 0 ms 75
+* [TREE-IB] ranges 11720 cache 528 overdraw 528 dup 11192 skipped 0 ms 77
 * [Loading VB] 175118 verts, 2052 Kb
 * [Loading VB] 175073 verts, 2051 Kb
 * [Loading VB] 174848 verts, 2049 Kb
@@ -7278,7 +7280,7 @@ adding 60677, hide_psysucker60677 to se_obj state
 * Loading HOM: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\levels\l01_escape\level.hom
 * [MOC-TERR] materials materials\asphalt materials\dirt materials\earth materials\earth_death materials\earth_slide materials\grass materials\gravel materials\sand
 * [MOC-TERR] faces 2949353 kept 133097 cells 8384 of 16384 cell 12.5x12.5m 841kb cap 16384
-* [ShaderPrewarm] 231 PS, 143 VS, 0 GS ready from the shader cache in 738 ms (7 skipped: no cached variant for these settings)
+* [ShaderPrewarm] 231 PS, 143 VS, 0 GS ready from the shader cache in 686 ms (7 skipped: no cached variant for these settings)
 ! Can't find sound 'nature\wind_05'
 ! Can't find sound 'nature\wind_07'
 [SHADER-BUS] 21 lanes
@@ -7296,20 +7298,20 @@ adding 60677, hide_psysucker60677 to se_obj state
 [SHADER-BUS] bus_bc_sh_local_min owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat local_min
 [SHADER-BUS] bus_bc_sh_local_max owner '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script' = (0.000000, 0.000000, 0.000000, 0.000000) Suppressor heat local_max
 ~ [SHADER-BUS] bus_erandis_ring7 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring6 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring5 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring4 is declared by a shader and registered by nobody
-~ [SHADER-BUS] bus_erandis_ring3 is declared by a shader and registered by nobody
 ~ [SHADER-BUS] bus_erandis_ring2 is declared by a shader and registered by nobody
 ~ [SHADER-BUS] bus_erandis_ring1 is declared by a shader and registered by nobody
 ~ [SHADER-BUS] bus_erandis_ring0 is declared by a shader and registered by nobody
+~ [SHADER-BUS] bus_erandis_ring4 is declared by a shader and registered by nobody
+~ [SHADER-BUS] bus_erandis_ring6 is declared by a shader and registered by nobody
+~ [SHADER-BUS] bus_erandis_ring3 is declared by a shader and registered by nobody
+~ [SHADER-BUS] bus_erandis_ring5 is declared by a shader and registered by nobody
 Device.LuaGC bind
 * client : connection accepted - <All Ok>
 Device.LuaGC bind
-CResourceManager::DeferredUpload -> START, size = 2876
-* [TexRes] load summary: 157 textures in VRAM (345 MB), 2719 staging in RAM (9665 MB), process private 14047 MB
-texture loading time: 2
-Time continual is:100748
+CResourceManager::DeferredUpload -> START, size = 2875
+* [TexRes] load summary: 156 textures in VRAM (345 MB), 2719 staging in RAM (9665 MB), process private 14051 MB
+texture loading time: 1
+Time continual is:109543
 # LOADING: level_weather | cycle: cloudy - preset: w_cloudy2_dark - is_underground: false - weather_storage size: 8
 WeatherManager.load_state loading fields self.weather_file w_cloudy2_dark, self.last_weather_file nil, self.weather_weight 0.97292369604111, self.cycle cloudy, self.last_cycle partly, self.next_weather w_cloudy2_dark, self.curr_weather w_cloudy2_dark
 !MCM given bad path:dogma/debug/grain_add_radiation_key
@@ -7341,8 +7343,8 @@ article: processing articles_wpo
 ! Fallback to default bump map: wpn\eft_powder\powder_red_bump#
 ! Fallback to default bump map: wpn\eft_powder\powder_blue_bump#
 ! Fallback to default bump map: item\item_diolator_radio_bump#
-! Fallback to default bump map: items\equipment\radio_bump#
 ! Fallback to default bump map: items\equipment\radio_bump
+! Fallback to default bump map: items\equipment\radio_bump#
 ! Can't find sound 'weapons\glock\walther_close'
 ! Fallback to default bump map: item\item_diolator_dosimeter_bump#
 c_outfit.m_fPowerRestoreSpeed
@@ -7397,9 +7399,9 @@ OVERALL
 * [SVP-PREWARM] scope target 352x352, Reference passes ready in 8 ms
 [SVP-LEAN] lut identity
 s != u32(-1)
-[VSLR] capture created in 16.7 ms
-- [DLSS] ACTIVE - first scene evaluation succeeded: frame=1822, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
-Time continual is:111172
+[VSLR] capture created in 50.2 ms
+- [DLSS] ACTIVE - first scene evaluation succeeded: frame=2948, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
+Time continual is:119771
 !MCM given bad path:EA_settings/take_item_anim
 !MCM given bad path:EA_settings/enable_animations
 [CAT] Settings changed
@@ -7429,7 +7431,7 @@ l01_escape
 !MCM given bad path:milpda/cfg_device_pda_getac/enabled
 {@} --- Invalid position for CLevelGraph::vertex_id specified: [520.169983][-1.350000][-429.540009]
 {@} --- Invalid position for CLevelGraph::vertex_id specified: [-455.799988][0.000000][-345.899994]
-[FDDA headgear trace] registering callbacks: predicate=function: 0x148d0558, on_equip=function: 0x148d0578, on_unequip=function: 0x148d0668, on_drop=function: 0x148d0690, on_swap=function: 0x148cbaa8
+[FDDA headgear trace] registering callbacks: predicate=function: 0x12f01f80, on_equip=function: 0x12ffbcd8, on_unequip=function: 0x12f942f8, on_drop=function: 0x12e76068, on_swap=function: 0x12efe0e0
 ! Can't find texture 'ui_mags_bkg'
 [enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_unlocked is now enablednil
 [enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_psyblocked is now enablednil
@@ -7479,67 +7481,66 @@ c_outfit.m_fPowerRestoreSpeed
 !MCM given bad path:pawsys/pawmenu/my_stash_icon
 !Found nil option value [revision/debug_type]
 !MCM given bad path:revision/weather_default
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.626526][-21.684465][-273.030670]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.343048][-21.684465][-256.007965]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.558685][-21.684465][-259.447968]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.681641][-21.684465][-284.356720]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.829285][-21.684465][-266.232483]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.949249][-21.684465][-278.256012]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.298492][-21.684465][-271.634827]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.459900][-21.684465][-296.602722]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.372650][-21.684465][-289.914185]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.102539][-21.684465][-253.122955]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.740112][-21.684465][-285.147644]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.964050][-21.684465][-257.533051]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.756592][-21.684465][-281.003113]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.494354][-21.684465][-263.868103]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.560364][-21.684465][-274.906830]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.439209][-21.684465][-267.366150]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.308044][19.103039][-51.211632]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [396.830933][19.103039][-38.230873]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.130585][19.103039][-56.188675]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [402.660980][19.103039][-48.337864]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.891052][19.103039][-54.363972]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.723907][19.103039][-41.545837]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [399.671234][19.103039][-59.364960]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.570984][19.103039][-36.586746]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [398.328705][19.103039][-64.579422]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [400.159088][19.103039][-32.117905]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.942749][19.103039][-27.391066]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.086884][-19.236479][-280.350342]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.316132][-19.236479][-276.047668]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.980438][-19.236479][-259.591034]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.418701][-19.236479][-269.571808]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.627838][-19.236479][-263.071411]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.117310][-19.236479][-250.128479]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.925293][-19.236479][-287.530579]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.437531][-19.236479][-253.982498]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.968445][-19.236479][-281.395020]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.424316][-19.236479][-257.504333]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.020447][-19.236479][-278.462219]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.090210][-19.236479][-263.334747]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.337067][-19.236479][-273.307953]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.755341][-19.236479][-266.126343]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.318420][-19.236479][-293.346191]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.398895][-19.236479][-242.113190]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.581665][-19.236479][-290.430969]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.198792][-19.236479][-244.452301]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.598206][-19.236479][-286.738556]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.789734][-19.236479][-248.330322]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.507690][-19.236479][-281.584930]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-306.062653][-19.236479][-254.059082]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-307.816711][-19.236479][-276.385498]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.451996][-19.236479][-260.015381]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.246124][-19.236479][-269.317566]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-309.734802][-19.236479][-264.699341]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.195923][-21.684465][-275.841705]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.476807][-21.684465][-287.613312]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.420715][-21.684465][-259.311035]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.849854][-21.684465][-281.584869]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.673431][-21.684465][-265.668335]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.851929][-21.684465][-277.012177]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.306305][-21.684465][-271.852600]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.589355][-21.684465][-294.032166]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.441895][-21.684465][-290.823853]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.939301][-21.684465][-253.598953]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.021210][-21.684465][-285.712372]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.972748][-21.684465][-259.184509]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.583649][-21.684465][-279.851013]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.509674][-21.684465][-262.317627]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.624298][-21.684465][-273.274902]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.269867][-21.684465][-267.098999]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.613281][19.103039][-52.226913]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [398.051392][19.103039][-40.820293]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.083008][19.103039][-47.791691]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [401.962982][19.103039][-54.628868]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [402.387238][19.103039][-44.392834]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [399.671356][19.103039][-58.156681]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [400.702972][19.103039][-36.880360]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.423218][19.103039][-64.633072]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [398.537292][19.103039][-33.529312]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [26.624401][16.519125][717.785217]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.770111][-19.236479][-282.562164]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.482971][-19.236479][-275.442657]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.451111][-19.236479][-257.976715]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.379517][-19.236479][-270.085388]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.699707][-19.236479][-264.893707]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.311676][-19.236479][-248.903595]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.335510][-19.236479][-287.114960]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.343933][-19.236479][-251.830032]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.154541][-19.236479][-281.965088]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.077332][-19.236479][-256.822479]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.251221][-19.236479][-278.182770]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.912445][-19.236479][-261.214539]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.625885][-19.236479][-273.730194]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.934418][-19.236479][-267.230774]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.069122][-19.236479][-295.491669]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.919861][-19.236479][-240.198303]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.093292][-19.236479][-289.619354]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.963562][-19.236479][-243.156326]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.615906][-19.236479][-286.709167]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.997894][-19.236479][-248.536850]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-306.602997][-19.236479][-280.003967]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.677612][-19.236479][-255.466568]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.686554][-19.236479][-275.467316]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.473053][-19.236479][-258.761932]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.896729][-19.236479][-271.541565]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.051392][-19.236479][-263.569885]
 # --ZLM 4.0--
 # ZCP Loot Module revised succesfully activated.
 # --May the loot be ever in your favor !--
 [ZoneActions] Voice faction: stalker; profile=stalker
 [ZoneActions] 0.1.114 actor ready; menu key=341
 -----------------Loaded YESMANs Device Selector GAMMA Patch-------------
-collectgarbage before=162427118Kb
-collectgarbage after=75721163Kb
+collectgarbage before=162905281Kb
+collectgarbage after=75855142Kb
 / esc_2_12_stalker_wolf_task_2 | Faction [bandit] is re-added to cache_func table
 / simulation_task_142 | Faction [monster_predatory_day] is re-added to cache_assault_func table
 / simulation_task_142 | Faction [monster_predatory_night] is re-added to cache_assault_func table
@@ -7553,36 +7554,36 @@ collectgarbage after=75721163Kb
 [SHADER-BUS] lane erandis_ring5 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
 [SHADER-BUS] lane erandis_ring6 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
 [SHADER-BUS] lane erandis_ring7 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-Spawning artefacts in 1297327.6501388
+Spawning artefacts in 2448743.6501388
 [sound_ambient] underground: false, indoor: false
-[sound_ambient] Wind | velocity: 549.64654541016, outdoor: 0/0/0.01, indoor: 0/0/0
+[sound_ambient] Wind | velocity: 549.45959472656, outdoor: 0/0/0.01, indoor: 0/0/0
 [sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
 ~ [SHADER-BUS] s3ds_param_1 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:299, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_2 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:306, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_3 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:272, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_4 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:315, register a shader_bus lane instead
-[dogma_game_true_prone][08639217] bones: shown
-[dogma_game_true_prone][08639217] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08639217] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08639218] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08639218] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08639218] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08639218] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08639218] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08639218] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08639218] bone descendant check: bip01_l_calf, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_r_calf, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_l_foot, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_r_foot, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_l_toe0, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_r_toe0, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_l_forearm, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_r_forearm, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_l_hand, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_r_hand, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_l_clavicle, requested=true, read=true
-[dogma_game_true_prone][08639218] bone descendant check: bip01_r_clavicle, requested=true, read=true
-[dogma_game_true_prone][08639218] state: start not prone
+[dogma_game_true_prone][08932525] bones: shown
+[dogma_game_true_prone][08932525] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][08932525] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][08932525] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][08932525] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][08932525] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][08932525] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][08932525] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][08932525] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][08932525] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][08932525] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][08932525] state: start not prone
 - OCS | Full simulation = ON
 loaded condition for hide_boar 0.39999997615814
 loaded condition for af_medusa 0.41999995708466
@@ -7616,7 +7617,6 @@ loaded condition for af_grid 1
 ! Can't find texture 'new_shovel\shovel_metal'
 ! Can't find texture 'new_shovel\shovel_wood'
 ! [CPatrolPathStorage::safe_path]: path [esc_smart_terrain_1_11_walker_1_look] pp [wp01|a=search] level_vertex_id [4294967295] -> 37576
-* CPU placement: main thread core LP0 -> LP1
 ! Fallback to default bump map: wpn\wpn_ots33\world_ots33_bump#
 ! Fallback to default bump map: \act\dev4\new_goggles\goggles_new_bump#
 ! Fallback to default bump map: \act\dev4\new_goggles\goggles_new_bump
@@ -7625,7 +7625,7 @@ loaded condition for af_grid 1
 ! Fallback to default bump map: wpn\sv98\sv98_a_bump#
 ! Fallback to default bump map: wpn\sv98\sv98_c_bump#
 ! Fallback to default bump map: wpn\sv98\muzzle_sil_sv98_bump#
-Time continual is:115534
+Time continual is:123002
 clearing object 26428, af_camelbak from m_data
 clearing object 26429, af_cooler from m_data
 clearing object 26430, af_frames from m_data
@@ -7640,14 +7640,15 @@ adding 25151, af_freon to se_obj state
 adding 25152, af_grid to se_obj state
 adding 25153, af_kevlar to se_obj state
 adding 25154, af_surge to se_obj state
-! Fallback to default bump map: wpn\maid_ports\adar\ADAR_gasblock_df_bump
-loaded condition for af_medallion 1
-loaded condition for af_bat 1
-loaded condition for af_cristall_flower 0.60000002384186
+Time continual is:124531
 ! ItemProcessor | section [prop_stove_1] doesn't exist!
 ! ItemProcessor | section [prop_stove_2] doesn't exist!
 ! Trader has no supplies for this supply level [m_trader] - [supplies_2]
 ! Trader has no supplies [esc_m_trader] - [supplies_2]
+! Fallback to default bump map: wpn\maid_ports\adar\ADAR_gasblock_df_bump
+loaded condition for af_bat 1
+loaded condition for af_medallion 1
+loaded condition for af_cristall_flower 0.60000002384186
 [Sloptimizer 9000] Shared clock: SKIPPED - time helper differs from reviewed device():time_global() wrapper
 [Sloptimizer 9000] Markers: SKIPPED - optional script missing: ui_hud_dotmarks
 [Sloptimizer 9000] Injury display: SKIPPED - HUDUpdate closure unavailable
@@ -7668,690 +7669,814 @@ loaded condition for af_cristall_flower 0.60000002384186
 [Sloptimizer 9000] Device read reduction: ACTIVE - current binder identity; live power logic preserved
 [Sloptimizer 9000] Lamp save buffers: SKIPPED - lamp save implementation differs
 intro_start game_loaded
-Time continual is:117248
-~[luagc_cleanup] collectgarbage before=84454040Kb
-~[luagc_cleanup] collectgarbage after=80462525Kb
+Time continual is:126338
+~[luagc_cleanup] collectgarbage before=91552123Kb
+~[luagc_cleanup] collectgarbage after=80462681Kb
 * [x-ray]: Handled Necessary Textures Destruction
-Time continual is:135592
-[dogma_game_true_prone][08661848] state: enter prone
-[dogma_game_true_prone][08661848] bones: hidden
-[dogma_game_true_prone][08661848] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][08661848] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_l_calf, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_r_calf, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_l_foot, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_r_foot, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_l_toe0, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_r_toe0, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_l_forearm, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_r_forearm, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_l_hand, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_r_hand, requested=false, read=false
-[dogma_game_true_prone][08661848] bone descendant check: bip01_l_clavicle, requested=false, read=true
-[dogma_game_true_prone][08661848] bone descendant check: bip01_r_clavicle, requested=false, read=true
-[dogma_game_true_prone][08661848] prone entry: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][08661848] prone entry: live after command=false
-Time continual is:136959
-[dogma_game_true_prone][08663214] bones: shown
-[dogma_game_true_prone][08663214] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08663214] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08663214] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08663214] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08663214] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08663214] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08663214] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08663214] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08663214] bone descendant check: bip01_l_calf, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_r_calf, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_l_foot, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_r_foot, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_l_toe0, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_r_toe0, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_l_forearm, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_r_forearm, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_l_hand, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_r_hand, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_l_clavicle, requested=true, read=true
-[dogma_game_true_prone][08663214] bone descendant check: bip01_r_clavicle, requested=true, read=true
-[dogma_game_true_prone][08663214] state: leave prone -> native locomotion; input=crouch
-[dogma_game_true_prone][08663214] prone exit: cached blend_move_anims=true, live before restore=false
-[dogma_game_true_prone][08663214] prone exit: live after restore=true
-[dogma_game_true_prone][08663214] prone exit: crouch locomotion blend reset; restored=true, live=true
+Time continual is:186928
+[dogma_game_true_prone][08997792] state: enter prone
+[dogma_game_true_prone][08997792] bones: hidden
+[dogma_game_true_prone][08997792] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][08997792] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][08997792] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][08997792] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][08997792] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][08997792] prone entry: live after command=false
+Time continual is:187995
+[dogma_game_true_prone][08998858] bones: shown
+[dogma_game_true_prone][08998858] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][08998858] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][08998858] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][08998858] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][08998858] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][08998858] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][08998858] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][08998858] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][08998858] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][08998858] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][08998858] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][08998858] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][08998859] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][08998859] state: leave prone; input=crouch
+[dogma_game_true_prone][08998859] prone exit: explicit crouch animation layers requested
+[dogma_game_true_prone][08998859] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][08998859] prone exit: live after restore=true
+[dogma_game_true_prone][08998859] prone exit: crouch locomotion blend reset; restored=true, live=true
 ![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
 ! [LUA]  0 : [C] [C](-1) : 
 ! [LUA]  1 : [C  ] pcall
-! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(310) : func_or_userdata
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(318) : func_or_userdata
 ! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
 ! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
 ! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
 ! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
-[dogma_game_true_prone][08663214] prone exit: stop_hud_motion called
-[dogma_game_true_prone][08663380] post-prone visibility sample: frames_left=110, input=crouch
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08663380] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08663548] post-prone visibility sample: frames_left=100, input=crouch
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08663548] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08663713] post-prone visibility sample: frames_left=90, input=crouch
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08663713] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08663880] post-prone visibility sample: frames_left=80, input=crouch
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08663880] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08664047] post-prone visibility sample: frames_left=70, input=crouch
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08664047] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08664213] post-prone visibility sample: frames_left=60, input=crouch
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08664213] post-prone bone: bip01_r_clavicle, read=true
-Time continual is:138126
-[dogma_game_true_prone][08664381] post-prone visibility sample: frames_left=50, input=crouch
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08664381] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08664548] post-prone visibility sample: frames_left=40, input=crouch
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08664548] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08664715] post-prone visibility sample: frames_left=30, input=crouch
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08664715] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08664880] post-prone visibility sample: frames_left=20, input=crouch
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08664880] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08665047] post-prone visibility sample: frames_left=10, input=crouch
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08665047] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][08998859] prone exit: stop_hud_motion called
+[dogma_game_true_prone][08999025] post-prone visibility sample: frames_left=110, input=crouch
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][08999025] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][08999192] post-prone visibility sample: frames_left=100, input=crouch
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][08999192] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][08999358] post-prone visibility sample: frames_left=90, input=crouch
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][08999358] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][08999526] post-prone visibility sample: frames_left=80, input=crouch
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][08999526] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][08999694] post-prone visibility sample: frames_left=70, input=crouch
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][08999694] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][08999859] post-prone visibility sample: frames_left=60, input=crouch
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][08999859] post-prone bone: bip01_r_clavicle, read=true
+Time continual is:189161
+[dogma_game_true_prone][09000025] post-prone visibility sample: frames_left=50, input=crouch
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09000025] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09000192] post-prone visibility sample: frames_left=40, input=crouch
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09000192] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09000359] post-prone visibility sample: frames_left=30, input=crouch
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09000359] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09000525] post-prone visibility sample: frames_left=20, input=crouch
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09000525] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09000692] post-prone visibility sample: frames_left=10, input=crouch
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09000692] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09000858] post-prone visibility sample: frames_left=0, input=crouch
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09000858] post-prone bone: bip01_r_clavicle, read=true
+Time continual is:194029
+[dogma_game_true_prone][09004893] state: enter prone
+[dogma_game_true_prone][09004893] bones: hidden
+[dogma_game_true_prone][09004893] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][09004893] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][09004893] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][09004893] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][09004893] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][09004893] prone entry: live after command=false
+Time continual is:195112
+[dogma_game_true_prone][09005977] bones: shown
+[dogma_game_true_prone][09005977] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][09005977] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][09005977] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][09005977] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][09005977] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][09005977] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][09005977] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][09005977] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][09005977] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][09005977] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][09005977] state: leave prone; input=crouch
+[dogma_game_true_prone][09005977] prone exit: explicit crouch animation layers requested
+[dogma_game_true_prone][09005977] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][09005977] prone exit: live after restore=true
+[dogma_game_true_prone][09005977] prone exit: crouch locomotion blend reset; restored=true, live=true
+![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
+! [LUA]  0 : [C] [C](-1) : 
+! [LUA]  1 : [C  ] pcall
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(318) : func_or_userdata
+! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
+! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
+! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
+! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
+[dogma_game_true_prone][09005977] prone exit: stop_hud_motion called
 ![SVP-CONFIG] scope identity engine=none diagnostic=0kp2 hint=none key=wpn_scorpionevo_0kp2|43274|||0
 [PIP-MAS-STALE] section=wpn_scorpionevo_0kp2 scope=0kp2 action=hint_not_applied
-[dogma_game_true_prone][08665213] post-prone visibility sample: frames_left=0, input=crouch
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08665214] post-prone bone: bip01_r_clavicle, read=true
-Time continual is:140958
-[dogma_game_true_prone][08667214] state: enter prone
-[dogma_game_true_prone][08667214] bones: hidden
-[dogma_game_true_prone][08667214] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][08667214] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_l_calf, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_r_calf, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_l_foot, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_r_foot, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_l_toe0, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_r_toe0, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_l_forearm, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_r_forearm, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_l_hand, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_r_hand, requested=false, read=false
-[dogma_game_true_prone][08667214] bone descendant check: bip01_l_clavicle, requested=false, read=true
-[dogma_game_true_prone][08667214] bone descendant check: bip01_r_clavicle, requested=false, read=true
-[dogma_game_true_prone][08667214] prone entry: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][08667214] prone entry: live after command=false
-Time continual is:143559
-[dogma_game_true_prone][08669815] bones: shown
-[dogma_game_true_prone][08669815] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08669815] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08669815] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08669815] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08669815] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08669815] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08669815] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08669815] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08669815] bone descendant check: bip01_l_calf, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_r_calf, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_l_foot, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_r_foot, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_l_toe0, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_r_toe0, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_l_forearm, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_r_forearm, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_l_hand, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_r_hand, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_l_clavicle, requested=true, read=true
-[dogma_game_true_prone][08669815] bone descendant check: bip01_r_clavicle, requested=true, read=true
-[dogma_game_true_prone][08669815] state: leave prone -> native locomotion; input=crouch
-[dogma_game_true_prone][08669815] prone exit: cached blend_move_anims=true, live before restore=false
-[dogma_game_true_prone][08669815] prone exit: live after restore=true
-[dogma_game_true_prone][08669815] prone exit: crouch locomotion blend reset; restored=true, live=true
-![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
-! [LUA]  0 : [C] [C](-1) : 
-! [LUA]  1 : [C  ] pcall
-! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(310) : func_or_userdata
-! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
-! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
-! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
-! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
-[dogma_game_true_prone][08669816] prone exit: stop_hud_motion called
-[dogma_game_true_prone][08669980] post-prone visibility sample: frames_left=110, input=crouch
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08669980] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08670147] post-prone visibility sample: frames_left=100, input=crouch
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08670147] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08670313] post-prone visibility sample: frames_left=90, input=crouch
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08670313] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08670314] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08670314] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08670480] post-prone visibility sample: frames_left=80, input=crouch
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08670481] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08670647] post-prone visibility sample: frames_left=70, input=crouch
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08670647] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08670814] post-prone visibility sample: frames_left=60, input=crouch
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08670814] post-prone bone: bip01_r_clavicle, read=true
-Time continual is:144725
-[dogma_game_true_prone][08670980] post-prone visibility sample: frames_left=50, input=crouch
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08670980] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08671147] post-prone visibility sample: frames_left=40, input=crouch
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08671147] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08671314] post-prone visibility sample: frames_left=30, input=crouch
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08671314] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08671481] post-prone visibility sample: frames_left=20, input=crouch
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08671481] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08671649] post-prone visibility sample: frames_left=10, input=crouch
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08671649] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08671814] post-prone visibility sample: frames_left=0, input=crouch
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08671814] post-prone bone: bip01_r_clavicle, read=true
-Time continual is:146592
-[dogma_game_true_prone][08672847] state: enter prone
-[dogma_game_true_prone][08672847] bones: hidden
-[dogma_game_true_prone][08672847] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][08672847] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_l_calf, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_r_calf, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_l_foot, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_r_foot, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_l_toe0, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_r_toe0, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_l_forearm, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_r_forearm, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_l_hand, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_r_hand, requested=false, read=false
-[dogma_game_true_prone][08672847] bone descendant check: bip01_l_clavicle, requested=false, read=true
-[dogma_game_true_prone][08672847] bone descendant check: bip01_r_clavicle, requested=false, read=true
-[dogma_game_true_prone][08672847] prone entry: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][08672847] prone entry: live after command=false
+[dogma_game_true_prone][09006142] post-prone visibility sample: frames_left=110, input=crouch
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09006142] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09006308] post-prone visibility sample: frames_left=100, input=crouch
+[dogma_game_true_prone][09006308] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09006308] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09006309] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09006309] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09006309] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09006309] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09006309] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09006309] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09006475] post-prone visibility sample: frames_left=90, input=crouch
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09006475] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09006642] post-prone visibility sample: frames_left=80, input=crouch
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09006642] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09006809] post-prone visibility sample: frames_left=70, input=crouch
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09006809] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09006975] post-prone visibility sample: frames_left=60, input=crouch
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09006975] post-prone bone: bip01_r_clavicle, read=true
+Time continual is:196278
+[dogma_game_true_prone][09007142] post-prone visibility sample: frames_left=50, input=crouch
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09007142] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09007308] post-prone visibility sample: frames_left=40, input=crouch
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09007308] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09007475] post-prone visibility sample: frames_left=30, input=crouch
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09007475] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09007642] post-prone visibility sample: frames_left=20, input=crouch
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09007642] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09007809] post-prone visibility sample: frames_left=10, input=crouch
+[dogma_game_true_prone][09007809] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09007809] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09007810] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09007976] post-prone visibility sample: frames_left=0, input=crouch
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09007976] post-prone bone: bip01_r_clavicle, read=true
+Time continual is:198261
 [sound_ambient] underground: false, indoor: false
 [sound_ambient] Wind | velocity: 550, outdoor: 0/0/0.165, indoor: 0/0/0
 [sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
-Time continual is:148275
-[dogma_game_true_prone][08674530] bones: shown
-[dogma_game_true_prone][08674530] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08674530] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08674530] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][08674530] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][08674530] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08674530] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08674530] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][08674531] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][08674531] bone descendant check: bip01_l_calf, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_r_calf, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_l_foot, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_r_foot, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_l_toe0, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_r_toe0, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_l_forearm, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_r_forearm, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_l_hand, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_r_hand, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_l_clavicle, requested=true, read=true
-[dogma_game_true_prone][08674531] bone descendant check: bip01_r_clavicle, requested=true, read=true
-[dogma_game_true_prone][08674531] state: leave prone -> native locomotion; input=crouch
-[dogma_game_true_prone][08674531] prone exit: cached blend_move_anims=true, live before restore=false
-[dogma_game_true_prone][08674531] prone exit: live after restore=true
-[dogma_game_true_prone][08674531] prone exit: crouch locomotion blend reset; restored=true, live=true
+[dogma_game_true_prone][09009342] state: enter prone
+[dogma_game_true_prone][09009342] bones: hidden
+[dogma_game_true_prone][09009342] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][09009342] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][09009342] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][09009342] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][09009342] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][09009342] prone entry: live after command=false
+Time continual is:199628
+[dogma_game_true_prone][09010492] bones: shown
+[dogma_game_true_prone][09010492] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][09010492] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][09010492] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][09010492] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][09010492] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][09010492] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][09010492] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][09010492] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][09010492] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][09010492] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][09010492] state: leave prone; input=crouch
+[dogma_game_true_prone][09010492] prone exit: explicit crouch animation layers requested
+[dogma_game_true_prone][09010492] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][09010492] prone exit: live after restore=true
+[dogma_game_true_prone][09010492] prone exit: crouch locomotion blend reset; restored=true, live=true
 ![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
 ! [LUA]  0 : [C] [C](-1) : 
 ! [LUA]  1 : [C  ] pcall
-! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(310) : func_or_userdata
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(318) : func_or_userdata
 ! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
 ! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
 ! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
 ! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
-[dogma_game_true_prone][08674531] prone exit: stop_hud_motion called
-[dogma_game_true_prone][08674697] post-prone visibility sample: frames_left=110, input=crouch
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08674697] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08674864] post-prone visibility sample: frames_left=100, input=crouch
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08674864] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08675030] post-prone visibility sample: frames_left=90, input=crouch
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08675030] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08675197] post-prone visibility sample: frames_left=80, input=crouch
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08675197] post-prone bone: bip01_r_clavicle, read=true
-[dogma_game_true_prone][08675363] post-prone visibility sample: frames_left=70, input=crouch
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_thigh, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_thigh, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_upperarm, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_upperarm, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_calf, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_calf, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_foot, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_foot, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_toe0, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_toe0, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_forearm, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_forearm, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_hand, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_hand, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_l_clavicle, read=true
-[dogma_game_true_prone][08675363] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09010493] prone exit: stop_hud_motion called
+[dogma_game_true_prone][09010658] post-prone visibility sample: frames_left=110, input=crouch
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09010658] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09010825] post-prone visibility sample: frames_left=100, input=crouch
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09010825] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09010992] post-prone visibility sample: frames_left=90, input=crouch
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09010992] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09011158] post-prone visibility sample: frames_left=80, input=crouch
+[dogma_game_true_prone][09011158] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09011158] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09011158] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09011158] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09011158] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09011158] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09011158] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09011159] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09011325] post-prone visibility sample: frames_left=70, input=crouch
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09011325] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09011492] post-prone visibility sample: frames_left=60, input=crouch
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09011492] post-prone bone: bip01_r_clavicle, read=true
+Time continual is:200794
+[dogma_game_true_prone][09011658] post-prone visibility sample: frames_left=50, input=crouch
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09011658] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09011825] post-prone visibility sample: frames_left=40, input=crouch
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09011825] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09011992] post-prone visibility sample: frames_left=30, input=crouch
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09011992] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09012159] post-prone visibility sample: frames_left=20, input=crouch
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09012159] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09012326] post-prone visibility sample: frames_left=10, input=crouch
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09012326] post-prone bone: bip01_r_clavicle, read=true
+[dogma_game_true_prone][09012492] post-prone visibility sample: frames_left=0, input=crouch
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_thigh, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_thigh, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_upperarm, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_upperarm, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_calf, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_calf, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_foot, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_foot, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_toe0, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_toe0, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_forearm, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_forearm, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_hand, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_hand, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_l_clavicle, read=true
+[dogma_game_true_prone][09012492] post-prone bone: bip01_r_clavicle, read=true
+Time continual is:202778
 MCM options reset.
 path:3d_scopes/magnifier_switch/switch_bind, key:47, old:47
 path:3d_scopes/mark_switch/keybind, key:13, old:13
@@ -8512,8 +8637,9 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:51
 ![RMM] 1 track(s) indexed: 
 music\_anomaly_ilya_ponomarenko_day_one
 ![RMM] Track picked: music\_anomaly_ilya_ponomarenko_day_one
+* CPU placement: main thread core LP2 -> LP0
 - Disconnect
-Time continual is:150759
+Time continual is:207528
 clearing object 211, af_grid0211 from m_data
 clearing object 6085, af_ah_g16085 from m_data
 clearing object 6086, af_ah_g26086 from m_data
@@ -8541,23 +8667,24 @@ clearing object 51071, hide_boar51071 from m_data
 clearing object 60677, hide_psysucker60677 from m_data
 Device.LuaGC clear
 - Destroying level
-* [ D3D ]: textures[141369 K]
+* [ D3D ]: textures[141360 K]
 * [font] h=1080 [hud_font_di] texture = ui\ui_font_console_02 (authored 768, -28.9%)
 * [font] h=1080 [hud_font_di2] texture = ui\ui_font_console_02 (authored 768, -28.9%)
 * [texture-warmup] saved 1 slow UI textures
-* [ModelPool] freed 660 unused base models
+* [ModelPool] freed 661 unused base models
 DestroySingleton::RefCounter: 0
 DestroySingleton::RefCounter: 0
 Input:  1
 Config-file [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\user.ltx] saved successfully
 Destroying Direct3D...
-* RM_Dump: textures  : 84
+* RM_Dump: textures  : 87
 *        :  10: $user$albedo
 *        :  15: $user$position
 *        :   5: $user$smap_depth
 *        :   5: $user$ssfx_sss_tmp
 *        :   3: campfire_rework\cfrw_ember_pattern
 *        :   1: campfire_rework\flame_atlas
+*        :   1: campfire_rework\flame_barrel
 *        :   1: campfire_rework\glow_soft
 *        :   1: crysis_3\cumulus_02
 *        :   1: crysis_3\fireball_anim_b
@@ -8582,6 +8709,8 @@ Destroying Direct3D...
 *        :   1: pfx\pfx_distortion
 *        :   1: pfx\pfx_gradient1
 *        :   1: pfx\pfx_leaves_01
+*        :   1: pfx\pfx_spikey_star
+*        :   1: semitone\anomalies\electra\smokefillvapor01atlassoft_d
 *        :   1: semitone\anomalies\gravitational\bushtrimmings_d
 *        :   1: semitone\anomalies\gravitational\clothbitanim
 *        :   1: semitone\anomalies\gravitational\cumulus_01
@@ -8640,8 +8769,8 @@ Destroying Direct3D...
 * RM_Dump: vs        : 6
 *        :  15: accum_volume
 *        :   5: accum_volumetric
-*        :  71: particle
-*        :  61: particle-clip
+*        :  74: particle
+*        :  64: particle-clip
 *        :   1: stub_notransform
 *        :   6: stub_notransform_t
 * RM_Dump: ps        : 11
@@ -8651,19 +8780,19 @@ Destroying Direct3D...
 *        :   5: accum_volumetric
 *        :   1: copy_nomsaa
 *        :   6: hud_default
-*        :  61: particle
+*        :  64: particle
 *        :  10: particle_distort
-*        :  28: particle_s-aadd
+*        :  30: particle_s-aadd
 *        :   6: particle_s-add
-*        :  27: particle_s-blend
+*        :  28: particle_s-blend
 * RM_Dump: dcl       : 1
 * RM_Dump: states    : 10
-* RM_Dump: tex_list  : 91
+* RM_Dump: tex_list  : 94
 * RM_Dump: matrices  : 0
 * RM_Dump: lst_constants: 0
-* RM_Dump: v_passes  : 159
-* RM_Dump: v_elements: 159
-* RM_Dump: v_shaders : 87
+* RM_Dump: v_passes  : 165
+* RM_Dump: v_elements: 165
+* RM_Dump: v_shaders : 90
 refCount:pBaseZB 1
 refCount:pBaseRT 1
 refCount:m_pSwapChain 1
