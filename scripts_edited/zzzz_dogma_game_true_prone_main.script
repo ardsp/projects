@@ -291,6 +291,21 @@ local function on_actor_on_update()
 		end
 		log("prone exit: live after restore=" .. tostring(console_bool("blend_move_anims")))
 
+		-- When returning specifically to crouch, cycle the engine's movement
+		-- animation blending to force a fresh crouched-locomotion evaluation.
+		-- Preserve the live setting rather than assuming it was enabled.
+		if camera_posture == POSTURES.CROUCH and input_posture == POSTURES.CROUCH then
+			local blend_before_reset = console_bool("blend_move_anims")
+			console_exec("blend_move_anims off")
+			if blend_before_reset then
+				console_exec("blend_move_anims on")
+			else
+				console_exec("blend_move_anims off")
+			end
+			log("prone exit: crouch locomotion blend reset; restored="
+				.. tostring(blend_before_reset) .. ", live=" .. tostring(console_bool("blend_move_anims")))
+		end
+
 		-- Reset first-person HUD movement after restoring native movement blending.
 		local reset_ok, reset_err = pcall(game.stop_hud_motion)
 		log("prone exit: stop_hud_motion " .. (reset_ok and "called" or ("failed: " .. tostring(reset_err))))
