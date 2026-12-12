@@ -28,8 +28,6 @@ local is_prone = nil
 local set_prone_bones_visible
 -- Lazy: get_console() can be nil while scripts load.
 local blend_move_anims = false
--- Short post-prone window for checking whether another update re-hides limbs.
-local prone_exit_diag_frames = 0
 
 local function console_bool(key)
 	local c = get_console and get_console()
@@ -98,52 +96,12 @@ set_prone_bones_visible = function(actor, visible)
 		log("bones: hidden")
 	end
 
-	local bones = {
-		"bip01_l_thigh",
-		"bip01_r_thigh",
-		"bip01_l_upperarm",
-		"bip01_r_upperarm",
-	}
-
-	-- Apply visibility to both the world model and first-person HUD skeleton,
-	-- then read the engine state back to verify whether it actually changed.
-	for _, bone in ipairs(bones) do
-		for _, is_hud in ipairs({false, true}) do
-			local ok, err = pcall(actor.set_bone_visible, actor, bone, visible, true, is_hud)
-			if not ok then
-				log("bone visibility failed: " .. bone .. ", hud=" .. tostring(is_hud)
-					.. ", error=" .. tostring(err))
-			else
-				local read_ok, actual = pcall(actor.bone_visible, actor, bone, is_hud)
-				log("bone visibility check: " .. bone .. ", hud=" .. tostring(is_hud)
-					.. ", requested=" .. tostring(visible)
-					.. ", read=" .. (read_ok and tostring(actual) or ("ERROR: " .. tostring(actual))))
-			end
-		end
-	end
-
-	-- Diagnostic only: inspect limb descendants on the world skeleton.
-	-- Do not change their visibility individually in this test.
-	local descendants = {
-		"bip01_l_calf",
-		"bip01_r_calf",
-		"bip01_l_foot",
-		"bip01_r_foot",
-		"bip01_l_toe0",
-		"bip01_r_toe0",
-		"bip01_l_forearm",
-		"bip01_r_forearm",
-		"bip01_l_hand",
-		"bip01_r_hand",
-		"bip01_l_clavicle",
-		"bip01_r_clavicle",
-	}
-	for _, bone in ipairs(descendants) do
-		local read_ok, actual = pcall(actor.bone_visible, actor, bone, false)
-		log("bone descendant check: " .. bone .. ", requested=" .. tostring(visible)
-			.. ", read=" .. (read_ok and tostring(actual) or ("ERROR: " .. tostring(actual))))
-	end
+	pcall(actor.set_bone_visible, actor, "bip01_l_thigh", visible, true, false)
+	pcall(actor.set_bone_visible, actor, "bip01_r_thigh", visible, true, false)
+	pcall(actor.set_bone_visible, actor, "bip01_l_upperarm", visible, true, false)
+	pcall(actor.set_bone_visible, actor, "bip01_r_upperarm", visible, true, false)
 end
+
 local function actor_cam_height(actor)
 	return device().cam_pos.y - actor:position().y
 end
@@ -209,31 +167,6 @@ local function on_actor_on_update()
 		input_posture = POSTURES.PRONE
 	end
 
-	-- Sample visibility repeatedly after prone exit, not just on the exit frame.
-	-- This is read-only and lets us catch another update hiding the body while moving.
-	if prone_exit_diag_frames > 0 then
-		prone_exit_diag_frames = prone_exit_diag_frames - 1
-		if prone_exit_diag_frames % 10 == 0 then
-			local check_bones = {
-				"bip01_l_thigh", "bip01_r_thigh",
-				"bip01_l_upperarm", "bip01_r_upperarm",
-				"bip01_l_calf", "bip01_r_calf",
-				"bip01_l_foot", "bip01_r_foot",
-				"bip01_l_toe0", "bip01_r_toe0",
-				"bip01_l_forearm", "bip01_r_forearm",
-				"bip01_l_hand", "bip01_r_hand",
-				"bip01_l_clavicle", "bip01_r_clavicle",
-			}
-			log("post-prone visibility sample: frames_left=" .. tostring(prone_exit_diag_frames)
-				.. ", input=" .. tostring(input_posture))
-			for _, bone in ipairs(check_bones) do
-				local read_ok, actual = pcall(actor.bone_visible, actor, bone, false)
-				log("post-prone bone: " .. bone .. ", read="
-					.. (read_ok and tostring(actual) or ("ERROR: " .. tostring(actual))))
-			end
-		end
-	end
-
 	-- first update
 	if is_prone == nil then
 		is_prone = camera_posture == POSTURES.PRONE
@@ -275,44 +208,20 @@ local function on_actor_on_update()
 	-- leave prone
 	elseif is_prone then
 		is_prone = false
-		prone_exit_diag_frames = 120
 
 		-- Preserve the original third-person bone restoration unchanged.
 		if CONFIG.loaded.hide_prone_bones then
 			set_prone_bones_visible(actor, true)
 		end
 
-		log("state: leave prone; input=" .. tostring(input_posture))
-
-		-- Explicitly replace the prone cycle with the known crouch idle layers.
-		-- These are the original mod's documented exit motions; movement blending
-		-- remains enabled so locomotion can take over while the player is moving.
-		if camera_posture == POSTURES.CROUCH and input_posture == POSTURES.CROUCH then
-			play_motion(actor, "cr_idle_0", true)
-			play_motion(actor, "cr_torso_10_aim_0", true)
-			log("prone exit: explicit crouch animation layers requested")
-		end
+		-- Do not force an idle cycle here: let the engine resume locomotion.
+		log("state: leave prone -> native locomotion; input=" .. tostring(input_posture))
 		log("prone exit: cached blend_move_anims=" .. tostring(blend_move_anims)
 			.. ", live before restore=" .. tostring(console_bool("blend_move_anims")))
 		if blend_move_anims then
 			console_exec("blend_move_anims on")
 		end
 		log("prone exit: live after restore=" .. tostring(console_bool("blend_move_anims")))
-
-		-- When returning specifically to crouch, cycle the engine's movement
-		-- animation blending to force a fresh crouched-locomotion evaluation.
-		-- Preserve the live setting rather than assuming it was enabled.
-		if camera_posture == POSTURES.CROUCH and input_posture == POSTURES.CROUCH then
-			local blend_before_reset = console_bool("blend_move_anims")
-			console_exec("blend_move_anims off")
-			if blend_before_reset then
-				console_exec("blend_move_anims on")
-			else
-				console_exec("blend_move_anims off")
-			end
-			log("prone exit: crouch locomotion blend reset; restored="
-				.. tostring(blend_before_reset) .. ", live=" .. tostring(console_bool("blend_move_anims")))
-		end
 
 		-- Reset first-person HUD movement after restoring native movement blending.
 		local reset_ok, reset_err = pcall(game.stop_hud_motion)
