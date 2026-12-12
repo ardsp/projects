@@ -28,6 +28,8 @@ local is_prone = nil
 local set_prone_bones_visible
 -- Lazy: get_console() can be nil while scripts load.
 local blend_move_anims = false
+-- Short post-prone window for checking whether another update re-hides limbs.
+local prone_exit_diag_frames = 0
 
 local function console_bool(key)
 	local c = get_console and get_console()
@@ -207,6 +209,31 @@ local function on_actor_on_update()
 		input_posture = POSTURES.PRONE
 	end
 
+	-- Sample visibility repeatedly after prone exit, not just on the exit frame.
+	-- This is read-only and lets us catch another update hiding the body while moving.
+	if prone_exit_diag_frames > 0 then
+		prone_exit_diag_frames = prone_exit_diag_frames - 1
+		if prone_exit_diag_frames % 10 == 0 then
+			local check_bones = {
+				"bip01_l_thigh", "bip01_r_thigh",
+				"bip01_l_upperarm", "bip01_r_upperarm",
+				"bip01_l_calf", "bip01_r_calf",
+				"bip01_l_foot", "bip01_r_foot",
+				"bip01_l_toe0", "bip01_r_toe0",
+				"bip01_l_forearm", "bip01_r_forearm",
+				"bip01_l_hand", "bip01_r_hand",
+				"bip01_l_clavicle", "bip01_r_clavicle",
+			}
+			log("post-prone visibility sample: frames_left=" .. tostring(prone_exit_diag_frames)
+				.. ", input=" .. tostring(input_posture))
+			for _, bone in ipairs(check_bones) do
+				local read_ok, actual = pcall(actor.bone_visible, actor, bone, false)
+				log("post-prone bone: " .. bone .. ", read="
+					.. (read_ok and tostring(actual) or ("ERROR: " .. tostring(actual))))
+			end
+		end
+	end
+
 	-- first update
 	if is_prone == nil then
 		is_prone = camera_posture == POSTURES.PRONE
@@ -248,6 +275,7 @@ local function on_actor_on_update()
 	-- leave prone
 	elseif is_prone then
 		is_prone = false
+		prone_exit_diag_frames = 120
 
 		-- Preserve the original third-person bone restoration unchanged.
 		if CONFIG.loaded.hide_prone_bones then
