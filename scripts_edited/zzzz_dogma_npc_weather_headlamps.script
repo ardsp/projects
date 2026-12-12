@@ -1,0 +1,113 @@
+--[[
+    NPC Weather Headlamps
+    Enables NPC helmet headlamps during cloudy, rainy, stormy, and foggy weather.
+
+    Standalone runtime extension: does not replace sr_light.script.
+    The original sr_light.check_light() remains responsible for normal nighttime,
+    indoor, light-zone, stealth, and other vanilla/modded behaviour.
+]]
+
+local function dogma_npc_weather_headlamps_weather_is_reduced_visibility()
+    if not level or not level.get_weather then
+        return false
+    end
+
+    local ok, weather = pcall(level.get_weather)
+    if not ok or type(weather) ~= "string" then
+        return false
+    end
+
+    weather = string.lower(weather)
+
+    return string.find(weather, "cloud", 1, true) ~= nil
+        or string.find(weather, "rain", 1, true) ~= nil
+        or string.find(weather, "storm", 1, true) ~= nil
+        or string.find(weather, "fog", 1, true) ~= nil
+        or string.find(weather, "tuman", 1, true) ~= nil
+end
+
+local function dogma_npc_weather_headlamps_can_use(stalker)
+    if not stalker then
+        return false
+    end
+
+    local ok, alive = pcall(stalker.alive, stalker)
+    if not ok or not alive then
+        return false
+    end
+
+    local id = stalker:id()
+    local storage = db and db.storage and db.storage[id]
+    if storage then
+        local scheme = storage.active_scheme
+        if scheme == "kamp" or scheme == "camper" or scheme == "sleeper" then
+            return false
+        end
+    end
+
+    -- Preserve the existing headlamp suppression for companion stealth.
+    local ok_stealth, is_companion = pcall(stalker.has_info, stalker, "npcx_is_companion")
+    if ok_stealth and is_companion then
+        local ok_state, in_stealth = pcall(stalker.has_info, stalker, "npcx_beh_substate_stealth")
+        if ok_state and in_stealth then
+            return false
+        end
+    end
+
+    -- Do not turn lamps on for sleeping, scripted idle, or special animations.
+    if state_mgr and state_mgr.get_state then
+        local ok_state, anim = pcall(state_mgr.get_state, stalker)
+        if ok_state and type(anim) == "string" then
+            if anim == "zat_b106_wounded_idle"
+                or anim == "sleep"
+                or anim == "play_guitar"
+                or string.find(anim, "animpoint", 1, true)
+                or string.find(anim, "sneak", 1, true) then
+                return false
+            end
+        end
+    end
+
+    return true
+end
+
+local function dogma_npc_weather_headlamps_check_light(stalker)
+    local original = dogma_npc_weather_headlamps_original_check_light
+    if original then
+        original(stalker)
+    end
+
+    if not dogma_npc_weather_headlamps_weather_is_reduced_visibility()
+        or not dogma_npc_weather_headlamps_can_use(stalker) then
+        return
+    end
+
+    local ok, torch = pcall(stalker.object, stalker, "device_torch")
+    if not ok then
+        return
+    end
+
+    if torch then
+        pcall(torch.enable_attachable_item, torch, true)
+    else
+        -- Vanilla sr_light uses this same engine call when it needs to create an NPC lamp.
+        pcall(alife_create_item, "device_torch", stalker)
+    end
+end
+
+function dogma_npc_weather_headlamps_install()
+    if not sr_light or type(sr_light.check_light) ~= "function" then
+        return
+    end
+
+    if dogma_npc_weather_headlamps_original_check_light then
+        return
+    end
+
+    dogma_npc_weather_headlamps_original_check_light = sr_light.check_light
+    sr_light.check_light = dogma_npc_weather_headlamps_check_light
+end
+
+function on_game_start()
+    dogma_npc_weather_headlamps_install()
+end
