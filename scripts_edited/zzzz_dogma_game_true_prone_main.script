@@ -49,7 +49,6 @@ local function overlay(log_type, msg)
 	end
 end
 
-
 local function on_option_change()
 	CONFIG.loaded.enabled = dogma.mcm.bool(CONFIG.MOD_ID, "enabled")
 	CONFIG.loaded.debug_overlay = dogma.overlay.enabled()
@@ -83,10 +82,6 @@ local function on_option_change()
 end
 
 set_prone_bones_visible = function(actor, visible)
-	if visible then
-	else
-	end
-
 	pcall(actor.set_bone_visible, actor, "bip01_l_thigh", visible, true, false)
 	pcall(actor.set_bone_visible, actor, "bip01_r_thigh", visible, true, false)
 	pcall(actor.set_bone_visible, actor, "bip01_l_upperarm", visible, true, false)
@@ -100,8 +95,6 @@ end
 local function play_motion(actor, motion, mix_in)
 	overlay(LOG.ANIM, "Motion: " .. tostring(motion))
 	local ok = pcall(actor.play_cycle, actor, motion, mix_in)
-	if not ok then
-	end
 	return ok
 end
 
