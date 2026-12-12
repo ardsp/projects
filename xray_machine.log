@@ -1,4 +1,4 @@
-* Detected CPU: 12th Gen Intel(R) Core(TM) i5-12600K [GenuineIntel], F6/M7/S2, 3686.00 mhz, 21-clk 'rdtsc'
+* Detected CPU: 12th Gen Intel(R) Core(TM) i5-12600K [GenuineIntel], F6/M7/S2, 3686.00 mhz, 20-clk 'rdtsc'
 * CPU features: RDTSC, MMX, SSE, SSE2, SSE3, SSSE3, SSE4.1, SSE4.2
 * CPU cores/threads: 10/10
 * CPU placement: main thread on LP0 (P-core), other engine threads off that core
@@ -7,10 +7,10 @@ Initializing File System...
 using fs-ltx ../fsgame.ltx
 File System Ready...
 FS: 145657 files cached 74 archives, 86960Kb memory used.
-Init FileSystem 4.818512 sec
+Init FileSystem 4.996949 sec
 'xrCore' build 10161, Dec  3 2026
 2026.9.12 DLSS/FSR3 MT + Immersive Bodycam
-Game started: 11.12.2026 16:15:21.256
+Game started: 11.12.2026 16:57:57.895
 -----loading e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_trader_squad]:online_offline_group, mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![red_greh_tech_squad]:online_offline_group, mark section to delete
@@ -27,34 +27,34 @@ Game started: 11.12.2026 16:15:21.256
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_usp_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_walther_9x19_default], mark section to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Encountered !![mag_ak_5.56x45_default]], mark section to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended2 to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended2
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended1 to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended1
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_extended to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_extended
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_sig_11.43x23_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_sig_11.43x23_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_usp_9x19_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_usp_9x19_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_extended1 to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_extended1
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_vssbas_9x39_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_vssbas_9x39_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_extended to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_default to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_default
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
-[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_trader_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_trader_squad
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_ak_5.56x45_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_ak_5.56x45_default
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_7.62x54_extended to delete
 [DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_svdbas_7.62x54_extended
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_valbas_9x39_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_valbas_9x39_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_svdbas_5.56_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section mag_walther_9x19_default to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section mag_walther_9x19_default
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Found section red_greh_tech_squad to delete
+[DLTX] [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\system.ltx] Deleting section red_greh_tech_squad
 X-Ray Monolith v1.5.3
 [DLSS/FSR] xray-monolith DLSS/FSR 0.72 (DX11-AVX), built Dec  3 2026
 * LuaJIT low-address pool: reserved=1664/1664 MiB at 0000000011AC0000 (virtual; committed on demand)
@@ -1146,23 +1146,23 @@ wpn_degradation 1.
 zoom_step_count 3.
 - --- Console variables: end ---
 SOUND: Selected device is Default Device
-* [win32]: free[137431743348 K], reserved[5998360 K], committed[1211700 K]
+* [win32]: free[137431738872 K], reserved[5998312 K], committed[1216224 K]
 * [ D3D ]: textures[0 K]
-* [x-ray]: process heap[989860 K]
+* [x-ray]: process heap[989908 K]
 * [x-ray]: shared strings: memory[394777 K], count[92663], unique[92663]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 2, Sections Total 24978, Usage: 235.87 MB
 SOUND: OpenAL: EFX supported
-* [memory-policy] RAM installed=32768MB usable=32509MB available=22375MB load=31% tier=performance sound_cache=384MB
+* [memory-policy] RAM installed=32768MB usable=32509MB available=22184MB load=31% tier=performance sound_cache=384MB
 * sound : cache capacity: 786444 kb, 58272 lines, 13820 bpl, lazy=1
 * [memory-policy] sound source prewarm: forced
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\$no_sound.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_13.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_14.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\limansk\gunfire_lim_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\ambient\background\red_forest\gunfire_red_3.ogg
@@ -1174,13 +1174,13 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\human\step\n_earth_7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\music\level\ambientmusicpack\acclb_deeper_dream.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm1.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm3.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm5.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm6.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm8.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm5.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\sound_revamp\smalltree_crown_leaves_storm\smalltree_crown_leaves_storm7.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\dist_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_boom\mono\eft\far_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\_gunfire\mono\ash12\close_distance.ogg
@@ -1189,22 +1189,22 @@ SOUND: OpenAL: EFX supported
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\bizon\bizon_switch_mode.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\knife_holster.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_1.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_4.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\librarian_ksg\shoot\echo_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_2.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_3.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_6.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\lower\lower_4.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\nosound\no_sound.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_1.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_2.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_5.ogg
-! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_4.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_5.ogg
 ! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_6.ogg
+! Warning: Invalid source rate (need 44100), playing silence: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\sounds\weapons\raise\raise_3.ogg
 Finished creating 37696 sound sources (37696 headers from cache). Duration: 73 ms
 Starting RENDER device...
 * GPU [vendor:10DE]-[device:2489]: NVIDIA GeForce RTX 3060 Ti
@@ -1525,7 +1525,6 @@ adding variable actor_on_info_callback for unlocalizer for script info_portions
 adding variable info_switches for unlocalizer for script info_portions
 adding variable proceed for unlocalizer for script info_portions
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizer_modded_exes_item_device_script_fixes.ltx
-! Can't find texture 'semitone\anomalies\springboard\flash_particle'
 creating unlocalizer for script item_device
 adding variable on_anomaly_touch for unlocalizer for script item_device
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\unlocalizer_modded_exes_item_weapon.ltx
@@ -1607,6 +1606,7 @@ adding variable spawned_phantoms for unlocalizer for script xcv_phantoms
 adding variable tmr for unlocalizer for script xcv_phantoms
 found script _G in unlocalizers data
 found variable ini_cache to unlocal
+! Can't find texture 'semitone\anomalies\springboard\flash_particle'
 ! Can't find texture 'srbd\srbd-finger-tracer'
 ! Can't find texture 'pfx\pfx_yawm_snowflakes_light_02'
 ! Can't find texture 'pfx\pfx_yawm_snowflakes_light'
@@ -3280,7 +3280,7 @@ found script ui_mcm in unlocalizers data
 found variable hold to unlocal
 * loading script dph_mcm_save_storage.script
 MCM options reset.
-MCM Session ID:2218
+MCM Session ID:2219
 * loading script __dogma_key_mirror_mcm.script
 * loading script __dogma_mcm.script
 * loading script __dogma_xmcm.script
@@ -3396,11 +3396,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 44419
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 44821
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 44419
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 44821
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -3413,7 +3413,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 44419
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 44821
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -3910,20 +3910,259 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:nil
 * loading script debug_cmd_list.script
 * loading script axr_keybind.script
 * [x-ray]: Full Memory Stats
-* [x-ray]: shared strings: pool blocks[5], count[385349], unique[385349], load factor[0.73], max_collisions[8], shared_str objects[32798162]
-* [win32]: free[137369421856 K], reserved[59436116 K], committed[10095436 K]
+* [x-ray]: shared strings: pool blocks[5], count[385349], unique[385349], load factor[0.73], max_collisions[8], shared_str objects[32796486]
+* [win32]: free[137369374780 K], reserved[59449612 K], committed[10129016 K]
 * [ D3D ]: textures[540468 K]
-* [x-ray]: process heap[7485340 K]
-* [x-ray]: shared strings: memory[552100 K], count[385349], unique[385349]
+* [x-ray]: process heap[7477596 K]
+* [x-ray]: shared strings: memory[552073 K], count[385349], unique[385349]
 * [x-ray]: shared memory: memory[0 K]
 * [x-ray]: DLTX Cache: Files Cached: 27010, Sections Total 391184, Usage: 468.31 MB
-* CPU placement: main thread core LP0 -> LP3
+* CPU placement: main thread core LP0 -> LP5
+* CPU placement: main thread core LP5 -> LP2
+* CPU placement: main thread core LP2 -> LP3
 * CPU placement: main thread core LP3 -> LP4
 * CPU placement: main thread core LP4 -> LP5
 * CPU placement: main thread core LP5 -> LP1
+* CPU placement: main thread core LP1 -> LP0
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP5
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+* CPU placement: main thread core LP5 -> LP1
+* CPU placement: main thread core LP1 -> LP0
+* CPU placement: main thread core LP0 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+* CPU placement: main thread core LP0 -> LP1
 * CPU placement: main thread core LP1 -> LP2
 * CPU placement: main thread core LP2 -> LP3
 * CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 3 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+SOUND: OpenAL: enumerate devices...
+SOUND: OpenAL: system default SndDevice name is Default Device
+SOUND: OpenAL: All available devices:
+1. Default Device, Spec Version 1.1, EFX Spec Version 1.0
+2. Speakers (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+3. Realtek Digital Output (Realtek(R) Audio), Spec Version 1.1, EFX Spec Version 1.0
+4. T22B300 (NVIDIA High Definition Audio), Spec Version 1.1, EFX Spec Version 1.0
+SOUND: OpenAL: Device list refreshed, 4 devices found
+* CPU placement: main thread core LP0 -> LP1
+* CPU placement: main thread core LP1 -> LP2
+* CPU placement: main thread core LP2 -> LP3
+* CPU placement: main thread core LP3 -> LP4
+* CPU placement: main thread core LP4 -> LP0
 * loading script ui_load_dialog.script
 * [font] h=1080 [ui_font_letterica18_russian] texture1600 = ui\ui_font_letter_18_1600 (authored 1200, +11.1%)
 CLevel::CLevel() Spawn Antifreeze initialized
@@ -3943,11 +4182,11 @@ Loading models...
 ! Can't find sound '%no_sound'
 Loading textures...
 * [x-ray]: Prefetched Data
-* [prefetch] time:   1306 ms
-* [prefetch] memory: 1869164Kb
-CResourceManager::DeferredUpload -> START, size = 2108
-* [TexRes] load summary: 152 textures in VRAM (332 MB), 1956 staging in RAM (6337 MB), process private 9575 MB
-texture loading time: 17
+* [prefetch] time:   1510 ms
+* [prefetch] memory: 1865864Kb
+CResourceManager::DeferredUpload -> START, size = 2109
+* [TexRes] load summary: 153 textures in VRAM (332 MB), 1956 staging in RAM (6337 MB), process private 9581 MB
+texture loading time: 14
 * loading script _G.script
 opening file e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\configs\unlocalizers\emission_fix_task_defense_mdata.ltx
 creating unlocalizer for script tasks_defense
@@ -4726,11 +4965,11 @@ Loaded utils_catspaw_text v1.12 (rel 20260113)
 * loading script game_fast_travel.script
 * loading script utils_catspaw_mapspots.script
 Loaded utils_catspaw_mapspots v1.2 (rel 20260113)
-Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 309871
+Fair Fast Travel v2.18.1 (rel 20250718.1) began initialization at 2666283
 * loading script dynamic_news_helper.script
 * loading script catsy_milpda_mcm.script
 * loading script item_milpda.script
-[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 309871
+[MPDA] Milspec PDA v1.18.1 (rel 20260403) began initialization at tg 2666283
 * loading script catsy_nerfs_mcm.script
 * loading script item_radio.script
 found script item_radio in unlocalizers data
@@ -4743,7 +4982,7 @@ found script item_radio in unlocalizers data
 * loading script task_functor.script
 DXML is patching mapspots for Milspec PDA in ui\map_spots_16.xml
 DXML is patching mapspots for PAW in ui\map_spots_16.xml
-[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 309871
+[PAW] Personal Adjustable Waypoint 2.4.3 (rel 20260517) started at 2666283
 * loading script cb_rf_patch_mcm.script
 * loading script clear_jam_mcm.script
 * loading script craft_from_stashes_mcm.script
@@ -5996,7 +6235,7 @@ found variable spare_parts to unlocal
 * loading script momopate_pba_tweaks.script
 * loading script momopate_proper_jam_chance.script
 * loading script momopate_savescummer_v2.script
-Time continual is:309871
+Time continual is:2666283
 /// SAVESCUMMER: WPO is loaded!
 * loading script monke_patch_ui.script
 * loading script monkey_axr_task_manager.script
@@ -6408,7 +6647,7 @@ found variable allow_anm_play to unlocal
 * loading script ubgl_zoom_bug_fix.script
 * loading script ui_addon_companion_quick_menu.script
 * loading script ui_circular_progress.script
-Loaded ui_circular_progress v1.1 (rel 20260205) at 309871 
+Loaded ui_circular_progress v1.1 (rel 20260205) at 2666283 
 * loading script ui_companion_inv.script
 * loading script ui_ctrl_lighting.script
 * loading script ui_debug_item.script
@@ -6895,16 +7134,16 @@ DOGMA.db: STALKER_DB not open
 	... _g.script (line: 82) in function <... _g.script:73>
 ~ ------------------------------------------------------------------------
 assigning ammo ammo_20x70_buck recipe 5,recipe_ammo_0,casing_s,1,powder_1,1,bullet_shotgun,1
-workshop auto: | 309871 |  Recipe ammo_20x70_buck already has an override recipe, returning
+workshop auto: | 2666283 |  Recipe ammo_20x70_buck already has an override recipe, returning
 assigning ammo ammo_23_eco recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
 assigning ammo ammo_23x75_barrikada recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun_ap,2
-workshop auto: | 309871 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
+workshop auto: | 2666283 |  Recipe ammo_23x75_barrikada already has an override recipe, returning
 assigning ammo ammo_23x75_shrapnel recipe 5,recipe_ammo_2,casing_s,1,powder_1,3,bullet_shotgun,2
-workshop auto: | 309871 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
+workshop auto: | 2666283 |  Recipe ammo_23x75_shrapnel already has an override recipe, returning
 assigning ammo ammo_338_federal recipe 5,recipe_ammo_2,casing_r7,1,powder_3,3,bullet_r7_ap,1
-workshop auto: | 309871 |  Recipe ammo_338_federal already has an override recipe, returning
+workshop auto: | 2666283 |  Recipe ammo_338_federal already has an override recipe, returning
 assigning ammo ammo_9x21_sp10 recipe 5,recipe_ammo_0,casing_p,1,powder_1,3,bullet_pistol_ap,1
-workshop auto: | 309871 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
+workshop auto: | 2666283 |  Recipe ammo_9x21_sp10 already has an override recipe, returning
 [SHADER-BUS] lane bc_sh_settings registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_surface registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
 [SHADER-BUS] lane bc_sh_plume_a registered by '8bitcat_suppressor_heat_v1' from '...nomaly/bin/..\gamedata\scripts\bc_suppressor_heat.script'
@@ -6924,7 +7163,7 @@ Building sound table for tank
 ! [inventory_grid_refresh] stack first fill left out, sort_by_kind_factory does not match
 ! [inventory_grid_refresh] callback order left out, callback_set does not match
 # not compatible with 'new_name.script'.
-Task State Monitor activated at 309871 by Milspec PDA
+Task State Monitor activated at 2666283 by Milspec PDA
 !MCM given bad path:milpda/milpdagen/kiltrak
 !MCM given bad path:milpda/cfg_device_pda_0/enabled
 !MCM given bad path:milpda/cfg_device_pda_4/enabled
@@ -7163,9 +7402,9 @@ end setup
 [ZoneActions] 0.1.114 registering callbacks
 [ZoneActions] GAMMA finalized damage observer connected
 [Overheat Bone Fix] skipped: implementation already fixed, unknown or source unavailable
-[309871][NDA][HEAL_GUARD] Self-heal anomaly guard installed (xr_eat_medkit.consume_medkit)
-[309871][NDA][HEAL_GUARD] axr_otheal not loaded; otheal guard disabled (heal mod not installed)
-[309871][NDA][LOOT_GUARD] Corpse-loot anomaly guard installed
+[2666283][NDA][HEAL_GUARD] Self-heal anomaly guard installed (xr_eat_medkit.consume_medkit)
+[2666283][NDA][HEAL_GUARD] axr_otheal not loaded; otheal guard disabled (heal mod not installed)
+[2666283][NDA][LOOT_GUARD] Corpse-loot anomaly guard installed
 ! Can't find texture 'ui_ingame2_inv_state_p_thirst'
 ! Can't find texture 'ui_ingame2_inv_state_n_thirst'
 ! Can't find texture 'ui_ingame2_inv_state_p_sleep'
@@ -7174,10 +7413,10 @@ end setup
 [SVP-CONFIG] typed api version=%d schema=%d hash=3 hybrid_reflex=3
 [GROK BO TABLES] Installed: integrated_silencers=12 snipers=23 lmgs=16 artigrok=false
 [CANTED AIM TRACE] Installed: HUD writes and alife_create; 200 unique records per canted-aim session
-[dogma_game_true_prone][02281796] startup: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][02281796] loaded
-[dogma_gui_hide_torn_off_patches][02281796] hook functors=11
-[dogma_gui_hide_torn_off_patches][02281796] wrapped patch action captured=true
+[dogma_game_true_prone][07194088] startup: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][07194088] loaded
+[dogma_gui_hide_torn_off_patches][07194088] hook functors=11
+[dogma_gui_hide_torn_off_patches][07194088] wrapped patch action captured=true
 [DORN] dorn_dont_reequip_pda: common loaded (commit f575cc9b)
 [DBG][dorn_dont_reequip_pda] on_game_start: mod loaded
 # LOADING: Sleep deprivation | last_sleep: 78.8
@@ -7227,7 +7466,7 @@ adding 40462, hide_boar40462 to se_obj state
 adding 41242, af_fuzz_kolobok41242 to se_obj state
 adding 51071, hide_boar51071 to se_obj state
 adding 60677, hide_psysucker60677 to se_obj state
-* Game 100 is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\100.scop' (3.900s)
+* Game 100 is successfully loaded from file 'e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\savedgames\100.scop' (3.815s)
 ! Fallback to default bump map: deta\decail_musor_00_bump#
 * [Loading VB] 65554 verts, 2048 Kb
 * [Loading VB] 65590 verts, 2049 Kb
@@ -7269,7 +7508,7 @@ adding 60677, hide_psysucker60677 to se_obj state
 * [Loading IB] 1049373 indices, 2049 Kb
 * [Loading IB] 1055091 indices, 2060 Kb
 * [Loading IB] 116412 indices, 227 Kb
-* [TREE-IB] ranges 11720 cache 528 overdraw 528 dup 11192 skipped 0 ms 76
+* [TREE-IB] ranges 11720 cache 528 overdraw 528 dup 11192 skipped 0 ms 72
 * [Loading VB] 175118 verts, 2052 Kb
 * [Loading VB] 175073 verts, 2051 Kb
 * [Loading VB] 174848 verts, 2049 Kb
@@ -7285,7 +7524,7 @@ adding 60677, hide_psysucker60677 to se_obj state
 * Loading HOM: e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\gamedata\levels\l01_escape\level.hom
 * [MOC-TERR] materials materials\asphalt materials\dirt materials\earth materials\earth_death materials\earth_slide materials\grass materials\gravel materials\sand
 * [MOC-TERR] faces 2949353 kept 133097 cells 8384 of 16384 cell 12.5x12.5m 841kb cap 16384
-* [ShaderPrewarm] 231 PS, 143 VS, 0 GS ready from the shader cache in 695 ms (7 skipped: no cached variant for these settings)
+* [ShaderPrewarm] 231 PS, 143 VS, 0 GS ready from the shader cache in 663 ms (7 skipped: no cached variant for these settings)
 ! Can't find sound 'nature\wind_05'
 ! Can't find sound 'nature\wind_07'
 [SHADER-BUS] 21 lanes
@@ -7313,10 +7552,10 @@ adding 60677, hide_psysucker60677 to se_obj state
 Device.LuaGC bind
 * client : connection accepted - <All Ok>
 Device.LuaGC bind
-CResourceManager::DeferredUpload -> START, size = 2875
-* [TexRes] load summary: 156 textures in VRAM (345 MB), 2719 staging in RAM (9665 MB), process private 14061 MB
+CResourceManager::DeferredUpload -> START, size = 2876
+* [TexRes] load summary: 157 textures in VRAM (345 MB), 2719 staging in RAM (9665 MB), process private 13993 MB
 texture loading time: 1
-Time continual is:322889
+Time continual is:2679103
 # LOADING: level_weather | cycle: cloudy - preset: w_cloudy2_dark - is_underground: false - weather_storage size: 8
 WeatherManager.load_state loading fields self.weather_file w_cloudy2_dark, self.last_weather_file nil, self.weather_weight 0.97292369604111, self.cycle cloudy, self.last_cycle partly, self.next_weather w_cloudy2_dark, self.curr_weather w_cloudy2_dark
 !MCM given bad path:dogma/debug/grain_add_radiation_key
@@ -7348,8 +7587,8 @@ article: processing articles_wpo
 ! Fallback to default bump map: wpn\eft_powder\powder_red_bump#
 ! Fallback to default bump map: wpn\eft_powder\powder_blue_bump#
 ! Fallback to default bump map: item\item_diolator_radio_bump#
-! Fallback to default bump map: items\equipment\radio_bump
 ! Fallback to default bump map: items\equipment\radio_bump#
+! Fallback to default bump map: items\equipment\radio_bump
 ! Can't find sound 'weapons\glock\walther_close'
 ! Fallback to default bump map: item\item_diolator_dosimeter_bump#
 c_outfit.m_fPowerRestoreSpeed
@@ -7365,16 +7604,16 @@ OVERALL
 ! Fallback to default bump map: wpn\m1a1\45acp_bump#
 ! Fallback to default bump map: wpn\wpn_mp433\world_grach_bump#
 ! Fallback to default bump map: wpn\wpn_pl15_eft\world_pl15_bump#
-! Fallback to default bump map: wpn\kit\hk_case_bump
 ! Fallback to default bump map: wpn\kit\hk_case_bump#
+! Fallback to default bump map: wpn\kit\hk_case_bump
 ! Fallback to default bump map: wpn\svt40\svt_atlas_bump#
 ! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_Upper_bump#
 ! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_Lower_bump#
 ! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_attachments_bump#
 ! Fallback to default bump map: wpn\wpn_pp2000_ll\pp2000_ll_Silencer_bump#
 ! Fallback to default bump map: item\item_diolator_flashlight_bump#
-! Fallback to default bump map: wpn\wpn_patron_762x25tt_fmj43_bump#
 ! Fallback to default bump map: wpn\wpn_patron_762x25tt_fmj43_bump
+! Fallback to default bump map: wpn\wpn_patron_762x25tt_fmj43_bump#
 ! Fallback to default bump map: wpn\wpn_tt33_eft\world_tt33_bump#
 ! Can't find texture 'wpn\rd939kit\foregrip'
 ! Can't find texture 'wpn\rd939kit\gripwrap'
@@ -7404,9 +7643,9 @@ OVERALL
 * [SVP-PREWARM] scope target 352x352, Reference passes ready in 7 ms
 [SVP-LEAN] lut identity
 s != u32(-1)
-[VSLR] capture created in 13.4 ms
-- [DLSS] ACTIVE - first scene evaluation succeeded: frame=15625, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
-Time continual is:333349
+[VSLR] capture created in 14.9 ms
+- [DLSS] ACTIVE - first scene evaluation succeeded: frame=156951, scene=1114x626, jitter=(0.0000,-0.1667), MV scale=(-1114,-626)
+Time continual is:2689048
 !MCM given bad path:EA_settings/take_item_anim
 !MCM given bad path:EA_settings/enable_animations
 [CAT] Settings changed
@@ -7436,7 +7675,7 @@ l01_escape
 !MCM given bad path:milpda/cfg_device_pda_getac/enabled
 {@} --- Invalid position for CLevelGraph::vertex_id specified: [520.169983][-1.350000][-429.540009]
 {@} --- Invalid position for CLevelGraph::vertex_id specified: [-455.799988][0.000000][-345.899994]
-[FDDA headgear trace] registering callbacks: predicate=function: 0x130f1a70, on_equip=function: 0x130ef658, on_unequip=function: 0x12af4500, on_drop=function: 0x12a8f7c0, on_swap=function: 0x1316ceb8
+[FDDA headgear trace] registering callbacks: predicate=function: 0x12fd9100, on_equip=function: 0x12c67a10, on_unequip=function: 0x12b92f78, on_drop=function: 0x12cd8dc0, on_swap=function: 0x132219d0
 ! Can't find texture 'ui_mags_bkg'
 [enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_unlocked is now enablednil
 [enable_tutorial_ask_prompt] prompt for NPE tutorial fft_tut_travel_psyblocked is now enablednil
@@ -7486,64 +7725,61 @@ c_outfit.m_fPowerRestoreSpeed
 !MCM given bad path:pawsys/pawmenu/my_stash_icon
 !Found nil option value [revision/debug_type]
 !MCM given bad path:revision/weather_default
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.133362][-21.684465][-262.041138]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.077118][-21.684465][-281.362518]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.766754][-21.684465][-264.548309]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.527588][-21.684465][-276.698395]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.876465][-21.684465][-271.283386]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.830658][-21.684465][-294.326355]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.568512][-21.684465][-290.970490]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.095490][-21.684465][-253.753067]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.276886][-21.684465][-286.765320]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.427765][-21.684465][-257.546112]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.538208][-21.684465][-278.782471]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.717102][-21.684465][-263.913910]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.951935][-21.684465][-274.940491]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.575806][-21.684465][-269.844025]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [399.380157][19.103039][-45.987091]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.301636][19.103039][-55.452488]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [402.634857][19.103039][-48.794212]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [402.817413][19.103039][-54.916401]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [404.636993][19.103039][-42.881050]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [402.809723][19.103039][-59.209923]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.588928][19.103039][-36.639076]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.538269][19.103039][-64.979752]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [400.648254][19.103039][-31.969074]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.852051][-19.236479][-280.531097]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.560089][-19.236479][-253.691803]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.883850][-19.236479][-276.427734]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.902405][-19.236479][-257.817413]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.960205][-19.236479][-268.156097]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.479736][-19.236479][-265.145111]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.218903][-19.236479][-247.139572]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.735107][-19.236479][-286.518860]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.578491][-19.236479][-251.200134]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.575745][-19.236479][-283.596283]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.798645][-19.236479][-254.819138]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-304.139618][-19.236479][-277.590759]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.047974][-19.236479][-262.740082]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.175201][-19.236479][-273.106171]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.442963][-19.236479][-267.457123]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.021210][-19.236479][-292.272217]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.568207][-19.236479][-240.715683]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.799469][-19.236479][-289.655884]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.860596][-19.236479][-244.561218]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.820831][-19.236479][-286.427643]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.290863][-19.236479][-248.824249]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.652283][-19.236479][-282.236023]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-306.743866][-19.236479][-251.489746]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.931061][-19.236479][-273.900757]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.146881][-19.236479][-259.057861]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-309.525726][-19.236479][-269.806183]
-{@} --- Invalid position for CLevelGraph::vertex_id specified: [-311.293182][-19.236479][-262.395386]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.088562][-21.684465][-259.635406]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.776459][-21.684465][-283.707916]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.118591][-21.684465][-265.787384]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.454987][-21.684465][-276.511780]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.227386][-21.684465][-272.874359]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-292.977325][-21.684465][-294.578796]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.707672][-21.684465][-292.454712]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.901398][-21.684465][-252.723038]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.887756][-21.684465][-286.213959]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-300.972748][-21.684465][-259.184509]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.692871][-21.684465][-279.274841]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.393097][-21.684465][-261.810028]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.234833][-21.684465][-275.137238]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.197845][-21.684465][-268.294373]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [396.677246][19.103039][-45.962029]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.375854][19.103039][-48.008659]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [400.978119][19.103039][-53.646523]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [403.258820][19.103039][-41.788609]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [399.899200][19.103039][-57.875786]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [401.367493][19.103039][-37.561401]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [397.702789][19.103039][-63.380417]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [401.587860][19.103039][-32.455040]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-293.823975][-19.236479][-282.371887]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.940765][-19.236479][-275.128387]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.208984][-19.236479][-260.055603]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-299.160126][-19.236479][-268.142212]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.253510][-19.236479][-261.950531]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-295.177063][-19.236479][-288.299164]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.148743][-19.236479][-252.287643]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-297.810822][-19.236479][-282.759125]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.344299][-19.236479][-256.220764]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.858063][-19.236479][-277.828796]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-302.000336][-19.236479][-262.182129]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.903992][-19.236479][-272.487274]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-305.154633][-19.236479][-267.781555]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-296.142853][-19.236479][-294.047913]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-294.312775][-19.236479][-242.878250]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-301.269257][-19.236479][-289.637207]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-298.961395][-19.236479][-246.986450]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.389923][-19.236479][-285.013916]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-303.274261][-19.236479][-249.586044]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-306.409271][-19.236479][-280.192169]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-306.518158][-19.236479][-252.646606]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-309.469727][-19.236479][-274.269684]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-306.372620][-19.236479][-257.709991]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-310.160553][-19.236479][-268.583923]
+{@} --- Invalid position for CLevelGraph::vertex_id specified: [-308.993347][-19.236479][-265.248901]
 # --ZLM 4.0--
 # ZCP Loot Module revised succesfully activated.
 # --May the loot be ever in your favor !--
 [ZoneActions] Voice faction: stalker; profile=stalker
 [ZoneActions] 0.1.114 actor ready; menu key=341
 -----------------Loaded YESMANs Device Selector GAMMA Patch-------------
-collectgarbage before=162835554Kb
-collectgarbage after=75899727Kb
+collectgarbage before=162748010Kb
+collectgarbage after=76063217Kb
 / esc_2_12_stalker_wolf_task_2 | Faction [bandit] is re-added to cache_func table
 / simulation_task_142 | Faction [monster_predatory_day] is re-added to cache_assault_func table
 / simulation_task_142 | Faction [monster_predatory_night] is re-added to cache_assault_func table
@@ -7557,24 +7793,36 @@ collectgarbage after=75899727Kb
 [SHADER-BUS] lane erandis_ring5 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
 [SHADER-BUS] lane erandis_ring6 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
 [SHADER-BUS] lane erandis_ring7 registered by 'Glossy Puddles' from '...ly/bin/..\gamedata\scripts\erandis_puddle_ripples.script'
-Spawning artefacts in 2177480.6501388
+Spawning artefacts in 2192787.6501388
 [sound_ambient] underground: false, indoor: false
-[sound_ambient] Wind | velocity: 549.47924804688, outdoor: 0/0/0.01, indoor: 0/0/0
+[sound_ambient] Wind | velocity: 549.44622802734, outdoor: 0/0/0.01, indoor: 0/0/0
 [sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
 ~ [SHADER-BUS] s3ds_param_1 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:299, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_2 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:306, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_3 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:272, register a shader_bus lane instead
 ~ [SHADER-BUS] s3ds_param_4 written from ...gamma/anomaly/bin/..\gamedata\scripts\z_3d_scopes.script:315, register a shader_bus lane instead
-[dogma_game_true_prone][02301365] bones: shown
-[dogma_game_true_prone][02301365] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02301365] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02301365] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02301365] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02301365] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02301365] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02301365] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02301365] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02301365] state: start not prone
+[dogma_game_true_prone][07213135] bones: shown
+[dogma_game_true_prone][07213135] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07213135] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07213135] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07213135] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07213135] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07213135] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07213135] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07213135] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07213135] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][07213135] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][07213135] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][07213135] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][07213135] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][07213135] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][07213136] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][07213136] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][07213136] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][07213136] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][07213136] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][07213136] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][07213136] state: start not prone
 - OCS | Full simulation = ON
 loaded condition for hide_boar 0.39999997615814
 loaded condition for af_medusa 0.41999995708466
@@ -7616,7 +7864,7 @@ loaded condition for af_grid 1
 ! Fallback to default bump map: wpn\sv98\sv98_a_bump#
 ! Fallback to default bump map: wpn\sv98\sv98_c_bump#
 ! Fallback to default bump map: wpn\sv98\muzzle_sil_sv98_bump#
-Time continual is:337490
+Time continual is:2693901
 clearing object 26428, af_camelbak from m_data
 clearing object 26429, af_cooler from m_data
 clearing object 26430, af_frames from m_data
@@ -7624,19 +7872,17 @@ clearing object 26431, af_freon from m_data
 clearing object 26432, af_grid from m_data
 clearing object 26433, af_kevlar from m_data
 clearing object 26434, af_surge from m_data
-adding 25651, af_camelbak to se_obj state
-adding 25652, af_cooler to se_obj state
-adding 25653, af_frames to se_obj state
-adding 25654, af_freon to se_obj state
-adding 25655, af_grid to se_obj state
-adding 25656, af_kevlar to se_obj state
-adding 25657, af_surge to se_obj state
-! ItemProcessor | section [prop_stove_1] doesn't exist!
-! ItemProcessor | section [prop_stove_2] doesn't exist!
-! Trader has no supplies for this supply level [m_trader] - [supplies_2]
-! Trader has no supplies [esc_m_trader] - [supplies_2]
+adding 27455, af_camelbak to se_obj state
+adding 27456, af_cooler to se_obj state
+adding 27457, af_frames to se_obj state
+adding 27458, af_freon to se_obj state
+adding 27459, af_grid to se_obj state
+adding 27460, af_kevlar to se_obj state
+adding 27461, af_surge to se_obj state
+! Fallback to default bump map: wpn\maid_ports\adar\ADAR_gasblock_df_bump
 loaded condition for af_medallion 1
-Time continual is:338521
+loaded condition for af_bat 1
+loaded condition for af_cristall_flower 0.60000002384186
 [Sloptimizer 9000] Shared clock: SKIPPED - time helper differs from reviewed device():time_global() wrapper
 [Sloptimizer 9000] Markers: SKIPPED - optional script missing: ui_hud_dotmarks
 [Sloptimizer 9000] Injury display: SKIPPED - HUDUpdate closure unavailable
@@ -7656,124 +7902,258 @@ Time continual is:338521
 [Sloptimizer 9000] Visibility read reduction: SKIPPED - visibility implementation differs
 [Sloptimizer 9000] Device read reduction: ACTIVE - current binder identity; live power logic preserved
 [Sloptimizer 9000] Lamp save buffers: SKIPPED - lamp save implementation differs
+! ItemProcessor | section [prop_stove_1] doesn't exist!
+! ItemProcessor | section [prop_stove_2] doesn't exist!
+! Trader has no supplies for this supply level [m_trader] - [supplies_2]
+! Trader has no supplies [esc_m_trader] - [supplies_2]
 intro_start game_loaded
-Time continual is:339677
-~[luagc_cleanup] collectgarbage before=85418356Kb
-~[luagc_cleanup] collectgarbage after=80421278Kb
+Time continual is:2695768
+~[luagc_cleanup] collectgarbage before=91732942Kb
+~[luagc_cleanup] collectgarbage after=80646149Kb
 * [x-ray]: Handled Necessary Textures Destruction
-* CPU placement: main thread core LP4 -> LP0
-Time continual is:449036
-[dogma_game_true_prone][02415217] state: enter prone
-[dogma_game_true_prone][02415217] bones: hidden
-[dogma_game_true_prone][02415217] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][02415217] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][02415217] prone entry: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][02415217] prone entry: live after command=false
-Time continual is:450336
-[dogma_game_true_prone][02416517] bones: shown
-[dogma_game_true_prone][02416517] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02416517] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02416517] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02416517] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02416517] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02416517] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02416517] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02416517] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02416517] state: leave prone -> native locomotion; input=crouch
-[dogma_game_true_prone][02416517] prone exit: cached blend_move_anims=true, live before restore=false
-[dogma_game_true_prone][02416517] prone exit: live after restore=true
+Time continual is:2707031
+[dogma_game_true_prone][07229200] state: enter prone
+[dogma_game_true_prone][07229200] bones: hidden
+[dogma_game_true_prone][07229200] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07229200] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][07229200] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][07229200] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][07229200] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][07229200] prone entry: live after command=false
+Time continual is:2708597
+[dogma_game_true_prone][07230767] bones: shown
+[dogma_game_true_prone][07230767] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07230767] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07230767] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07230767] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07230767] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07230767] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07230767] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07230767] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07230767] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][07230767] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][07230767] state: leave prone -> native locomotion; input=crouch
+[dogma_game_true_prone][07230767] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][07230767] prone exit: live after restore=true
 ![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
 ! [LUA]  0 : [C] [C](-1) : 
 ! [LUA]  1 : [C  ] pcall
-! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(245) : func_or_userdata
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(267) : func_or_userdata
 ! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
 ! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
 ! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
 ! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
-[dogma_game_true_prone][02416517] prone exit: stop_hud_motion called
-Time continual is:451652
+[dogma_game_true_prone][07230767] prone exit: stop_hud_motion called
+Time continual is:2711264
+[dogma_game_true_prone][07233434] state: enter prone
+[dogma_game_true_prone][07233434] bones: hidden
+[dogma_game_true_prone][07233434] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07233434] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][07233434] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][07233434] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][07233434] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][07233434] prone entry: live after command=false
+Time continual is:2712864
+[dogma_game_true_prone][07235034] bones: shown
+[dogma_game_true_prone][07235034] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07235034] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07235034] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07235034] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07235034] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07235034] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07235034] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07235034] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07235034] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][07235034] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][07235034] state: leave prone -> native locomotion; input=crouch
+[dogma_game_true_prone][07235034] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][07235034] prone exit: live after restore=true
+![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
+! [LUA]  0 : [C] [C](-1) : 
+! [LUA]  1 : [C  ] pcall
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(267) : func_or_userdata
+! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
+! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
+! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
+! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
+[dogma_game_true_prone][07235034] prone exit: stop_hud_motion called
 ![SVP-CONFIG] scope identity engine=none diagnostic=0kp2 hint=none key=wpn_scorpionevo_0kp2|43274|||0
 [PIP-MAS-STALE] section=wpn_scorpionevo_0kp2 scope=0kp2 action=hint_not_applied
-Time continual is:456419
-[dogma_game_true_prone][02422600] state: enter prone
-[dogma_game_true_prone][02422600] bones: hidden
-[dogma_game_true_prone][02422600] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][02422600] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][02422600] prone entry: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][02422600] prone entry: live after command=false
-Time continual is:458552
-[dogma_game_true_prone][02424733] bones: shown
-[dogma_game_true_prone][02424734] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02424734] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02424734] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02424734] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02424734] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02424734] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02424734] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02424734] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02424734] state: leave prone -> native locomotion; input=crouch
-[dogma_game_true_prone][02424734] prone exit: cached blend_move_anims=true, live before restore=false
-[dogma_game_true_prone][02424734] prone exit: live after restore=true
+Time continual is:2715037
+[dogma_game_true_prone][07237207] state: enter prone
+[dogma_game_true_prone][07237207] bones: hidden
+[dogma_game_true_prone][07237207] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07237207] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][07237207] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][07237207] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][07237207] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][07237207] prone entry: live after command=false
+Time continual is:2716447
+[dogma_game_true_prone][07238617] bones: shown
+[dogma_game_true_prone][07238617] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07238617] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07238617] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07238617] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07238617] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07238617] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07238617] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07238617] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07238617] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][07238617] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][07238617] state: leave prone -> native locomotion; input=crouch
+[dogma_game_true_prone][07238617] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][07238617] prone exit: live after restore=true
 ![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
 ! [LUA]  0 : [C] [C](-1) : 
 ! [LUA]  1 : [C  ] pcall
-! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(245) : func_or_userdata
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(267) : func_or_userdata
 ! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
 ! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
 ! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
 ! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
-[dogma_game_true_prone][02424734] prone exit: stop_hud_motion called
+[dogma_game_true_prone][07238617] prone exit: stop_hud_motion called
+Time continual is:2717847
 [sound_ambient] underground: false, indoor: false
 [sound_ambient] Wind | velocity: 550, outdoor: 0/0/0.165, indoor: 0/0/0
 [sound_ambient] Rain | factor: 0, volume: 0, outdoor: 0/0/0, indoor: 0
-Time continual is:462269
-[dogma_game_true_prone][02428450] state: enter prone
-[dogma_game_true_prone][02428450] bones: hidden
-[dogma_game_true_prone][02428450] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
-[dogma_game_true_prone][02428450] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
-[dogma_game_true_prone][02428450] prone entry: cached blend_move_anims=true, live=true
-[dogma_game_true_prone][02428450] prone entry: live after command=false
-Time continual is:464285
-[dogma_game_true_prone][02430467] bones: shown
-[dogma_game_true_prone][02430467] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02430467] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02430467] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
-[dogma_game_true_prone][02430467] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
-[dogma_game_true_prone][02430467] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02430467] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02430467] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
-[dogma_game_true_prone][02430467] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
-[dogma_game_true_prone][02430467] state: leave prone -> native locomotion; input=crouch
-[dogma_game_true_prone][02430467] prone exit: cached blend_move_anims=true, live before restore=false
-[dogma_game_true_prone][02430467] prone exit: live after restore=true
+Time continual is:2719731
+[dogma_game_true_prone][07241900] state: enter prone
+[dogma_game_true_prone][07241900] bones: hidden
+[dogma_game_true_prone][07241900] bone visibility check: bip01_l_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_l_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_r_thigh, hud=false, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_r_thigh, hud=true, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_l_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_l_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_r_upperarm, hud=false, requested=false, read=false
+[dogma_game_true_prone][07241900] bone visibility check: bip01_r_upperarm, hud=true, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_l_calf, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_r_calf, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_l_foot, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_r_foot, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_l_toe0, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_r_toe0, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_l_forearm, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_r_forearm, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_l_hand, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_r_hand, requested=false, read=false
+[dogma_game_true_prone][07241900] bone descendant check: bip01_l_clavicle, requested=false, read=true
+[dogma_game_true_prone][07241900] bone descendant check: bip01_r_clavicle, requested=false, read=true
+[dogma_game_true_prone][07241900] prone entry: cached blend_move_anims=true, live=true
+[dogma_game_true_prone][07241900] prone entry: live after command=false
+Time continual is:2720981
+[dogma_game_true_prone][07243150] bones: shown
+[dogma_game_true_prone][07243150] bone visibility check: bip01_l_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07243150] bone visibility check: bip01_l_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07243150] bone visibility check: bip01_r_thigh, hud=false, requested=true, read=true
+[dogma_game_true_prone][07243150] bone visibility check: bip01_r_thigh, hud=true, requested=true, read=false
+[dogma_game_true_prone][07243150] bone visibility check: bip01_l_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07243150] bone visibility check: bip01_l_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07243150] bone visibility check: bip01_r_upperarm, hud=false, requested=true, read=true
+[dogma_game_true_prone][07243150] bone visibility check: bip01_r_upperarm, hud=true, requested=true, read=false
+[dogma_game_true_prone][07243150] bone descendant check: bip01_l_calf, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_r_calf, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_l_foot, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_r_foot, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_l_toe0, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_r_toe0, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_l_forearm, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_r_forearm, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_l_hand, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_r_hand, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_l_clavicle, requested=true, read=true
+[dogma_game_true_prone][07243150] bone descendant check: bip01_r_clavicle, requested=true, read=true
+[dogma_game_true_prone][07243150] state: leave prone -> native locomotion; input=crouch
+[dogma_game_true_prone][07243150] prone exit: cached blend_move_anims=true, live before restore=false
+[dogma_game_true_prone][07243150] prone exit: live after restore=true
 ![player_hud::StopScriptAnim()] invalid script_anim_part 255, must be < 3
 ! [LUA]  0 : [C] [C](-1) : 
 ! [LUA]  1 : [C  ] pcall
-! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(245) : func_or_userdata
+! [LUA]  2 : [Lua] ...\gamedata\scripts\zzzz_dogma_game_true_prone_main.script(267) : func_or_userdata
 ! [LUA]  3 : [Lua] ...r. gamma/anomaly/bin/..\gamedata\scripts\axr_main.script(284) : make_callback
 ! [LUA]  4 : [Lua] ...l.k.e.r. gamma/anomaly/bin/..\gamedata\scripts\_g.script(118) : SendScriptCallback
 ! [LUA]  5 : [Lua] .../anomaly/bin/..\gamedata\scripts\bind_stalker_ext.script(104) : actor_on_update
 ! [LUA]  6 : [Lua] ...amma/anomaly/bin/..\gamedata\scripts\bind_stalker.script(310) : 
-[dogma_game_true_prone][02430467] prone exit: stop_hud_motion called
-Time continual is:467786
+[dogma_game_true_prone][07243150] prone exit: stop_hud_motion called
+Time continual is:2723364
 MCM options reset.
 path:3d_scopes/magnifier_switch/switch_bind, key:47, old:47
 path:3d_scopes/mark_switch/keybind, key:13, old:13
@@ -7935,7 +8315,7 @@ path:weapon_cover_tilt/manual_tilt_key_bind, key:51, old:51
 music\_anomaly_ilya_ponomarenko_day_one
 ![RMM] Track picked: music\_anomaly_ilya_ponomarenko_day_one
 - Disconnect
-Time continual is:469835
+Time continual is:2727064
 clearing object 211, af_grid0211 from m_data
 clearing object 6085, af_ah_g16085 from m_data
 clearing object 6086, af_ah_g26086 from m_data
@@ -7948,13 +8328,13 @@ clearing object 20245, af_surge from m_data
 clearing object 20298, af_cooler from m_data
 clearing object 20301, af_grid from m_data
 clearing object 20302, af_kevlar from m_data
-clearing object 25651, af_camelbak from m_data
-clearing object 25652, af_cooler from m_data
-clearing object 25653, af_frames from m_data
-clearing object 25654, af_freon from m_data
-clearing object 25655, af_grid from m_data
-clearing object 25656, af_kevlar from m_data
-clearing object 25657, af_surge from m_data
+clearing object 27455, af_camelbak from m_data
+clearing object 27456, af_cooler from m_data
+clearing object 27457, af_frames from m_data
+clearing object 27458, af_freon from m_data
+clearing object 27459, af_grid from m_data
+clearing object 27460, af_kevlar from m_data
+clearing object 27461, af_surge from m_data
 clearing object 29701, af_electra_flash from m_data
 clearing object 29702, af_electra_moonlight from m_data
 clearing object 40462, hide_boar40462 from m_data
@@ -7963,7 +8343,7 @@ clearing object 51071, hide_boar51071 from m_data
 clearing object 60677, hide_psysucker60677 from m_data
 Device.LuaGC clear
 - Destroying level
-* [ D3D ]: textures[50303 K]
+* [ D3D ]: textures[133176 K]
 * [font] h=1080 [hud_font_di] texture = ui\ui_font_console_02 (authored 768, -28.9%)
 * [font] h=1080 [hud_font_di2] texture = ui\ui_font_console_02 (authored 768, -28.9%)
 * [texture-warmup] saved 1 slow UI textures
@@ -7973,7 +8353,7 @@ DestroySingleton::RefCounter: 0
 Input:  1
 Config-file [e:/steamlibrary/steamapps/common/s.t.a.l.k.e.r. gamma/anomaly/bin/..\appdata\user.ltx] saved successfully
 Destroying Direct3D...
-* RM_Dump: textures  : 93
+* RM_Dump: textures  : 91
 *        :  10: $user$albedo
 *        :  15: $user$position
 *        :   5: $user$smap_depth
@@ -7981,9 +8361,6 @@ Destroying Direct3D...
 *        :   3: campfire_rework\cfrw_ember_pattern
 *        :   1: campfire_rework\flame_atlas
 *        :   1: campfire_rework\glow_soft
-*        :   1: cinemavfx\debris_new\debris_burst_01_x16_optimized
-*        :   1: cinemavfx\debris_new\debris_burst_02_x16_optimized
-*        :   1: cinemavfx\debris_new\debris_burst_03_x16_optimized
 *        :   1: crysis_3\cumulus_02
 *        :   1: crysis_3\fireball_anim_b
 *        :   1: crysis_3\fireball_anim_d
@@ -8010,6 +8387,7 @@ Destroying Direct3D...
 *        :   1: pfx\pfx_distortion
 *        :   1: pfx\pfx_gradient1
 *        :   1: pfx\pfx_leaves_01
+*        :   1: semitone\anomalies\electra\smokefillvapor01atlassoft_d
 *        :   1: semitone\anomalies\gravitational\bushtrimmings_d
 *        :   1: semitone\anomalies\gravitational\clothbitanim
 *        :   1: semitone\anomalies\gravitational\cumulus_01
@@ -8071,8 +8449,8 @@ Destroying Direct3D...
 * RM_Dump: vs        : 6
 *        :  15: accum_volume
 *        :   5: accum_volumetric
-*        :  80: particle
-*        :  70: particle-clip
+*        :  78: particle
+*        :  68: particle-clip
 *        :   1: stub_notransform
 *        :   6: stub_notransform_t
 * RM_Dump: ps        : 11
@@ -8082,19 +8460,19 @@ Destroying Direct3D...
 *        :   5: accum_volumetric
 *        :   1: copy_nomsaa
 *        :   6: hud_default
-*        :  70: particle
+*        :  68: particle
 *        :  10: particle_distort
-*        :  31: particle_s-aadd
+*        :  32: particle_s-aadd
 *        :   6: particle_s-add
-*        :  33: particle_s-blend
+*        :  30: particle_s-blend
 * RM_Dump: dcl       : 1
 * RM_Dump: states    : 10
-* RM_Dump: tex_list  : 100
+* RM_Dump: tex_list  : 98
 * RM_Dump: matrices  : 0
 * RM_Dump: lst_constants: 0
-* RM_Dump: v_passes  : 177
-* RM_Dump: v_elements: 177
-* RM_Dump: v_shaders : 96
+* RM_Dump: v_passes  : 173
+* RM_Dump: v_elements: 173
+* RM_Dump: v_shaders : 94
 refCount:pBaseZB 1
 refCount:pBaseRT 1
 refCount:m_pSwapChain 1
