@@ -152,6 +152,14 @@ function check_light(stalker)
 			light = true
 		end
 
+		-- Enable NPC headlamps during adverse weather, regardless of faction.
+		-- Weather cycle names are defined in dynamic_weather_graphs.ltx.
+		local weather_manager = level_weathers.get_weather_manager()
+		local weather = weather_manager:get_curr_weather()
+		if weather == "cloudy" or weather == "rain" or weather == "storm" or weather == "foggy" then
+			light = true
+		end
+
 		if light == false then
 			if indoor_levels[level.name()] == true then
 				light = true
