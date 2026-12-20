@@ -1,165 +1,1557 @@
-local ini_eff = ini_file("plugins\\grok_bo_enhanced_recoil.ltx")
-
-local wpn_fx = {}
-local function parse_anims(sec)
-	local sec_p = ini_sys:r_string_ex(sec,"parent_section") or sec
-	
-	if wpn_fx[sec_p] and (sec ~= sec_p) then
-		wpn_fx[sec] = wpn_fx[sec_p]
-		
-	elseif ini_eff:section_exist(sec_p) then
-		local tbl = {}
-		
-		-- parse strength
-		tbl.s = {}
-		local s = ini_eff:r_string_ex(sec_p,"s")
-		local _s = str_explode(s,",")
-		for i=1,#_s do
-			tbl.s[#tbl.s + 1] = tonumber(_s[i])
-		end
-		
-		-- parse strength randomizer
-		tbl.r = ini_eff:r_float_ex(sec_p,"r")
-		
-		-- parse anm
-		tbl.e = {}
-		local e = ini_eff:r_string_ex(sec_p,"e")
-		local _e = str_explode(e,",")
-		for i=1,#_e do
-			local __e = str_explode(_e[i],":")
-			for j=1,#__e do
-				__e[j] = tonumber(__e[j])
-			end
-			tbl.e[#tbl.e + 1] = __e
-		end
-		
-		-- parse ppe
-		tbl.p = {}
-		local p = ini_eff:r_string_ex(sec_p,"p")
-		if p and p ~= "" then
-			for k,v in string.gmatch(p, "([%w_%-%s%.]+)=([%w_%-%s%.]+)") do
-				tbl.p[k] = tonumber(v)
-			end
-		end
-		
-		if (not wpn_fx[sec_p]) and (sec ~= sec_p) then
-			wpn_fx[sec_p] = tbl
-		end
-		
-		wpn_fx[sec] = tbl
-		--utils_data.print_table(wpn_fx[sec])
-		
-	else
-		wpn_fx[sec] = true
-		--printf("not recoil effect for [%s]", sec)
-	end
-end
-
-
-local shotc = 1
-local shott = 0
-local fov_r = 1
-function shoot_effect(sect)
-	--printf("-SHOOT")
-
-	if shott and (shott < time_global()) then
-		shotc = 1
-		shott = nil
-	end
-
-	local anims = {}
-	local s = wpn_fx[sect].s
-	local sc = #s
-
-	if sc > 1 then
-		if wpn_fx[sect].r == 1 then
-			s = s[math.random(#s)]
-		elseif wpn_fx[sect].r == 2 then
-			if shotc == 1 then
-				s = s[1]
-			else
-				s = s[math.random(2,#s)]
-			end
-		else
-			sc = shotc <= sc and shotc or (sc > 2 and math.random(sc-1,sc)) or sc
-			s = s[sc]
-		end
-	else
-		s = s[1]
-	end
---	local cnt, r = math.modf(s*fov_r)
---	if r ~=0 then
---		s = math.max(1, cnt - 1)
---	end
-	for i,v in pairs(wpn_fx[sect].e) do
-		local cnt,r = math.modf(v[1]*fov_r)
-		if r ~= 0 and cnt > 4 then --fmb
-			cnt = cnt-cnt*math.random(0,r*100)/100 --fmb
-			cnt,r = math.modf(cnt)
-		end
-
-		if r ~= 0 and math.random() < r then
-			cnt = cnt+1
-		end
-
-		if cnt > 0 then
-			table.insert(anims,{e = i,d = v[2] or math.random(0,1),c = cnt})
-		end
-	end
-	
-	for i,a in ipairs(anims) do
-		local n = string.format([[shoot\s%s_e%s_%s.anm]],s,a.e,a.d)
-		for ii=1,a.c do
-			level.add_cam_effector(n,math.random(5000,8000),false,"")
-		end
-	end
-	for k,v in pairs(wpn_fx[sect].p) do
-		local eid = math.random(5000,8000)
-		level.add_pp_effector(string.format([[shoot\%s_s%s.ppe]],k,s), eid, false)
-		if v > 0 then
-			level.set_pp_effector_factor(eid,v)
-		end
-	end
-	shotc = shotc+1
-	shott = time_global()+100
-	
-	local fov_before = get_console_cmd(2, "fov")
-	local weapon_shake_factor = s / 4 * 0.1 + 1
-	exec_console_cmd("fov " .. clamp(math.atan(math.tan(fov_before * (0.5 * math.pi / 180)) * (axr_main.weapon_is_zoomed and 1.02 or 1.00 * weapon_shake_factor )) / (0.5 * math.pi / 180), 5, 120))
-	
-	local function reset_fov_to_normal(fov_val)
-		exec_console_cmd("fov " .. fov_val)
-		return true
-	end
-	
-	CreateTimeEvent(0, "reset_fov_to_normal", 0.075, reset_fov_to_normal, fov_before)
-end
-
-
-function Update_Shooting(obj, wpn, ammo_elapsed, grenade_elapsed, ammo_type, grenade_type)
-	if (obj:id() ~= AC_ID) then
-		return
-	end
-
-	local wpn_obj = utils_item.item_is_fa(wpn) and wpn
-	if wpn_obj then
-		local sec = wpn_obj:section()
-		
-		if (not wpn_fx[sec]) then
-			parse_anims(sec)
-		end
-		
-		if (wpn_fx[sec] == true) then
-			return
-		end
-		
-		shoot_effect(sec)
-		
-		--printf("Shooting effect played for [%s]", sec)
-	end
-end
-
-
-function on_game_start()
-	RegisterScriptCallback("actor_on_weapon_fired",Update_Shooting)
-end
+ Working from E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer
+ 
+ 
+ Welcome to the Gigantic Automated Modular Modpack for Anomaly installer
+ 
+ Be sure to check out the discord #how-to-install channel for full instructions:   https://www.discord.gg/stalker-gamma
+ 
+ Untick Check MD5 ONLY if your pack is already working and you want to update it.
+ 
+ Check the update status above and click Install/Update GAMMA if needed.
+ 
+ Currently working from the E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer directory.
+ ZIPs will be extracted only after updating / downloading an addon (good if you want to update and everything works already).
+ Updating Github Repositories
+ Updating S.T.A.L.K.E.R. G.A.M.M.A.
+ Updating G.A.M.M.A. Large Files
+ Updating Gunslinger Guns by Teivaz
+ Installing the modpack definition data (installer can hang, be patient)
+ done
+ Downloading GAMMA mods information from www.stalker-gamma.com
+ 
+==================================================================================
+                        Add-ons and Separators Installation                       
+==================================================================================
+ 
+_______________  Audio separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Audio_separator
+ 
+===  Main Menu Theme - Deathcard Cabin ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Soundscape Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Soundscape_Overhaul_3.0.zip
+===  Injury Audio Extended ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Sound_Mod_-_Injury_Audio_Extended.7z
+===  Anomaly Radio Extended ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Anomaly_Radios_Extended_-_1.5.1.7z
+===  EFT Aim Rattle ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT_Aim_Rattle_1.2.zip
+===  EFT Jump and Land SFX ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT_Jump_and_Land_SFX_-_HarukaSai.1.7z
+===  Better Merc voicelines ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ShadowCompanyVoicesForMercs2.0.rar
+===  Exo Servomotor Sounds ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ExoServoSounds-v.2.0.7z
+===  Better sound ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.1.1_Groks_Better_Sound_for_Anomaly_1.5.1.zip
+===  Preblowout Murder ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\PreBlowoutMurder.3.zip
+===  PDA Radio Extended ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\PDAradioExtendedV1.3.7z
+===  Quieter Wood Boxes Breaking ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Quieter_Wood_Breaking.1.zip
+===  Angry Chimera growl ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBs_Angry_Chimera_Growls_v1.1.zip
+===  Voiced Actor ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Voiced_Actor_1.5.1_2021.12.03.7z
+===  Hit Effects ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\wepl_Hit_Effects.rar
+===  Inventory open close sound ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Inventory_open_and_close.1.rar
+===  Ambient Music Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ambientmusicpack2.9.zip
+===  Horror Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Desmans_Horror_Overhaul_v1.3.7z
+===  EFT footsteps and tinnitus 1.1 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFTfootstep1.1.zip
+_______________  Visual separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Visual_separator
+ 
+===  Agressor Reshade ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  THAP Rework ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\T.H.A.P._Rework_2.3.zip
+===  Skies Redux ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\freedom_mutants_videos.rar
+===  High Res Loading Screens ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HighResLoadingScreenV1.1.7z
+===  High Res PDA Maps ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\High_Resolution_PDA_Maps.3.zip
+===  Fairer Thermal Anomalies ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBs_Fairer_Thermal_Anomalies_v1.5.zip
+===  Black Jack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\21_game_v1.1.4.1.7z
+===  Dux's Innemurable Characters Kit ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Duxs_Innumerable_Character_Kit.9.7z
+===  Dux's Innemurable Characters Kit Blackjack patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Duxs_Innumerable_Character_Kit.9.7z
+===  Fixed Vanilla Models and Textures ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Fixed_Vanilla_ModelsTextures.8.7z
+===  FVM Nosorogs models ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FVM_Nosorog_Overhaul.3.7z
+===  HD mutant models and textures ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HDMutants.3.zip
+===  Nicer Flashlights ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Nicer_Flashlights_and_Headlamps_v3.0.7z
+===  Wet Surfaces Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Wet_Surfaces_Fix.zip
+===  Better Rain texture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Better_Rainfx.1.zip
+===  Dynamic Tonemap Extended ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dynamic_Tonemap_Extended.8.zip
+_______________  Animations separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Animations_separator
+ 
+===  RemadeAnimations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Re-animation.zip
+===  Food Drugs and Drinks Animations FDDA ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Food_drug_and_drinks_animations_v0.9b.7z
+===  LowerSprintAnimaiton ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Lower_Weapon_Sprint_v1.2.0.3.zip
+===  Camera Reanimation INERTIA ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Camera_Reanimation_Project_-_I.N.E.R.T.I.A._V1.2.zip
+_______________  Gameplay separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Gameplay_separator
+ 
+===  Bounty Squads Extended ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  Stealth Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Stealth_2.31.zip
+===  Outfits Affects Movespeed ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-speed.2021.10.17.zip
+===  Powered Exos ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-exo.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-exo.zip
+	Deleting content of the previous version of  Powered Exos in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\47- Powered Exos - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\47- Powered Exos - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\47- Powered Exos - arti\anomaly-exo-latest
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Powered Exos ExoServomotorSounds patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-exo.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-exo.zip
+	Deleting content of the previous version of  Powered Exos ExoServomotorSounds patch in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\48- Powered Exos ExoServomotorSounds patch - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\48- Powered Exos ExoServomotorSounds patch - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\48- Powered Exos ExoServomotorSounds patch - arti\anomaly-exo-latest\exo servo patch
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Skill System ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HarukaSkillSystem-v1.5.0.zip
+===  Disable Burnt Fuzz ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\210130_Toasted_Fuzz_v01.0.zip
+===  Tougher important NPCs and companions ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tough_Important_NPCs_and_Companions_1_0_3.zip
+===  Perk-Based Artefacts ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Perk_Based_Artefacts.27.zip
+===  Companions carry weight tweak ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\companion_tweaks.1.zip
+===  Lsz AI tweak ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  Mutants Bleeding ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ArszisMutantBleeding2_0_1.zip
+===  Phantoms at low psy health ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Phantoms_0.1.zip
+_______________  Stashes separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Stashes_separator
+ 
+===  New Stashes Location ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBs_475_New_Stashes_Locations_v1.4.zip
+===  Fixes bugged stashes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBs_Bugged_Stashes_Fix_v1.4.zip
+===  Stash Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\2.2.0_Groks_Stash_Overhaul.1.zip
+===  Stash Overhaul TBFix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\2.2.0_Groks_Stash_Overhaul.1.zip
+===  Stash Overhaul No Loot ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\2.2.0_Groks_Stash_Overhaul.1.zip
+===  Stash Overhaul BAS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\2.2.0_Groks_Stash_Overhaul.1.zip
+_______________  Gunplay separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Gunplay_separator
+ 
+===  Fluid Aim ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Fluid_Aim_v1.3.zip
+===  EFT Reposition Main ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  JSRS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\JSRS_Port_4.zip
+===  FAL animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Souvlakis_FAL_2.0_with_EFT_FOV.2.rar
+===  AWAR ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\awar_v0.97.zip
+===  EFT Reposition AWAR patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  Weapons Reanimation and Rebalance ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\blindside_reanimation_legacy.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\blindside_reanimation_legacy.zip
+	Deleting content of the previous version of  Weapons Reanimation and Rebalance in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\71- Weapons Reanimation and Rebalance - Blindside
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\71- Weapons Reanimation and Rebalance - Blindside
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\71- Weapons Reanimation and Rebalance - Blindside\blindside_reanimation_legacy-main\main
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\71- Weapons Reanimation and Rebalance - Blindside\blindside_reanimation_legacy-main\[OPTIONALS]\Vanilla Weapon Stats
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Adjustable Scope View ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Adjustable_scopes.11.zip
+===  EFT Reposition BWRR patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  EFT Reposition BWRR vanilla stats patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  JSRS BWRR patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BlindsidesReanimationpackJSRS_patch.6.zip
+===  Boomsticks and Sharpsticks New (keep disabled) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BlindsidesReanimationpackJSRS_patch.6.zip
+===  EFT Reposition BAS patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  EFT Reposition BAS JSRS patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  Better silenced BAS shotguns ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\JSRS_BSS_V1.2.6.rar
+===  MP7 Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MP7_Replacement.1.7z
+===  MP7 Reposition ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\mp7_replace_repos.zip
+===  Abakan Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AN-94_Replacer_Rebalance.6.rar
+===  Abakan Replacer patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AN-94_Replacer_Rebalance.6.rar
+===  Saiga 12K replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Saiga-12K_Remodel_Rebalance.3.zip
+===  Saiga 12K replacer patches ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Saiga-12K_Remodel_Rebalance.3.zip
+===  G36Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\The_G36_Pack.5.zip
+===  G36Pack patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\The_G36_Pack.5.zip
+===  Dragunov Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SVD_Replacer_Rebalance.4.rar
+===  Dragunov Replacer patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SVD_Replacer_Rebalance.4.rar
+===  EFT Reposition Gun's Replacers patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\EFT-weapon_reposition.10.zip
+===  Pretty Pistols Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Pretty_Pistols_Pack.19.zip
+===  Vityaz Replacer Remake ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\PP-19_Vityaz_Virilized.11.zip
+===  Fire Mode Switcher ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\General_Fire_Mode_Switcher_Sound.12.zip
+===  Tacticool scopes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ATS1.6.X_BaS_-_Test.zip
+===  Doom-like weapon inspection ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.0_Groks_Doom_Weapons_Inspect.zip
+===  BAS Stealth sound fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BAS_sound_fix.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BAS_sound_fix.zip
+	Deleting content of the previous version of  BAS Stealth sound fix in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\96- BAS Stealth sound fix - Unknown
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\96- BAS Stealth sound fix - Unknown
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\96- BAS Stealth sound fix - Unknown\BAS_sound_fix-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  CLAD lasers for BAS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\CustomLasersAndDots.1.zip
+===  Better Bolt Animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Hax_Bolt_Reanimation.rar
+===  BAS Scopes Extravaganza red dots ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dots_and_reticles_extravaganza_Mar_28.rar
+===  BAS Scopes Extravaganza 2d scopes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dots_and_reticles_extravaganza_Mar_28.rar
+===  BAS scopes extravaganza 2D shader-based scopes patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dots_and_reticles_extravaganza_Mar_28.rar
+===  UMP Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\UMP_Source_File.4.7z
+===  L96 Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\L96_Reanimation.2.7z
+===  L96 Reanimation JSRS patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\L96_Reanimation.2.7z
+===  Re-sound for BAS snipers and pistols ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BaS_resound_addonV15.zip
+===  Remove (BAS) label from guns names ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Remove_BaS_Labelv091022.zip
+_______________  QoL separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ QoL_separator
+ 
+===  Remove dropping weapons from damage ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Remove_dropping_weapons_from_damage_20210410.7z
+===  MCM Mod Configuration Menu ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MCM_1.7.2fix.7z
+===  SortingPlus ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SortingPlus.34.7z
+===  Immersive Sleep ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Immersive_Sleep_v1.2.1.zip
+===  FDDA Immersive Sleep Patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Knife Pistol in Binocular Slot ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Knife-Binoc-pistol.zip
+===  Aslan Lottery Fixes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\StarcrysLotteryV1.1.2.3.7z
+===  Campfire slowly regens life ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\cozy.1.7z
+===  Dialogues Expanded ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dialogue_Expanded_v4.1.zip
+===  Gotta Go Fast ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  Gotta go Also Slow ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Gotta_Go_Also_Slow.rar
+===  HD Glowsticks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Glowsticks69.7z
+===  Glowsticks position ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Patch_Glowstick_Eft_reposition_NEW.zip
+===  He is with me ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\he_is_with_me.zip
+===  Zone Tales in Loading Screens ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Onis_tales_from_the_zone.2.7z
+===  Modular Tweaks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ModularMiscellaneousTweaks.7z
+===  Nitpickers Modpack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\NitpickerModpack.2024.10.13.zip
+===  New Safe Zones ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TB_Coordinate_Based_Safe_Zones_v1.5.zip
+===  Companions no headlamps in Stealth ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBs_companions_deactivate_headlamps_when_in_stealth_v1.0.zip
+===  Toggle Scope ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ToggleScope.2022.08.19.zip
+===  Guide Tasks Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Guide_Task_fix.3.zip
+===  Mask Reflections - shader fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\2.1.0_Groks_Masks_and_Reflections.zip
+===  Decreased Bush Earing distance for NPC ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Decreased_Bush_Hearing_Distance.zip
+===  Life granter Counter ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\lifegranter_counter.1.1.zip
+===  Companion anti awol ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Companion_Anti_Awol_v1.1.2.zip
+===  No more companions friendly fire ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\nomorecompanionfriendlyfireu.zip
+===  Weapons Drop on bodies ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Weapons_Drop_on_Bodies.zip
+===  Undercover Communications ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.5.1_Banjajis_Undercover_communications_v1.1.2.rar
+===  Previous weapon is automatically pulled after closing PDA ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\PDA_To_Previous_Weapon.3.zip
+===  Auto-Zoomed Out Scope Draw ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Auto-Zoomed_Out_Scope_Draw.4.zip
+_______________  Craft and Repair separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Craft and Repair_separator
+ 
+===  Craft and Repair Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.2.0_Groks_Craft_and_Repair_Overhaul.zip
+===  Weapon Parts Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-wpo.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-wpo.zip
+	Deleting content of the previous version of  Weapon Parts Overhaul in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\140- Weapon Parts Overhaul - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\140- Weapon Parts Overhaul - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\140- Weapon Parts Overhaul - arti\anomaly-wpo-4397a27511e8119dd947efa22c024d0d79a88764
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\140- Weapon Parts Overhaul - arti\anomaly-wpo-4397a27511e8119dd947efa22c024d0d79a88764\unjam keybind
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Fixed Crafting with Multi-Use Items ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\v2.6Crafting_With_MultiUse_Items_Fix.zip
+===  Fixed Crafting with Multi-Use Items WPO patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\v2.6Crafting_With_MultiUse_Items_Fix.zip
+===  Keep Crafting Window Opened ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Keep_Crafting_Window_Open.13.zip
+===  Prefer Best Disassembly Tool ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Prefer_Best_Disassembly_Tool.zip
+===  Ammo Maker ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	Deleting content of the previous version of  Ammo Maker in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\145- Ammo Maker - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\145- Ammo Maker - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\145- Ammo Maker - arti\anomaly-compilation-latest\ammo maker
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\145- Ammo Maker - arti\anomaly-compilation-latest\ammo maker\no recipes mode
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Ammo Maker BAS Patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	Deleting content of the previous version of  Ammo Maker BAS Patch in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\146- Ammo Maker BAS Patch - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\146- Ammo Maker BAS Patch - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\146- Ammo Maker BAS Patch - arti\anomaly-compilation-latest\ammo maker\bas_ammo
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Streamlined Upgrades ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	Deleting content of the previous version of  Streamlined Upgrades in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\147- Streamlined Upgrades - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\147- Streamlined Upgrades - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\147- Streamlined Upgrades - arti\anomaly-compilation-latest\streamlined_upgrades
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Outfit Drop Chance ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-compilation.zip
+	Deleting content of the previous version of  Outfit Drop Chance in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\148- Outfit Drop Chance - arti
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\148- Outfit Drop Chance - arti
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\148- Outfit Drop Chance - arti\anomaly-compilation-latest\dropit
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Upgrades pricing overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Smoother_Progression_1.2.1.zip
+_______________  Progression separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Progression_separator
+ 
+===  Cordon Early Game Tweak ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\firstday_cordon.rar
+===  Configurable loot condition ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\dph_configurable_loot_condition_1.2.zip
+===  More Dynamic Tasks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\More_dynamic_tasks_0.2.zip
+===  RF Receiver Tasks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBs_RF_Receiver_Hidden_Package_Sidequests_v1.8.zip
+===  UNISG Trader Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\UNISG_Hollow_Boundaries_Fixes_v130.7z
+===  No Exos in the South ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.2.0_Groks_No_Exo_in_the_South.zip
+===  Fixed Player Thermal Res ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\player_thermal_res.zip
+===  ABF ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ABF_Classic.1.zip
+===  Extra level transitions ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Extra_Level_Transitions.4.zip
+===  Military not attacked by duty at Rostok ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\bar_duty_order.zip
+===  Improved player and NPCs ranks (longer for player, faster for companions) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Improved_Ranks_Revisited_v1.0.7z
+_______________  UI separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ UI_separator
+ 
+===  Identification UI ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.2.2_Crooks_Faction_Identification_UI.zip
+===  Hunger Thirst Sleep UI ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HTS_bars_1.01.zip
+===  Hunger Thirst Sleep UI htsb knifebinoc patches ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HTS_bars_1.01.zip
+===  New sorting tabs ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Barts_New_Sorting_Tabs_1.5.1_V1.7.8.zip
+===  New sorting tabs htsb patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Barts_New_Sorting_Tabs_1.5.1_V1.7.8.zip
+===  Alternative icons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AltIcons.7.7z
+===  Body Dots on Minimap ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BodyDotsMiniMap.1.zip
+===  New mutants icons parts ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\New_mutant_icon_parts_v2.0.1.zip
+===  Instant tooltip ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Instant_tooltip.3.zip
+===  Cost in tooltip ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Cost_in_Tool_tip.2.zip
+===  Parts in tooltip ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Parts_In_Tooltip.5.zip
+===  Save Name Change ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SaveGameName.2.rar
+===  Battery Warning ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BatteryWarning.zip
+===  Encyclopedia Messages Restored ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Encyclopedia_messages_restored.2.zip
+===  Minimap Toggle ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Mini_Map_toggle.7z
+===  Free Zoom ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Free_Zoom.7z
+===  Better Stats Bar ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Better_Stats_Bars.11.zip
+_______________  High Priority separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ High Priority_separator
+ 
+===  Ballistics Overhaul (GBOOBS) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.7.1_Groks_Balanced_Overhaul_Of_Ballistics_System.7z
+===  GBOOBS vanilla ammo ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.7.1_Groks_Balanced_Overhaul_Of_Ballistics_System.7z
+===  GBOOBS BWRR patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.7.1_Groks_Balanced_Overhaul_Of_Ballistics_System.7z
+===  Body Health System ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\2.0.2_Groks_Body_Health_System_Redux.zip
+===  Shader Driven Scopes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ShaderDrivenScopesV1.3.zip
+===  Shader Driven Scopes BAS patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ShaderDrivenScopesV1.3.zip
+_______________  Shaders separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Shaders_separator
+ 
+===  Enhanced Shaders ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Enhanced_Shaders_Color_Grading_1.10.zip
+===  Beef's NVG ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Beefs_NVGs.1.zip
+===  Screen Space Shaders 24 ===
+	Add-on archive not found, will download and install it
+	Downloading https://www.moddb.com/addons/start/228793 to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ScreenSpaceShaders_Update_24_Hotfix2.zip
+	Failed at retrieving ModDB link...
+	Deleting content of the previous version of  Screen Space Shaders 24 in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457
+	Unable to extract archive because of an aborted download.
+	Downloading addon to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ScreenSpaceShaders_Update_24_Hotfix2.zip
+	Failed at retrieving ModDB link...
+	Instructions solving...
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\00 - MAIN FILE
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\00 - MAIN FILE (MV)
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\00 - PATCH - [ Beefs NVGs ]
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\00 - PATCH - [ Enhanced Shaders 1.10 ]
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\01 - AO
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\02 - SSS
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\03 - SSR
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\04 - SSR Water
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\05 - Rain
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\05 - Rain - Footsteps
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\05 - Rain - HUD Raindrops
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\05 - Rain - Puddles
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\06 - Weapons DOF
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\07 - Indirect Light
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\08 - New Shadow & Light Features
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\09 - Interactive Grass
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\10 - Wind
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\11 - Terrain Upgrade
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\12 - Upscalers ( DLSS & FSR )
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\50 - PostProcess - LUT
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\51 - PostProcess - BLOOM
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\52 - PostProcess - Motion Blur
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\53 - PostProcess - TAA
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\90 - SKY DEBANDING
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\91 - FLORA FIXES & IMPROVEMENTS
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\92 - FOG
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\93 - BLOOD DECALS
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\94 - IMPROVED GLOSS & WET SURFACES - [ ES Required ]
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\95 - PARALLAX
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\96 - GLASS
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\990 - ( EXTRA ) Soft Pulse
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\190- Screen Space Shaders 24 - Ascii1457\992 - ( EXTRA ) Detectors+ [ DAR ]
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+_______________  Icons separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Icons_separator
+ 
+===  Cr3pis Iconpack Helmet Less Armors ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\CREPIS_ICONS_3_0_6.zip
+===  Maids HD Icons (right click and reinstall if you want to use it) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Maids_Vanilla_HD_Icons_4-31.7z
+_______________  DLTX separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ DLTX_separator
+ 
+===  Better blood decals ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DLTX_bullethole_impact.zip
+===  DLTX Minimodpack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DLTX_MiniMod_Pack.57.zip
+===  New Storylines (DLTX minimodpack) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DLTX_MiniMod_Pack.57.zip
+===  Mystery of the Zone new quest ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MotZ_dialogue_unlocker.7z
+_______________  Minimap (pick one) separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Minimap (pick one)_separator
+ 
+===  Compass instead of minimap (more immersive) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Raven800CompassMod2.0.2.rar
+===  SquareDOV (square minimap) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SquareDOV.8.zip
+_______________  Optional separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Optional_separator
+ 
+===  YACS Better Campfire Saves (forces campfire saves but they are better) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\YetAnotherCampfireSaving.2022.12.04.zip
+===  Limited Fast Travel (walking is good for your health) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Limited_Fast_Travel.1.zip
+===  Old to ammo to new ammo converter (less item bloat) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\turn_old_ammo_into_new_1.0_for_Anomaly_1.5.1_Final.7z
+===  Areas transition without confirmation (smoother gameflow) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TBLWC_-_1.2.zip
+===  Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MagsRedux.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MagsRedux.zip
+	Deleting content of the previous version of  Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\207- Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) - RavenAscendant
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\207- Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) - RavenAscendant
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\207- Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) - RavenAscendant\\MagsRedux-main
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\207- Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) - RavenAscendant\\MagsRedux-main\aug_patch
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\207- Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) - RavenAscendant\\MagsRedux-main\bas_patch
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\207- Anomaly Magazines (Disable G.A.M.M.A. Unjam Reload) - RavenAscendant\\MagsRedux-main\ppp_patch
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Ironman Roguelite (for easier ironman lovers) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Jabbers_Ironman_Roguelite_0.87.0-beta.zip
+===  Death Animations (if you like shooting extra ammo on dead people) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Stealth_2.31.zip
+===  Disables Music in game but not in main menu (if you do not like the new OST) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\NitpickerModpack.2024.10.13.zip
+===  NPC Loot Claim (NPCs will kill you if you loot what they killed) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\No-sortingNPC_Loot_Claim-Continued.-v1.0.6.2-Bugfix.rar
+===  Trader Destockifier (shrinks and randomize traders stocks) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Trader_Destockifier.9.zip
+===  Trader Overhaul (if you do not want the true GAMMA experience) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.5.2_Update_Version.zip
+===  New Item Highlight (not really necessary but some people like it) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\NewItemHiLight.2.7z
+_______________  Good addons with issues and bugs separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Good addons with issues and bugs_separator
+ 
+===  Duty Expansion (dialogue camera issues, nimble and spore dialogues heavy bugs) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Duty_Expansion_fixed_version.2.zip
+===  DNPCAV NPCs wear armor you give them (Crash to desktop sometimes with shift transfer) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dynamic_NPC_Armor_Visuals.13.zip
+===  Quick Companion Teleport (teleports rescue mission targets) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Quick_Companion_Teleport.2.7z
+===  Combine all items (potential crash with some items) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Combine_All_Items.zip
+===  Companions Inventory Unlock (enable only to clear your companions inventory from time to time) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\companion_inventory_unlock.7z
+_______________  Warfare (Optional, Warfare mode is unstable) separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Warfare (Optional, Warfare mode is unstable)_separator
+ 
+===  Warfare A Life overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\WarfareALifeOverhaul_1_4_2.7z
+===  Fluid Relations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Y_F_Fluid_Dynamic_Relations_1_0_5.7z
+_______________  Newly added addons separator _______________
+	Creating MO2 separator in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\ Newly added addons_separator
+ 
+===  Placeable Campfires ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Campfires_placeable_0.22.zip
+===  Display Campfires on Map ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DisplayCampfiresOnMap-v1.2.7z
+===  Increased Companions Distance ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Increased_Companion_Distance.2.zip
+===  Russian Localization ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Russian_Localization_RC3.1.7z
+===  Monsters Unstucker ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Monster_Unstucker.3.zip
+===  Repair Bonuses in Details Window ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Item_Details_Repair_Bonuses.4.zip
+===  More Aggressive NPC Looting (harder game, do not use with NPC Loot Claim) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\More_Aggressive_NPC_Looting.1.zip
+===  Xenotech Protects Cordon Base ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Combat_Behavior_1.02.4.rar
+===  AUGmented Weapon Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Aug_Augmented_Source_File.2.7z
+===  Dynamic Anomalies Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dynamic_Anomalies_Overhaul.37.zip
+===  Weapon Cover Tilt ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Weapon_Cover_Tilt.22.zip
+===  1st Person Visible Body Ported from SWM ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\swm_visible_body.12.zip
+===  Bizon Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  Binocular Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Binocular_Reanim_update.1.7z
+===  Torch Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Torch_animations_fixed.7z
+===  Anomaly's Name Update for Stalkers ANUS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ANUS_-_Anomaly_Name_Update_Series_v5.7z
+===  Simple Autumn Retexture No leaves ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Simple_Autumn_Retexture_No_Leaves_v1.1.7z
+===  Gardener of the Zone Textures ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  AUGmented Weapon Pack Addons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Aug_Augmented_Source_File.2.7z
+===  Weird Tasks Framework ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  Hideout Furniture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HideoutFurniture-v2.3.2.zip
+===  Gunslinger Controller Suicide ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Gunslinger_Controller_DLTX.3.zip
+===  Player Icon Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Outfit_Icon_Fix_Anomaly.zip
+===  Night Mutants ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Night_mutants_0.2.zip
+===  Backpack Icons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DEI_Backpacks_R05.zip
+===  Better Bullet Casing ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Foxs_Better_Bullet_Casing.zip
+===  Better Portraits Icons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\More_Portrait_Icons_4.rar
+===  Tooltip in Corner ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tool_tip_in_corner.1.7z
+===  Attach Patches with hotkey ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Patches_by_Hotkey.1.zip
+===  Better RF Receiver sound ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Reworked_RF_Receiver_v1.4.rar
+===  Coffee in the Zone ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\New_Coffee_1.3.rar
+===  Water Flask Animation Rework ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Water_Flask_Rework.4.7z
+===  Zone Customization Project (ZCP) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\zone_customization_project_1.5e.zip
+===  2D Scopes 21-9 Resolution Patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dots_and_reticles_extravaganza_Mar_28.rar
+===  2D Scopes 16-10 Resolution Patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dots_and_reticles_extravaganza_Mar_28.rar
+===  2D Scopes 32-9 Resolution Patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dots_and_reticles_extravaganza_Mar_28.rar
+===  Ammo Check ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AmmoCheck.2022.11.13.zip
+===  MP412 Rex Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MP412_Reanimation_v3-2.zip
+===  Safe Areas Transitions ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Safe_Start_2.2.zip
+===  Barry's Better Knives Animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Barrys_Better_Knives_v1.7.zip
+===  NPCs Die in Emissions for Real ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\NPC_Die_in_Emissions_For_Real.14.zip
+===  UMP Reanimation Addons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\UMP_Source_File.4.7z
+===  Dynamic Dialog UI ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dialog_Dynamic_UI.4.zip
+===  VSSK Reanimation and Remodel ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\VKS-Vykhlop_a_VSSK_Reanimation_and_Remodel_V1.5.6.zip
+===  HQ Glass Overlay ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\high_quality_glass_overlay.3.7z
+===  Headlamp Animation Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.0.1_Grok_Gotta_Go_Fast.zip
+===  G.A.M.M.A. Large Files ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Grulag's Dead Bushes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Longreed's fixed artefacts spawns under maps ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Dark Signal Audio Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_Weapon_scape_audio_v2.8.rar
+===  Dark Signal Footsteps ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_Weapon_scape_audio_v2.8.rar
+===  Dark Signal Mutants Audio ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_mutant_audio.1.rar
+===  Tommy Gun ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\M1A1_Source_File_moddb.zip
+===  Kar 98 Remodel and Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\the_real_fixed_kar.7z
+===  Crafting Info in Tooltips ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Crafting_Info_in_Tooltips-v1.21.zip
+===  Gunslinger Controller Audio Improved ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Desmans_Gunslinger_Controller_Audio.7z
+===  Axes Remodel and Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Barrys_Better_Axes_v1.1.zip
+===  GAMMA Loading Screens ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\gamma_loading_screens.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\gamma_loading_screens.zip
+	Deleting content of the previous version of  GAMMA Loading Screens in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\282- GAMMA Loading Screens - CS Eden
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\282- GAMMA Loading Screens - CS Eden
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\282- GAMMA Loading Screens - CS Eden\\gamma_loading_screens-main/CS Eden's GAMMA Loading Screens
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Autumn No Leaves LOD Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AutumnNoLeavesLOD.2.zip
+===  Headlamp Reanimated ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\anomaly-headlamp.7z
+===  Dark Signal Blowout and Anomalies Audio ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_blowout_and_anomalies_audio.rar
+===  High-level Toolkits Include Low-level Toolkits ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\High_Level_Toolkits_Include_Low_Level_Toolkits_Vanilla_-_ilrathCXV.rar
+===  G.A.M.M.A. Massive Text Overhaul Project ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GMTOP_v3.0.0.2b1.7z
+===  ACE52 Rifle Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Ace52_Retextured_Source_File.1.zip
+===  Grass Tweaks (reinstall for different options) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Aydins_Grass_Tweaks_4.0.7z
+===  Atmospherics Shaders Weathers and Reshade Latest ===
+	Add-on archive not found, will download and install it
+	Downloading https://www.moddb.com/addons/start/244217 to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Atmospherics_2.69_hotfix_1_SSS24.7z
+	Failed at retrieving ModDB link...
+	Deleting content of the previous version of  Atmospherics Shaders Weathers and Reshade Latest in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot
+	Unable to extract archive because of an aborted download.
+	Downloading addon to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Atmospherics_2.69_hotfix_1_SSS24.7z
+	Failed at retrieving ModDB link...
+	Instructions solving...
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\In common
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Atmospherics - GAMMA
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Volumetric Sunshafts
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature AO - GTAO High
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature Fog - Atmos
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature Horizon - Heuristic
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature IL - Atmospherics
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature SSR - Atmospherics
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature Water - Atmospherics
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Lvutners Shadow Improvements
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Hashed Alpha
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Feature Bloom - Atmospherics
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\W.P.W.M. Weighted Probability Weather Manager
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Devices of Anomaly Redone - THMS
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\290- Atmospherics Shaders Weathers and Reshade Latest - Hippobot\Reduced Lightning Brightness
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Configurable Balanced Mutants ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ICBM_2.7z
+===  Ithaca M37 Shotgun ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SASSY_Ithaca_M37.6.7z
+===  PDA Taskboard ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\iTheon_PDA_Taskboard.13.7z
+===  Autolooter ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\iTheons_Auto_Looter.11.7z
+===  Descriptive Stash Coordinates ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DescriptiveStashCoordinates.2.zip
+===  Custom Companions Squad Size ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Custom_Squad_Size-1.4.zip
+===  Safer Hip Model Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Safer_Hip.2.7z
+===  Pseudodogs and Psydogs Remodel and Retexture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Pseudodogs_and_PsyDogs.2.7z
+===  Blind Dogs Remodel and Retexture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Blind_Dogs.7z
+===  Blood pool with trails and steps ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Blood_Pools.4.zip
+===  Immersive Skinning ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Immersive_Skinning.1.zip
+===  Minimalist companion UI moddb ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Immersive_Skinning.1.zip
+===  Dark Signal UI Audio ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_UI_sounds.rar
+===  Dark Signal Weather and Ambiance Audio ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_weather_ambience.1.rar
+===  Dux Characters Kit Voices Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Duxs_Innumerable_Character_Kit_Voices_Pack.2.zip
+===  Modular Compass Minimap ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Modular_Compass_Minimap_Extension_v0.2.7z
+===  French Rework Improved Translation & Enhanced Style ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FRITES_v1.2-fix.zip
+===  Tactical Fonts for Anomaly 1k ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\farts.s2.2.7z
+===  Tactical Fonts for Anomaly 2k ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\farts.s2.2.7z
+===  Tactical Fonts for Anomaly 4k ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\farts.s2.2.7z
+===  NPC Stop Looting Dead Bodies ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\NPC_Stops_Dropping_and_Looting_v1.0.1.zip
+===  Gunslinger Guns for Anomaly ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  ACE52 Rifle Replacer Patches ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Ace52_Retextured_Source_File.1.zip
+===  Retrogue's Additional Weapons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  SVU Reanimation & Remodel ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SVU_Reanimation_Remodel_v1.1_FOMOD.zip
+===  SPAS12 Reanimation & Remodel ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Spas12_Reanimation.5.zip
+===  SPAS12 Reanimation & Remodel Addons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Spas12_Reanimation.5.zip
+===  BAS Saiga Reanimation v2 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BAS_Syns_Saiga_Reanimation_v2.0.1.2.7z
+===  Vihr Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DLTX_VIHR_REANM1.0.7z
+===  PP2000 Remodel & Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\PP2000_reanm_reworck1.3.7z
+===  9a91 Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\9a91_VSK94.rar
+===  Tactical Torch Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TacTorchReanim.1.zip
+===  Alternative Boars ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Boars_01.7z
+===  Alternative Fleshes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Fleshes_1.7z
+===  Alternative Cats ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Cats_01.7z
+===  Miserable Axe and Sledgehammer Retexture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Grimey_Axe_And_Sledgehammer_Retetxure_for_BARRYS_Axes.rar
+===  Semi Radiant AI ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\semi_radiant_ai_0.31.zip
+===  Higher Rank NPCs Headlight Disabled ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Higher_Rank_NPC_Headlight_Disabled.zip
+===  Fair Fast Travel 2.7+ ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Fair_Fast_Travel-2.20.0.zip
+===  Personal Adjustable Waypoint ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Personal_Adjustable_Waypoint-2.4.3.zip
+===  Barrier Defense Task Emission Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\catspaw_barrier_defense_task_emission_fix-1.1.zip
+===  QoL Patch to Tweak_Breeki's RF Receiver Hidden Packages ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\RF_Receiver_Tasks_QOL_patch_1.5.1.7z
+===  Fixed Artefacts Colision and Visuals ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\fixed_artefact_collision_visuals_1.1.zip
+===  Defended Lab X10 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Defended_Lab_X10.7z
+===  Auto-Stacking Items ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ZAS_0.2.7z
+===  Item UI Improvements ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Utjans_Item_UI_Improvements-v1.54.zip
+===  QoL Bundle ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Utjans_QoL_Bundle-v1.10.zip
+===  Soulslike Gamemode ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Jabbers_Soulslike_0.50-beta.zip
+===  XM4 Rifle ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ZZ_XM4.3.zip
+===  Black Market (Buyable Gear) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Black_Market.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Black_Market.zip
+	Deleting content of the previous version of  Black Market (Buyable Gear) in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\340- Black Market (Buyable Gear) - SalamanderAnder & nox
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\340- Black Market (Buyable Gear) - SalamanderAnder & nox
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\340- Black Market (Buyable Gear) - SalamanderAnder & nox\\Black_Market-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Extra Level Transitions Rostok Garbage Yantar Facing Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Extra_level_transitions_-_Rostok_to_Garbage_and_Yantar_facing_fix_v1.1.7z
+===  Desert Eagle Gunslinger Port ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Desert_Eagle_Gunslinger_1.2.rar
+===  G.A.M.M.A. Traduccion Espanola ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA_Spanish_Localisation_vdltman_v095.2.7z
+===  Lesser Camera Sway When Hit ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\No_Injure_Animations.rar
+===  HUD Icons Time ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HUD_icons_time_0.zip
+===  Controller Sound Replacer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\controller_sound_replacer.zip
+===  MP7 Remodel and Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MP7_reanim_remodel.2.7z
+===  FN F2000 Remodel and Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FN2000_reanim_remodel.7z
+===  Hideout Furniture Expansion ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Hideout_Furniture_Expansion_1-0-2.zip
+===  Ledge Grabbing ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Ledge_Grabbing.11.zip
+===  M249 Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\M249_Reanimation.rar
+===  SV98 Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SV98_TRG42_Reanimation1.1.zip
+===  RPD Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\RPD_Reanimation1.1.zip
+===  AK12 Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BaS_AK12_reanim.7z
+===  Steyr Scout ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Lurker HD Remodel ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HD_Lurker.zip
+===  Grey Tree Barks Begone ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Global Map Rework ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\global_map_rework-0991.zip
+===  Pretty Pistols Reanimated ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Pretty_Reanimated_Pistols_FOMOD.11.zip
+===  GAMMA Reload Timing Fix ===
+	Add-on archive not found, will download and install it
+	Downloading https://www.moddb.com/addons/start/259573 to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA_Reload_Timing_Fix_1.3.2.7z
+	Failed at retrieving ModDB link...
+	Deleting content of the previous version of  GAMMA Reload Timing Fix in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\360- GAMMA Reload Timing Fix - aegis27
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\360- GAMMA Reload Timing Fix - aegis27
+	Unable to extract archive because of an aborted download.
+	Downloading addon to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA_Reload_Timing_Fix_1.3.2.7z
+	Failed at retrieving ModDB link...
+	Instructions solving...
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\360- GAMMA Reload Timing Fix - aegis27\GAMMA Reload Timing Fix
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  BAS SR-2M Reanimated ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BAS_SR-2M_Reanimated.3.7z
+===  No More Flashlights on BAS Weapons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\No_more_flashlights_on_weapons_1.1.zip
+===  Winchester 1892 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\winchester_1892_billwa_stalker_anomaly.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\winchester_1892_billwa_stalker_anomaly.zip
+	Deleting content of the previous version of  Winchester 1892 in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\363- Winchester 1892 - billwa
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\363- Winchester 1892 - billwa
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\363- Winchester 1892 - billwa\winchester_1892_billwa_stalker_anomaly-1.0
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Alternative Bloodsuckers ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Bloodsuckers.7z
+===  Boomsticks and Sharpsticks 2022 Guns ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  AS VAL Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ASS_VAL.7z
+===  9x39 Family Beautification ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\9x39mm_Weapon_Family_Beautification.1.7z
+===  Attachment Alignment Fixes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tiskar-s-Burn-s-Attachment-Alignment-Fixes.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tiskar-s-Burn-s-Attachment-Alignment-Fixes.zip
+	Deleting content of the previous version of  Attachment Alignment Fixes in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\368- Attachment Alignment Fixes - Tiskar & Burn
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\368- Attachment Alignment Fixes - Tiskar & Burn
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\368- Attachment Alignment Fixes - Tiskar & Burn\Tiskar-s-Burn-s-Attachment-Alignment-Fixes-master
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Psysucker Redone ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Groks_main_menu_theme.zip
+===  Smooth Campfire Illumination ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Smooth_Campfire.zip
+===  FDDA Enhanced Animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FDDA-enhanced-animations-Food-n-Drinks.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FDDA-enhanced-animations-Food-n-Drinks.zip
+	Deleting content of the previous version of  FDDA Enhanced Animations in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team\FDDA Enhanced Animations - Food and Drinks 1.2N\Main files
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team\FDDA Enhanced Animations - Food and Drinks 1.2N\Optionals\Coffee in the Zone anims replacer
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team\FDDA Enhanced Animations - Food and Drinks 1.2N\Optionals\CYOA\Bread\mfs
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team\FDDA Enhanced Animations - Food and Drinks 1.2N\Optionals\CYOA\Sausage\mfs
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\371- FDDA Enhanced Animations - Mirrowel & MFS Team & Gunslinger Team\FDDA Enhanced Animations - Food and Drinks 1.2N\Optionals\CYOA\Water Bottle\Custom
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Guitar Position Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GuitarPositionFix.zip
+===  Gunslinger Binoculars ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Gunslinger_Binoculars.zip
+===  Stealth Kill Detection Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Stealth_Kill_Detection_Fix-1.0.1.zip
+===  THAP Re-work ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MHP_HandsPack_v1-7-3.2.7z
+===  Barbed Wire Shadow Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Camo_net_Fix1.3.zip
+===  GAMMA Portugues Brasileiro Traducao ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA_PTBR_v1_Localisation_Pedro.rar
+===  FDDA Enhanced Animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\fdda_enhanced_animations_enhanced_v1.3.zip
+===  Get out of my way you stupid NPC ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Get_out_of_my_way_you_stupid_NPC.2.7z
+===  Anomaly Subtitles ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Anomaly-Subtitles_v0_12_2.7z
+===  Mugging Squads ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Mugging_Squads.5.zip
+===  Guitar Animation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Guitar_Animation_for_Further_Enjoyment_0_1_6.7z
+===  Headgear Animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Headgear_Animations_v0.9.2.zip
+===  Armsel Protecta Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Armsel_Protecta_Reanimation.zip
+===  Even More Hideout Furnitures ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Even_More_Hideout_Furniture.2.2.7z
+===  PS6 Voin and Aztec NPCs Overhaul ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FVM_PS6VoinAztec_Overhaul.7z
+===  MK18 Mjlonir Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BAS_MK-18_Mjolnir_Reanimation.1.zip
+===  Aydins Grass Tweaks SSS Terrain LOD Compatibility ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Aydins_Grass_Tweaks_SSS_Terrain_LOD_compatiblity.rar
+===  Meadow Terrain Mask Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\meadow_terrain_material_mask_fix_by_zorius.2.7z
+===  Workshop Parts Inventory ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Workshops_Parts_Inventory.2.zip
+===  Hideout Furniture Expansion Ammo Box Patch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\HFE_ammo_box_patch.2.zip
+===  NPCs Don't Attack Boxes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\NPC_Dont_Attack_Boxes.rar
+===  Disassembly Item Tweaks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\disassembly_items_tweaks.1.zip
+===  Return Menu Music ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Return_Menu_Music.1.7z
+===  Pripyat Department Store Open Doors ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Pripyat_Department_Store_Open_Doors.zip
+===  Glowsticks Reanimated ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\glowstick_reanimated_v1.4.zip
+===  Outfits Animation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\outfit_animations_v1.0.2.zip
+===  Parallax Reflex Sights ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\parallax-reflex-sights.9.zip
+===  Tosox Mini Mods Repo ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tosox-Mini-Mods-Repo_v2025.12.01.zip
+===  Bar Map Edits ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Bar_Edits_v1.0.7z
+===  Overheat Gunsmoke ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\overheat.3.zip
+===  Radial Quickslots ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Radial_Quickslots_v1.1.0.zip
+===  New Tasks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\iTheon-New-Tasks-Addon.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\iTheon-New-Tasks-Addon.zip
+	Deleting content of the previous version of  New Tasks in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\403- New Tasks - iTheon
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\403- New Tasks - iTheon
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\403- New Tasks - iTheon\iTheon-New-Tasks-Addon-master
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  DesertTech MDR Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DesertTech_MDR_bert_and_ATHI.1.7z
+===  IWP Benelli ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.1.1_Groks_Better_Sound_for_Anomaly_1.5.1.zip
+===  Random RPK Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\RPK_FOMOD.3.zip
+===  IWP MP9 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\1.1.1_Groks_Better_Sound_for_Anomaly_1.5.1.zip
+===  BAS Pistols Reanimation Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\BAS_Pistols_Reanimation_Pack.14.7z
+===  Mark Switch ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Mark-Switch-10-GAMMA-ver..zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Mark-Switch-10-GAMMA-ver..zip
+	Deleting content of the previous version of  Mark Switch in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\409- Mark Switch - party50 & meowie
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\409- Mark Switch - party50 & meowie
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\409- Mark Switch - party50 & meowie\Mark-Switch-10-GAMMA-version-main\Mark Switch (Update 10) GAMMA Version
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  3DSS for GAMMA ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3D_Shader_Scopes_for_GAMMA_5.06.7z
+===  Renegades Fixed Ports Collection ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Renegades_fixed_guns_ports_1_3.zip
+===  Busyhands Detection and Blame ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\bh_detect_blame.7z
+===  Milspec PDA ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Milspec_PDA-1.18.1.zip
+===  Alternative Pseudogiants ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Pseudogiants.7z
+===  M98B Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\M98B_Reanimation.5.6.7z
+===  Devices of Anomaly Redone ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DAR_v0.9.8.6.zip
+===  New Extensible RF Sources ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_New_Extensible_RF_Sources-1.8.0.zip
+===  Dynamic Icons Indicators ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DynamicIconIndicators-1.0.1.7z
+===  Artefacts Belt Scroller ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Artefacts_Belt_Scroller.2.zip
+===  Tactical Compass ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tactical_Compass_1.2.1.zip
+===  AK Family Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AK_Reanimation_Moddb_Release.rar
+===  Desert Eagle Re-animated ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Hax_Desert_Eagle_Reanimation.2.rar
+===  Mossberg 590 Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SoulCrystal_Mossberg_590A1.3.zip
+===  Weapon Inertia Expanded ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\weapon_inertia_expanded_v1.5.2.zip
+===  Dynamic News Manager Fixes and Tweaks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\DNM_Fixes_and_Tweaks_121.zip
+===  Dynamic Emission Cover ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dynamic_Emission_Cover-v1.2.7z
+===  IWP SV98 3DSS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-IWP-SV98-Port.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-IWP-SV98-Port.zip
+	Deleting content of the previous version of  IWP SV98 3DSS in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\427- IWP SV98 3DSS - Andtheherois & IWP Team
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\427- IWP SV98 3DSS - Andtheherois & IWP Team
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Authentic Reticle for 3DSS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\ARC_3DSS_2026.08.14.zip
+===  The Covenant Weapon Pack 3DSS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-The-Covenant-Weapon-Pack---ATHI-Edit.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-The-Covenant-Weapon-Pack---ATHI-Edit.zip
+	Deleting content of the previous version of  The Covenant Weapon Pack 3DSS in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\429- The Covenant Weapon Pack 3DSS - Andtheherois & TCWP Team
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\429- The Covenant Weapon Pack 3DSS - Andtheherois & TCWP Team
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  M98B 3DSS Update ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-M98B-Reanimation.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-M98B-Reanimation.zip
+	Deleting content of the previous version of  M98B 3DSS Update in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\430- M98B 3DSS Update - Andtheherois & frostychun
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\430- M98B 3DSS Update - Andtheherois & frostychun
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  3DSS ISG AK Makeover ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DS-ISG-AK-Makeover.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DS-ISG-AK-Makeover.zip
+	Deleting content of the previous version of  3DSS ISG AK Makeover in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\431- 3DSS ISG AK Makeover - Andtheherois & BAS Team
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\431- 3DSS ISG AK Makeover - Andtheherois & BAS Team
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  BRN-180 Assault Rifle ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\jmerc_guns_for_gamma.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\jmerc_guns_for_gamma.zip
+	Deleting content of the previous version of  BRN-180 Assault Rifle in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\432- BRN-180 Assault Rifle - JMerc75
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\432- BRN-180 Assault Rifle - JMerc75
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\432- BRN-180 Assault Rifle - JMerc75\jmerc_guns_for_gamma-main\BRN-180 Assault Rifle - ModDB
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  UDP-9 Carbine ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Pillii_UDP9_Carbine.5.zip
+===  3DSS M4A1 Siber Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-M4A1-Siber-Reanimation.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-M4A1-Siber-Reanimation.zip
+	Deleting content of the previous version of  3DSS M4A1 Siber Reanimation in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\434- 3DSS M4A1 Siber Reanimation - Andtheherois
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\434- 3DSS M4A1 Siber Reanimation - Andtheherois
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Fixed Artifact for Anomaly ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Fixed_Artifacts_For_Anomaly.zip
+===  Alpha AKM Reanimation ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\temporary_Alpha_AKM_gamma.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\temporary_Alpha_AKM_gamma.zip
+	Deleting content of the previous version of  Alpha AKM Reanimation in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\436- Alpha AKM Reanimation - SeDzhiMol
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\436- Alpha AKM Reanimation - SeDzhiMol
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\436- Alpha AKM Reanimation - SeDzhiMol\temporary_Alpha_AKM_gamma-1.0.2.1
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Weighted NPC Random Loadouts ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Weighted_NPC_Random_Loadouts_v1.09.7z
+===  Sights and Optics Retexture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Sights-and-Optics-retexture-by-Meowie.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Sights-and-Optics-retexture-by-Meowie.zip
+	Deleting content of the previous version of  Sights and Optics Retexture in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\438- Sights and Optics Retexture - Meowie
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\438- Sights and Optics Retexture - Meowie
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  The Covenant Weapon Pack for DX9 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TFCWP_1.2.1.7z
+===  Alternative Snorks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Alternative_Snorks.7z
+===  HOWA20 Makeover ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-HOWA20-Makeover.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\3DSS-HOWA20-Makeover.zip
+	Deleting content of the previous version of  HOWA20 Makeover in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\441- HOWA20 Makeover - Andtheherois & Phant0m
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\441- HOWA20 Makeover - Andtheherois & Phant0m
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Expanded & Fixed Maps ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Expanded_Fixed_Maps_AIO_3.7.7z
+===  Photo of a Loved One Animated ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Beloved_Photo.7z
+===  Thick Russian Reticles ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\THICC_RUSSIAN_RETICLES_v5.1.zip
+===  M60 Texture Improved ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\m60_texture_impruvd.7z
+===  Quick Action Wheel ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\QuickActionWheel-v2.0.5.zip
+===  FDDA Redone ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FDDA_Redone_v1.4.1.zip
+===  New Player Experience ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\New-Player-Experience.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\New-Player-Experience.zip
+	Deleting content of the previous version of  New Player Experience in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\448- New Player Experience - strangerism
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\448- New Player Experience - strangerism
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\448- New Player Experience - strangerism\NPE\Main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Dynamic Aspect Ratio Tweaks (fixes for widescreen) ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\dart.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\dart.zip
+	Deleting content of the previous version of  Dynamic Aspect Ratio Tweaks (fixes for widescreen) in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 a - Dart Core (Required)
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 b - (HUD) BHS
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 c - (HUD) Companion List
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 d - (HUD) Faction ID Patches
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 e - (HUD) Status Icons
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 f - (HUD) Messsages List
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 g - (PDA) Map Markers
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 h - (PDA) Font Sizes
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 i - Minimap & Compass
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\449- Dynamic Aspect Ratio Tweaks (fixes for widescreen) - bellyillish\00 j - Ammo & Companion Wheels
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Useful Idiots ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Useful_Idiots-1.4.10.zip
+===  Ashot and Yar Special Delivery Quest ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Ashot-and-Yars-Special-Delivery.7z
+===  Interaction Dot Marks ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Interaction_Dot_Marks-1.7.5.zip
+===  Items Model Drop After Usage ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Item_Model_Drop.20.7z
+===  Spawning Shenanigans Prevention ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Players_Spawning_Shenanigans_Prevention.7z
+===  EFT RSH-12 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Escape_From_Tarkov_RSH-12_Revolver.5.7z
+===  FDDA Redone Fixes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\FDDARD_FIX.7z
+===  RETUNE Ambiant Sounds ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\RETUNE_ambience_sounds_V3.1.rar
+===  Repair Notifications ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Repair_Notifications.3.7z
+===  Afterglow Ending Crash Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\LTTZ_Ending_DX11_Crash_Fix.zip
+===  Item Sources In Details ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Item_Sources_In_Details.7z
+===  GAMMA Immaculate Munitions Pack GIMP ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA_Immaculate_Munitions_Pack.39.7z
+===  Procedural Movement Animations ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\procedural-movement-animations.4.zip
+===  Tasks QoL Pack ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Serious_Tasks_QoL_Pack.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Serious_Tasks_QoL_Pack.zip
+	Deleting content of the previous version of  Tasks QoL Pack in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\463- Tasks QoL Pack - Serious
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\463- Tasks QoL Pack - Serious
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\463- Tasks QoL Pack - Serious\Serious_Tasks_QoL_Pack-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Inventory Open Lag Reducer ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\inventory-open-lag-reducer-for-gamma.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\inventory-open-lag-reducer-for-gamma.zip
+	Deleting content of the previous version of  Inventory Open Lag Reducer in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\464- Inventory Open Lag Reducer - sea-ex
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\464- Inventory Open Lag Reducer - sea-ex
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\464- Inventory Open Lag Reducer - sea-ex\inventory-open-lag-reducer-for-gamma-master\src
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Laser Settings ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Laser_Settings_v2.7.zip
+===  PDA Map Location Labels and Faction Icons ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\PDA_Map_Location_Labels_and_Faction_Icons_0.4.3-c.zip
+===  Lower Weapon Sprint Optimized ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Lower_Weapon_Sprint_Optimized-v1.3.zip
+===  Inventory Antifreeze ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Inventory_Antifreeze.9.zip
+===  Spatial Audio Rework ===
+	Add-on archive not found, will download and install it
+	Downloading https://www.moddb.com/addons/start/305516 to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Spatial_Audio_Rework.2.7z
+	Failed at retrieving ModDB link...
+	Deleting content of the previous version of  Spatial Audio Rework in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\469- Spatial Audio Rework - Kute
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\469- Spatial Audio Rework - Kute
+	Unable to extract archive because of an aborted download.
+	Downloading addon to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Spatial_Audio_Rework.2.7z
+	Failed at retrieving ModDB link...
+	Instructions solving...
+		gamedata folder not found, creating it
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\469- Spatial Audio Rework - Kute\Spatial-Audio-Rework-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Gadgets for Hideout Furniture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Anomaly-hf-Gadgets-GAMMA-For-Hideout-Furniture.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Anomaly-hf-Gadgets-GAMMA-For-Hideout-Furniture.zip
+	Deleting content of the previous version of  Gadgets for Hideout Furniture in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\470- Gadgets for Hideout Furniture - DoktorDauerfeuer
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\470- Gadgets for Hideout Furniture - DoktorDauerfeuer
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\470- Gadgets for Hideout Furniture - DoktorDauerfeuer\Anomaly-hf-Gadgets-GAMMA-For-Hideout-Furniture-main\Gadgets for Hideout Furniture G.A.M.M.A. - DoktorDauerfeuer
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Craft From Stashes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\craft_from_stashes.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\craft_from_stashes.zip
+	Deleting content of the previous version of  Craft From Stashes in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\471- Craft From Stashes - tetrider
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\471- Craft From Stashes - tetrider
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Dark Signal Amplified Footsteps Extended ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Dark_signal_Amplified_footsteps_v5_Extended.rar
+===  Hideout Cat for Hideout Furniture ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Hideout_Cat_for_Hideout_Furniture_DoktorDauerfeuer_V1_0_1.zip
+===  Arena Crowd Sound Reactions Restored ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Arena_Crowd_Sound_Reactions_Restored.7z
+===  TARP Tent Apparatus Remains Positioned ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\TARP_-_Tent_Apparatus_Remains_Positioned_-_zorius.7z
+===  Precomputed Gasmask Noise ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Precomputed_Gasmask_Noise.4.zip
+===  Tasks Guide Spot ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Tasks_Guide_Spot.7z
+===  Custom iTheon's PDA Taskboard ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Custom_iTheons_PDA_Taskboard_v1.4.zip
+===  Voiced Actor Refined ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\varefined.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\varefined.zip
+	Deleting content of the previous version of  Voiced Actor Refined in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\479- Voiced Actor Refined - SaloEater
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\479- Voiced Actor Refined - SaloEater
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Squad Filler ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Squads_filler.zip
+===  Non-Linear ADS ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Non-linear-ADS.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Non-linear-ADS.zip
+	Deleting content of the previous version of  Non-Linear ADS in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\481- Non-Linear ADS - Verdatim
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\481- Non-Linear ADS - Verdatim
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\481- Non-Linear ADS - Verdatim\Non-linear-ADS-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Xlib ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\xlibs.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\xlibs.zip
+	Deleting content of the previous version of  Xlib in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\482- Xlib - damian_sirbu
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\482- Xlib - damian_sirbu
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Alife Plus ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AlifePlus.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AlifePlus.zip
+	Deleting content of the previous version of  Alife Plus in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\483- Alife Plus - damian_sirbu
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\483- Alife Plus - damian_sirbu
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Fast Pistol Swap ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Fast-Pistol-Swap.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Fast-Pistol-Swap.zip
+	Deleting content of the previous version of  Fast Pistol Swap in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\484- Fast Pistol Swap - Verdatim
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\484- Fast Pistol Swap - Verdatim
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\484- Fast Pistol Swap - Verdatim\Fast-Pistol-Swap-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Escape From Tarkov MTS-255 Shotgun Revolver ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Escape_From_Tarkov_MTS-255_Shotgun_Revolver.11.7z
+===  Billwa's Weapon Collection ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Billwas_Weapon_Collection.7z
+===  MAC10 Quality Control ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SoulCrystal_MAC-10_Quality_Control.7.zip
+===  Worldwide Mercs ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Worldwide_Mercs.zip
+===  SVT-40 'n AVT-40 ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SVT-40_n_AVT-40.7z
+===  MSBS Grot ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\MSBS_Grot.11.7z
+===  Uzi Family ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\SoulCrystal_The_Uzi_Family.4.zip
+===  Fair Autocomplete Tasks Enhanced ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Fair_Autocomplete_Tasks_-_by_Priler_update_1.5.2.zip
+===  Alife Guard ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AlifeGuard.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\AlifeGuard.zip
+	Deleting content of the previous version of  Alife Guard in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\493- Alife Guard - damian_sirbu
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\493- Alife Guard - damian_sirbu
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Pathfinder Clash Routing and A-life Pathing Manager ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Pathfinder_CRAP_v1.0.7z
+===  Weapon Armor Trading Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Weapon-Armor-Trading-GAMMA-ilrathCXV.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Weapon-Armor-Trading-GAMMA-ilrathCXV.zip
+	Deleting content of the previous version of  Weapon Armor Trading Fix in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\495- Weapon Armor Trading Fix - ilrathcxv
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\495- Weapon Armor Trading Fix - ilrathcxv
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\495- Weapon Armor Trading Fix - ilrathcxv\Weapon-Armor-Trading-GAMMA-ilrathCXV-main
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  UI Fixes ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\UI_Fixes_v0.65.7z
+===  Better Upgrade Tooltips ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Better-Upgrade-Tooltips-For-Stalker-GAMMA.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Better-Upgrade-Tooltips-For-Stalker-GAMMA.zip
+	Deleting content of the previous version of  Better Upgrade Tooltips in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\497- Better Upgrade Tooltips - verdatim
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\497- Better Upgrade Tooltips - verdatim
+	Instructions solving...
+		Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\497- Better Upgrade Tooltips - verdatim\Better-Upgrade-Tooltips-For-Stalker-GAMMA-gamma
+		Cleaning add-on folder
+	Generating meta.ini file
+ 
+===  Smart Melee Targeting ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Smart_Melee_Targetingv1.7z
+===  Drop Disassemble On Press ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Drop_Disassemble_on_press_v2.zip
+===  Prone Fix ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA-Prone-Fix.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA-Prone-Fix.zip
+	Deleting content of the previous version of  Prone Fix in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\500- Prone Fix - Dorns
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\500- Prone Fix - Dorns
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+===  Zone Recycle Bin ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\Catspaw_Zone_Recycle_Bin-2.1.zip
+===  GAMMA Mags Reloaded ===
+	Add-on already downloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA-Mags-Reloaded.zip
+	GitHub link found, download is forced. Downloading to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\downloads\GAMMA-Mags-Reloaded.zip
+	Deleting content of the previous version of  GAMMA Mags Reloaded in E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\502- GAMMA Mags Reloaded - Andtheherois
+	Extracting to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods\502- GAMMA Mags Reloaded - Andtheherois
+	No specific instructions found for this add-on
+	Generating meta.ini file
+ 
+ 
+==================================================================================
+                    Installing Modpack-specific modifications                     
+==================================================================================
+ 
+	Copying E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\G.A.M.M.A.\modpack_addons to E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\..\mods , installer can hang but continues working.
+	Done
+ 
+==================================================================================
+                             MO2 Profile Setup                                    
+==================================================================================
+ 
+	Deleting Default Profile
+	Creating MO2 Profile G.A.M.M.A.
+	Copying modpack modlist.txt file
+	Done
+ 
+==================================================================================
+                 Patching Anomaly bin, audio and MCM preferences                  
+==================================================================================
+ 
+	Locating Anomaly folder from ModOrganizer.ini
+	Copying user profile, reshade files, and patched exes from E:\STALKER GAMMA\GAMMA\.Grok's Modpack Installer\G.A.M.M.A.\modpack_patches to E:/STALKER GAMMA/Anomaly/
+	Deleting Reshade's DLLs
+	Removing shader cache
+	Done
+ 
+==================================================================================
+           Creating Shortcut to the modpack MO2 instance on the desktop           
+==================================================================================
+ 
+Installation complete. You can now click Play
+ 
+Want to support the author of this modpack? Buy me a coffee <3 https://paypal.me/GrokitachGAMMA
+ 
