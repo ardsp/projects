@@ -5,8 +5,8 @@
     Behavior:
       * One configurable key, single press only.
       * Toggles the detector already equipped in slot 9.
-      * Never searches inventory, equips, or cycles detector types.
-      * To change detector type, equip it manually through the inventory.
+      * Never searches inventory or cycles detector types.
+      * Manually equipping a detector pairs it with the appropriate hand item.
 ]]
 
 local mcm_id = "haruka_single_device_toggle"
@@ -567,9 +567,16 @@ local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
     end
 end
 
+local function on_actor_item_to_slot(item)
+    diagnostic_snapshot("item_to_slot:callback", db.actor,
+        "item=" .. diagnostic_item(item))
+    auto_pair_equipped_device(item)
+end
+
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_changed_slot", on_changed_slot)
+    RegisterScriptCallback("actor_item_to_slot", on_actor_item_to_slot)
     RegisterScriptCallback("actor_on_hud_animation_play", on_hud_animation_play)
     RegisterScriptCallback("actor_on_hud_animation_end", on_hud_animation_end)
     on_option_change()
