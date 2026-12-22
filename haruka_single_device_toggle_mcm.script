@@ -687,7 +687,22 @@ local function on_gui_hide_diagnostic(name, path)
             "old_id=" .. tostring(previous_id)
                 .. " new_detector=" .. diagnostic_item(equipped)
                 .. " pending_animation_override=true")
-        actor:show_detector(true)
+
+        -- Inventory replacement must use the same hand-pairing path as the
+        -- toggle hotkey. In particular, RF/Geiger devices prefer the sidearm
+        -- and fall back to the knife instead of letting the engine auto-select
+        -- the Bolt. The animation mutator above still converts this one
+        -- replacement's quick-resume request into the normal fast raise.
+        if transition_busy then
+            diagnostic_snapshot("inventory_probe:replacement_skipped_transition_busy", actor,
+                "detector=" .. diagnostic_item(equipped)
+                    .. " transition_state=" .. tostring(transition_state))
+            return
+        end
+
+        transition_busy = true
+        transition_state = "showing"
+        show_equipped_detector(actor, equipped)
     end
 end
 
