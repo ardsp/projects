@@ -21,6 +21,7 @@ local STATE_HIDDEN = 3
 local keybind_instance = nil
 local transition_busy = false
 local transition_state = "idle"
+local inventory_detector_id = nil
 
 local function diagnostic_item(item)
     if not item then return "none" end
@@ -608,13 +609,53 @@ local function on_before_key_press_diagnostic(key, bind, is_down, flags)
 end
 
 local function on_gui_show_diagnostic(name, path)
-    diagnostic_snapshot("inventory_probe:GUI_on_show", db.actor,
-        "name=" .. tostring(name) .. " path=" .. tostring(path))
+    if name ~= "UIInventory" and path ~= "ui_inventory" then
+        return
+    end
+
+    local actor = db.actor
+    local detector = actor and actor:active_detector()
+    inventory_detector_id = nil
+
+    -- Only track a detector that was actually raised when the inventory opened.
+    if detector and detector:get_state() ~= STATE_HIDDEN then
+        inventory_detector_id = detector:id()
+    end
+
+    diagnostic_snapshot("inventory_probe:GUI_on_show", actor,
+        "name=" .. tostring(name)
+            .. " path=" .. tostring(path)
+            .. " tracked_detector_id=" .. tostring(inventory_detector_id))
 end
 
 local function on_gui_hide_diagnostic(name, path)
-    diagnostic_snapshot("inventory_probe:GUI_on_hide", db.actor,
-        "name=" .. tostring(name) .. " path=" .. tostring(path))
+    if name ~= "UIInventory" and path ~= "ui_inventory" then
+        return
+    end
+
+    local actor = db.actor
+    local previous_id = inventory_detector_id
+    inventory_detector_id = nil
+
+    local equipped = actor and actor:item_in_slot(DETECTOR_SLOT)
+    local equipped_id = equipped and equipped:id() or nil
+
+    diagnostic_snapshot("inventory_probe:GUI_on_hide", actor,
+        "name=" .. tostring(name)
+            .. " path=" .. tostring(path)
+            .. " previous_detector_id=" .. tostring(previous_id)
+            .. " equipped_detector=" .. diagnostic_item(equipped))
+
+    -- The engine automatically resumes the same device with anm_show_quick.
+    -- If the player replaced it in the inventory, start the newly equipped
+    -- hidden device here with the fast first-raise animation instead.
+    if previous_id and equipped and equipped_id ~= previous_id
+        and equipped:get_state() == STATE_HIDDEN then
+        diagnostic_snapshot("inventory_probe:replacement_fast_raise", actor,
+            "old_id=" .. tostring(previous_id)
+                .. " new_detector=" .. diagnostic_item(equipped))
+        actor:show_detector(true)
+    end
 end
 
 local function on_actor_menu_before_init_diagnostic(mode, flags, item)
