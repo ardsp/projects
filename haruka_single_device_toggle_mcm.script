@@ -97,6 +97,15 @@ local function with_hand_clear(detector, callback)
         return
     end
 
+    -- GAMMA can report its wd_emptyhands placeholder as active in slot 15.
+    -- That is already the empty-hand state, not a weapon that needs holstering.
+    if held:section() == "wd_emptyhands" then
+        diagnostic_snapshot("with_hand_clear:already empty hands", actor,
+            "detector=" .. diagnostic_item(detector))
+        callback()
+        return
+    end
+
     local is_bolt = actor:active_slot() == BOLT_SLOT
         and IsBolt ~= nil and IsBolt(held)
 
