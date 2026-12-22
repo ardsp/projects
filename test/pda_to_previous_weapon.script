@@ -1,0 +1,103 @@
+local previous_slot
+local previous_detector_id
+local DETECTOR_SLOT = 9
+
+function toggle_pda()
+    -- PDA Map
+    local pda3d = get_console_cmd(1, "g_3d_pda")
+    if not pda3d then return end
+
+    local pda_menu = ActorMenu.get_pda_menu()
+    if not pda_menu:IsShown() and db.actor:item_in_slot(8) then
+        previous_slot = db.actor:active_slot()
+
+        -- Save only the detector ID. Avoid retaining a game-object reference
+        -- across the PDA animation and deferred time event.
+        local detector = db.actor:active_detector()
+        previous_detector_id = detector and detector:id()
+
+    elseif pda_menu:IsShown() and (previous_slot or previous_detector_id) then
+        local slot_to_restore = previous_slot
+        local detector_id_to_restore = previous_detector_id
+
+        previous_slot = nil
+        previous_detector_id = nil
+
+        -- Wait for the PDA lowering/cleanup animation to finish before restoring
+        -- the previous slot. CreateTimeEvent delays are measured in seconds.
+        CreateTimeEvent("pda_restore_detector", "pda_restore_detector", 1.5, function()
+            -- Restore the previous slot whether it contained a weapon or detector.
+            if slot_to_restore then
+                db.actor:activate_slot(slot_to_restore)
+            end
+
+            -- Detector-specific restoration is only needed if a detector
+            -- was active when the PDA was opened.
+            if detector_id_to_restore then
+                local slotted_detector = db.actor:item_in_slot(DETECTOR_SLOT)
+                local slotted_id = slotted_detector and slotted_detector:id()
+
+                -- Only reactivate the same detector if it is still equipped.
+                if tostring(slotted_id) == tostring(detector_id_to_restore) then
+                    local active_detector = db.actor:active_detector()
+
+                    if not active_detector then
+                        local ok, err = pcall(function()
+                            db.actor:show_detector(true)
+                            slotted_detector:switch_state(1)
+                        end)
+
+                        -- Observe the raise animation. If the detector reaches
+                        -- state 2, retry the show transition once.
+                        local poll_count = 0
+                        local retry_attempted = false
+
+                        CreateTimeEvent("pda_detector_watch", "pda_detector_watch", 0.25, function()
+                            poll_count = poll_count + 1
+
+                            local current_detector = db.actor:item_in_slot(DETECTOR_SLOT)
+                            local current_id = current_detector and current_detector:id()
+                            local current_state = current_detector and current_detector:get_state()
+                            local active = db.actor:active_detector()
+
+                            if not retry_attempted
+                                and tostring(current_id) == tostring(detector_id_to_restore)
+                                and tostring(current_state) == "2" then
+
+                                retry_attempted = true
+                                pcall(function()
+                                    db.actor:show_detector(true)
+                                    current_detector:switch_state(1)
+                                end)
+                            end
+
+                            return poll_count >= 12
+                        end)
+                    else
+                    end
+                else
+                end
+            end
+
+            return true
+        end)
+    end
+end
+
+function on_key_press(key)
+    if key == DIK_keys.DIK_ESCAPE or dik_to_bind(key) == 51 then
+        toggle_pda()
+    end
+end
+
+-- Special case for map key
+function on_key_release(key)
+    if dik_to_bind(key) == key_bindings.kCUSTOM20 then
+        toggle_pda()
+    end
+end
+
+function on_game_start()
+    RegisterScriptCallback("on_key_press", on_key_press)
+    RegisterScriptCallback("on_key_release", on_key_release)
+end
