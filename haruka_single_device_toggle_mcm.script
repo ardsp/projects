@@ -548,10 +548,6 @@ local function auto_pair_equipped_device(item)
     end)
 end
 
-local function on_actor_item_to_slot(item)
-    auto_pair_equipped_device(item)
-end
-
 local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
     local actor = db.actor
     local detector = actor and actor:active_detector()
@@ -561,12 +557,19 @@ local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
         tostring(prev_slot), diagnostic_item(prev_obj),
         diagnostic_item(detector), tostring(detector_state))
 
+    -- Use the engine-supported actor_on_changed_slot notification. Pair only
+    -- the item that now occupies our configured detector slot; ignore hand slots.
+    if actor and new_obj then
+        local equipped_device = actor:item_in_slot(DETECTOR_SLOT)
+        if equipped_device and equipped_device:id() == new_obj:id() then
+            auto_pair_equipped_device(equipped_device)
+        end
+    end
 end
 
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_changed_slot", on_changed_slot)
-    RegisterScriptCallback("actor_item_to_slot", on_actor_item_to_slot)
     RegisterScriptCallback("actor_on_hud_animation_play", on_hud_animation_play)
     RegisterScriptCallback("actor_on_hud_animation_end", on_hud_animation_end)
     on_option_change()
