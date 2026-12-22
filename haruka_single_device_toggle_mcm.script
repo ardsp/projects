@@ -278,11 +278,13 @@ local function with_preferred_hand_item(detector, callback)
         attempts = attempts + 1
         hold_wd_empty_hands(1000)
         local active = current:active_item()
+        local hand_state = active and active:get_state()
         if current:active_slot() == target_slot
             and active and active:id() == target_id
-            and active:get_state() == STATE_IDLE then
+            and (hand_state == STATE_SHOWING or hand_state == STATE_IDLE) then
             diagnostic_snapshot("show:paired hand item ready", current,
                 "attempts=" .. tostring(attempts)
+                    .. " hand_state=" .. tostring(hand_state)
                     .. " target=" .. diagnostic_item(active))
             callback()
             return true
@@ -380,16 +382,10 @@ local function show_equipped_detector(actor, detector)
         end)
     end
 
-    -- For RF/Geiger handheld devices, let CCustomDevice choose and activate
-    -- its compatible hand slot itself. This avoids our extra slot-switch +
-    -- STATE_IDLE polling delay; the engine then plays anm_show_fast.
-    if classify_equipped_device(detector) == "handheld" then
-        diagnostic_snapshot("show:delegate handheld slot selection to engine", actor,
-            "detector=" .. diagnostic_item(detector))
-        raise_detector()
-    else
-        with_preferred_hand_item(detector, raise_detector)
-    end
+    -- Start the detector as soon as the paired hand item enters its show
+    -- animation. CCustomDevice accepts an item in eShowing as compatible, so
+    -- both HUD items can raise together instead of waiting for STATE_IDLE.
+    with_preferred_hand_item(detector, raise_detector)
 end
 
 local function toggle_equipped_detector()
