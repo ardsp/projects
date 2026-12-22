@@ -223,7 +223,10 @@ local function equip_and_show_detector(obj)
         diagnostic_snapshot("equip_and_show_detector:before move_to_slot", current_actor, diagnostic_item(device))
         current_actor:move_to_slot(device, DETECTOR_SLOT)
         diagnostic_snapshot("equip_and_show_detector:after move_to_slot", current_actor, diagnostic_item(device))
-        CreateTimeEvent("haru_show_detector", "haru_show_detector", 0.1, show_event)
+        -- Show immediately while the right hand is still confirmed empty.
+        -- Delaying this lets the engine activate wd_emptyhands, which native
+        -- detector compatibility treats as a reason to select a fallback weapon.
+        show_event()
     end)
     return true
 end
