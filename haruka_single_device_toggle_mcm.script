@@ -164,15 +164,30 @@ end
 local function hide_equipped_detector(actor, detector)
     transition_state = "hiding"
 
-    -- Match the engine's fast hide animation whenever a real right-hand item
-    -- is equipped. wd_emptyhands is only a placeholder and must not select
-    -- the fast path by itself.
+    -- The engine's compatible right-hand slots are knife (1), sidearm (2),
+    -- and Bolt (6). Only these actual held items select the fast hide animation.
+    -- wd_emptyhands is a placeholder, not a real equipped hand item.
     local held = actor:active_item()
-    local fast = held ~= nil and held:section() ~= "wd_emptyhands"
+    local active_slot = 0
+    pcall(function() active_slot = actor:active_slot() end)
+
+    local held_section = nil
+    if held then
+        pcall(function() held_section = held:section() end)
+    end
+
+    local compatible_hand_slot =
+        active_slot == 1 or active_slot == 2 or active_slot == BOLT_SLOT
+    local fast = held ~= nil
+        and held_section ~= nil
+        and held_section ~= "wd_emptyhands"
+        and compatible_hand_slot
 
     diagnostic_snapshot("hide:before", actor,
         "detector=" .. diagnostic_item(detector)
             .. " held=" .. diagnostic_item(held)
+            .. " active_slot=" .. tostring(active_slot)
+            .. " compatible_hand_slot=" .. tostring(compatible_hand_slot)
             .. " fast=" .. tostring(fast))
     actor:hide_detector(fast)
 
