@@ -163,13 +163,18 @@ end
 
 local function hide_equipped_detector(actor, detector)
     transition_state = "hiding"
-    -- Manual toggles always use the normal animation; fast mode is for
-    -- engine-driven compatibility/visibility transitions.
-    local fast = false
+
+    -- Match the engine's fast hide animation whenever a real right-hand item
+    -- is equipped. wd_emptyhands is only a placeholder and must not select
+    -- the fast path by itself.
+    local held = actor:active_item()
+    local fast = held ~= nil and held:section() ~= "wd_emptyhands"
 
     diagnostic_snapshot("hide:before", actor,
-        "detector=" .. diagnostic_item(detector) .. " fast=" .. tostring(fast))
-    actor:hide_detector(false)
+        "detector=" .. diagnostic_item(detector)
+            .. " held=" .. diagnostic_item(held)
+            .. " fast=" .. tostring(fast))
+    actor:hide_detector(fast)
 
     local attempts = 0
     CreateTimeEvent("haruka_single_device_toggle", "wait_for_detector_hidden", 0.05, function()
