@@ -563,7 +563,7 @@ end
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_changed_slot", on_changed_slot)
-    RegisterScriptCallback("actor_hud_on_hands_changed", on_hands_changed)
-    RegisterScriptCallback("actor_hud_on_script_anim_end", on_script_anim_end)
+    RegisterScriptCallback("actor_on_hud_animation_play", on_hud_animation_play)
+    RegisterScriptCallback("actor_on_hud_animation_end", on_hud_animation_end)
     on_option_change()
 end
