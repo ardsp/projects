@@ -477,6 +477,81 @@ local function on_hud_animation_end(hud_item, section, animation, state, slot)
             .. " slot=" .. tostring(slot))
 end
 
+-- Automatically pair the newly equipped detector with the appropriate right-hand item.
+-- Artifact detectors (including named variants) use the Bolt; Geiger/RF devices
+-- prefer the sidearm and fall back to the melee weapon.
+local function classify_equipped_device(item)
+    if not item then return nil end
+
+    local section = nil
+    local ok = pcall(function() section = string.lower(item:section()) end)
+    if not ok or not section then return nil end
+
+    if string.find(section, "geiger", 1, true)
+        or string.find(section, "detector_radio", 1, true)
+        or string.find(section, "rf_receiver", 1, true)
+        or string.find(section, "radio_receiver", 1, true) then
+        return "handheld"
+    end
+
+    if string.find(section, "detector", 1, true) then
+        return "bolt"
+    end
+
+    return nil
+end
+
+local function auto_pair_equipped_device(item)
+    local category = classify_equipped_device(item)
+    if not category then return end
+
+    local actor = db.actor
+    if not (actor and actor:alive()) then return end
+
+    local item_id = item:id()
+    local event_name = "auto_pair_" .. tostring(item_id)
+    CreateTimeEvent("haruka_single_device_toggle", event_name, 0.05, function()
+        local current = db.actor
+        if not (current and current:alive()) then return true end
+
+        -- Only act if this is still the detector equipped in the detector slot.
+        local equipped_device = current:item_in_slot(DETECTOR_SLOT)
+        if not (equipped_device and equipped_device:id() == item_id) then
+            return true
+        end
+
+        local target_slot = nil
+        if category == "bolt" then
+            if current:item_in_slot(BOLT_SLOT) then
+                target_slot = BOLT_SLOT
+            end
+        else
+            if current:item_in_slot(2) then
+                target_slot = 2 -- sidearm preferred
+            elseif current:item_in_slot(1) then
+                target_slot = 1 -- melee fallback
+            end
+        end
+
+        if target_slot then
+            diagnostic_snapshot("auto_pair:activate", current,
+                "device=" .. diagnostic_item(equipped_device)
+                    .. " category=" .. tostring(category)
+                    .. " target_slot=" .. tostring(target_slot))
+            current:activate_slot(target_slot)
+        else
+            diagnostic_snapshot("auto_pair:no_compatible_item", current,
+                "device=" .. diagnostic_item(equipped_device)
+                    .. " category=" .. tostring(category))
+        end
+        return true
+    end)
+end
+
+local function on_actor_item_to_slot(item)
+    auto_pair_equipped_device(item)
+end
+
 local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
     local actor = db.actor
     local detector = actor and actor:active_detector()
@@ -491,6 +566,7 @@ end
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_changed_slot", on_changed_slot)
+    RegisterScriptCallback("actor_item_to_slot", on_actor_item_to_slot)
     RegisterScriptCallback("actor_on_hud_animation_play", on_hud_animation_play)
     RegisterScriptCallback("actor_on_hud_animation_end", on_hud_animation_end)
     on_option_change()
