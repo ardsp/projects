@@ -532,11 +532,51 @@ end
 -- These are the actual Monolith HUD animation callbacks. The play callback
 -- reports the animation table and HUD item; the end callback reports the
 -- HUD item, section, motion name, state, and animation slot.
+local function describe_animation_table(anm_table)
+    if type(anm_table) ~= "table" then return "not_a_table:" .. tostring(anm_table) end
+
+    local fields = {}
+    local ok = pcall(function()
+        local count = 0
+        for key, value in pairs(anm_table) do
+            count = count + 1
+            if count > 32 then
+                fields[#fields + 1] = "..."
+                break
+            end
+
+            local value_text = tostring(value)
+            if type(value) == "table" then
+                local nested = {}
+                local nested_count = 0
+                for nested_key, nested_value in pairs(value) do
+                    nested_count = nested_count + 1
+                    if nested_count > 8 then
+                        nested[#nested + 1] = "..."
+                        break
+                    end
+                    nested[#nested + 1] = tostring(nested_key) .. ":" .. tostring(nested_value)
+                end
+                value_text = "{" .. table.concat(nested, ",") .. "}"
+            end
+
+            value_text = string.gsub(value_text, "[\\r\\n]", " ")
+            if string.len(value_text) > 180 then
+                value_text = string.sub(value_text, 1, 180) .. "..."
+            end
+            fields[#fields + 1] = tostring(key) .. "=" .. value_text
+        end
+    end)
+
+    if not ok then return "table_read_failed" end
+    return "{" .. table.concat(fields, " | ") .. "}"
+end
+
 local function on_hud_animation_play(anm_table, hud_item, owner)
     diagnostic_snapshot("hud_animation_play", db.actor,
         "item=" .. diagnostic_item(hud_item)
             .. " owner=" .. diagnostic_item(owner)
-            .. " animation_table=" .. tostring(anm_table))
+            .. " animation_table=" .. describe_animation_table(anm_table))
 end
 
 local function on_hud_animation_end(hud_item, section, animation, state, slot)
