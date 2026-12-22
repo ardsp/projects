@@ -22,6 +22,7 @@ local keybind_instance = nil
 local transition_busy = false
 local transition_state = "idle"
 local inventory_detector_id = nil
+local inventory_replacement_detector_id = nil
 
 local function diagnostic_item(item)
     if not item then return "none" end
@@ -545,6 +546,25 @@ local function describe_animation_table(anm_table)
 end
 
 local function on_hud_animation_play(anm_table, hud_item, owner)
+    -- The Monolith callback returns this same table to CHudItem::PlayHUDMotion,
+    -- so changing anm_name here changes the motion that is actually played.
+    -- Restrict the override to the exact detector object replaced in inventory.
+    if inventory_replacement_detector_id
+        and hud_item and anm_table and type(anm_table) == "table" then
+        local item_id = nil
+        pcall(function() item_id = hud_item:id() end)
+
+        if item_id == inventory_replacement_detector_id
+            and anm_table.anm_name == "anm_show_fast_quick" then
+            diagnostic_snapshot("inventory_probe:override_replacement_animation", db.actor,
+                "detector_id=" .. tostring(item_id)
+                    .. " from=" .. tostring(anm_table.anm_name)
+                    .. " to=anm_show_fast")
+            anm_table.anm_name = "anm_show_fast"
+            inventory_replacement_detector_id = nil
+        end
+    end
+
     diagnostic_snapshot("hud_animation_play", db.actor,
         "item=" .. diagnostic_item(hud_item)
             .. " owner=" .. diagnostic_item(owner)
@@ -616,6 +636,7 @@ local function on_gui_show_diagnostic(name, path)
     local actor = db.actor
     local detector = actor and actor:active_detector()
     inventory_detector_id = nil
+    inventory_replacement_detector_id = nil
 
     -- Only track a detector that was actually raised when the inventory opened.
     if detector and detector:get_state() ~= STATE_HIDDEN then
@@ -636,6 +657,7 @@ local function on_gui_hide_diagnostic(name, path)
     local actor = db.actor
     local previous_id = inventory_detector_id
     inventory_detector_id = nil
+    inventory_replacement_detector_id = nil
 
     local equipped = actor and actor:item_in_slot(DETECTOR_SLOT)
     local equipped_id = equipped and equipped:id() or nil
@@ -646,14 +668,16 @@ local function on_gui_hide_diagnostic(name, path)
             .. " previous_detector_id=" .. tostring(previous_id)
             .. " equipped_detector=" .. diagnostic_item(equipped))
 
-    -- The engine automatically resumes the same device with anm_show_quick.
-    -- If the player replaced it in the inventory, start the newly equipped
-    -- hidden device here with the fast first-raise animation instead.
+    -- If the detector changed, request its normal fast raise. Monolith may
+    -- append the inventory-resume "_quick" variant; the HUD animation callback
+    -- below rewrites that one request for this exact detector instance.
     if previous_id and equipped and equipped_id ~= previous_id
         and equipped:get_state() == STATE_HIDDEN then
+        inventory_replacement_detector_id = equipped_id
         diagnostic_snapshot("inventory_probe:replacement_fast_raise", actor,
             "old_id=" .. tostring(previous_id)
-                .. " new_detector=" .. diagnostic_item(equipped))
+                .. " new_detector=" .. diagnostic_item(equipped)
+                .. " pending_animation_override=true")
         actor:show_detector(true)
     end
 end
