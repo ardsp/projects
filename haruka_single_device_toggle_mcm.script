@@ -398,7 +398,34 @@ function on_option_change()
     end
 end
 
+-- Diagnostic-only hooks for weapon/device HUD handoffs. These do not alter
+-- item state or animations; they let us correlate the first equip with the
+-- engine's slot, hands-section, and scripted-animation callbacks.
+local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
+    local actor = db.actor
+    local detector = actor and actor:active_detector()
+    local detector_state = detector and detector:get_state() or "none"
+    printf("[haruka_single_device_toggle] slot_change new_slot=%s new=%s prev_slot=%s prev=%s detector=%s detector_state=%s",
+        tostring(new_slot), diagnostic_item(new_obj),
+        tostring(prev_slot), diagnostic_item(prev_obj),
+        diagnostic_item(detector), tostring(detector_state))
+end
+
+local function on_hands_changed(new_section, old_section)
+    diagnostic_snapshot("hud_hands_changed", db.actor,
+        "new_section=" .. tostring(new_section) .. " old_section=" .. tostring(old_section))
+end
+
+local function on_script_anim_end(part, section, anm_name, reason)
+    diagnostic_snapshot("hud_script_anim_end", db.actor,
+        "part=" .. tostring(part) .. " section=" .. tostring(section)
+            .. " animation=" .. tostring(anm_name) .. " reason=" .. tostring(reason))
+end
+
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
+    RegisterScriptCallback("actor_on_changed_slot", on_changed_slot)
+    RegisterScriptCallback("actor_hud_on_hands_changed", on_hands_changed)
+    RegisterScriptCallback("actor_hud_on_script_anim_end", on_script_anim_end)
     on_option_change()
 end
