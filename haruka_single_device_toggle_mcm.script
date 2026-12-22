@@ -220,13 +220,90 @@ local function hide_equipped_detector(actor, detector)
     end)
 end
 
+-- Select the hand item that belongs with this detector only when the
+-- hotkey is used to raise it. Inventory equipment changes must never trigger
+-- pairing on their own.
+local function preferred_hand_slot(detector, actor)
+    local category = classify_equipped_device(detector)
+    if category == "bolt" and actor:item_in_slot(BOLT_SLOT) then
+        return BOLT_SLOT
+    elseif category == "handheld" then
+        if actor:item_in_slot(2) then
+            return 2 -- sidearm preferred
+        elseif actor:item_in_slot(1) then
+            return 1 -- melee fallback
+        end
+    end
+    return nil
+end
+
+local function with_preferred_hand_item(detector, callback)
+    local actor = db.actor
+    local target_slot = actor and preferred_hand_slot(detector, actor)
+    if not target_slot then
+        diagnostic_snapshot("show:no paired hand item; clearing hand", actor,
+            "detector=" .. diagnostic_item(detector))
+        with_hand_clear(detector, callback)
+        return
+    end
+
+    local target_item = actor:item_in_slot(target_slot)
+    local target_id = target_item:id()
+    diagnostic_snapshot("show:select paired hand item", actor,
+        "detector=" .. diagnostic_item(detector)
+            .. " target_slot=" .. tostring(target_slot)
+            .. " target=" .. diagnostic_item(target_item))
+
+    hold_wd_empty_hands(5000)
+    if actor:active_slot() == target_slot
+        and actor:active_item() and actor:active_item():id() == target_id then
+        callback()
+        return
+    end
+
+    actor:activate_slot(target_slot)
+    local attempts = 0
+    CreateTimeEvent("haruka_single_device_toggle", "wait_for_paired_hand", 0.05, function()
+        if not transition_busy then return true end
+
+        local current = db.actor
+        if not (current and current:alive()) then
+            finish_transition("actor unavailable while selecting paired hand item")
+            return true
+        end
+
+        attempts = attempts + 1
+        hold_wd_empty_hands(1000)
+        local active = current:active_item()
+        if current:active_slot() == target_slot
+            and active and active:id() == target_id
+            and active:get_state() == STATE_IDLE then
+            diagnostic_snapshot("show:paired hand item ready", current,
+                "attempts=" .. tostring(attempts)
+                    .. " target=" .. diagnostic_item(active))
+            callback()
+            return true
+        end
+
+        if attempts >= 300 then
+            diagnostic_snapshot("show:paired hand item timeout", current,
+                "target_slot=" .. tostring(target_slot)
+                    .. " target_id=" .. tostring(target_id)
+                    .. " active=" .. diagnostic_item(active))
+            finish_transition("paired hand item selection timeout")
+            return true
+        end
+        return false
+    end)
+end
+
 local function show_equipped_detector(actor, detector)
     transition_state = "lowering_hand"
     local detector_id = detector:id()
 
     diagnostic_snapshot("show:requested", actor, diagnostic_item(detector))
 
-    with_hand_clear(detector, function()
+    with_preferred_hand_item(detector, function()
         local current = db.actor
         if not (current and current:alive() and transition_busy) then
             finish_transition("actor unavailable before show")
@@ -477,9 +554,9 @@ local function on_hud_animation_end(hud_item, section, animation, state, slot)
             .. " slot=" .. tostring(slot))
 end
 
--- Automatically pair the newly equipped detector with the appropriate right-hand item.
--- Artifact detectors (including named variants) use the Bolt; Geiger/RF devices
--- prefer the sidearm and fall back to the melee weapon.
+-- Classify the detector currently being raised by the hotkey.
+-- Artifact/anomaly detectors pair with the Bolt; Geiger/RF devices prefer
+-- the sidearm and fall back to melee.
 local function classify_equipped_device(item)
     if not item then return nil end
 
@@ -501,53 +578,6 @@ local function classify_equipped_device(item)
     return nil
 end
 
-local function auto_pair_equipped_device(item)
-    local category = classify_equipped_device(item)
-    if not category then return end
-
-    local actor = db.actor
-    if not (actor and actor:alive()) then return end
-
-    local item_id = item:id()
-    local event_name = "auto_pair_" .. tostring(item_id)
-    CreateTimeEvent("haruka_single_device_toggle", event_name, 0.05, function()
-        local current = db.actor
-        if not (current and current:alive()) then return true end
-
-        -- Only act if this is still the detector equipped in the detector slot.
-        local equipped_device = current:item_in_slot(DETECTOR_SLOT)
-        if not (equipped_device and equipped_device:id() == item_id) then
-            return true
-        end
-
-        local target_slot = nil
-        if category == "bolt" then
-            if current:item_in_slot(BOLT_SLOT) then
-                target_slot = BOLT_SLOT
-            end
-        else
-            if current:item_in_slot(2) then
-                target_slot = 2 -- sidearm preferred
-            elseif current:item_in_slot(1) then
-                target_slot = 1 -- melee fallback
-            end
-        end
-
-        if target_slot then
-            diagnostic_snapshot("auto_pair:activate", current,
-                "device=" .. diagnostic_item(equipped_device)
-                    .. " category=" .. tostring(category)
-                    .. " target_slot=" .. tostring(target_slot))
-            current:activate_slot(target_slot)
-        else
-            diagnostic_snapshot("auto_pair:no_compatible_item", current,
-                "device=" .. diagnostic_item(equipped_device)
-                    .. " category=" .. tostring(category))
-        end
-        return true
-    end)
-end
-
 local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
     local actor = db.actor
     local detector = actor and actor:active_detector()
@@ -557,26 +587,13 @@ local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
         tostring(prev_slot), diagnostic_item(prev_obj),
         diagnostic_item(detector), tostring(detector_state))
 
-    -- Use the engine-supported actor_on_changed_slot notification. Pair only
-    -- the item that now occupies our configured detector slot; ignore hand slots.
-    if actor and new_obj then
-        local equipped_device = actor:item_in_slot(DETECTOR_SLOT)
-        if equipped_device and equipped_device:id() == new_obj:id() then
-            auto_pair_equipped_device(equipped_device)
-        end
-    end
-end
-
-local function on_actor_item_to_slot(item)
-    diagnostic_snapshot("item_to_slot:callback", db.actor,
-        "item=" .. diagnostic_item(item))
-    auto_pair_equipped_device(item)
+    -- This callback is diagnostic only. Inventory/slot changes do not
+    -- select a hand item; pairing is performed exclusively by the hotkey raise path.
 end
 
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
     RegisterScriptCallback("actor_on_changed_slot", on_changed_slot)
-    RegisterScriptCallback("actor_item_to_slot", on_actor_item_to_slot)
     RegisterScriptCallback("actor_on_hud_animation_play", on_hud_animation_play)
     RegisterScriptCallback("actor_on_hud_animation_end", on_hud_animation_end)
     on_option_change()
