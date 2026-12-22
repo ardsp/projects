@@ -82,6 +82,15 @@ local function right_hand_is_lowered(actor, lowering_id)
     return true
 end
 
+-- ST Wearable Devices owns wd_emptyhands in slot 15. Its try_draw()
+-- routine can re-activate that placeholder after the inventory has been
+-- cleared. Hold its draw request while we clear the hand and raise the detector.
+local function hold_wd_empty_hands(milliseconds)
+    if wd_hands_empty and wd_hands_empty.hold_draw then
+        pcall(wd_hands_empty.hold_draw, milliseconds or 1000)
+    end
+end
+
 -- Clear incompatible right-hand items before showing the slotted detector.
 -- A Bolt is compatible with artefact detectors and is intentionally preserved.
 local function with_hand_clear(detector, callback)
@@ -91,17 +100,12 @@ local function with_hand_clear(detector, callback)
         return
     end
 
+    -- Prevent the wearable-device manager from re-equipping wd_emptyhands
+    -- between the inventory clear and the detector's activation.
+    hold_wd_empty_hands(5000)
+
     local held = actor:active_item()
     if not held then
-        callback()
-        return
-    end
-
-    -- GAMMA can report its wd_emptyhands placeholder as active in slot 15.
-    -- That is already the empty-hand state, not a weapon that needs holstering.
-    if held:section() == "wd_emptyhands" then
-        diagnostic_snapshot("with_hand_clear:already empty hands", actor,
-            "detector=" .. diagnostic_item(detector))
         callback()
         return
     end
@@ -135,6 +139,10 @@ local function with_hand_clear(detector, callback)
         end
 
         attempts = attempts + 1
+        hold_wd_empty_hands(1000)
+
+        -- Require a genuinely null active item. wd_emptyhands is an active
+        -- HUD item, not an empty inventory state, and triggers the engine fallback.
         if right_hand_is_lowered(current, lowering_id) and current:active_item() == nil then
             diagnostic_snapshot("with_hand_clear:hand empty", current,
                 "attempts=" .. tostring(attempts))
@@ -219,6 +227,10 @@ local function show_equipped_detector(actor, detector)
         diagnostic_snapshot("show:before show_detector(false)", current,
             diagnostic_item(slotted))
         current:set_bone_visible("l_clavicle", true, true, true)
+        -- Keep ST Wearable Devices from drawing wd_emptyhands during the
+        -- detector's show animation. Once active_detector() is set, its own
+        -- try_draw() guard also prevents the placeholder from returning.
+        hold_wd_empty_hands(10000)
         current:show_detector(false)
         diagnostic_snapshot("show:after show_detector(false)", current,
             diagnostic_item(slotted))
@@ -239,6 +251,7 @@ local function show_equipped_detector(actor, detector)
             end
 
             attempts = attempts + 1
+            hold_wd_empty_hands(1000)
             local active_detector = latest:active_detector()
             local detector_state = detector:get_state()
 
