@@ -6,7 +6,8 @@
       * One configurable key, single press only.
       * Toggles the detector already equipped in slot 9.
       * Never searches inventory or cycles detector types.
-      * Manually equipping a detector pairs it with the appropriate hand item.
+      * Pair the compatible hand item only when the hotkey raises the equipped detector.
+      * Inventory equipment changes never trigger hand-item selection.
 ]]
 
 local mcm_id = "haruka_single_device_toggle"
