@@ -238,9 +238,9 @@ local function show_slotted_detector(obj)
     with_hand_clear(obj, function()
         local current_actor = db.actor
         if current_actor and current_actor:alive() then
-            diagnostic_snapshot("show_slotted_detector:before show_detector(true)", current_actor, diagnostic_item(obj))
+            diagnostic_snapshot("show_slotted_detector:before show_detector(false)", current_actor, diagnostic_item(obj))
             current_actor:show_detector(false)
-            diagnostic_snapshot("show_slotted_detector:after show_detector(true)", current_actor, diagnostic_item(obj))
+            diagnostic_snapshot("show_slotted_detector:after show_detector(false)", current_actor, diagnostic_item(obj))
         end
     end)
 end
@@ -425,10 +425,10 @@ end
 
 function show_event()
     -- Restore the left arm immediately before the new detector's draw animation.
-    diagnostic_snapshot("show_event:before", db.actor, "show_detector(true)")
+    diagnostic_snapshot("show_event:before", db.actor, "show_detector(false)")
     db.actor:set_bone_visible("l_clavicle", true, true, true)
     db.actor:show_detector(false)
-    diagnostic_snapshot("show_event:after", db.actor, "show_detector(true)")
+    diagnostic_snapshot("show_event:after", db.actor, "show_detector(false)")
     return true
 end
 
