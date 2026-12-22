@@ -540,8 +540,8 @@ function on_game_start()
         printf("[haruka_single_device_toggle] ERROR animation_common.add_anim_mutator unavailable")
     end
 
-    RegisterScriptCallback("GUI_on_show", on_gui_show_diagnostic)
-    RegisterScriptCallback("GUI_on_hide", on_gui_hide_diagnostic)
+    RegisterScriptCallback("GUI_on_show", on_gui_show_inventory)
+    RegisterScriptCallback("GUI_on_hide", on_gui_hide_inventory)
 
     on_option_change()
 end
@@ -549,8 +549,8 @@ end
 function on_game_end()
     UnregisterScriptCallback("on_option_change", on_option_change)
 
-    UnregisterScriptCallback("GUI_on_show", on_gui_show_diagnostic)
-    UnregisterScriptCallback("GUI_on_hide", on_gui_hide_diagnostic)
+    UnregisterScriptCallback("GUI_on_show", on_gui_show_inventory)
+    UnregisterScriptCallback("GUI_on_hide", on_gui_hide_inventory)
 
     if keybind_instance then
         keybind_instance:destroy()
