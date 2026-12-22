@@ -159,8 +159,9 @@ local function run_bolt_queue(reason, required_callback)
     end
 end
 
--- Lower an automatically equipped melee weapon or sidearm before showing a detector.
--- The detector is then shown in normal (non-fast) animation mode.
+-- Clear any active right-hand item that can make native detector compatibility
+-- choose a fallback weapon. The ordinary Bolt is intentionally preserved because
+-- the engine accepts it alongside artefact detectors.
 local function with_hand_clear(detector, callback)
     local actor = db.actor
     if not (actor and actor:alive()) then
@@ -169,17 +170,28 @@ local function with_hand_clear(detector, callback)
 
     local active_slot = actor:active_slot()
     local held = actor:active_item()
-
-    -- Knife/melee slot = 1; sidearm slot = 2.
-    if active_slot ~= 1 and active_slot ~= 2 then
+    if not held then
         callback()
         return
     end
 
-    local lowering_id = held and held:id() or nil
-    diagnostic_snapshot("with_hand_clear:lowering melee/sidearm", actor,
-        "requested=" .. diagnostic_item(detector) .. " slot=" .. tostring(active_slot))
+    local held_is_bolt = active_slot == BOLT_SLOT
+        and IsBolt ~= nil and IsBolt(held)
+    if held_is_bolt then
+        diagnostic_snapshot("with_hand_clear:compatible Bolt; preserve", actor,
+            "requested=" .. diagnostic_item(detector))
+        callback()
+        return
+    end
 
+    local lowering_id = held:id()
+    diagnostic_snapshot("with_hand_clear:lowering active item", actor,
+        "requested=" .. diagnostic_item(detector)
+            .. " slot=" .. tostring(active_slot)
+            .. " held=" .. diagnostic_item(held))
+
+    -- Slot 0 requests an empty right hand. This also handles slot 3 rifles and
+    -- wd_emptyhands (slot 15), both of which can provoke native fallback logic.
     actor:activate_slot(0)
 
     local attempts = 0
@@ -193,14 +205,16 @@ local function with_hand_clear(detector, callback)
         local lowered = right_hand_is_lowered(current, lowering_id)
         if lowered and current:active_item() == nil then
             diagnostic_snapshot("with_hand_clear:hand empty; continue", current,
-                "attempt=" .. tostring(attempts))
+                "attempt=" .. tostring(attempts)
+                    .. " lowered_id=" .. tostring(lowering_id))
             callback()
             return true
         end
 
         if attempts >= 300 then
             diagnostic_snapshot("with_hand_clear:timeout; detector not shown", current,
-                "attempts=" .. tostring(attempts))
+                "attempts=" .. tostring(attempts)
+                    .. " lowering_id=" .. tostring(lowering_id))
             return true
         end
         return false
