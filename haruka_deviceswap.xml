@@ -1,6 +1,44 @@
 <?xml version="1.0" encoding="windows-1251"?>
 
 <string_table>
+    <!-- Previous detector-selector localization retained for compatibility. -->
+    <string id="ui_mcm_menu_detector_selector">
+        <text>
+        Device Selector Keys
+        </text>
+    </string>
+    <string id="ui_mcm_detector_selector_keybind_anomaly">
+        <text>
+        Anomaly Detector
+        </text>
+    </string>
+    <string id="ui_mcm_detector_selector_keybind_lights">
+        <text>
+        Lights
+        </text>
+    </string>
+    <string id="ui_mcm_detector_selector_keybind_radio">
+        <text>
+        Radio
+        </text>
+    </string>
+    <string id="ui_mcm_detector_selector_keybind_geiger">
+        <text>
+        Geiger Counter
+        </text>
+    </string>
+    <string id="ui_mcm_detector_selector_keybind_glowsticks">
+        <text>
+        Glowsticks
+        </text>
+    </string>
+    <string id="ui_mcm_detector_selector_keybind_detector_anomaly">
+        <text>
+        Detector Anomaly
+        </text>
+    </string>
+
+    <!-- Independent localization for the new single-key toggle. -->
     <string id="ui_mcm_menu_haruka_detector_toggle">
         <text>
         Detector Toggle
