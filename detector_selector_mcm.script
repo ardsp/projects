@@ -69,6 +69,32 @@ local bolt_controller_busy = false
 local bolt_controller_queue = {}
 local skip_bolt_for_next_detector = false
 
+-- Temporary HUD lifecycle diagnostics. These logs do not alter selector behavior.
+local function diagnostic_item(item)
+    if not item then return "none" end
+    local section, item_id, state = "unknown", "unknown", "n/a"
+    pcall(function() section = item:section() end)
+    pcall(function() item_id = tostring(item:id()) end)
+    pcall(function() state = tostring(item:get_state()) end)
+    return string_format("%s#%s(state=%s)", tostring(section), tostring(item_id), tostring(state))
+end
+
+local function diagnostic_snapshot(tag, actor, extra)
+    if not actor then
+        printf("[detector_selector_mcm][HUD-DIAG] %s actor=nil extra=%s", tostring(tag), tostring(extra or ""))
+        return
+    end
+    local active, detector = actor:active_item(), actor:active_detector()
+    local slot = "unknown"
+    pcall(function() slot = tostring(actor:active_slot()) end)
+    printf("[detector_selector_mcm][HUD-DIAG] %s slot=%s active=%s detector=%s extra=%s",
+        tostring(tag), tostring(slot), diagnostic_item(active), diagnostic_item(detector), tostring(extra or ""))
+end
+
+function actor_on_first_update()
+    diagnostic_snapshot("actor_on_first_update", db.actor, "new actor/HUD lifecycle")
+end
+
 local function should_use_bolt(obj)
     if not obj then
         return false
@@ -135,6 +161,7 @@ end
 
 local function with_bolt_ready(detector, callback)
     local actor = db.actor
+    diagnostic_snapshot("with_bolt_ready:enter", actor, "requested=" .. diagnostic_item(detector))
 
     if not (actor and actor:alive()) then
         return
@@ -149,6 +176,7 @@ local function with_bolt_ready(detector, callback)
     end
 
     if is_sidearm_equipped(actor) then
+        diagnostic_snapshot("with_bolt_ready:sidearm bypass", actor, diagnostic_item(detector))
         callback()
         return
     end
@@ -173,6 +201,7 @@ local function with_bolt_ready(detector, callback)
         return
     end
     bolt_controller_busy = true
+    diagnostic_snapshot("with_bolt_ready:begin bolt draw", actor, diagnostic_item(detector))
     -- Preserve the initiating detector action as well as any later requests.
     bolt_controller_queue[#bolt_controller_queue + 1] = callback
 
@@ -195,6 +224,9 @@ local function with_bolt_ready(detector, callback)
         end
 
         local lowered = right_hand_is_lowered(current, lowering_id)
+        if attempts == 1 or attempts % 10 == 0 then
+            diagnostic_snapshot("wait_for_right_hand", current, "attempt=" .. attempts .. " lowered=" .. tostring(lowered) .. " lowering_id=" .. tostring(lowering_id))
+        end
         local active = current:active_item()
         if attempts == 1 or attempts % 10 == 0 then
         end
@@ -207,6 +239,7 @@ local function with_bolt_ready(detector, callback)
             return false
         end
 
+        diagnostic_snapshot("right hand lowered; activating Bolt", current, "attempt=" .. attempts)
         current:activate_slot(BOLT_SLOT)
 
         local bolt_attempts = 0
@@ -223,6 +256,7 @@ local function with_bolt_ready(detector, callback)
                 and active_item ~= nil and IsBolt ~= nil and IsBolt(active_item)
 
             if bolt_active then
+                diagnostic_snapshot("Bolt active; releasing detector callback", latest, "attempt=" .. bolt_attempts .. " bolt=" .. diagnostic_item(active_item))
                 run_bolt_queue("Bolt confirmed active", callback)
                 return true
             end
@@ -246,13 +280,16 @@ local function equip_and_show_detector(obj)
         return true
     end
 
+    diagnostic_snapshot("equip_and_show_detector:requested", actor, diagnostic_item(obj))
     with_bolt_ready(obj, function()
         local current_actor = db.actor
         if not (current_actor and current_actor:alive()) then
             return
         end
         local device = level.object_by_id(obj:id()) or obj
+        diagnostic_snapshot("equip_and_show_detector:before move_to_slot", current_actor, diagnostic_item(device))
         current_actor:move_to_slot(device, DETECTOR_SLOT)
+        diagnostic_snapshot("equip_and_show_detector:after move_to_slot", current_actor, diagnostic_item(device))
         CreateTimeEvent("haru_show_detector", "haru_show_detector", 0.1, show_event)
     end)
     return true
@@ -264,10 +301,13 @@ local function show_slotted_detector(obj)
         return
     end
 
+    diagnostic_snapshot("show_slotted_detector:requested", actor, diagnostic_item(obj))
     with_bolt_ready(obj, function()
         local current_actor = db.actor
         if current_actor and current_actor:alive() then
+            diagnostic_snapshot("show_slotted_detector:before show_detector(true)", current_actor, diagnostic_item(obj))
             current_actor:show_detector(true)
+            diagnostic_snapshot("show_slotted_detector:after show_detector(true)", current_actor, diagnostic_item(obj))
         end
     end)
 end
@@ -396,6 +436,7 @@ function select_detector(category)
 end
 
 function cycle_detector(prev, next)
+    diagnostic_snapshot("cycle_detector:enter", db.actor, "prev=" .. diagnostic_item(prev) .. " next=" .. diagnostic_item(next))
     -- When leaving the Geiger counter or RF receiver, lower the right-hand
     -- item in parallel with the detector instead of waiting for the detector
     -- to finish hiding first.
@@ -411,7 +452,9 @@ function cycle_detector(prev, next)
         skip_bolt_for_next_detector = true
     end
 
+    diagnostic_snapshot("cycle_detector:before hide_detector", actor, "held=" .. diagnostic_item(held) .. " fast_arg=" .. tostring(held ~= nil))
     actor:hide_detector(held ~= nil)
+    diagnostic_snapshot("cycle_detector:after hide_detector", actor, diagnostic_item(prev))
 
     if lower_right_hand_together and held then
         actor:activate_slot(0)
@@ -441,13 +484,18 @@ end
 function hide_detector(obj)
     -- Match the native detector key's animation mode for the current right-hand item.
     local actor = db.actor
-    actor:hide_detector(actor:active_item() ~= nil)
+    local fast = actor:active_item() ~= nil
+    diagnostic_snapshot("hide_detector:before", actor, "obj=" .. diagnostic_item(obj) .. " fast_arg=" .. tostring(fast))
+    actor:hide_detector(fast)
+    diagnostic_snapshot("hide_detector:after", actor, diagnostic_item(obj))
 end
 
 function show_event()
     -- Restore the left arm immediately before the new detector's draw animation.
+    diagnostic_snapshot("show_event:before", db.actor, "show_detector(true)")
     db.actor:set_bone_visible("l_clavicle", true, true, true)
     db.actor:show_detector(true)
+    diagnostic_snapshot("show_event:after", db.actor, "show_detector(true)")
     return true
 end
 
@@ -521,6 +569,8 @@ function on_option_change(mcm)
 end
 
 function on_game_start()
+    printf("[detector_selector_mcm][HUD-DIAG] on_game_start: diagnostic build loaded")
+    RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
     RegisterScriptCallback("on_option_change", on_option_change)
     on_option_change(mcm_keybinds)
 end
