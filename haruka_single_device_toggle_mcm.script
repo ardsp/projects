@@ -220,6 +220,8 @@ local function hide_equipped_detector(actor, detector)
     end)
 end
 
+local classify_equipped_device
+
 -- Select the hand item that belongs with this detector only when the
 -- hotkey is used to raise it. Inventory equipment changes must never trigger
 -- pairing on their own.
@@ -557,7 +559,7 @@ end
 -- Classify the detector currently being raised by the hotkey.
 -- Artifact/anomaly detectors pair with the Bolt; Geiger/RF devices prefer
 -- the sidearm and fall back to melee.
-local function classify_equipped_device(item)
+classify_equipped_device = function(item)
     if not item then return nil end
 
     local section = nil
