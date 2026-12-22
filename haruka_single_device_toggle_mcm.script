@@ -306,7 +306,7 @@ local function show_equipped_detector(actor, detector)
 
     diagnostic_snapshot("show:requested", actor, diagnostic_item(detector))
 
-    with_preferred_hand_item(detector, function()
+    local function raise_detector()
         local current = db.actor
         if not (current and current:alive() and transition_busy) then
             finish_transition("actor unavailable before show")
@@ -324,20 +324,18 @@ local function show_equipped_detector(actor, detector)
         end
 
         transition_state = "showing"
-        diagnostic_snapshot("show:before show_detector(false)", current,
+        diagnostic_snapshot("show:before show_detector(true)", current,
             diagnostic_item(slotted))
         current:set_bone_visible("l_clavicle", true, true, true)
         -- Keep ST Wearable Devices from drawing wd_emptyhands during the
         -- detector's show animation. Once active_detector() is set, its own
         -- try_draw() guard also prevents the placeholder from returning.
         hold_wd_empty_hands(10000)
-        current:show_detector(false)
-        diagnostic_snapshot("show:after show_detector(false)", current,
+        -- true selects the engine's fast show animation (anm_show_fast).
+        current:show_detector(true)
+        diagnostic_snapshot("show:after show_detector(true)", current,
             diagnostic_item(slotted))
 
-        -- Start confirmation only after the hand is clear and the show request
-        -- has actually been issued; the hand-clear wait must not consume the
-        -- detector's show-confirmation timeout.
         local attempts = 0
         CreateTimeEvent("haruka_single_device_toggle", "wait_for_detector_visible", 0.05, function()
             if not transition_busy then
@@ -355,8 +353,6 @@ local function show_equipped_detector(actor, detector)
             local active_detector = latest:active_detector()
             local detector_state = detector:get_state()
 
-            -- active_detector() may return the device before its HUD animation
-            -- finishes. Keep the transition lock until it reaches eIdle.
             if active_detector and active_detector:id() == detector_id
                 and detector_state == STATE_IDLE then
                 diagnostic_snapshot("show:confirmed", latest,
@@ -365,8 +361,6 @@ local function show_equipped_detector(actor, detector)
                 return true
             end
 
-            -- If the engine reverses the raise into a hide, wait until it is
-            -- fully hidden before allowing another key press.
             if detector_state == STATE_HIDDEN and attempts > 1 then
                 diagnostic_snapshot("show:cancelled before idle", latest,
                     "attempts=" .. tostring(attempts) .. " state=" .. tostring(detector_state))
@@ -384,7 +378,18 @@ local function show_equipped_detector(actor, detector)
 
             return false
         end)
-    end)
+    end
+
+    -- For RF/Geiger handheld devices, let CCustomDevice choose and activate
+    -- its compatible hand slot itself. This avoids our extra slot-switch +
+    -- STATE_IDLE polling delay; the engine then plays anm_show_fast.
+    if classify_equipped_device(detector) == "handheld" then
+        diagnostic_snapshot("show:delegate handheld slot selection to engine", actor,
+            "detector=" .. diagnostic_item(detector))
+        raise_detector()
+    else
+        with_preferred_hand_item(detector, raise_detector)
+    end
 end
 
 local function toggle_equipped_detector()
