@@ -15,6 +15,7 @@ local mcm_key = DIK_keys.DIK_B
 local DETECTOR_SLOT = 9
 local BOLT_SLOT = 6
 local STATE_IDLE = 0
+local STATE_SHOWING = 1
 local STATE_HIDDEN = 3
 
 local keybind_instance = nil
