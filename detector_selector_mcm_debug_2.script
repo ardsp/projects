@@ -303,7 +303,8 @@ end
 
 local function equip_and_show_detector(obj)
     local actor = db.actor
-    if not (actor and actor:alive() and obj) then
+    if not (actor and actor:alive() and obj and transition_busy) then
+        finish_transition("invalid equip/show request")
         return true
     end
 
@@ -329,7 +330,8 @@ end
 
 local function show_slotted_detector(obj)
     local actor = db.actor
-    if not (actor and actor:alive() and obj) then
+    if not (actor and actor:alive() and obj and transition_busy) then
+        finish_transition("invalid slotted show request")
         return
     end
 
