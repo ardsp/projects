@@ -1,0 +1,183 @@
+-- detector_hand_observer.script
+-- Passive observer for detector / right-hand / left-hand HUD synchronization.
+-- Does not consume input, call inventory methods, alter detector state, or play/stop animations.
+--
+-- Install this script alongside the existing selector for one diagnostic run.
+-- Remove/disable it after collecting the transition sequence.
+
+local PREFIX = "[detector_hand_observer] "
+local last_snapshot = nil
+local detector_bind = nil
+
+local function log(message)
+    printf(PREFIX .. tostring(message))
+end
+
+local function safe_read(object, method)
+    if not object then return nil end
+    local ok, value = pcall(function()
+        local fn = object[method]
+        if type(fn) ~= "function" then return nil end
+        return fn(object)
+    end)
+    if ok then return value end
+    return nil
+end
+
+local function item_info(item)
+    if not item then return "nil" end
+    local section = safe_read(item, "section")
+    local id = safe_read(item, "id")
+    local state = safe_read(item, "get_state")
+    return string.format("%s#%s(state=%s)",
+        tostring(section or "?"),
+        tostring(id or "?"),
+        tostring(state ~= nil and state or "?"))
+end
+
+local function actor_ref()
+    return db and db.actor or nil
+end
+
+local function slot_item(actor, slot)
+    if not actor then return nil end
+    local ok, item = pcall(function() return actor:item_in_slot(slot) end)
+    if ok then return item end
+    return nil
+end
+
+local function snapshot()
+    local actor = actor_ref()
+    if not actor then return "actor=nil" end
+
+    local active = safe_read(actor, "active_item")
+    local detector = safe_read(actor, "active_detector")
+    local active_slot = safe_read(actor, "active_slot")
+    local detector_slot = slot_item(actor, 9)
+    local bolt_slot = slot_item(actor, 6)
+
+    return string.format(
+        "slot=%s active={%s} detector={%s} slot9={%s} slot6={%s}",
+        tostring(active_slot ~= nil and active_slot or "?"),
+        item_info(active),
+        item_info(detector),
+        item_info(detector_slot),
+        item_info(bolt_slot))
+end
+
+local function log_snapshot(reason)
+    local current = snapshot()
+    log(tostring(reason) .. " | " .. current)
+    last_snapshot = current
+end
+
+local function is_actor_item(item)
+    local parent = safe_read(item, "parent")
+    local parent_id = safe_read(parent, "id")
+    return parent_id == AC_ID
+end
+
+local function is_relevant_hud_item(item)
+    if not item then return false end
+    if not is_actor_item(item) then return false end
+
+    local actor = actor_ref()
+    local active = safe_read(actor, "active_item")
+    local detector = safe_read(actor, "active_detector")
+    local item_id = safe_read(item, "id")
+    local active_id = safe_read(active, "id")
+    local detector_id = safe_read(detector, "id")
+    local section = safe_read(item, "section")
+    local lower_section = string.lower(tostring(section or ""))
+
+    return (item_id ~= nil and item_id == active_id)
+        or (item_id ~= nil and item_id == detector_id)
+        or string.find(lower_section, "detector", 1, true) ~= nil
+        or string.find(lower_section, "bolt", 1, true) ~= nil
+end
+
+local function resolve_bind(dik)
+    if type(dik_to_bind) ~= "function" then return nil end
+    local ok, bind = pcall(dik_to_bind, dik)
+    if ok then return bind end
+    return nil
+end
+
+local function on_key_press(dik)
+    local bind = resolve_bind(dik)
+    if detector_bind == nil or bind == detector_bind then
+        log(string.format("KEY_PRESS dik=%s bind=%s | %s",
+            tostring(dik), tostring(bind), snapshot()))
+    end
+end
+
+local function on_key_release(dik)
+    local bind = resolve_bind(dik)
+    if detector_bind == nil or bind == detector_bind then
+        log(string.format("KEY_RELEASE dik=%s bind=%s | %s",
+            tostring(dik), tostring(bind), snapshot()))
+    end
+end
+
+local function actor_on_hud_animation_play(anm_table, item)
+    if not anm_table or not is_relevant_hud_item(item) then return end
+    log(string.format("ITEM_HUD_ANIM name=%s item={%s} | %s",
+        tostring(anm_table.anm_name or "?"), item_info(item), snapshot()))
+end
+
+local function actor_on_item_state_switch(item, new_state, old_state)
+    if not is_relevant_hud_item(item) then return end
+    log(string.format("ITEM_STATE_SWITCH item={%s} old=%s new=%s | %s",
+        item_info(item), tostring(old_state), tostring(new_state), snapshot()))
+end
+
+local function actor_hud_on_script_anim_end(part, section, animation_name, reason)
+    local reason_text = tonumber(reason) == 0 and "completed"
+        or (tonumber(reason) == 1 and "interrupted" or "unknown")
+    log(string.format(
+        "SCRIPT_HUD_ANIM_END hand=%s section=%s animation=%s reason=%s(%s) | %s",
+        tostring(part), tostring(section), tostring(animation_name),
+        tostring(reason), reason_text, snapshot()))
+end
+
+local function actor_hud_on_hands_changed(new_section, old_section)
+    log(string.format("HANDS_SECTION_CHANGED old=%s new=%s | %s",
+        tostring(old_section), tostring(new_section), snapshot()))
+end
+
+local function actor_on_changed_slot(new_slot, new_item, previous_slot, previous_item)
+    log(string.format(
+        "INVENTORY_SLOT_CHANGED old_slot=%s old_item={%s} new_slot=%s new_item={%s} | %s",
+        tostring(previous_slot), item_info(previous_item),
+        tostring(new_slot), item_info(new_item), snapshot()))
+end
+
+local function actor_on_update()
+    local current = snapshot()
+    if current ~= last_snapshot then
+        log("ACTOR_SNAPSHOT_CHANGED | " .. current)
+        last_snapshot = current
+    end
+end
+
+local function actor_on_first_update()
+    log_snapshot("FIRST_UPDATE")
+end
+
+function on_game_start()
+    detector_bind = key_bindings and key_bindings.kDETECTOR or nil
+
+    RegisterScriptCallback("on_key_press", on_key_press)
+    RegisterScriptCallback("on_key_release", on_key_release)
+    RegisterScriptCallback("actor_on_hud_animation_play", actor_on_hud_animation_play)
+    RegisterScriptCallback("actor_on_item_state_switch", actor_on_item_state_switch)
+    RegisterScriptCallback("actor_hud_on_script_anim_end", actor_hud_on_script_anim_end)
+    RegisterScriptCallback("actor_hud_on_hands_changed", actor_hud_on_hands_changed)
+    RegisterScriptCallback("actor_on_changed_slot", actor_on_changed_slot)
+    RegisterScriptCallback("actor_on_update", actor_on_update)
+    RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+
+    log("Loaded. Passive observer only; no game state or animation methods are modified.")
+    log("kDETECTOR=" .. tostring(detector_bind))
+    log("Callbacks: key press/release, item HUD animation, item state switch, script HUD animation end, hands-section change, slot change, actor update/first update.")
+end
