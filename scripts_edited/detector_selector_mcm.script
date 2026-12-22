@@ -1,6 +1,6 @@
 --[[
     Single-key detector toggle for Anomaly / GAMMA.
-    Based on the detector selector HUD transition safeguards.
+    Independent MCM namespace to avoid collisions with the previous detector selector.
 
     Behavior:
       * One configurable key, single press only.
@@ -9,15 +9,13 @@
       * To change detector type, equip it manually through the inventory.
 ]]
 
-local mcm_id = "detector_selector"
+local mcm_id = "haruka_detector_toggle"
 local mcm_key = DIK_keys.DIK_B
 local DETECTOR_SLOT = 9
 local BOLT_SLOT = 6
 local STATE_HIDDEN = 3
 
-local mcm_keybinds = ui_mcm and ui_mcm.key_hold
 local keybind_instance = nil
-
 local transition_busy = false
 local transition_state = "idle"
 
@@ -34,7 +32,7 @@ end
 
 local function diagnostic_snapshot(tag, actor, extra)
     if not actor then
-        printf("[detector_selector_single_key] %s actor=nil extra=%s",
+        printf("[haruka_detector_toggle] %s actor=nil extra=%s",
             tostring(tag), tostring(extra or ""))
         return
     end
@@ -43,7 +41,7 @@ local function diagnostic_snapshot(tag, actor, extra)
     local slot = "unknown"
     pcall(function() slot = tostring(actor:active_slot()) end)
 
-    printf("[detector_selector_single_key] %s slot=%s active=%s detector=%s extra=%s",
+    printf("[haruka_detector_toggle] %s slot=%s active=%s detector=%s extra=%s",
         tostring(tag), slot, diagnostic_item(active), diagnostic_item(detector),
         tostring(extra or ""))
 end
@@ -115,7 +113,7 @@ local function with_hand_clear(detector, callback)
     actor:activate_slot(0)
 
     local attempts = 0
-    CreateTimeEvent("haru_detector_single_key", "wait_for_empty_hand", 0.05, function()
+    CreateTimeEvent("haruka_detector_toggle", "wait_for_empty_hand", 0.05, function()
         if not transition_busy then
             return true
         end
@@ -154,7 +152,7 @@ local function hide_equipped_detector(actor, detector)
     actor:hide_detector(fast)
 
     local attempts = 0
-    CreateTimeEvent("haru_detector_single_key", "wait_for_detector_hidden", 0.05, function()
+    CreateTimeEvent("haruka_detector_toggle", "wait_for_detector_hidden", 0.05, function()
         if not transition_busy then
             return true
         end
@@ -217,7 +215,7 @@ local function show_equipped_detector(actor, detector)
         -- has actually been issued; the hand-clear wait must not consume the
         -- detector's show-confirmation timeout.
         local attempts = 0
-        CreateTimeEvent("haru_detector_single_key", "wait_for_detector_visible", 0.05, function()
+        CreateTimeEvent("haruka_detector_toggle", "wait_for_detector_visible", 0.05, function()
             if not transition_busy then
                 return true
             end
@@ -303,7 +301,7 @@ function on_mcm_load()
                 spacing = 20
             },
             {
-                id = "keybind_toggle",
+                id = "toggle_key",
                 type = "key_bind",
                 val = 2,
                 def = mcm_key
@@ -312,53 +310,45 @@ function on_mcm_load()
                 id = "desc_mcm",
                 type = "desc",
                 text = "ui_mcm_" .. mcm_id .. "_mcm",
-                clr = {255, 175, 0, 0},
-                precondition = {function() return not mcm_keybinds end}
+                clr = {255, 175, 0, 0}
             }
         }
     }
 end
 
-class "DetectorToggleInput"
+class "HarukaDetectorToggleInput"
 
-function DetectorToggleInput:__init(key)
+function HarukaDetectorToggleInput:__init(key)
     self.key = key
     RegisterScriptCallback("on_key_press", self)
 end
 
-function DetectorToggleInput:on_key_press(key)
+function HarukaDetectorToggleInput:on_key_press(key)
     if key == self.key then
         toggle_equipped_detector()
     end
 end
 
-function DetectorToggleInput:destroy()
+function HarukaDetectorToggleInput:destroy()
     UnregisterScriptCallback("on_key_press", self)
 end
 
-function on_option_change(mcm)
-    if not mcm then
-        if not mcm_keybinds then
-            error("[Detector toggle] Latest MCM is not installed.")
-        end
-        return
-    end
-
+function on_option_change()
     if keybind_instance then
         keybind_instance:destroy()
         keybind_instance = nil
     end
 
-    local key = ui_mcm.get(mcm_id .. "/keybind_toggle")
+    local key = ui_mcm.get(mcm_id .. "/toggle_key")
     if key then
-        keybind_instance = DetectorToggleInput(key)
-        printf("[detector_selector_single_key] registered key=%s", tostring(key))
+        keybind_instance = HarukaDetectorToggleInput(key)
+        printf("[haruka_detector_toggle] registered key=%s", tostring(key))
     else
-        printf("[detector_selector_single_key] keybind_toggle is unset; input not registered")
+        printf("[haruka_detector_toggle] toggle_key is unset; input not registered")
     end
 end
 
 function on_game_start()
     RegisterScriptCallback("on_option_change", on_option_change)
-    on_option_change(mcm_keybinds)
+    on_option_change()
 end
