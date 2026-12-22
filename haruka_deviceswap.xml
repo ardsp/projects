@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="windows-1251"?>
 
 <string_table>
-	<string id="ui_mcm_menu_detector_selector">
-		<text>
-		Detector Toggle
-		</text>
-	</string>
-	<string id="ui_mcm_detector_selector_keybind_toggle">
-		<text>
-		Toggle equipped detector
-		</text>
-	</string>
-	<string id="ui_mcm_detector_selector_mcm">
-		<text>
-		Assign one key to raise or lower the detector currently equipped in the detector slot. Equip a different detector manually through the inventory.
-		</text>
-	</string>
+    <string id="ui_mcm_menu_haruka_detector_toggle">
+        <text>
+        Detector Toggle
+        </text>
+    </string>
+    <string id="ui_mcm_haruka_detector_toggle_toggle_key">
+        <text>
+        Toggle equipped detector
+        </text>
+    </string>
+    <string id="ui_mcm_haruka_detector_toggle_mcm">
+        <text>
+        Assign one key to raise or lower the detector currently equipped in the detector slot. Equip a different detector manually through the inventory.
+        </text>
+    </string>
 </string_table>
