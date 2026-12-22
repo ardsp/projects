@@ -212,38 +212,41 @@ local function show_equipped_detector(actor, detector)
         current:show_detector(false)
         diagnostic_snapshot("show:after show_detector(false)", current,
             diagnostic_item(slotted))
-    end)
 
-    local attempts = 0
-    CreateTimeEvent("haru_detector_single_key", "wait_for_detector_visible", 0.05, function()
-        if not transition_busy then
-            return true
-        end
+        -- Start confirmation only after the hand is clear and the show request
+        -- has actually been issued; the hand-clear wait must not consume the
+        -- detector's show-confirmation timeout.
+        local attempts = 0
+        CreateTimeEvent("haru_detector_single_key", "wait_for_detector_visible", 0.05, function()
+            if not transition_busy then
+                return true
+            end
 
-        local current = db.actor
-        if not (current and current:alive()) then
-            finish_transition("actor unavailable while showing")
-            return true
-        end
+            local latest = db.actor
+            if not (latest and latest:alive()) then
+                finish_transition("actor unavailable while showing")
+                return true
+            end
 
-        attempts = attempts + 1
-        local active_detector = current:active_detector()
-        if active_detector and active_detector:id() == detector_id then
-            diagnostic_snapshot("show:confirmed", current,
-                "attempts=" .. tostring(attempts))
-            finish_transition("detector shown")
-            return true
-        end
+            attempts = attempts + 1
+            local active_detector = latest:active_detector()
+            if active_detector and active_detector:id() == detector_id then
+                diagnostic_snapshot("show:confirmed", latest,
+                    "attempts=" .. tostring(attempts))
+                finish_transition("detector shown")
+                return true
+            end
 
-        if attempts >= 300 then
-            diagnostic_snapshot("show:timeout", current,
-                "requested_id=" .. tostring(detector_id)
-                    .. " active=" .. diagnostic_item(active_detector))
-            finish_transition("detector show timeout")
-            return true
-        end
+            if attempts >= 300 then
+                diagnostic_snapshot("show:timeout", latest,
+                    "requested_id=" .. tostring(detector_id)
+                        .. " active=" .. diagnostic_item(active_detector))
+                finish_transition("detector show timeout")
+                return true
+            end
 
-        return false
+            return false
+        end)
     end)
 end
 
