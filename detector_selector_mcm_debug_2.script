@@ -159,6 +159,12 @@ local function run_bolt_queue(reason, required_callback)
     end
 end
 
+-- Transition state is forward-declared here because the asynchronous hand-clear
+-- helper below uses it before the controller functions are defined.
+local transition_busy = false
+local transition_state = "idle"
+local finish_transition
+
 -- Clear any active right-hand item that can make native detector compatibility
 -- choose a fallback weapon. The ordinary Bolt is intentionally preserved because
 -- the engine accepts it alongside artefact detectors.
@@ -230,10 +236,7 @@ end
 -- One controller owns the complete lower/hide/retrieve/show sequence.
 -- Selector inputs received during an animation are ignored instead of
 -- starting a second transition against the same HUD items.
-local transition_busy = false
-local transition_state = "idle"
-
-local function finish_transition(reason)
+finish_transition = function(reason)
     if not transition_busy then
         return
     end
@@ -304,10 +307,12 @@ local function equip_and_show_detector(obj)
         return true
     end
 
+    transition_state = "lowering_hand"
     diagnostic_snapshot("equip_and_show_detector:requested", actor, diagnostic_item(obj))
     with_hand_clear(obj, function()
         local current_actor = db.actor
-        if not (current_actor and current_actor:alive()) then
+        if not (current_actor and current_actor:alive() and transition_busy) then
+            finish_transition("actor unavailable before detector move")
             return
         end
         local device = level.object_by_id(obj:id()) or obj
@@ -328,15 +333,18 @@ local function show_slotted_detector(obj)
         return
     end
 
+    transition_state = "lowering_hand"
     diagnostic_snapshot("show_slotted_detector:requested", actor, diagnostic_item(obj))
     with_hand_clear(obj, function()
         local current_actor = db.actor
-        if current_actor and current_actor:alive() then
+        if current_actor and current_actor:alive() and transition_busy then
             request_detector_show(obj, function()
                 diagnostic_snapshot("show_slotted_detector:before show_detector(false)", current_actor, diagnostic_item(obj))
                 current_actor:show_detector(false)
                 diagnostic_snapshot("show_slotted_detector:after show_detector(false)", current_actor, diagnostic_item(obj))
             end)
+        else
+            finish_transition("actor unavailable before slotted show")
         end
     end)
 end
