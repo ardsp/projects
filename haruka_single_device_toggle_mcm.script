@@ -1,0 +1,33 @@
+--[[
+    MCM registration for Haruka's single equipped-device toggle.
+    MCM discovers this module because its filename ends in "_mcm.script".
+]]
+
+function on_mcm_load()
+    return {
+        id = "haruka_single_device_toggle",
+        sh = true,
+        gr = {
+            {
+                id = "haruka_single_device_toggle",
+                type = "slide",
+                link = "ui_options_slider_player",
+                text = "ui_mcm_menu_haruka_single_device_toggle",
+                size = {512, 50},
+                spacing = 20
+            },
+            {
+                id = "device_toggle_key",
+                type = "key_bind",
+                val = 2,
+                def = DIK_keys.DIK_B
+            },
+            {
+                id = "desc_mcm",
+                type = "desc",
+                text = "ui_mcm_haruka_single_device_toggle_mcm",
+                clr = {255, 175, 0, 0}
+            }
+        }
+    }
+end
