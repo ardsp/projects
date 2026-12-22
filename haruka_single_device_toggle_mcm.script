@@ -418,11 +418,68 @@ function on_option_change()
     end
 end
 
--- Sample the actual first-person HUD skeleton after a weapon/device slot
--- change. Monolith exposes actor:bone_id(name, true) and
--- actor:bone_position(id, true); the latter reads the HUD model transform.
--- This is diagnostic-only and never changes visibility, transforms, or animation.
+-- High-frequency diagnostic sampling of the first-person HUD arm after
+-- a weapon/device slot change. The 0.01-second timer is more granular than
+-- the previous 0.05-second trace, but is still a time-event sampler rather
+-- than a guaranteed engine per-frame callback.
+--
+-- Monolith's bone_transform(id, true, false) returns the current HUD bone
+-- pose. Its bPrev=true overload uses the previous HUD MODEL ROOT transform,
+-- but still reads the current local bone pose; it is not a previous-frame
+-- skeletal pose. We log both to separate model-root movement from bone-pose
+-- movement. This diagnostic never changes visibility, transforms, or animation.
 local left_hand_trace_id = 0
+
+local function trace_vector(v)
+    if not v then return "?" end
+    local x, y, z = "?", "?", "?"
+    pcall(function()
+        x = string.format("%.4f", v.x)
+        y = string.format("%.4f", v.y)
+        z = string.format("%.4f", v.z)
+    end)
+    return x .. "," .. y .. "," .. z
+end
+
+local function trace_matrix(matrix)
+    if not matrix then return "read_failed" end
+    local ok, value = pcall(function()
+        return "p(" .. trace_vector(matrix.c) .. ")"
+            .. " i(" .. trace_vector(matrix.i) .. ")"
+            .. " j(" .. trace_vector(matrix.j) .. ")"
+            .. " k(" .. trace_vector(matrix.k) .. ")"
+    end)
+    return ok and value or "format_failed"
+end
+
+local function log_left_hand_bone_sample(actor, trace_id, sample, bone_ids)
+    local current_detector = actor:active_detector()
+    if not current_detector then
+        printf("[haruka_single_device_toggle] bone_trace id=%s sample=%s reason=no_active_detector",
+            tostring(trace_id), tostring(sample))
+        return false
+    end
+
+    local parts = {}
+    for _, bone in ipairs(bone_ids) do
+        local ok_now, matrix_now = pcall(actor.bone_transform, actor, bone.id, true, false)
+        local ok_prev, matrix_prev = pcall(actor.bone_transform, actor, bone.id, true, true)
+        local now_text = ok_now and trace_matrix(matrix_now) or "read_failed"
+        local prev_text = ok_prev and trace_matrix(matrix_prev) or "read_failed"
+        local visible = "?"
+        pcall(function() visible = tostring(actor:bone_visible(bone.id, true)) end)
+
+        parts[#parts + 1] = string.format("%s#%s vis=%s now={%s} prev_root={%s}",
+            bone.name, tostring(bone.id), visible, now_text, prev_text)
+    end
+
+    printf("[haruka_single_device_toggle] bone_trace id=%s sample=%s slot=%s active=%s detector=%s detector_state=%s bones={%s}",
+        tostring(trace_id), tostring(sample), tostring(actor:active_slot()),
+        diagnostic_item(actor:active_item()), diagnostic_item(current_detector),
+        tostring(current_detector:get_state()), table.concat(parts, " | "))
+    return true
+end
+
 local function start_left_hand_bone_trace(actor, trigger)
     if not (actor and actor:alive()) then return end
 
@@ -432,14 +489,9 @@ local function start_left_hand_bone_trace(actor, trigger)
     left_hand_trace_id = left_hand_trace_id + 1
     local trace_id = left_hand_trace_id
     local trace_name = "left_hand_bones_" .. tostring(trace_id)
-    local bones = {
-        "l_clavicle",
-        "l_upperarm",
-        "l_forearm",
-        "l_hand"
-    }
-
+    local bones = { "l_clavicle", "l_upperarm", "l_forearm", "l_hand" }
     local bone_ids = {}
+
     for _, name in ipairs(bones) do
         local ok, bone_id = pcall(actor.bone_id, actor, name, true)
         if ok and bone_id ~= nil then
@@ -450,46 +502,25 @@ local function start_left_hand_bone_trace(actor, trigger)
         end
     end
 
-    printf("[haruka_single_device_toggle] bone_trace_start id=%s trigger=%s detector=%s bones=%s",
+    printf("[haruka_single_device_toggle] bone_trace_start id=%s trigger=%s detector=%s bones=%s interval=0.01",
         tostring(trace_id), tostring(trigger), diagnostic_item(detector), tostring(#bone_ids))
 
+    -- Capture synchronously inside the slot-change callback as well as during
+    -- the following interval. This avoids throwing away the earliest available
+    -- observation while waiting for the first timer tick.
+    log_left_hand_bone_sample(actor, trace_id, 0, bone_ids)
+
     local sample = 0
-    CreateTimeEvent("haruka_single_device_toggle", trace_name, 0.05, function()
+    CreateTimeEvent("haruka_single_device_toggle", trace_name, 0.01, function()
         local current = db.actor
         if not (current and current:alive()) then return true end
 
-        local current_detector = current:active_detector()
-        if not current_detector then
-            printf("[haruka_single_device_toggle] bone_trace_end id=%s reason=no_active_detector samples=%s",
-                tostring(trace_id), tostring(sample))
+        sample = sample + 1
+        if not log_left_hand_bone_sample(current, trace_id, sample, bone_ids) then
             return true
         end
 
-        sample = sample + 1
-        local parts = {}
-        for _, bone in ipairs(bone_ids) do
-            local ok, pos = pcall(current.bone_position, current, bone.id, true)
-            if ok and pos then
-                local x, y, z = "?", "?", "?"
-                pcall(function()
-                    x, y, z = string.format("%.4f", pos.x),
-                        string.format("%.4f", pos.y), string.format("%.4f", pos.z)
-                end)
-                local visible = "?"
-                pcall(function() visible = tostring(current:bone_visible(bone.id, true)) end)
-                parts[#parts + 1] = string.format("%s#%s=(%s,%s,%s) vis=%s",
-                    bone.name, tostring(bone.id), x, y, z, visible)
-            else
-                parts[#parts + 1] = bone.name .. "#" .. tostring(bone.id) .. "=read_failed"
-            end
-        end
-
-        printf("[haruka_single_device_toggle] bone_trace id=%s sample=%s slot=%s active=%s detector=%s bones={%s}",
-            tostring(trace_id), tostring(sample), tostring(current:active_slot()),
-            diagnostic_item(current:active_item()), diagnostic_item(current_detector),
-            table.concat(parts, " | "))
-
-        if sample >= 60 then
+        if sample >= 120 then
             printf("[haruka_single_device_toggle] bone_trace_end id=%s reason=duration samples=%s",
                 tostring(trace_id), tostring(sample))
             return true
@@ -498,9 +529,25 @@ local function start_left_hand_bone_trace(actor, trigger)
     end)
 end
 
--- Diagnostic-only hooks for weapon/device HUD handoffs. These do not alter
--- item state or animations; they let us correlate the first equip with the
--- engine's slot, hands-section, and scripted-animation callbacks.
+-- These are the actual Monolith HUD animation callbacks. The play callback
+-- reports the animation table and HUD item; the end callback reports the
+-- HUD item, section, motion name, state, and animation slot.
+local function on_hud_animation_play(anm_table, hud_item, owner)
+    diagnostic_snapshot("hud_animation_play", db.actor,
+        "item=" .. diagnostic_item(hud_item)
+            .. " owner=" .. diagnostic_item(owner)
+            .. " animation_table=" .. tostring(anm_table))
+end
+
+local function on_hud_animation_end(hud_item, section, animation, state, slot)
+    diagnostic_snapshot("hud_animation_end", db.actor,
+        "item=" .. diagnostic_item(hud_item)
+            .. " section=" .. tostring(section)
+            .. " animation=" .. tostring(animation)
+            .. " state=" .. tostring(state)
+            .. " slot=" .. tostring(slot))
+end
+
 local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
     local actor = db.actor
     local detector = actor and actor:active_detector()
@@ -510,20 +557,7 @@ local function on_changed_slot(new_slot, new_obj, prev_slot, prev_obj)
         tostring(prev_slot), diagnostic_item(prev_obj),
         diagnostic_item(detector), tostring(detector_state))
 
-    -- The Bolt/sidearm first-equip glitch happens while the detector is
-    -- already raised, so trace the left HUD arm immediately after that handoff.
     start_left_hand_bone_trace(actor, "slot_change:" .. tostring(new_slot))
-end
-
-local function on_hands_changed(new_section, old_section)
-    diagnostic_snapshot("hud_hands_changed", db.actor,
-        "new_section=" .. tostring(new_section) .. " old_section=" .. tostring(old_section))
-end
-
-local function on_script_anim_end(part, section, anm_name, reason)
-    diagnostic_snapshot("hud_script_anim_end", db.actor,
-        "part=" .. tostring(part) .. " section=" .. tostring(section)
-            .. " animation=" .. tostring(anm_name) .. " reason=" .. tostring(reason))
 end
 
 function on_game_start()
