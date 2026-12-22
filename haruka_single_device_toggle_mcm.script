@@ -13,6 +13,9 @@ local mcm_id = "haruka_single_device_toggle"
 local mcm_key = DIK_keys.DIK_B
 local DETECTOR_SLOT = 9
 local BOLT_SLOT = 6
+local STATE_IDLE = 0
+local STATE_SHOWING = 1
+local STATE_HIDING = 2
 local STATE_HIDDEN = 3
 
 local keybind_instance = nil
@@ -145,11 +148,13 @@ end
 
 local function hide_equipped_detector(actor, detector)
     transition_state = "hiding"
-    local fast = actor:active_item() ~= nil
+    -- Manual toggles always use the normal animation; fast mode is for
+    -- engine-driven compatibility/visibility transitions.
+    local fast = false
 
     diagnostic_snapshot("hide:before", actor,
         "detector=" .. diagnostic_item(detector) .. " fast=" .. tostring(fast))
-    actor:hide_detector(fast)
+    actor:hide_detector(false)
 
     local attempts = 0
     CreateTimeEvent("haruka_single_device_toggle", "wait_for_detector_hidden", 0.05, function()
@@ -228,10 +233,24 @@ local function show_equipped_detector(actor, detector)
 
             attempts = attempts + 1
             local active_detector = latest:active_detector()
-            if active_detector and active_detector:id() == detector_id then
+            local detector_state = detector:get_state()
+
+            -- active_detector() may return the device before its HUD animation
+            -- finishes. Keep the transition lock until it reaches eIdle.
+            if active_detector and active_detector:id() == detector_id
+                and detector_state == STATE_IDLE then
                 diagnostic_snapshot("show:confirmed", latest,
-                    "attempts=" .. tostring(attempts))
-                finish_transition("detector shown")
+                    "attempts=" .. tostring(attempts) .. " state=" .. tostring(detector_state))
+                finish_transition("detector shown and idle")
+                return true
+            end
+
+            -- If the engine reverses the raise into a hide, wait until it is
+            -- fully hidden before allowing another key press.
+            if detector_state == STATE_HIDDEN and attempts > 1 then
+                diagnostic_snapshot("show:cancelled before idle", latest,
+                    "attempts=" .. tostring(attempts) .. " state=" .. tostring(detector_state))
+                finish_transition("detector show was interrupted")
                 return true
             end
 
