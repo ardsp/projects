@@ -1,0 +1,40 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 24
+ * @ Description: 3DSS Scope gap fix
+ * @ Modified time: 2026-06-12 06:20:16
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#include "common.h"
+
+Texture2D s_scopemask;
+
+float4 main(p_screen I) : SV_Target
+{
+	float2 tc_center = I.tc0 - 0.5;
+    float distSq = dot(tc_center, tc_center);
+
+	// Early exit
+    if (distSq < 0.1)
+        discard;
+
+	float2 screen_tc = I.hpos.xy * screen_res.zw;
+	
+	float4 T0 = s_scopemask.GatherRed(smp_nofilter, screen_tc, int2( -2,  0));
+	float4 T1 = s_scopemask.GatherRed(smp_nofilter, screen_tc, int2(  1,  0));
+	float4 T2 = s_scopemask.GatherRed(smp_nofilter, screen_tc, int2(  0, -2));
+	float4 T3 = s_scopemask.GatherRed(smp_nofilter, screen_tc, int2(  0,  1)); 
+
+	float B = s_scopemask.GatherRed(smp_nofilter, screen_tc, int2( 0,  0)).w;
+
+	int check = (B < T0.w) + (B < T0.z) +
+				(B < T1.w) + (B < T1.z) +
+				(B < T2.w) + (B < T2.x) +
+				(B < T3.w) + (B < T3.x);
+
+	if (saturate(check) < 1)
+		discard;
+
+	return float4(L_ambient.rgb, 1);
+}

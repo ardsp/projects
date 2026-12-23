@@ -1,0 +1,94 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 24
+ * @ Description: Rain Ripples Generation
+ * @ Modified time: 2026-11-10 17:13:24
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+// https://www.ixm-ibrahim.com/explanations/simulating-water-ripples
+// PCG Rnd Functions ( https://www.pcg-random.org/ )
+
+#include "common.h"
+
+//uniform float4 ssfx_dev_3;
+
+// Internal --
+uniform float4 ssfx_timedelta;
+
+static const float Delta_Target = 1.0 / 40.0; // The effect runs at 40 fps and can drop to 28 fps without any slowdowns. Upward is completely frame independent.
+static const int RIPPLES_BUFFER_SIZE = 512; // Buffer size
+static const float3 ripples_pixel = float3(1.0 / RIPPLES_BUFFER_SIZE, 1.0 / RIPPLES_BUFFER_SIZE, 0); // Ripple buffer at 512p
+
+Texture2D ripples_prev;
+
+uint pcg(uint v)
+{
+    uint state = v * 747796405u + 2891336453u;
+    uint word  = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+    return (word >> 22u) ^ word;
+}
+//float pcg_to01(uint h) { return (h >> 8) * (1.0 / 16777216.0); }
+
+bool ripples_spawn(int index, int totalcells, int s, float prevTime)
+{
+    // Is this cell one of the chosen?
+    uint  h1        = pcg(index ^ pcg(s));
+    uint  threshold = uint((clamp(rain_params.x * rain_params.x, 0.01f, 1.0f) * 140 / totalcells) * 4294967296.0);
+    bool  selected  = h1 < threshold;
+
+    // Random moment inside that second
+    uint  h2         = pcg(h1 ^ 0x9E3779B9u);
+    float appearTime = float(s) + float(h2 >> 8) * (1.0 / 16777216.0); // pcg to float
+
+    return selected && appearTime > prevTime && appearTime <= timers.x;
+}
+
+// UV Loop
+float2 wrap_uv(float2 uv) { return frac(uv); }
+
+float4 main ( p_screen I ) : SV_Target
+{
+    // Time step
+    float T = clamp(ssfx_timedelta.x / Delta_Target, 0.0, 1.4); // Limit at 1.4 (40-). We can't stretch this any further.
+
+    // Sample prev frame
+    float2 Data = ripples_prev.Sample( smp_nofilter, I.tc0.xy ).xy;
+
+    float prev = Data.x;
+    float curr = Data.y;
+    
+    // 4-point check ( Only 2 taps ), use the sampler wrap to automatically tile the ripples
+    float2 hPix = ripples_pixel.xy * 0.5;
+    float4 g1 = ripples_prev.GatherGreen(smp_linear, I.tc0.xy + hPix);
+    float4 g2 = ripples_prev.GatherGreen(smp_linear, I.tc0.xy - hPix);
+
+    // 4-point flow * prev frame
+    float flow = (g2.z + g1.x + g2.x + g1.z) * 0.25; // Normalize search
+
+    prev += (flow - curr) * T; // Integrate flow
+    prev *= pow(0.99 - (rain_params.x * 0.01), T); // Damping ( Adjust according to rain intensity  )
+    float next = curr + prev * T; // Final ripple
+
+    // Smooth ( Remove some of the noise when the buffer is to busy )
+    next = lerp(next, flow, 0.02 * T);
+
+    // Spawn ripple ---------------------------------------
+    float prevTime = timers.x - ssfx_timedelta.x;
+
+    // Divide the screen on cells to be able to paint multiple pixels ( 3 pixels by default )
+    int cells = RIPPLES_BUFFER_SIZE / 3;
+    int2 cell  = floor((I.tc0.xy * RIPPLES_BUFFER_SIZE) / 3);
+    int index = cell.y * cells + cell.x;
+    int cells_total = cells * cells;
+
+    int s0 = floor(max(prevTime, 0));
+
+    if (ripples_spawn(index, cells_total, s0, prevTime))
+    {
+        next = 1;
+        prev = 0;
+    }
+    
+    return float4(clamp(prev, -1.0, 1.0), saturate(next), 0, 1);
+}
