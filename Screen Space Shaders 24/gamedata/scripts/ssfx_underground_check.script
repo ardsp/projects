@@ -1,0 +1,54 @@
+-- @ Version: SCREEN SPACE SHADERS - UPDATE 18
+-- @ Description: Underground Check ( SSR )
+-- @ Author: https://www.moddb.com/members/ascii1457
+-- @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+
+-- Internal vars
+local underground_maps = {
+	l03u_agr_underground = true,
+	jupiter_underground = true,
+	l08u_brainlab = true,
+	l04u_labx18 = true,
+	l10u_bunker = true,
+	labx8 = true,
+	l12u_sarcofag = true,
+	l12u_control_monolith = true,
+	l13u_warlab = true
+}
+
+-- Texture scale and UV pos
+local water_flowmap_setup = {
+
+	k00_marsh = { 0.000665, -0.000665, 0.371, 0.508 },
+	l10_red_forest = { 0.00142, -0.00142, 0.452, 0.281 },
+	l10_limansk = { 0.000995, -0.000995, 0.499, 0.5835 },
+
+	pripyat = { 0.000720, -0.000720, 0.497, 0.501 },
+	jupiter = { 0.000753, -0.000753, 0.4999, 0.4852 },
+	zaton = { 0.0007, -0.0007, 0.439, 0.581 },
+}
+
+local function is_underground_map()
+
+	local level_name = level.name()
+
+	-- Enable/Disable SSR if the map is underground/overground
+	if (underground_maps[level_name]) then
+		get_console():execute("ssfx_is_underground 1")
+	else
+		get_console():execute("ssfx_is_underground 0")
+	end
+
+	-- Setup flowmap scale and position
+	if (water_flowmap_setup[level_name] ~= nil) then
+		get_console():execute( "ssfx_flowmap_setup " .. water_flowmap_setup[level_name][1] .. "," .. water_flowmap_setup[level_name][2] .. "," .. water_flowmap_setup[level_name][3] .. "," .. water_flowmap_setup[level_name][4] )
+	end
+
+end
+
+function on_game_start()
+
+	-- General Functions
+	RegisterScriptCallback("actor_on_first_update", is_underground_map)
+	
+end

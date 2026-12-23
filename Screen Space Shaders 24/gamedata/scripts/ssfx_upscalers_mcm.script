@@ -1,0 +1,44 @@
+-- @ Version: SCREEN SPACE SHADERS - UPDATE 24
+-- @ Description: Upscalers - MCM Menu
+-- @ Author: https://www.moddb.com/members/ascii1457
+-- @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+
+
+function on_mcm_load()
+
+	op = { id= "upscalers", sh=true, text="ui_mcm_ssfx_module_upscalers", gr ={
+
+			{id = "title",type= "slide",link= "ui_options_slider_player",text="ui_mcm_ssfx_module_upscalers_title",size= {512,50},spacing= 20 },
+
+			{id = "upscaler_mcm", type = "list", val = 2, content={ {1,"ui_mcm_ssfx_module_upscalers_disable"}, {2,"ui_mcm_ssfx_module_upscalers_dlss"}, {3,"ui_mcm_ssfx_module_upscalers_fsr"} }, def=1},
+
+			{id = "resolution_mcm", type = "list", val = 2, content={ {1,"ui_mcm_ssfx_module_upscalers_native"}, {2,"ui_mcm_ssfx_module_upscalers_quality"}, {3,"ui_mcm_ssfx_module_upscalers_balanced"}, {4,"ui_mcm_ssfx_module_upscalers_performance"}, {5,"ui_mcm_ssfx_module_upscalers_ultraperformance"} }, def=1},
+
+
+			{id = "dlsspreset_mcm", type = "list", val = 2, content={ 
+					{0,"ui_mcm_ssfx_module_upscalers_preset_default"}, 
+					{6,"ui_mcm_ssfx_module_upscalers_preset_f"}, 
+					{10,"ui_mcm_ssfx_module_upscalers_preset_j"},				
+					{11,"ui_mcm_ssfx_module_upscalers_preset_k"},
+					{12,"ui_mcm_ssfx_module_upscalers_preset_l"},
+					{13,"ui_mcm_ssfx_module_upscalers_preset_m"}
+				}, def=0,
+
+		        precondition = { 
+					function() 
+                    	return ui_mcm.get("ssfx_module/upscalers/upscaler_mcm") == 2 
+                	end 
+				}
+			},
+
+			
+			{ id = "line", type = "line" },
+
+			{id = "automipmap_mcm", type = "check", val = 1, def=true},
+			{id = "sharpness_mcm", type = "track", val = 2, min=0.0,max=2.0,step=0.1, def = 0.5},
+
+		}
+	}
+
+	return op, "ssfx_module"
+end

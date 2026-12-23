@@ -1,0 +1,283 @@
+-- Screen Space Shaders ImGUI editor by demonized
+-- Grabs all data from MCM scripts and displays them in ImGUI
+
+local function filterNil(t)
+	local result = {}
+	for k, v in spairs(t) do
+		table.insert(result, v)
+	end
+	return result
+end
+
+local mcmScripts = filterNil({
+	ssfx_001_mcm,
+	ssfx_pp_mcm,
+	ssfx_fog_mcm,
+	ssfx_ice_mcm,
+	ssfx_shadows_mcm,
+	ssfx_terrain_mcm,
+	ssfx_sss_mcm,
+	ssfx_rain_mcm,
+	ssfx_parallax_mcm,
+	ssfx_ao_mcm,
+	ssfx_il_mcm,
+	ssfx_water_mcm,
+	ssfx_ssr_mcm,
+	ssfx_wind_mcm,
+	ssfx_florafixes_mcm,
+	ssfx_wetness_mcm,
+	ssfx_interactive_grass_mcm,
+	ssfx_shadow_cascades_mcm,
+	ssfx_weapons_dof_mcm,
+	ssfx_upscalers_mcm,
+})
+local updateSettingsScripts = filterNil({
+	ssfx_ice,
+	ssfx_ao,
+	ssfx_water,
+	ssfx_rain,
+	ssfx_il,
+	ssfx_interactive_grass,
+	ssfx_pp_bloom,
+	ssfx_pp_mblur,
+	ssfx_pp_0taa,
+	ssfx_upscalers,	
+})
+local onOptionChangeScripts = filterNil({
+	ssfx_sss,
+	ssfx_ssr,
+	ssfx_rain_footsteps,
+	ssfx_rain_hud_raindrops,
+	ssfx_weapons_dof,
+	ssfx_shadow_cascades,
+	ssfx_shadows,
+	ssfx_wind,
+	ssfx_terrain,
+	ssfx_lut,
+	ssfx_florafixes,
+	ssfx_florafixes,
+	ssfx_fog,
+	ssfx_wetness,
+	ssfx_parallax,
+})
+
+local function updateData()
+	for i, v in ipairs(mcmScripts) do
+		if v.on_option_change then v.on_option_change() end
+	end
+	for i, v in ipairs(updateSettingsScripts) do
+		if v.update_settings then v.update_settings() end
+	end
+	for i, v in ipairs(onOptionChangeScripts) do
+		if v.on_option_change then v.on_option_change() end
+	end
+end
+
+local labelData = {}
+local mcmTables = {}
+
+local showSSSWindow = false
+
+function renderSSSWindow()
+	ImGui.SetNextWindowSize(vector2():set(800, 600), ImGuiCond.FirstUseEver)
+
+	local expanded, visible = ImGui.Begin("SSS Settings", showSSSWindow, ImGuiWindowFlags.None)
+	showSSSWindow = visible
+
+	if expanded then
+		renderSSSTab()
+	end
+
+	ImGui.End()
+end
+
+function renderSSSTab()
+	if not ssfx_001_mcm then
+		ImGui.TextColored(fcolor():set(1, 0.5, 0.5, 1), "SSS not loaded")
+		return
+	end
+
+	try(function()
+		local function bodyFunc(module, script, ...)
+			local args = {...}
+			local v = args[#args]
+			for j, field in ipairs(v.gr) do
+				local p = {module}
+				for _, a in ipairs(args) do
+					table.insert(p, a.id)
+				end
+				table.insert(p, field.id)
+
+				if field.gr then
+					local canDisplay = true
+					if field.precondition and type(field.precondition) == "table" then
+						local func = field.precondition[1]
+						local args = {}
+						for i = 2, #field.precondition do
+							table.insert(args, field.precondition[i])
+						end
+						canDisplay = func(unpack(args))
+					end
+					if canDisplay then
+						local label = field.text and labelData[field.text] or labelData["ui_mcm_menu_" .. field.id] or ""
+						if ImGui.TreeNode(label) then
+							local p = dup_table(args)
+							table.insert(p, field)
+							bodyFunc(module, script, unpack(p))
+							ImGui.TreePop()
+						end
+					end
+				elseif field.type == "check" then
+					local valLabel = "ui_mcm_" .. table.concat(p, "_")
+					local valPath = table.concat(p, "/")
+					local valData = ui_mcm.get(valPath)
+					local changed, val = ImGui.Checkbox(labelData[valLabel], valData)
+					if changed then
+						ui_mcm.set(valPath, val)
+						updateData()
+					end
+					if ImGui.BeginItemTooltip() then
+						ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35)
+						ImGui.Text(labelData[valLabel .. "_desc"] or labelData[valLabel])
+						ImGui.PopTextWrapPos()
+						ImGui.EndTooltip()
+					end
+				elseif field.type == "track" then
+					local valLabel = "ui_mcm_" .. table.concat(p, "_")
+					local valPath = table.concat(p, "/")
+					local valData = ui_mcm.get(valPath)
+					local changed, val = ImGui.DragFloat(labelData[valLabel], valData, field.step * 0.1, field.min, field.max)
+					if changed then
+						ui_mcm.set(valPath, val)
+						updateData()
+					end
+					if ImGui.BeginItemTooltip() then
+						ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35)
+						ImGui.Text(labelData[valLabel .. "_desc"] or labelData[valLabel])
+						ImGui.PopTextWrapPos()
+						ImGui.EndTooltip()
+					end
+				elseif field.type == "list" then
+					local valLabel = "ui_mcm_" .. table.concat(p, "_")
+					local valPath = table.concat(p, "/")
+					local valData = ui_mcm.get(valPath)
+					for k, item in ipairs(field.content) do
+						if item[1] == valData then
+							valData = labelData["ui_mcm_lst_" .. item[2]] or item[2]
+							break
+						end
+					end
+					if ImGui.BeginCombo(labelData[valLabel], valData) then
+						for k, item in ipairs(field.content) do
+							local str = labelData["ui_mcm_lst_" .. item[2]] or item[2]
+							if ImGui.Selectable(str, str == valData, 0, vector2():set(300, 15)) then
+								local v = str
+								for k, item in ipairs(field.content) do
+									local str = labelData["ui_mcm_lst_" .. item[2]] or item[2]
+									if str == v then
+										v = item[1]
+										break
+									end
+								end
+								ui_mcm.set(valPath, v)
+								updateData()
+							end
+						end
+						ImGui.EndCombo()
+						if ImGui.BeginItemTooltip() then
+							ImGui.PushTextWrapPos(ImGui.GetFontSize() * 35)
+							ImGui.Text(labelData[valLabel .. "_desc"] or labelData[valLabel])
+							ImGui.PopTextWrapPos()
+							ImGui.EndTooltip()
+						end
+					end
+				elseif field.type == "line" then
+					ImGui.Spacing()
+					ImGui.Spacing()
+					ImGui.Spacing()
+				elseif field.type == "input" then
+					local valLabel = "ui_mcm_" .. table.concat(p, "_")
+					local valPath = table.concat(p, "/")
+					local valData = ui_mcm.get(valPath)
+					
+					local c = str_explode(valData, ",")
+					local color = fcolor()
+					color:set(tonumber(c[1] or 255) / 255, tonumber(c[2] or 255) / 255, tonumber(c[3] or 255) / 255, 1)
+
+					local changed, val = ImGui.ColorEdit3(labelData[valLabel], color)
+					if changed then
+						ui_mcm.set(valPath, round(val.r * 255) .. "," .. round(val.g * 255) .. "," .. round(val.b * 255))
+						updateData()
+					end
+				end
+			end
+		end
+		for i, t in ipairs(mcmTables) do
+			local v = t[1]
+			local module = t[2]
+			local script = t[3]
+			if v.gr then
+				local label = v.text and labelData[v.text] or labelData["ui_mcm_menu_" .. v.id] or ""
+				if (label ~= "") then
+					if ImGui.TreeNode(label) then
+						bodyFunc(module, script, v)
+						ImGui.TreePop()
+					end
+				end
+			end
+		end
+	end)	
+end
+
+ImGui.Groups.Main.Widget(function()
+	if showSSSWindow then
+		renderSSSWindow()
+	end
+end)
+
+ImGui.Groups.Mods.Widget(function()
+	_, showSSSWindow = ImGui.MenuItem("SSS", nil, showSSSWindow, true)
+end)
+
+function actor_on_first_update()
+	for i, v in ipairs(mcmScripts) do
+		local op, module = v.on_mcm_load()
+		table.insert(mcmTables, {op, module, v})
+	end
+
+	local f	= getFS()
+	local path = getFS():update_path('$game_config$', '') .. [[text\eng]]
+	local fileList = getFS():file_list_open("$game_config$", [[text\eng\]], bit_or(FS.FS_ListFiles, FS.FS_RootOnly))
+	local count = fileList and fileList:Size() or 0
+	if count > 0 then
+		for i = 1, count do
+			local file_name = fileList:GetAt(i - 1)
+			if file_name:find(".xml") then
+				local xml_file_name = [[text\eng\]] .. file_name
+				if xml_file_name:find([[text\eng]]) 
+		        and xml_file_name ~= [[text\eng\_color_code.xml]] 
+		        and xml_file_name ~= [[text\eng\st_items_fieldcraft.xml]]
+		        and xml_file_name:find("ssfx")
+		        then
+					local xml_obj = dxml_core.openXMLFile(xml_file_name)
+					if xml_obj then
+						local res = xml_obj:query("string")
+			            for _, el in ipairs(res) do
+			                local elAttr = xml_obj:getElementAttr(el)
+			                if elAttr.id and elAttr.id:find("ui_mcm") then
+			                	local res = xml_obj:query("text", el)
+			                	for _, el in ipairs(res) do
+			                    	labelData[elAttr.id] = xml_obj:getText(el)
+			                    end
+			                end
+			            end
+					end
+				end
+			end
+		end
+	end
+end
+
+function on_game_start()
+	RegisterScriptCallback("actor_on_first_update", actor_on_first_update)
+end
