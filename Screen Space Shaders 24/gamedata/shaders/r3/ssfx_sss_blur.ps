@@ -1,0 +1,38 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 22
+ * @ Description: SSS Blur
+ * @ Modified time: 2026-11-18 14:27:06
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#include "screenspace_common.h"
+#include "settings_screenspace_SSS.h"
+
+Texture2D sss_image;
+
+uniform float4 blur_setup;
+
+float4 main ( p_screen I ) : SV_Target
+{
+	float2 tc = I.tc0.xy;
+	float2 px = 1.0f / screen_res.xy;
+
+	float4 base_image = sss_image.SampleLevel(smp_nofilter, tc, 0);
+
+	float blur = 0;
+	float2 offset = base_image.ww;
+	float r = 0.9f;
+	
+	for (int i = 0; i < 4; i++) 
+	{
+		r += 1.0f / r; 
+		offset = mul(offset, pp_rotation_matrix);
+
+		blur += sss_image.SampleLevel(smp_linear, tc + (offset * (r - 1.0f) * px), 0).x;
+	}
+	blur /= 4;
+
+
+	return float4(blur.xxx, base_image.w);
+}

@@ -1,0 +1,66 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 24
+ * @ Description: Water - Waves Generation
+ * @ Modified time: 2026-03-31 21:07:09
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#include "common.h"
+
+uniform float4 wind_setup;
+
+//uniform float4 shader_param_5; // Dbug
+//uniform float4 shader_param_8; // Dbug
+
+float2 Voronoi_mod(float2 x, float y) {
+    return x - y * floor(x / y);
+}
+
+float2 Voronoi_Random( float2 p ) 
+{
+    return frac(sin(float2(dot(p,float2(127.1,311.7)),dot(p,float2(269.5,183.3))))*43758.5453);
+}
+
+float Voronoi(float2 tc, float scale, float speed)
+{
+    float2 st = tc * scale;
+
+    // Tile the space
+    float2 i_st = floor(st);
+    float2 f_st = frac(st);
+
+    float m_dist = 1.0;
+
+    for (int y = -1; y <= 1; y++) 
+    {
+        for (int x = -1; x <= 1; x++) 
+        {
+            float2 neighbor = float2(float(x), float(y));
+
+            float2 cellId = Voronoi_mod(i_st + neighbor, scale);
+            float2 m_point = Voronoi_Random(cellId);
+            
+            m_point = 0.5 + 0.5 * sin(timers.x * speed + 6.2831 * m_point);
+            
+            float2 diff = neighbor + m_point - f_st;
+            float dist = length(diff);
+            m_dist = min(m_dist, dist);
+        }
+    }
+
+    return m_dist;
+}
+
+float4 main ( p_screen I ) : SV_Target
+{
+    float V1 = Voronoi(I.tc0.xy, 40, 2.5 + wind_setup.y * 0.0025);
+    float V2 = Voronoi(I.tc0.xy, 10, 2.5 + wind_setup.y * 0.0025);
+	
+    float V3 = Voronoi(I.tc0.xy, 8, 1.0 + wind_setup.y * 0.0025); // 0.7
+
+    float H1 = lerp(V1, V2, 0.9f );
+    float H2 = V3;
+
+	return float4(H1, H2, pow(V2, 2) * 0.9f, pow(H1, 5) ); // Normal, Normal slow, Height, Caustics
+}

@@ -1,0 +1,107 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 24
+ * @ Description: Position and Heat buffers upscaling
+ * @ Modified time: 2026-07-14 14:59:11
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#include "common.h"
+
+//uniform float4 near_far_plane;
+//uniform float4 shader_param_5;
+
+Texture2D s_pos;
+Texture2D s_heat;
+
+Texture2D s_pos_prev;
+Texture2D s_data_prev;
+
+Texture2D s_mv;
+Texture2D s_fullres_hud;
+
+sampler smp_point;
+
+struct upscaler_out        		
+{
+	float4 pos : SV_Target;
+	float4 data : SV_Target1;
+};
+
+upscaler_out main(p_screen I)
+{      
+	upscaler_out _out;
+
+	// Motion vectors
+	float4 MV = s_mv.SampleLevel(smp_point, I.tc0.xy, 0);
+
+	// Heat, Prev HUD, MV History
+	float4 data_prev = s_data_prev.SampleLevel(smp_rtlinear, I.tc0.xy - MV.xy, 0);
+
+	// Pos
+	float4 pos_prev = s_pos_prev.SampleLevel(smp_rtlinear, I.tc0.xy - MV.xy, 0);
+	float3 pos_curr = s_pos.SampleLevel(smp_nofilter, I.tc0.xy, 0);
+
+	// Heat
+	float heat_prev = data_prev.x;
+	float heat_curr = s_heat.SampleLevel(smp_rtlinear, I.tc0.xy, 0).x;
+	
+	// Clamp values to avoid unwanted values
+	pos_curr.xy = clamp(pos_curr.xy, -1.0, 1.0);
+	pos_curr.z = clamp(pos_curr.z, 0, 100);
+	heat_curr = saturate(heat_curr);
+
+	// Current pixel velocity
+	float speed = saturate(length(MV.xy) * 100);
+
+	// Disocclusion ( Current Speed, Speed History and prev HUD mask )
+	float occ = speed + clamp(data_prev.w * 5, 0, 0.1) + saturate(pos_prev.w * 2);
+
+	// Weights
+	float3 w = 0;
+	w.x = clamp(occ, 0.03, 1.0); // Pos
+	w.y = clamp(occ, 0.03, 1.0); // Depth
+	w.z = clamp(speed + clamp(data_prev.w * 5, 0, 0.1), 0.1, 1.0); // Heat
+	
+	// Check near Heat pixels to refine edges
+	float4 H0 = s_heat.GatherRed(smp_nofilter, I.tc0.xy, int2(-2,  0));
+	float4 H1 = s_heat.GatherRed(smp_nofilter, I.tc0.xy, int2( 1,  0));
+	float4 H2 = s_heat.GatherRed(smp_nofilter, I.tc0.xy, int2( 0, -2));
+	float4 H3 = s_heat.GatherRed(smp_nofilter, I.tc0.xy, int2( 0,  1));
+
+	float c1 = H0.w + H0.z + H1.w + H1.z + H2.w + H2.x + H3.w + H3.x + heat_curr;
+	w.z += c1 <= 0 ? 1 : 0;
+
+	// Improve sky disocclusion
+	float4 D0 = s_pos.GatherBlue(smp_nofilter, I.tc0.xy, int2( 0,  0));
+	float4 D1 = s_pos.GatherBlue(smp_nofilter, I.tc0.xy, int2(-1, -1));
+
+	float c2 = D0.z + D0.x + D1.z + D1.x + D0.w;
+	w.y += c2 <= SKY_EPS ? 0.1 : 0;
+
+	// Clamp Sky
+	pos_curr.z = pos_curr.z <= SKY_EPS ? 100 : pos_curr.z;	
+	
+	// High res HUD
+	float3 hq_hud = s_fullres_hud.SampleLevel(smp_nofilter, I.tc0.xy, 0).xyz;
+
+	// Replace data with high res HUD
+	if (hq_hud.z > 0.05)
+	{
+		pos_curr.xy = hq_hud.xy;
+		pos_curr.z = hq_hud.z <= SKY_EPS ? 100 : clamp(hq_hud.z, 0, 100);	
+		MV.z = 1.0;
+	}
+	
+	w = saturate(w);
+	
+	// Out
+	_out.pos.xy = lerp(pos_prev.xy, pos_curr.xy, w.x);
+	_out.pos.z = lerp(pos_prev.z, pos_curr.z, w.y);
+	_out.pos.w = MV.z;
+
+	_out.data.x = lerp(heat_prev, heat_curr, w.z);
+	_out.data.w = lerp(data_prev.w, speed, 0.1);
+
+	return _out;
+}

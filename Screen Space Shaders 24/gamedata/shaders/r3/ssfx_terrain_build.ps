@@ -1,0 +1,45 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 24
+ * @ Description: Terrain Height build ( 4 Height textures into 1 )
+ * @ Modified time: 2026-12-19 05:36:15
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#include "common.h"
+#include "settings_screenspace_TERRAIN.h"
+
+Texture2D s_height1;
+Texture2D s_height2;
+Texture2D s_height3;
+Texture2D s_height4;
+
+float4 main(p_screen I) : SV_Target
+{
+	float4 Output = 0;
+
+#ifdef TERRAIN_GTR_COMPATIBILITY
+
+	#define HEIGHT_TEX1 s_dt_r
+	#define HEIGHT_TEX2 s_dt_g
+	#define HEIGHT_TEX3 s_dt_b
+	#define HEIGHT_TEX4 s_dt_a
+	#define HEIGHT_CH a
+
+#else
+
+	#define HEIGHT_TEX1 s_height1
+	#define HEIGHT_TEX2 s_height2
+	#define HEIGHT_TEX3 s_height3
+	#define HEIGHT_TEX4 s_height4
+	#define HEIGHT_CH r
+
+#endif
+
+	Output.r = HEIGHT_TEX1.Sample(smp_linear, I.tc0.xy).HEIGHT_CH;
+	Output.g = HEIGHT_TEX2.Sample(smp_linear, I.tc0.xy).HEIGHT_CH;
+	Output.b = HEIGHT_TEX3.Sample(smp_linear, I.tc0.xy).HEIGHT_CH;
+	Output.a = HEIGHT_TEX4.Sample(smp_linear, I.tc0.xy).HEIGHT_CH;
+
+	return Output;
+}

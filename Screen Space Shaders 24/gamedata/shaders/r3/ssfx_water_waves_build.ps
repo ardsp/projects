@@ -1,0 +1,74 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 24
+ * @ Description: Water - Waves Generation
+ * @ Modified time: 2026-03-31 21:07:02
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#include "common.h"
+
+uniform float4 wind_setup;
+
+Texture2D water_waves;
+Texture2D water_n0;
+//Texture2D water_n1;
+
+//uniform float4 shader_param_5;
+//uniform float4 shader_param_6; // Dbug
+//uniform float4 shader_param_8;
+
+float4 CalculateNormal_GatherRed(float2 uv, float strength) {
+    
+	// Grather return ( w = sample )
+	// w  z
+	// x  y
+
+	float4 S1 = water_waves.GatherRed(smp_linear, uv, float2(-1, -1));
+	float4 S2 = water_waves.GatherRed(smp_linear, uv, float2( 0, 0));
+
+    float3 n = 1.0f;
+    n.x = (S1.x - S2.z) * strength;
+    n.y = (S2.x - S1.z) * strength;
+
+    return float4(normalize(n), S2.w);
+}
+
+float4 CalculateNormal_GatherGreen(float2 uv, float strength) {
+    
+	// Grather return ( w = sample )
+	// w  z
+	// x  y
+
+	float4 S1 = water_waves.GatherGreen(smp_linear, uv, float2(-1, -1));
+	float4 S2 = water_waves.GatherGreen(smp_linear, uv, float2( 0, 0));
+
+    float3 n = 1.0f;
+    n.x = (S1.x - S2.z) * strength;
+    n.y = (S2.x - S1.z) * strength;
+
+    return float4(normalize(n), S2.w);
+}
+
+float4 main ( p_screen I ) : SV_Target
+{
+    float4 Proc_N = CalculateNormal_GatherRed(I.tc0.xy, 1.0f);
+    Proc_N.xy = Proc_N * 0.5f + 0.5f;
+
+    float2 Offset = Proc_N.xy * 2 - 1;
+
+    //float2 N0 = water_n0.Sample(smp_linear, I.tc0.xy * 0.5f + (Offset.xy * 0.25f)).rg;
+
+    float2 Proc_N2 = CalculateNormal_GatherGreen(I.tc0.xy, 1.0f);
+    Proc_N2.xy = Proc_N2 * 0.5f + 0.5f;
+
+    float2 Offset2 = Proc_N2.xy * 2 - 1;
+
+    float OffsetAnim = timers.x * clamp(wind_setup.y * 0.0002, 0.07, 0.2);
+    float2 N1 = 0;  
+    N1  = water_n0.Sample(smp_linear, I.tc0.xy * 2.0f + (Offset2.xy * 0.25f) + float2(OffsetAnim, 0.00)).rg * 0.5; // 0.08
+    N1 += water_n0.Sample(smp_linear, I.tc0.xy * 2.0f + (Offset2.xy * 0.25f) - float2(OffsetAnim, 0.33)).rg * 0.5; // 0.08
+
+
+    return saturate(float4( Proc_N.xy, N1 )); // 0.7f
+}
