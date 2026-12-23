@@ -1,0 +1,166 @@
+/**
+ * @ Version: SCREEN SPACE SHADERS - UPDATE 21
+ * @ Description: AO implementation
+ * @ Modified time: 2026-11-29 03:09:44
+ * @ Author: https://www.moddb.com/members/ascii1457
+ * @ Mod: https://www.moddb.com/mods/stalker-anomaly/addons/screen-space-shaders
+ */
+
+#ifndef SSFX_READY
+	#include "screenspace_common.h"
+#endif
+
+#include "screenspace_docc.h"
+#include "screenspace_materials.h"
+#include "settings_screenspace_AO.h"
+
+// Internal values
+uniform float4 ao_setup; // Res, Intensity, -, Radius
+uniform float4 ssfx_ao_setup2; // Distance, HUD, Flora, MaxOcc
+uniform float4 ssfx_timedelta;
+
+Texture2D ssfx_ao;
+Texture2D s_motion_vectors;
+Texture2D s_pos_special;
+
+float4 main(p_screen I) : SV_Target
+{
+	// Scale TexCoor
+	float2 tc = I.tc0.xy * ao_setup.x;
+	float2 Pos2D = I.hpos.xy * ao_setup.x;
+
+	// Sample position buffer
+	float4 Pos = s_position[int2( Pos2D )];
+
+	// Reconstruct Position, Normal and Material
+	float3 P = float3( Pos.z * ( Pos2D * pos_decompression_params.zw - pos_decompression_params.xy ), Pos.z );
+	float3 N = gbuf_unpack_normal( Pos.xy );
+
+	// Rendering AO till ssfx_ao_setup2.x || Sky
+	if (P.z >= ssfx_ao_setup2.x || P.z <= SKY_EPS)
+		return 1;
+
+	// Ao Noise
+	float ign = SSFX_IGN_Noise(I.hpos.xy, ssfx_timedelta.y);   // or a local copy of the function
+	float3 Seed = float3(0.1031, 0.4131f, 0.0973f);
+	float3 ao_noise = 0;
+
+	// [ xy = MV | z = HUD Mask ] The s_motion_vectors is declared on "screenspace_shadows.h"
+	float4 Motion_Vectors = s_motion_vectors[int2( Pos2D )];
+
+	// Materials
+	float IsHUD = ssfx_check_MATID(Motion_Vectors.z, SSFX_MAT_HUD);
+	bool IsFlora = ssfx_check_MATID(Motion_Vectors.z, SSFX_MAT_FLORA);
+
+	// Select Type of Position to sample ( Wihtout HUD or with HUD )
+	int Index = !IsHUD ? 1 : 2;
+	
+	float HUD_Multiply = clamp(1.0 - IsHUD, ssfx_ao_setup2.y, 1.0f);
+
+	// Var to accumulate the AO
+	float occ = 0;
+
+	// AO Radius
+	float R = ao_setup.w;
+	float InvR2 = 1.0f / (R * R);
+
+	// Radius weapon adjustments
+	float radius_adj = lerp(0.075f, 0.01f, IsHUD);
+
+	[unroll (SSFX_AO_QUALITY)]
+	for (int i = 0; i < SSFX_AO_QUALITY; i++)
+	{
+		[unroll (2)]
+		for (int j = 1; j <= 2; j++)
+		{
+			// Random
+			ao_noise.xyz = frac(ign + float3(tc.x + Seed.x + i, tc.y - Seed.y + j, ao_noise.z + Seed.z + i + j));
+			ao_noise.xyz = ao_noise.xyz * 2 - 1;
+			Seed += 0.1031f;
+
+			// Use surface normal and add the hemisphere distribution
+			float3 sample_rays = reflect(ssfx_hemisphere[i], ao_noise * R) + N.xyz;
+
+			// Sample position
+			float3 occ_pos = P.xyz + sample_rays * radius_adj * j;
+			
+			// Sample position to UV
+			float2 occ_pos_uv = SSFX_view_to_uv(occ_pos);
+
+			// Process valid UV coor
+			if (SSFX_is_valid_uv(occ_pos_uv))
+			{
+				// Sample position buffer
+				float4 sample_pos = s_pos_special.SampleLevel(smp_nofilter, occ_pos_uv, 0);
+
+				// Unpack normal from special Pos
+				//float2 normal = ssfx_unpack_float2_f16(sample_pos.x);
+				
+				// Dpeth ( y = Huddless | z = Full ) 
+				float Depth = sample_pos[Index];
+				
+				// HUD & Flora Mask
+				float SSFX_Mat_id = sample_pos.w;
+				
+				// Reconstruct sample position
+				float3 sample_P = float3( Depth * ((occ_pos_uv * screen_res.xy) * pos_decompression_params.zw - pos_decompression_params.xy ), Depth );
+
+				// AO term
+				float3 V  = sample_P - P.xyz;
+				float  VV = dot(V, V);
+
+				// AO == Angle between normal and sample dir + small bias to avoid self-occlusion
+				// faded out by squared distance so samples beyond the radius doesn't contribute
+				float AO = saturate(dot(N, V) * rsqrt(VV + 0.0001f) - 0.1f);
+				AO *= saturate(1.0f - VV * InvR2);
+
+				// HUD elements only shades HUD elements.
+				if (IsHUD)
+					AO *= ssfx_check_MATID(SSFX_Mat_id, SSFX_MAT_HUD);				
+
+				// Flora Int
+				AO *= IsFlora ? ssfx_ao_setup2.z : 1.0;
+
+				// Discard sky.
+				AO *= !is_sky(Depth);
+				
+				// Accumulate final AO
+				occ += AO * HUD_Multiply;
+			}
+		}
+	}
+
+	// Normalize AO
+	occ /= SSFX_AO_QUALITY * 2;
+	
+	// Invert AO
+	occ = saturate(1.0f - occ);
+	
+	// AO intensity 
+	occ = pow(occ, ao_setup.y * 1.6f);
+
+	// Fadeout using ssfx_ao_setup2.x
+	float Fadeoff = smoothstep(ssfx_ao_setup2.x * 0.7f, ssfx_ao_setup2.x, P.z);
+	occ = saturate(occ + Fadeoff);
+
+// -------------
+	
+	DoccData Data;
+
+	Data.P = P;
+	Data.N = N;
+	Data.MV = Motion_Vectors;
+	Data.tc = tc;
+	Data.Curr = occ;
+	Data.Prev = ssfx_ao;
+	
+	Data.UseHistory = true;
+	Data.HistoryIdx = 0; // History to 0 = R
+	
+	float History = 0; 
+	float result = ssfx_disocclusion(Data, int2(16, 16), ao_setup.x, History).w; // AO to W
+
+	// Disocclusion History ( x )
+	return float4(History, result.xxx);
+
+}
