@@ -1755,6 +1755,7 @@ class IconStudio:
                 f'Reload {view["path"].name}?',
                 'This tab has unsaved texture pixel edits. Reloading will discard those edits. Continue?'):
             return
+
         loading = tk.Toplevel(self.root)
         loading.title('Reloading')
         loading.transient(self.root)
@@ -1766,34 +1767,86 @@ class IconStudio:
         y = self.root.winfo_rooty() + (self.root.winfo_height() - loading.winfo_reqheight()) // 2
         loading.geometry(f'+{x}+{y}')
         loading.update()
+
         try:
-            image = Image.open(view['path']).convert('RGBA')
+            with Image.open(view['path']) as source:
+                image = source.convert('RGBA')
         except Exception as exc:
-            loading.destroy()
-            messagebox.showerror('Could not reload texture', f"{view['path']}\\n{exc}")
+            try:
+                loading.destroy()
+            except tk.TclError:
+                pass
+            messagebox.showerror('Could not reload texture', f"{view['path']}\n{exc}")
             return
-        else:
+        try:
             loading.destroy()
+        except tk.TclError:
+            pass
+
         cache_key = str(view['path'].resolve()).casefold()
+        self.texture_image_cache.pop(cache_key, None)
         self.texture_image_cache[cache_key] = image
         self.texture_image_cache.move_to_end(cache_key)
         while len(self.texture_image_cache) > self.texture_image_cache_limit:
             self.texture_image_cache.popitem(last=False)
+
+        pending = view.get('viewport_render_after_id')
+        if pending is not None:
+            try:
+                self.root.after_cancel(pending)
+            except tk.TclError:
+                pass
+        view['viewport_render_after_id'] = None
+        canvas = view['canvas']
+        if getattr(canvas, 'is_opengl_view', False):
+            if canvas._render_after is not None:
+                try:
+                    canvas.after_cancel(canvas._render_after)
+                except tk.TclError:
+                    pass
+                canvas._render_after = None
+            canvas.set_image(image)
+            canvas._preview_image_id = None
+            canvas._sx = canvas._sy = 0.0
+            canvas._scan = None
+        else:
+            canvas.delete('all')
+            canvas.configure(scrollregion=(0, 0, 0, 0))
+
         view['image'] = image
         view['photo'] = None
         view['photo_zoom'] = None
-        self._invalidate_render_cache(view)
+        view['tile_photo_cache'].clear()
+        view['visible_tile_items'].clear()
+        view['grid_vertical_items'].clear()
+        view['grid_horizontal_items'].clear()
+        view['selection_overlay'] = {}
+        view['move_overlay'] = None
+        view['gl_texture_dirty'] = True
+        view['display_filter_key'] = None
+        view['display_image'] = image
+        self._refresh_viewport_filter(view)
+
         applied_history = view.get('history', [])[:view.get('history_index', 0)]
         view['history'] = [item for item in applied_history if item.get('kind') != 'image']
         view['history_index'] = len(view['history'])
         view['image_modified'] = False
         self._refresh_history_dirty_state(view)
+
         if self.active_texture_path == key:
             self.image = image
+            self.photo = None
+            self.canvas = canvas
+            self.image_path = view['path']
+            if not getattr(canvas, 'is_opengl_view', False):
+                canvas.configure(background=view['settings'].get('background_color', '#F2F2F2'))
             self.redraw()
+            self.update_selection_rect()
+            self.show_entries_for_selection()
             self.status.configure(text=f'Reloaded {view["path"].name} — {image.width}×{image.height}')
         else:
             self.status.configure(text=f'Reloaded {view["path"].name}')
+        self._save_settings()
 
     def assign_config_to_editor_tab(self, doc):
         open_views = list(self.texture_views.items())
