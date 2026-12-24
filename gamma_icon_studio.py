@@ -1,0 +1,727 @@
+import json
+import re
+import tkinter as tk
+from tkinter import ttk, filedialog, messagebox
+from pathlib import Path
+
+try:
+    from PIL import Image, ImageTk
+except ImportError:
+    Image = ImageTk = None
+
+APP_TITLE = 'GAMMA Icon Studio'
+TEXTURE_EXTENSIONS = {'.dds', '.png', '.tga', '.bmp', '.jpg', '.jpeg', '.webp'}
+CONFIG_EXTENSIONS = {'.ltx', '.ini', '.cfg', '.xml', '.txt', '.script'}
+
+
+def texture_key(value):
+    """Compare an LTX texture reference with a texture filename."""
+    value = str(value or '').strip().replace(chr(92), '/')
+    return Path(value.rsplit('/', 1)[-1]).stem.casefold()
+
+
+def ltx_texture_value(value):
+    """The game-facing icons_texture value normally has no file extension."""
+    value = str(value or '').strip().replace('/', '\\')
+    return str(Path(value).with_suffix('')) if Path(value).suffix else value
+
+
+class IconStudio:
+    def __init__(self, root):
+        self.root = root
+        root.title(APP_TITLE)
+        root.geometry('1320x860')
+        root.minsize(1000, 680)
+
+        self.settings_path = Path(__file__).resolve().with_name('settings.json')
+        self.settings = self._load_settings()
+        self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
+        self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
+
+        self.entries = {}
+        self.entry_sources = {}
+        self.editor_config_paths = set()
+        self.config_documents = {}
+        self.texture_views = {}
+        self.active_texture_path = None
+        self.active_view = None
+        self.selected_name = None
+        self.tile_matches = []
+        self.drag_start = None
+
+        self.zoom = 0.75
+        self.tile = tk.IntVar(value=50)
+        self.grid_cols = tk.IntVar(value=20)
+        self.grid_rows = tk.IntVar(value=20)
+        self.grid_visible = tk.BooleanVar(value=True)
+        self.section = tk.StringVar()
+        self.texture = tk.StringVar()
+        self.x = tk.IntVar(value=0)
+        self.y = tk.IntVar(value=0)
+        self.w = tk.IntVar(value=1)
+        self.h = tk.IntVar(value=1)
+
+        self._build_ui()
+        self._refresh_directory_lists()
+        self._refresh_entry_list()
+
+    def _load_settings(self):
+        try:
+            data = json.loads(self.settings_path.read_text(encoding='utf-8'))
+            return data if isinstance(data, dict) else {}
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def _save_settings(self):
+        data = {
+            'texture_directory': self.texture_dir.get().strip(),
+            'config_directory': self.config_dir.get().strip(),
+        }
+        try:
+            self.settings_path.write_text(json.dumps(data, indent=4) + '\n', encoding='utf-8')
+            self.settings = data
+        except OSError as exc:
+            messagebox.showerror('Could not save settings', str(exc))
+
+    def _build_ui(self):
+        self.main_tabs = ttk.Notebook(self.root)
+        self.main_tabs.pack(fill='both', expand=True, padx=8, pady=8)
+
+        self.editor_page = ttk.Frame(self.main_tabs)
+        self.data_page = ttk.Frame(self.main_tabs)
+        self.main_tabs.add(self.editor_page, text='Editor')
+        self.main_tabs.add(self.data_page, text='Data')
+
+        self._build_editor_page()
+        self._build_data_page()
+
+        self.status = ttk.Label(self.root, text='Ready', relief='sunken', anchor='w', padding=4)
+        self.status.pack(fill='x', side='bottom')
+
+    def _build_editor_page(self):
+        top = ttk.Frame(self.editor_page, padding=8)
+        top.pack(fill='x')
+        ttk.Button(top, text='Open texture...', command=self.open_texture_dialog).pack(side='left')
+        ttk.Button(top, text='Import config...', command=self.import_config_dialog).pack(side='left', padx=5)
+        ttk.Button(top, text='Export both config files...', command=self.export_configs).pack(side='left', padx=5)
+        self.file_label = ttk.Label(top, text='No texture loaded')
+        self.file_label.pack(side='left', padx=12)
+
+        body = ttk.Panedwindow(self.editor_page, orient='horizontal')
+        body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
+        left = ttk.Frame(body, padding=5)
+        right = ttk.Frame(body, padding=8, width=340)
+        body.add(left, weight=4)
+        body.add(right, weight=1)
+
+        viewbar = ttk.Frame(left)
+        viewbar.pack(fill='x')
+        ttk.Label(viewbar, text='Tile size:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
+        ttk.Label(viewbar, text='Columns:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
+        ttk.Label(viewbar, text='Rows:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
+        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(8, 0))
+        ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
+        ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
+        ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
+        self.zoom_label = ttk.Label(viewbar, text='75%')
+        self.zoom_label.pack(side='left')
+
+        self.texture_tabs = ttk.Notebook(left)
+        self.texture_tabs.pack(fill='both', expand=True, pady=(8, 0))
+        self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
+
+        ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
+        ttk.Label(right, text='Item name').pack(anchor='w')
+        ttk.Entry(right, textvariable=self.section).pack(fill='x', pady=(2, 8))
+        ttk.Label(right, text='Texture name').pack(anchor='w')
+        ttk.Entry(right, textvariable=self.texture).pack(fill='x', pady=(2, 8))
+        ttk.Separator(right).pack(fill='x', pady=5)
+        ttk.Label(right, text='Selected grid coordinates').pack(anchor='w', pady=(3, 5))
+        coords = ttk.Frame(right)
+        coords.pack(fill='x')
+        for label, var, col in [('X', self.x, 0), ('Y', self.y, 1), ('Width', self.w, 2), ('Height', self.h, 3)]:
+            cell = ttk.Frame(coords)
+            cell.grid(row=0, column=col, padx=(0, 5), sticky='ew')
+            coords.columnconfigure(col, weight=1)
+            ttk.Label(cell, text=label).pack(anchor='w')
+            ttk.Spinbox(cell, from_=0, to=200, width=5, textvariable=var,
+                        command=self.update_selection_from_fields).pack(fill='x')
+        for var in (self.x, self.y, self.w, self.h):
+            var.trace_add('write', lambda *_: self.update_selection_from_fields())
+        ttk.Button(right, text='Add / update entry', command=self.add_entry).pack(fill='x', pady=(10, 4))
+        ttk.Button(right, text='Remove selected entry', command=self.remove_entry).pack(fill='x')
+        ttk.Separator(right).pack(fill='x', pady=10)
+
+        ttk.Label(right, text='Configured entries', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        entry_frame = ttk.Frame(right)
+        entry_frame.pack(fill='both', expand=True, pady=(4, 6))
+        self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox')
+        entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
+        self.entry_list.configure(yscrollcommand=entry_scroll.set)
+        self.entry_list.pack(side='left', fill='both', expand=True)
+        entry_scroll.pack(side='right', fill='y')
+        self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
+
+        ttk.Label(right, text='Entries using selected tiles', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(8, 2))
+        match_frame = ttk.Frame(right)
+        match_frame.pack(fill='x', pady=(0, 5))
+        self.tile_match_list = tk.Listbox(match_frame, height=6, activestyle='dotbox')
+        match_scroll = ttk.Scrollbar(match_frame, orient='vertical', command=self.tile_match_list.yview)
+        self.tile_match_list.configure(yscrollcommand=match_scroll.set)
+        self.tile_match_list.pack(side='left', fill='both', expand=True)
+        match_scroll.pack(side='right', fill='y')
+        self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
+        ttk.Label(right, text='Click a tile or change the selected coordinates to find entries using those tiles.').pack(anchor='w', pady=(3, 0))
+
+    def _build_data_page(self):
+        top = ttk.Frame(self.data_page, padding=8)
+        top.pack(fill='x')
+        ttk.Button(top, text='Default texture directory...', command=self.choose_texture_directory).pack(side='left')
+        ttk.Button(top, text='Default config directory...', command=self.choose_config_directory).pack(side='left', padx=5)
+
+        dirs = ttk.Frame(self.data_page, padding=(8, 0, 8, 8))
+        dirs.pack(fill='both', expand=True)
+        self.texture_dir_label = ttk.Label(dirs, text='Texture directory: not set')
+        self.texture_dir_label.pack(anchor='w', pady=(0, 3))
+        self.config_dir_label = ttk.Label(dirs, text='Config directory: not set')
+        self.config_dir_label.pack(anchor='w', pady=(0, 8))
+
+        panes = ttk.Panedwindow(dirs, orient='horizontal')
+        panes.pack(fill='both', expand=True)
+        tex_panel = ttk.Frame(panes, padding=5)
+        cfg_panel = ttk.Frame(panes, padding=5)
+        panes.add(tex_panel, weight=1)
+        panes.add(cfg_panel, weight=1)
+
+        ttk.Label(tex_panel, text='Readable texture files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        tex_list_frame = ttk.Frame(tex_panel)
+        tex_list_frame.pack(fill='both', expand=True, pady=(4, 0))
+        self.texture_file_list = tk.Listbox(tex_list_frame, activestyle='dotbox')
+        tex_scroll = ttk.Scrollbar(tex_list_frame, orient='vertical', command=self.texture_file_list.yview)
+        self.texture_file_list.configure(yscrollcommand=tex_scroll.set)
+        self.texture_file_list.pack(side='left', fill='both', expand=True)
+        tex_scroll.pack(side='right', fill='y')
+        self.texture_file_list.bind('<Double-Button-1>', self.open_selected_texture)
+        self.texture_file_list.bind('<Return>', self.open_selected_texture)
+
+        ttk.Label(cfg_panel, text='Readable config files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        cfg_list_frame = ttk.Frame(cfg_panel)
+        cfg_list_frame.pack(fill='both', expand=True, pady=(4, 0))
+        self.config_file_list = tk.Listbox(cfg_list_frame, activestyle='dotbox')
+        cfg_scroll = ttk.Scrollbar(cfg_list_frame, orient='vertical', command=self.config_file_list.yview)
+        self.config_file_list.configure(yscrollcommand=cfg_scroll.set)
+        self.config_file_list.pack(side='left', fill='both', expand=True)
+        cfg_scroll.pack(side='right', fill='y')
+        self.config_file_list.bind('<Double-Button-1>', self.open_selected_config)
+        self.config_file_list.bind('<Return>', self.open_selected_config)
+
+        editor_frame = ttk.LabelFrame(self.data_page, text='Config file editor', padding=6)
+        editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
+        self.config_tabs = ttk.Notebook(editor_frame)
+        self.config_tabs.pack(fill='both', expand=True)
+        savebar = ttk.Frame(editor_frame)
+        savebar.pack(fill='x', pady=(6, 0))
+        ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
+
+    def _refresh_directory_lists(self):
+        self.texture_dir_label.configure(text=f'Texture directory: {self.texture_dir.get() or "not set"}')
+        self.config_dir_label.configure(text=f'Config directory: {self.config_dir.get() or "not set"}')
+        self.texture_file_list.delete(0, 'end')
+        self.config_file_list.delete(0, 'end')
+        tdir = Path(self.texture_dir.get()) if self.texture_dir.get() else None
+        cdir = Path(self.config_dir.get()) if self.config_dir.get() else None
+        if tdir and tdir.is_dir():
+            for path in sorted((p for p in tdir.iterdir() if p.is_file() and p.suffix.lower() in TEXTURE_EXTENSIONS), key=lambda p: p.name.casefold()):
+                if self._texture_readable(path):
+                    self.texture_file_list.insert('end', path.name)
+        if cdir and cdir.is_dir():
+            for path in sorted((p for p in cdir.iterdir() if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS), key=lambda p: p.name.casefold()):
+                try:
+                    path.read_text(encoding='utf-8-sig')
+                except (OSError, UnicodeError):
+                    continue
+                self.config_file_list.insert('end', path.name)
+
+    def _texture_readable(self, path):
+        if Image is None:
+            return False
+        try:
+            with Image.open(path) as img:
+                img.verify()
+            return True
+        except Exception:
+            return False
+
+    def choose_texture_directory(self):
+        path = filedialog.askdirectory(title='Choose default texture directory', initialdir=self.texture_dir.get() or None)
+        if path:
+            self.texture_dir.set(path)
+            self._save_settings()
+            self._refresh_directory_lists()
+
+    def choose_config_directory(self):
+        path = filedialog.askdirectory(title='Choose default config directory', initialdir=self.config_dir.get() or None)
+        if path:
+            self.config_dir.set(path)
+            self._save_settings()
+            self._refresh_directory_lists()
+
+    def open_selected_texture(self, event=None):
+        selection = self.texture_file_list.curselection()
+        if not selection:
+            return
+        path = Path(self.texture_dir.get()) / self.texture_file_list.get(selection[0])
+        self.open_texture(path)
+        return 'break'
+
+    def open_texture_dialog(self):
+        if Image is None:
+            messagebox.showerror('Missing dependency', 'Pillow is required. Install it with: pip install Pillow')
+            return
+        path = filedialog.askopenfilename(title='Open texture', initialdir=self.texture_dir.get() or None,
+            filetypes=[('Textures', '*.dds *.png *.tga *.bmp *.jpg *.jpeg *.webp'), ('All files', '*.*')])
+        if path:
+            self.open_texture(Path(path))
+
+    def open_texture(self, path):
+        if Image is None:
+            messagebox.showerror('Missing dependency', 'Pillow is required. Install it with: pip install Pillow')
+            return
+        path = Path(path).resolve()
+        key = str(path).casefold()
+        if key in self.texture_views:
+            self.texture_tabs.select(self.texture_views[key]['frame'])
+            return
+        try:
+            img = Image.open(path).convert('RGBA')
+        except Exception as exc:
+            messagebox.showerror('Could not open texture', f'{path}\n{exc}')
+            return
+
+        frame = ttk.Frame(self.texture_tabs)
+        canvas_frame = ttk.Frame(frame)
+        canvas_frame.pack(fill='both', expand=True)
+        canvas = tk.Canvas(canvas_frame, background='#252525', highlightthickness=0, cursor='crosshair')
+        sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
+        sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
+        canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
+        canvas.grid(row=0, column=0, sticky='nsew')
+        sy.grid(row=0, column=1, sticky='ns')
+        sx.grid(row=1, column=0, sticky='ew')
+        canvas_frame.rowconfigure(0, weight=1)
+        canvas_frame.columnconfigure(0, weight=1)
+        canvas.bind('<ButtonPress-1>', self.on_press)
+        canvas.bind('<B1-Motion>', self.on_drag)
+        canvas.bind('<ButtonRelease-1>', self.on_release)
+
+        self.texture_tabs.add(frame, text=path.name)
+        self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
+                                   'canvas': canvas, 'selection': (0, 0, 1, 1)}
+        self.texture_tabs.select(frame)
+        self._activate_texture(key)
+        self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
+
+    def on_texture_tab_changed(self, event=None):
+        if not self.texture_tabs.tabs():
+            return
+        selected = self.texture_tabs.select()
+        for key, view in self.texture_views.items():
+            if str(view['frame']) == selected:
+                self._activate_texture(key)
+                break
+
+    def _activate_texture(self, key):
+        if self.active_view:
+            self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
+        self.active_texture_path = key
+        self.active_view = self.texture_views[key]
+        self.image = self.active_view['image']
+        self.canvas = self.active_view['canvas']
+        self.image_path = self.active_view['path']
+        self.photo = self.active_view['photo']
+        self.x.set(self.active_view['selection'][0])
+        self.y.set(self.active_view['selection'][1])
+        self.w.set(self.active_view['selection'][2])
+        self.h.set(self.active_view['selection'][3])
+        self.grid_cols.set(max(1, self.image.width // max(1, self.tile.get())))
+        self.grid_rows.set(max(1, self.image.height // max(1, self.tile.get())))
+        self.texture.set(self.image_path.name)
+        self.file_label.configure(text=f'{self.image_path.name} — {self.image.width}×{self.image.height}')
+        self.redraw()
+        self.show_entries_for_selection()
+
+    def set_zoom(self, zoom):
+        self.zoom = max(0.15, min(3.0, zoom))
+        self.zoom_label.configure(text=f'{round(self.zoom * 100)}%')
+        self.redraw()
+
+    def redraw(self):
+        if not self.active_view:
+            return
+        self.canvas.delete('all')
+        img = self.active_view['image']
+        sw = max(1, int(img.width * self.zoom))
+        sh = max(1, int(img.height * self.zoom))
+        resized = img.resize((sw, sh), Image.Resampling.NEAREST)
+        photo = ImageTk.PhotoImage(resized)
+        self.active_view['photo'] = photo
+        self.photo = photo
+        self.canvas.create_image(0, 0, image=photo, anchor='nw', tags='texture')
+        tile = max(1, self.tile.get())
+        cols = max(1, self.grid_cols.get())
+        rows = max(1, self.grid_rows.get())
+        if self.grid_visible.get():
+            for col in range(cols + 1):
+                px = col * tile * self.zoom
+                self.canvas.create_line(px, 0, px, min(rows * tile, img.height) * self.zoom, fill='#68d5ff', width=1)
+            for row in range(rows + 1):
+                py = row * tile * self.zoom
+                self.canvas.create_line(0, py, min(cols * tile, img.width) * self.zoom, py, fill='#68d5ff', width=1)
+        self.canvas.configure(scrollregion=(0, 0, sw, sh))
+        self.update_selection_rect()
+
+    def canvas_to_cell(self, canvas, cx, cy):
+        ix = canvas.canvasx(cx) / self.zoom
+        iy = canvas.canvasy(cy) / self.zoom
+        tile = max(1, self.tile.get())
+        return int(ix // tile), int(iy // tile)
+
+    def on_press(self, event):
+        if not self.active_view or event.widget != self.canvas:
+            return
+        self.drag_start = self.canvas_to_cell(event.widget, event.x, event.y)
+        self.x.set(self.drag_start[0])
+        self.y.set(self.drag_start[1])
+        self.w.set(1)
+        self.h.set(1)
+        self.update_selection_rect()
+
+    def on_drag(self, event):
+        if self.drag_start is None or event.widget != self.canvas:
+            return
+        cx, cy = self.canvas_to_cell(event.widget, event.x, event.y)
+        sx, sy = self.drag_start
+        cols = max(1, self.grid_cols.get())
+        rows = max(1, self.grid_rows.get())
+        ex = max(0, min(cols - 1, cx))
+        ey = max(0, min(rows - 1, cy))
+        sx = max(0, min(cols - 1, sx))
+        sy = max(0, min(rows - 1, sy))
+        self.x.set(min(sx, ex))
+        self.y.set(min(sy, ey))
+        self.w.set(abs(ex - sx) + 1)
+        self.h.set(abs(ey - sy) + 1)
+        self.update_selection_rect()
+
+    def on_release(self, event):
+        if self.drag_start is not None and event.widget == self.canvas:
+            start = self.drag_start
+            end = self.canvas_to_cell(event.widget, event.x, event.y)
+            self.on_drag(event)
+            if end == start:
+                self.show_entries_for_selection()
+        self.drag_start = None
+
+    def update_selection_from_fields(self):
+        if not self.active_view:
+            return
+        self.update_selection_rect()
+        self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
+        self.show_entries_for_selection()
+
+    def update_selection_rect(self):
+        if not self.active_view:
+            return
+        self.canvas.delete('selection')
+        tile = max(1, self.tile.get())
+        x, y = max(0, self.x.get()), max(0, self.y.get())
+        w, h = max(1, self.w.get()), max(1, self.h.get())
+        x1, y1 = x * tile * self.zoom, y * tile * self.zoom
+        x2 = min((x + w) * tile, self.image.width) * self.zoom
+        y2 = min((y + h) * tile, self.image.height) * self.zoom
+        self.canvas.create_rectangle(x1, y1, x2, y2, outline='#ffdf4d', width=3, tags='selection')
+
+    def show_entries_for_selection(self):
+        self.tile_matches = []
+        self.tile_match_list.delete(0, 'end')
+        if not self.active_view:
+            return
+        texture = self.image_path.name
+        x, y = self.x.get(), self.y.get()
+        w, h = max(1, self.w.get()), max(1, self.h.get())
+        for name, entry in sorted(self.entries.items()):
+            if texture_key(entry.get('texture')) != texture_key(texture):
+                continue
+            ex, ey = int(entry.get('x', 0)), int(entry.get('y', 0))
+            ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+            # List entries whose icon rectangle intersects any selected tile.
+            if ex < x + w and ex + ew > x and ey < y + h and ey + eh > y:
+                self.tile_matches.append(name)
+                self.tile_match_list.insert('end', f'[{name}]  ({ex},{ey}) {ew}×{eh}')
+        count = len(self.tile_matches)
+        self.status.configure(text=f'{count} matching entr{"y" if count == 1 else "ies"} for selected tile area ({x},{y}) {w}×{h}')
+
+    def on_tile_entry_select(self, event=None):
+        selection = self.tile_match_list.curselection()
+        if not selection:
+            return
+        name = self.tile_matches[selection[0]]
+        entry = self.entries[name]
+        self.selected_name = name
+        self.section.set(name)
+        self.texture.set(entry['texture'])
+        self.x.set(entry['x'])
+        self.y.set(entry['y'])
+        self.w.set(entry.get('w', 1))
+        self.h.set(entry.get('h', 1))
+        self._refresh_entry_list()
+        self.update_selection_from_fields()
+
+    def add_entry(self):
+        name = self.section.get().strip()
+        if not name:
+            messagebox.showwarning('Item name required', 'Enter an item name, e.g. detector_advanced.')
+            return
+        if any(char in name for char in '[]\r\n') or name.startswith(('@', '!')):
+            messagebox.showwarning('Invalid item name', 'Enter the section name without brackets or @/! prefix.')
+            return
+        texture_name = self.texture.get().strip()
+        if not texture_name:
+            messagebox.showwarning('Texture required', 'Enter the texture filename, including its extension.')
+            return
+        if not Path(texture_name).suffix:
+            messagebox.showwarning('Texture extension required', 'Include the texture file extension, e.g. gamma_rich_base_000.dds.')
+            return
+        self.entries[name] = {'texture': texture_name, 'x': max(0, self.x.get()), 'y': max(0, self.y.get()),
+                              'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+        self.selected_name = name
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
+        self.status.configure(text=f'Added / updated [{name}]')
+
+    def remove_entry(self):
+        name = self.selected_name
+        if not name or name not in self.entries:
+            return
+        del self.entries[name]
+        self.entry_sources.pop(name, None)
+        self.selected_name = None
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
+        self.status.configure(text=f'Removed [{name}]')
+
+    def _refresh_entry_list(self):
+        self.entry_list.delete(0, 'end')
+        names = sorted(self.entries)
+        for name in names:
+            self.entry_list.insert('end', name)
+        if self.selected_name in self.entries:
+            index = names.index(self.selected_name)
+            self.entry_list.selection_set(index)
+            self.entry_list.see(index)
+
+    def on_entry_select(self, event=None):
+        selection = self.entry_list.curselection()
+        if not selection:
+            return
+        name = self.entry_list.get(selection[0])
+        entry = self.entries[name]
+        self.selected_name = name
+        # Activate the matching texture workspace before applying its coordinates.
+        target = texture_key(entry.get('texture'))
+        for key, view in self.texture_views.items():
+            if texture_key(view['path'].name) == target:
+                self.texture_tabs.select(view['frame'])
+                if self.active_texture_path != key:
+                    self._activate_texture(key)
+                break
+        self.section.set(name)
+        self.texture.set(entry['texture'])
+        self.x.set(entry['x'])
+        self.y.set(entry['y'])
+        self.w.set(entry.get('w', 1))
+        self.h.set(entry.get('h', 1))
+        self.update_selection_from_fields()
+
+    def parse_config_text(self, text):
+        parsed = {}
+        current = None
+        data = {}
+        def commit():
+            if current and data:
+                item = dict(data)
+                item.setdefault('w', 1)
+                item.setdefault('h', 1)
+                parsed[current] = item
+        for line in text.splitlines():
+            match = re.match(r'^\s*[@!]\[([^\]]+)\]\s*$', line)
+            if match:
+                commit()
+                current = match.group(1).strip()
+                data = {}
+                continue
+            if current and '=' in line and not line.lstrip().startswith((';', '#')):
+                key, value = line.split('=', 1)
+                key = key.strip().lower()
+                value = value.split(';', 1)[0].strip()
+                if key == 'icons_texture':
+                    data['texture'] = value
+                elif key == 'inv_grid_x':
+                    try: data['x'] = int(value)
+                    except ValueError: pass
+                elif key == 'inv_grid_y':
+                    try: data['y'] = int(value)
+                    except ValueError: pass
+                elif key == 'inv_grid_width':
+                    try: data['w'] = int(value)
+                    except ValueError: pass
+                elif key == 'inv_grid_height':
+                    try: data['h'] = int(value)
+                    except ValueError: pass
+        commit()
+        return parsed
+
+    def import_config_dialog(self):
+        paths = filedialog.askopenfilenames(title='Import config files', initialdir=self.config_dir.get() or None,
+            filetypes=[('Config files', '*.ltx *.ini *.cfg *.xml *.txt *.script'), ('All files', '*.*')])
+        if paths:
+            self.import_config_paths([Path(path) for path in paths])
+
+    def import_config_paths(self, paths):
+        imported = 0
+        for path in paths:
+            try:
+                text = path.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError) as exc:
+                messagebox.showerror('Import failed', f'{path}\n{exc}')
+                continue
+            parsed = self.parse_config_text(text)
+            for name, entry in parsed.items():
+                self.entries[name] = entry
+                self.entry_sources.setdefault(name, set()).add(str(path.resolve()))
+                imported += 1
+            self.editor_config_paths.add(str(path.resolve()))
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
+        self.status.configure(text=f'Imported or merged {imported} section entries')
+        messagebox.showinfo('Import complete', f'Imported or merged {imported} entries.')
+
+    def _texture_export_stem(self, texture_name):
+        return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
+
+    def export_configs(self):
+        if not self.entries:
+            messagebox.showwarning('Nothing to export', 'Add or import at least one entry first.')
+            return
+        folder = filedialog.askdirectory(title='Choose output folder', initialdir=self.config_dir.get() or None)
+        if not folder:
+            return
+        output = Path(folder)
+        groups = {}
+        for name, entry in self.entries.items():
+            groups.setdefault(self._texture_export_stem(entry['texture']), []).append((name, entry))
+        created = []
+        try:
+            for stem, items in sorted(groups.items()):
+                override, system = [], []
+                for name, entry in sorted(items):
+                    texture_ref = ltx_texture_value(entry['texture'])
+                    override.extend([f'@[{name}]', f'icons_texture = {texture_ref}',
+                        f'inv_grid_x = {entry["x"]}', f'inv_grid_y = {entry["y"]}',
+                        f'inv_grid_width = {entry["w"]}', f'inv_grid_height = {entry["h"]}', ''])
+                    system.extend([f'![{name}]', f'icons_texture = {texture_ref}',
+                        f'inv_grid_x = {entry["x"]}', f'inv_grid_y = {entry["y"]}', ''])
+                p1 = output / f'mod_icon_override__{stem}.ltx'
+                p2 = output / f'mod_system__{stem}.ltx'
+                p1.write_text('\n'.join(override), encoding='utf-8')
+                p2.write_text('\n'.join(system), encoding='utf-8')
+                created.extend([p1, p2])
+        except OSError as exc:
+            messagebox.showerror('Export failed', str(exc))
+            return
+        self.status.configure(text=f'Exported {len(self.entries)} entries into {len(created)} config files')
+        messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
+
+    def open_selected_config(self, event=None):
+        selection = self.config_file_list.curselection()
+        if not selection:
+            return
+        path = Path(self.config_dir.get()) / self.config_file_list.get(selection[0])
+        self.open_config_document(path)
+        return 'break'
+
+    def open_config_document(self, path):
+        path = Path(path).resolve()
+        key = str(path).casefold()
+        if key in self.config_documents:
+            self.config_tabs.select(self.config_documents[key]['frame'])
+            return
+        try:
+            content = path.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError) as exc:
+            messagebox.showerror('Could not open config', f'{path}\n{exc}')
+            return
+        frame = ttk.Frame(self.config_tabs)
+        text_frame = ttk.Frame(frame)
+        text_frame.pack(fill='both', expand=True)
+        editor = tk.Text(text_frame, wrap='none', undo=True)
+        yscroll = ttk.Scrollbar(text_frame, orient='vertical', command=editor.yview)
+        xscroll = ttk.Scrollbar(text_frame, orient='horizontal', command=editor.xview)
+        editor.configure(yscrollcommand=yscroll.set, xscrollcommand=xscroll.set)
+        editor.grid(row=0, column=0, sticky='nsew')
+        yscroll.grid(row=0, column=1, sticky='ns')
+        xscroll.grid(row=1, column=0, sticky='ew')
+        text_frame.rowconfigure(0, weight=1)
+        text_frame.columnconfigure(0, weight=1)
+        editor.insert('1.0', content)
+        self.config_tabs.add(frame, text=path.name)
+        self.config_documents[key] = {'path': path, 'frame': frame, 'editor': editor}
+        self.config_tabs.select(frame)
+
+    def save_active_config(self):
+        selected = self.config_tabs.select()
+        if not selected:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        doc = next((item for item in self.config_documents.values() if str(item['frame']) == selected), None)
+        if not doc:
+            return
+        path = doc['path']
+        key = str(path.resolve())
+        refresh_editor = key in self.editor_config_paths
+        if refresh_editor:
+            answer = messagebox.askyesno('Update Editor data?',
+                f'This file is currently being used in the Editor ({path.name}). Save and update?')
+            if not answer:
+                return
+        content = doc['editor'].get('1.0', 'end-1c')
+        try:
+            path.write_text(content, encoding='utf-8')
+        except OSError as exc:
+            messagebox.showerror('Save failed', str(exc))
+            return
+        if refresh_editor:
+            parsed = self.parse_config_text(content)
+            # Replace entries previously imported from this file, then load its current contents.
+            for name in list(self.entries):
+                sources = self.entry_sources.get(name, set())
+                if key in sources:
+                    sources.discard(key)
+                    if not sources:
+                        self.entry_sources.pop(name, None)
+                        self.entries.pop(name, None)
+            for name, entry in parsed.items():
+                self.entries[name] = entry
+                self.entry_sources.setdefault(name, set()).add(key)
+            self._refresh_entry_list()
+            self.show_entries_for_selection()
+        self.status.configure(text=f'Saved {path.name}' + (' and refreshed Editor data' if refresh_editor else ''))
+        messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
