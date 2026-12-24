@@ -569,22 +569,22 @@ class IconStudio:
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
                                 action_commands=None):
-        """Create a custom file tab with a top-left close control and file actions."""
+        """Create a custom file tab with a top-right close control and file actions."""
         header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=2)
         controls = tk.Frame(header)
         controls.pack(fill='x')
-        close_button = tk.Button(
-            controls, text='×', command=close_command,
-            relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
-            activebackground='#ffd6d6', activeforeground='#8b0000'
-        )
-        close_button.pack(side='left', anchor='nw')
         select_button = tk.Button(
             controls, text=title, command=lambda: self._select_file_tab(frame),
             relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
             activebackground='#dceeff', activeforeground='#102a43'
         )
         select_button.pack(side='left', anchor='nw')
+        close_button = tk.Button(
+            controls, text='×', command=close_command,
+            relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
+            activebackground='#ffd6d6', activeforeground='#8b0000'
+        )
+        close_button.pack(side='right', anchor='ne')
         if action_commands:
             ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
             action_bar = tk.Frame(header)
@@ -597,6 +597,12 @@ class IconStudio:
         registry[key] = {'frame': frame, 'header': header}
 
     def _update_texture_tab_scrollregion(self, event=None):
+        if not self.texture_tab_headers:
+            width = max(1, self.texture_tab_canvas.winfo_width())
+            height = max(1, self.texture_tab_canvas.winfo_height())
+            self.texture_tab_canvas.configure(scrollregion=(0, 0, width, height))
+            self.texture_tab_canvas.xview_moveto(0)
+            return
         self.texture_tab_canvas.configure(scrollregion=self.texture_tab_canvas.bbox('all'))
 
     def _select_file_tab(self, frame):
@@ -697,6 +703,8 @@ class IconStudio:
         self.entry_h.set(1)
         self.tile_matches = []
         self.texture_tab_headers.clear()
+        self.root.update_idletasks()
+        self._update_texture_tab_scrollregion()
         self._save_settings()
         self.status.configure(text='Closed all texture tabs')
 
