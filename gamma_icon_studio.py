@@ -341,8 +341,9 @@ class IconStudio:
         self.settings.setdefault('selected_tile_color', '#36A8FF')
         self.settings.setdefault('icon_color', '#FFFFFF')
         self.settings.setdefault('icon_opacity', 0)
+        self.settings.setdefault('icon_color_opacity', 0)
         self.settings.setdefault('theme_presets', {})
-        self.settings['theme_presets'][DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0}
+        self.settings['theme_presets'][DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0,'icon_color_opacity':0}
         self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
 
@@ -498,9 +499,10 @@ class IconStudio:
                 self.settings[key] = value.upper()
         self.settings['icon_color'] = str(theme.get('icon_color', '#FFFFFF')).upper()
         self.settings['icon_opacity'] = max(0, min(100, int(theme.get('icon_opacity', 0))))
+        self.settings['icon_color_opacity'] = max(0, min(100, int(theme.get('icon_color_opacity', 0))))
         self._save_settings()
 
-    def _apply_icon_color_filter(self, image, color, opacity):
+    def _apply_icon_color_filter(self, image, color, opacity, color_opacity=0):
         """Tint only the viewport image; never mutate the source used by DDS export."""
         if opacity <= 0:
             return image
@@ -517,6 +519,8 @@ class IconStudio:
                 Image.new('L', source.size, round(saturation * 255)),
                 value.point(lambda channel: round(channel * brightness)),
             )).convert('RGB')
+            solid = Image.new('RGB', source.size, tuple(round(channel * 255) for channel in rgb))
+            tint = Image.blend(tint, solid, max(0.0, min(1.0, color_opacity / 100.0)))
             result = Image.blend(source.convert('RGB'), tint, max(0.0, min(1.0, opacity / 100.0)))
             result.putalpha(alpha)
             return result
@@ -529,10 +533,11 @@ class IconStudio:
         settings = view.get('settings', {})
         color = settings.get('icon_color', self.settings.get('icon_color', '#FFFFFF'))
         opacity = max(0, min(100, int(settings.get('icon_opacity', self.settings.get('icon_opacity', 0)))))
-        cache_key = (id(view['image']), color, opacity)
+        color_opacity = max(0, min(100, int(settings.get('icon_color_opacity', self.settings.get('icon_color_opacity', 0)))))
+        cache_key = (id(view['image']), color, opacity, color_opacity)
         if view.get('display_filter_key') == cache_key and view.get('display_image') is not None:
             return
-        view['display_image'] = self._apply_icon_color_filter(view['image'], color, opacity)
+        view['display_image'] = self._apply_icon_color_filter(view['image'], color, opacity, color_opacity)
         view['display_filter_key'] = cache_key
         self._invalidate_render_cache(view)
 
@@ -545,10 +550,12 @@ class IconStudio:
             value = str(theme.get(key, fallback)).strip()
             colors[key] = value.upper() if re.fullmatch(r'#[0-9A-Fa-f]{6}', value) else fallback
         opacity = max(0, min(100, int(theme.get('icon_opacity', self.settings.get('icon_opacity', 0)))))
+        color_opacity = max(0, min(100, int(theme.get('icon_color_opacity', self.settings.get('icon_color_opacity', 0)))))
         for view in self.texture_views.values():
             for key in color_keys:
                 view['settings'][key] = colors[key]
             view['settings']['icon_opacity'] = opacity
+            view['settings']['icon_color_opacity'] = color_opacity
             canvas = view['canvas']
             if not getattr(canvas, 'is_opengl_view', False):
                 canvas.configure(background=colors['background_color'])
@@ -574,6 +581,7 @@ class IconStudio:
                     'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF', 'icon_color': '#FFFFFF'}
         draft = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
         draft['icon_opacity'] = int(self.settings.get('icon_opacity', 0))
+        draft['icon_color_opacity'] = int(self.settings.get('icon_color_opacity', 0))
         states = {}
         image_refs = {}
 
@@ -605,10 +613,22 @@ class IconStudio:
         hex_var = tk.StringVar()
         hex_entry = ttk.Entry(hex_row, textvariable=hex_var, width=10)
         hex_entry.pack(side='left', anchor='w')
-        opacity_var = tk.DoubleVar(value=100 - draft['icon_opacity'])
-        opacity_scale = ttk.Scale(hex_row, from_=0, to=100, variable=opacity_var,
-                                  command=lambda value: change_opacity(value))
-        opacity_scale.pack(side='left', padx=(8, 0), fill='x', expand=True)
+        sliders_row = ttk.Frame(hex_row)
+        sliders_row.pack(side='left', padx=(8, 0), fill='x', expand=True)
+        transparency_var = tk.DoubleVar(value=100 - draft['icon_opacity'])
+        transparency_group = ttk.Frame(sliders_row)
+        transparency_group.pack(side='left', fill='x', expand=True, padx=(0, 6))
+        ttk.Label(transparency_group, text='Transparency').pack(anchor='w')
+        transparency_scale = ttk.Scale(transparency_group, from_=0, to=100, variable=transparency_var,
+                                       command=lambda value: change_opacity(value))
+        transparency_scale.pack(fill='x')
+        color_opacity_var = tk.DoubleVar(value=draft['icon_color_opacity'])
+        color_opacity_group = ttk.Frame(sliders_row)
+        color_opacity_group.pack(side='left', fill='x', expand=True)
+        ttk.Label(color_opacity_group, text='Color opacity').pack(anchor='w')
+        color_opacity_scale = ttk.Scale(color_opacity_group, from_=0, to=100, variable=color_opacity_var,
+                                        command=lambda value: change_color_opacity(value))
+        color_opacity_scale.pack(fill='x')
 
         picker_panel = ttk.Frame(selector_panel)
         picker_panel.pack(fill='x')
@@ -628,7 +648,7 @@ class IconStudio:
         preset_list = tk.Listbox(preset_panel, width=22, height=14, exportselection=False)
         preset_list.pack(side='top', fill='both', expand=True)
         presets = self.settings.setdefault('theme_presets', {})
-        presets[DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0}
+        presets[DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0,'icon_color_opacity':0}
         for name in sorted((n for n in presets if n != DEFAULT_THEME_PRESET), key=str.casefold):
             preset_list.insert('end', name)
         preset_list.insert('end', DEFAULT_THEME_PRESET)
@@ -706,12 +726,18 @@ class IconStudio:
 
         def select_property(color_key):
             hex_var.set(draft[color_key])
-            opacity_scale.state(['!disabled'] if color_key == 'icon_color' else ['disabled'])
+            transparency_scale.state(['!disabled'] if color_key == 'icon_color' else ['disabled'])
+            color_opacity_scale.state(['!disabled'] if color_key == 'icon_color' else ['disabled'])
             draw_sv_box()
 
         def change_opacity(value):
             if current_key() == 'icon_color':
                 draft['icon_opacity'] = 100 - max(0, min(100, round(float(value))))
+                self._preview_theme_colors(draft)
+
+        def change_color_opacity(value):
+            if current_key() == 'icon_color':
+                draft['icon_color_opacity'] = max(0, min(100, round(float(value))))
                 self._preview_theme_colors(draft)
 
         def change_sv(event):
@@ -748,7 +774,9 @@ class IconStudio:
                 if re.fullmatch(r'#[0-9A-Fa-f]{6}', str(value or '')):
                     set_color_from_hex(key, value)
             draft['icon_opacity'] = max(0, min(100, int(preset.get('icon_opacity', 0))))
-            opacity_var.set(100 - draft['icon_opacity'])
+            transparency_var.set(100 - draft['icon_opacity'])
+            draft['icon_color_opacity'] = max(0, min(100, int(preset.get('icon_color_opacity', 0))))
+            color_opacity_var.set(draft['icon_color_opacity'])
             hex_var.set(draft[current_key()])
             draw_sv_box()
             self._preview_theme_colors(draft)
@@ -760,7 +788,6 @@ class IconStudio:
                 return
             name = preset_list.get(selected[0])
             if name == DEFAULT_THEME_PRESET:
-                messagebox.showinfo('Default preset', 'The Default preset cannot be deleted.', parent=dialog)
                 return
             if not messagebox.askyesno('Delete preset', f'Delete the preset "{name}"?', parent=dialog):
                 return
@@ -908,6 +935,7 @@ class IconStudio:
             'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF'),
             'icon_color': self.settings.get('icon_color', '#FFFFFF'),
             'icon_opacity': self.settings.get('icon_opacity', 0),
+            'icon_color_opacity': self.settings.get('icon_color_opacity', 0),
             'theme_presets': self.settings.get('theme_presets', {}),
             'open_texture_tabs': [
                 {
@@ -1393,6 +1421,7 @@ class IconStudio:
                          'background_color': self.settings.get('background_color', '#F2F2F2'),
                          'icon_color': self.settings.get('icon_color', '#FFFFFF'),
                          'icon_opacity': self.settings.get('icon_opacity', 0),
+            'icon_color_opacity': self.settings.get('icon_color_opacity', 0),
                          'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
                          'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF')}
         viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
@@ -1945,6 +1974,7 @@ class IconStudio:
         settings['selected_tile_color'] = self.settings.get('selected_tile_color', '#36A8FF')
         settings['icon_color'] = self.settings.get('icon_color', '#FFFFFF')
         settings['icon_opacity'] = self.settings.get('icon_opacity', 0)
+        settings['icon_color_opacity'] = self.settings.get('icon_color_opacity', 0)
         self._refresh_viewport_filter(self.active_view)
         if not getattr(self.canvas, 'is_opengl_view', False):
             self.canvas.configure(background=settings['background_color'])
