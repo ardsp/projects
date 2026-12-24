@@ -2703,7 +2703,6 @@ class IconStudio:
         if self.selected_name in self.entries:
             index = names.index(self.selected_name)
             self.entry_list.selection_set(index)
-            self.entry_list.see(index)
 
     def on_entry_select(self, event=None):
         selection = self.entry_list.curselection()
