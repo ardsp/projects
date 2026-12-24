@@ -725,6 +725,7 @@ class IconStudio:
                                    'image_modified': False,
                                    'history': [], 'history_index': 0,
                                    'base_entries_modified': bool(saved.get('entries_modified', False)),
+                                   'saved_entries_snapshot': copy.deepcopy(saved.get('entries', {})),
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
@@ -1005,7 +1006,9 @@ class IconStudio:
         view = self.texture_views.get(key)
         if not view:
             return
-        if not self._confirm_discard_entry_changes(f'Reload {view["path"].name}?', view):
+        if view.get('image_modified', False) and not messagebox.askyesno(
+                f'Reload {view["path"].name}?',
+                'This tab has unsaved texture pixel edits. Reloading will discard those edits. Continue?'):
             return
         loading = tk.Toplevel(self.root)
         loading.title('Reloading')
@@ -1236,8 +1239,9 @@ class IconStudio:
     def _refresh_history_dirty_state(self, view):
         applied = view.get('history', [])[:view.get('history_index', 0)]
         view['image_modified'] = any(item.get('kind') == 'image' for item in applied)
-        view['entries_modified'] = bool(view.get('base_entries_modified', False)) or any(
-            item.get('kind') == 'entries' for item in applied
+        saved_entries = view.get('saved_entries_snapshot', {})
+        view['entries_modified'] = bool(view.get('base_entries_modified', False)) or (
+            view.get('entries', {}) != saved_entries
         )
 
     def _entry_state_snapshot(self, view):
@@ -1315,8 +1319,8 @@ class IconStudio:
             preview += f', and {len(affected) - 8} more'
         return messagebox.askyesno(
             'Configured entries use these tiles',
-            f'{action} overlaps tiles referenced by {len(affected)} configured entr(y/ies):\\n\\n'
-            f'{preview}\\n\\nThe entry coordinates will remain unchanged. Continue?'
+            f'{action} overlaps tiles referenced by {len(affected)} configured entr(y/ies):\n\n'
+            f'{preview}\n\nThe entry coordinates will remain unchanged. Continue?'
         )
 
     def _selected_tile_pixels(self):
@@ -1912,10 +1916,7 @@ class IconStudio:
         self._entries_modified = False
         if self.active_view:
             self.active_view['base_entries_modified'] = False
-            self.active_view['history'] = [item for item in self.active_view.get('history', [])
-                                           if item.get('kind') != 'entries']
-            self.active_view['history_index'] = min(self.active_view.get('history_index', 0),
-                                                     len(self.active_view['history']))
+            self.active_view['saved_entries_snapshot'] = copy.deepcopy(self.active_view.get('entries', {}))
             self._refresh_history_dirty_state(self.active_view)
         self._save_settings()
         self.status.configure(text=f'Exported {len(self.entries)} entries into {len(created)} config files')
