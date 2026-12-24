@@ -823,6 +823,7 @@ class IconStudio:
         content = doc['editor'].get('1.0', 'end-1c')
         try:
             path.write_text(content, encoding='utf-8')
+            doc['editor'].edit_modified(False)
         except OSError as exc:
             messagebox.showerror('Save failed', str(exc))
             return
