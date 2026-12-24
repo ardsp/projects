@@ -43,6 +43,8 @@ class IconStudio:
         self.editor_config_paths = set()
         self.config_documents = {}
         self.texture_views = {}
+        self.texture_tab_headers = {}
+        self.config_tab_headers = {}
         self.active_texture_path = None
         self.active_view = None
         self.selected_name = None
@@ -84,6 +86,8 @@ class IconStudio:
             messagebox.showerror('Could not save settings', str(exc))
 
     def _build_ui(self):
+        style = ttk.Style(self.root)
+        style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
         self.main_tabs = ttk.Notebook(self.root)
         self.main_tabs.pack(fill='both', expand=True, padx=8, pady=8)
 
@@ -129,10 +133,11 @@ class IconStudio:
         self.zoom_label = ttk.Label(viewbar, text='75%')
         self.zoom_label.pack(side='left')
 
-        self.texture_tabs = ttk.Notebook(left)
-        self.texture_tabs.pack(fill='both', expand=True, pady=(8, 0))
+        self.texture_tab_bar = ttk.Frame(left)
+        self.texture_tab_bar.pack(fill='x', pady=(8, 0))
+        self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
+        self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
-        self.texture_tabs.bind('<Button-1>', self._on_texture_tab_click)
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='Item name').pack(anchor='w')
@@ -221,9 +226,11 @@ class IconStudio:
 
         editor_frame = ttk.LabelFrame(self.data_page, text='Config file editor', padding=6)
         editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
-        self.config_tabs = ttk.Notebook(editor_frame)
+        self.config_tab_bar = ttk.Frame(editor_frame)
+        self.config_tab_bar.pack(fill='x')
+        self.config_tabs = ttk.Notebook(editor_frame, style='Hidden.TNotebook')
         self.config_tabs.pack(fill='both', expand=True)
-        self.config_tabs.bind('<Button-1>', self._on_config_tab_click)
+        self.config_tabs.bind('<<NotebookTabChanged>>', self._on_config_tab_changed)
         savebar = ttk.Frame(editor_frame)
         savebar.pack(fill='x', pady=(6, 0))
         ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
@@ -319,10 +326,15 @@ class IconStudio:
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
-        self.texture_tabs.add(frame, text=f'{path.name} │ ↻ │ ×')
+        self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1)}
+        self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
+                                     key, path.name, frame,
+                                     lambda k=key: self.reload_texture_tab(k),
+                                     lambda k=key: self.close_texture_tab(k))
         self.texture_tabs.select(frame)
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
         self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
 
@@ -337,65 +349,56 @@ class IconStudio:
             if str(view['frame']) == selected:
                 self._activate_texture(key)
                 break
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
 
-    def _tab_action_at(self, notebook, event):
-        """Hit-test only the visible reload/close glyphs at the right of a tab."""
-        try:
-            index = notebook.index(f'@{event.x},{event.y}')
-            x, y, width, height = notebook.bbox(index)
-            if not (y <= event.y <= y + height):
-                return None
-            tab_text = notebook.tab(index, 'text')
-        except (tk.TclError, ValueError, IndexError):
-            return None
+    def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command):
+        """Create a real tab selector plus independent Reload and Close buttons."""
+        header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=1)
+        select_button = tk.Button(
+            header, text=title, command=lambda: self._select_file_tab(frame),
+            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+            activebackground='#dceeff', activeforeground='#102a43'
+        )
+        select_button.pack(side='left')
+        tk.Frame(header, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
+        reload_button = tk.Button(
+            header, text='↻', command=reload_command,
+            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+            activebackground='#cce8ff', activeforeground='#102a43'
+        )
+        reload_button.pack(side='left')
+        tk.Frame(header, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
+        close_button = tk.Button(
+            header, text='×', command=close_command,
+            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+            activebackground='#ffd6d6', activeforeground='#8b0000'
+        )
+        close_button.pack(side='left')
+        header.pack(side='left', padx=(0, 4), pady=2)
+        registry[key] = {'frame': frame, 'header': header}
 
-        # Tab captions use explicit separators: filename | ↻ | ×.
-        # Measure the actual glyphs rather than relying on fixed pixel offsets;
-        # fixed offsets can cover the entire tab on narrow tabs/platforms.
-        import tkinter.font as tkfont
-        try:
-            font_name = ttk.Style(notebook).lookup('TNotebook.Tab', 'font')
-            font = tkfont.nametofont(font_name) if font_name else tkfont.nametofont('TkDefaultFont')
-        except (tk.TclError, TypeError):
-            font = tkfont.nametofont('TkDefaultFont')
+    def _select_file_tab(self, frame):
+        notebook = self.texture_tabs if frame in [v['frame'] for v in self.texture_views.values()] else self.config_tabs
+        notebook.select(frame)
 
-        close_width = font.measure('×')
-        reload_width = font.measure('↻')
-        separator_width = font.measure(' │ ')
-        right = x + width
-        close_start = right - close_width - 7
-        reload_end = close_start - separator_width
-        reload_start = reload_end - reload_width - 7
+    def _sync_file_tab_headers(self, notebook, registry):
+        selected = notebook.select()
+        for item in registry.values():
+            active = str(item['frame']) == selected
+            item['header'].configure(
+                bg='#d8eafa' if active else self.root.cget('bg'),
+                highlightthickness=1 if active else 0,
+                highlightbackground='#4b86b4'
+            )
+            for child in item['header'].winfo_children():
+                if isinstance(child, tk.Button):
+                    child.configure(
+                        bg='#d8eafa' if active else self.root.cget('bg'),
+                        activebackground='#cce8ff'
+                    )
 
-        if close_start <= event.x <= right - 2:
-            return index, 'close'
-        if reload_start <= event.x <= reload_end:
-            return index, 'reload'
-        return None
-
-    def _on_texture_tab_click(self, event):
-        action = self._tab_action_at(self.texture_tabs, event)
-        if action:
-            index, command = action
-            path = self.texture_views_by_tab_index(index)
-            if path:
-                if command == 'close':
-                    self.close_texture_tab(path)
-                else:
-                    self.reload_texture_tab(path)
-            return 'break'
-
-    def _on_config_tab_click(self, event):
-        action = self._tab_action_at(self.config_tabs, event)
-        if action:
-            index, command = action
-            doc = self.config_document_by_tab_index(index)
-            if doc:
-                if command == 'close':
-                    self.close_config_tab(doc)
-                else:
-                    self.reload_config_tab(doc)
-            return 'break'
+    def _on_config_tab_changed(self, event=None):
+        self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
 
     def texture_views_by_tab_index(self, index):
         try:
@@ -416,6 +419,9 @@ class IconStudio:
         if not view:
             return
         self.texture_tabs.forget(view['frame'])
+        header = self.texture_tab_headers.pop(key, None)
+        if header:
+            header['header'].destroy()
         del self.texture_views[key]
         if self.active_texture_path == key:
             self.active_texture_path = None
@@ -434,6 +440,7 @@ class IconStudio:
                 self.texture.set('')
                 self.tile_match_list.delete(0, 'end')
                 self.tile_matches = []
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self.status.configure(text='Closed texture tab')
 
     def reload_texture_tab(self, key):
@@ -456,7 +463,11 @@ class IconStudio:
     def close_config_tab(self, doc):
         self.config_tabs.forget(doc['frame'])
         key = str(doc['path'].resolve()).casefold()
+        header = self.config_tab_headers.pop(key, None)
+        if header:
+            header['header'].destroy()
         self.config_documents.pop(key, None)
+        self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self.status.configure(text=f'Closed {doc["path"].name}')
 
     def reload_config_tab(self, doc):
@@ -820,9 +831,14 @@ class IconStudio:
         text_frame.columnconfigure(0, weight=1)
         editor.insert('1.0', content)
         editor.edit_modified(False)
-        self.config_tabs.add(frame, text=f'{path.name} │ ↻ │ ×')
+        self.config_tabs.add(frame, text='')
         self.config_documents[key] = {'path': path, 'frame': frame, 'editor': editor}
+        self._create_file_tab_header(self.config_tab_bar, self.config_tab_headers,
+                                     key, path.name, frame,
+                                     lambda d=self.config_documents[key]: self.reload_config_tab(d),
+                                     lambda d=self.config_documents[key]: self.close_config_tab(d))
         self.config_tabs.select(frame)
+        self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
 
     def save_active_config(self):
         selected = self.config_tabs.select()
