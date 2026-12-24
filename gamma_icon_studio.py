@@ -1376,6 +1376,20 @@ class IconStudio:
         }
         self.status.configure(text=f'Copied {w}×{h} tile area — available in any Editor tab')
 
+    def _entry_region_is_transparent(self, view, entry, tile_size):
+        left = max(0, int(entry.get('x', 0)) * tile_size)
+        top = max(0, int(entry.get('y', 0)) * tile_size)
+        right = min(view['image'].width,
+                    (int(entry.get('x', 0)) + max(1, int(entry.get('w', 1)))) * tile_size)
+        bottom = min(view['image'].height,
+                     (int(entry.get('y', 0)) + max(1, int(entry.get('h', 1)))) * tile_size)
+        if left >= right or top >= bottom:
+            return True
+        region = view['image'].crop((left, top, right, bottom))
+        if region.mode != 'RGBA':
+            region = region.convert('RGBA')
+        return region.getchannel('A').getbbox() is None
+
     def cut_selected_tiles(self):
         selected = self._selected_tile_pixels()
         if selected is None:
@@ -1413,6 +1427,20 @@ class IconStudio:
             self.selected_name = None
             self.section.set('')
         self.active_view['image'].paste((0, 0, 0, 0), bounds)
+        # A previously partial entry may now have had its remaining pixels cut
+        # away by this operation. Remove its definition once its whole atlas
+        # rectangle is transparent.
+        removed_names = {item['name'] for item in contained}
+        for item in partial:
+            name = item['name']
+            current_entry = self.entries.get(name)
+            if current_entry and self._entry_region_is_transparent(self.active_view, current_entry, tile):
+                self.entries.pop(name, None)
+                self.entry_sources.pop(name, None)
+                removed_names.add(name)
+        if self.selected_name in removed_names:
+            self.selected_name = None
+            self.section.set('')
         after = self.active_view['image'].crop(bounds).copy()
         entries_after = self._entry_state_snapshot(self.active_view)
         self._push_history(self.active_view, {'kind': 'image_entries', 'label': 'cut tiles',
