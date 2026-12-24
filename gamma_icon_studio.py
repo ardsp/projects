@@ -551,7 +551,7 @@ class IconStudio:
             return True
         return messagebox.askyesno(
             title,
-            'Configured entries have unsaved changes, including modified coordinates.\\n\\n'
+            'Configured entries have unsaved changes, including modified coordinates.\n\n'
             'Do you want to continue closing the tabs?'
         )
 
