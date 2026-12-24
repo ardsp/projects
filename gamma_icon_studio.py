@@ -51,6 +51,7 @@ class IconStudio:
         self.tile_matches = []
         self.drag_start = None
         self._loading_view_settings = False
+        self._entries_modified = False
 
         self.zoom = 0.75
         self.tile = tk.IntVar(value=50)
@@ -117,10 +118,12 @@ class IconStudio:
             'show_grid': bool(self.grid_visible.get()),
             'zoom': self.zoom,
         })
-        self.active_view['settings_dirty'] = True
+        self._save_settings()
         self.redraw()
 
     def _on_application_close(self):
+        if not self._confirm_discard_entry_changes('Exit GAMMA Icon Studio?'):
+            return
         self._save_active_view_settings()
         self._save_settings()
         self.root.destroy()
@@ -189,38 +192,7 @@ class IconStudio:
         body.add(left, weight=4)
         body.add(right, weight=1)
 
-        viewbar = ttk.Frame(left)
-        viewbar.pack(fill='x')
-        ttk.Label(viewbar, text='Tile size:').pack(side='left')
-        ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
-        ttk.Label(viewbar, text='Columns:').pack(side='left')
-        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
-        ttk.Label(viewbar, text='Rows:').pack(side='left')
-        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
-        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(8, 0))
-        ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
-        ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
-        ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
-        self.zoom_label = ttk.Label(viewbar, text='75%')
-        self.zoom_label.pack(side='left')
-
-        tab_navigation = ttk.Frame(left)
-        tab_navigation.pack(fill='x', pady=(8, 0))
-        self.texture_tab_canvas = tk.Canvas(
-            tab_navigation, height=68, highlightthickness=0, borderwidth=0
-        )
-        self.texture_tab_canvas.pack(fill='x')
-        self.texture_tab_bar = tk.Frame(self.texture_tab_canvas)
-        self.texture_tab_canvas_window = self.texture_tab_canvas.create_window(
-            (0, 0), window=self.texture_tab_bar, anchor='nw'
-        )
-        self.texture_tab_scrollbar = ttk.Scrollbar(
-            tab_navigation, orient='horizontal', command=self.texture_tab_canvas.xview
-        )
-        self.texture_tab_scrollbar.pack(fill='x')
-        self.texture_tab_canvas.configure(xscrollcommand=self.texture_tab_scrollbar.set)
-        self.texture_tab_bar.bind('<Configure>', self._update_texture_tab_scrollregion)
-        self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
+        self.texture_tabs = ttk.Notebook(left)
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
 
@@ -413,6 +385,32 @@ class IconStudio:
             loading.destroy()
 
         frame = ttk.Frame(self.texture_tabs)
+        saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
+        tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
+        cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
+        rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
+        zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
+        view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
+                         'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom}
+        tab_toolbar = ttk.Frame(frame, padding=(5, 5, 5, 2))
+        tab_toolbar.pack(fill='x')
+        ttk.Button(tab_toolbar, text='Reload', command=lambda k=key: self.reload_texture_tab(k)).pack(side='left')
+        ttk.Button(tab_toolbar, text='Close tab', command=lambda k=key: self.close_texture_tab(k)).pack(side='left', padx=4)
+        ttk.Button(tab_toolbar, text='Import config...', command=lambda k=key: self.import_config_dialog(k)).pack(side='left')
+        viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
+        viewbar.pack(fill='x')
+        ttk.Label(viewbar, text='Tile size:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
+        ttk.Label(viewbar, text='Columns:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
+        ttk.Label(viewbar, text='Rows:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
+        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(8, 0))
+        ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
+        ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
+        ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
+        zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
+        zoom_label.pack(side='left')
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
         canvas = tk.Canvas(canvas_frame, background='#252525', highlightthickness=0, cursor='crosshair')
@@ -428,25 +426,12 @@ class IconStudio:
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
-        self.texture_tabs.add(frame, text='')
-        saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
-        tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
-        cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
-        rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
-        zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
+        self.texture_tabs.add(frame, text=path.name)
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1),
                                    'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
-                                   'settings': {'tile_size': tile_size, 'columns': cols, 'rows': rows,
-                                                'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom},
-                                   'settings_dirty': False}
-        self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
-                                     key, path.name, frame,
-                                     lambda k=key: self.reload_texture_tab(k),
-                                     lambda k=key: self.close_texture_tab(k),
-                                     lambda k=key: self.import_config_dialog(k))
+                                   'settings': view_settings, 'zoom_label': zoom_label}
         self.texture_tabs.select(frame)
-        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
         self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
         if not getattr(self, '_restoring_tabs', False):
@@ -465,8 +450,6 @@ class IconStudio:
             if str(view['frame']) == selected:
                 self._activate_texture(key)
                 break
-        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
-
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
                                 import_command=None):
         """Create a custom file tab with its own controls and optional config import."""
@@ -563,25 +546,24 @@ class IconStudio:
             'zoom': self.zoom,
         })
 
+    def _confirm_discard_entry_changes(self, title):
+        if not self._entries_modified:
+            return True
+        return messagebox.askyesno(
+            title,
+            'Configured entries have unsaved changes, including original coordinate changes.\\n\\n'
+            'Proceed and discard those changes?'
+        )
+
     def close_all_texture_tabs(self):
         if not self.texture_views:
             return
+        if not self._confirm_discard_entry_changes('Close all texture tabs?'):
+            return
         self._save_active_view_settings()
-        edited = [view['path'].name for view in self.texture_views.values() if view.get('settings_dirty')]
-        if edited:
-            names = '\n'.join(f'• {name}' for name in edited)
-            if not messagebox.askyesno(
-                'Close all tabs?',
-                'These texture tabs have unsaved setting changes:\n\n'
-                f'{names}\n\nClose all tabs and discard those changes?'
-            ):
-                return
         for key in list(self.texture_views):
             view = self.texture_views.pop(key)
             self.texture_tabs.forget(view['frame'])
-            header = self.texture_tab_headers.pop(key, None)
-            if header:
-                header['header'].destroy()
         self.active_texture_path = None
         self.active_view = None
         self.image = self.photo = self.canvas = self.image_path = None
@@ -598,6 +580,8 @@ class IconStudio:
     def close_texture_tab(self, key):
         view = self.texture_views.get(key)
         if not view:
+            return
+        if not self._confirm_discard_entry_changes(f'Close {view["path"].name}?'):
             return
         if self.active_texture_path == key:
             self._save_active_view_settings()
@@ -623,7 +607,6 @@ class IconStudio:
                 self.texture.set('')
                 self.tile_match_list.delete(0, 'end')
                 self.tile_matches = []
-        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._save_settings()
         self.status.configure(text='Closed texture tab')
 
@@ -692,7 +675,7 @@ class IconStudio:
         self.w.set(self.active_view['selection'][2])
         self.h.set(self.active_view['selection'][3])
         self._loading_view_settings = False
-        self.zoom_label.configure(text=f'{round(self.zoom * 100)}%')
+        self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
         self.texture.set(self.image_path.name)
         config_path = self.active_view.get('config_path')
         self.current_editor_config_path = config_path
@@ -703,10 +686,10 @@ class IconStudio:
 
     def set_zoom(self, zoom):
         self.zoom = max(0.15, min(3.0, zoom))
-        self.zoom_label.configure(text=f'{round(self.zoom * 100)}%')
         if self.active_view:
+            self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
             self.active_view['settings']['zoom'] = self.zoom
-            self.active_view['settings_dirty'] = True
+            self._save_settings()
         self.redraw()
 
     def redraw(self):
@@ -855,8 +838,11 @@ class IconStudio:
         if not Path(texture_name).suffix:
             messagebox.showwarning('Texture extension required', 'Include the texture file extension, e.g. gamma_rich_base_000.dds.')
             return
-        self.entries[name] = {'texture': texture_name, 'x': max(0, self.x.get()), 'y': max(0, self.y.get()),
-                              'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+        new_entry = {'texture': texture_name, 'x': max(0, self.x.get()), 'y': max(0, self.y.get()),
+                     'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+        if self.entries.get(name) != new_entry:
+            self._entries_modified = True
+        self.entries[name] = new_entry
         self.selected_name = name
         self._refresh_entry_list()
         self.show_entries_for_selection()
@@ -867,6 +853,7 @@ class IconStudio:
         if not name or name not in self.entries:
             return
         del self.entries[name]
+        self._entries_modified = True
         self.entry_sources.pop(name, None)
         self.selected_name = None
         self._refresh_entry_list()
@@ -997,6 +984,7 @@ class IconStudio:
             self.config_file.set(path.name)
         self._refresh_entry_list()
         self.show_entries_for_selection()
+        self._entries_modified = False
         self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
 
 
@@ -1116,6 +1104,7 @@ class IconStudio:
                 self.entry_sources.setdefault(name, set()).add(key)
             self.current_editor_config_path = path.resolve()
             self.config_file.set(path.name)
+            self._entries_modified = False
             self._refresh_entry_list()
             self.show_entries_for_selection()
         self.status.configure(text=f'Saved {path.name}' + (' and refreshed Editor data' if refresh_editor else ''))
