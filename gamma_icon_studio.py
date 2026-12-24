@@ -1263,8 +1263,11 @@ class IconStudio:
         base_zoom = self._pending_zoom if self._pending_zoom is not None else self.zoom
         self._pending_zoom = max(0.15, min(3.0, base_zoom * (1.1 ** steps)))
         self._pending_zoom_event = event
-        if self._zoom_after_id is None:
-            self._zoom_after_id = self.root.after(25, self._flush_pending_zoom)
+        # Debounce the expensive viewport resample until the wheel settles.
+        # This coalesces a burst of wheel ticks into one fixed-resolution render.
+        if self._zoom_after_id is not None:
+            self.root.after_cancel(self._zoom_after_id)
+        self._zoom_after_id = self.root.after(60, self._flush_pending_zoom)
         return 'break'
 
     def on_canvas_pan_start(self, event):
@@ -1312,48 +1315,61 @@ class IconStudio:
             return
         image = view['image']
         zoom = self.zoom
-        # Keep each rendered tile near 384 display pixels across. Larger source
-        # tiles at low zoom prevent the viewport from spawning hundreds of items.
-        tile_size = max(128, min(2048, int(round(384.0 / zoom / 128.0)) * 128))
+
+        # Render into a fixed 384x384 canvas-space tile grid at every zoom.
+        # The source crop changes with zoom, but each PhotoImage stays a
+        # predictable size. This avoids the old zoom-dependent source tile
+        # boundaries and keeps the number and size of viewport images stable.
+        render_tile = 384
         canvas_width = max(1, canvas.winfo_width())
         canvas_height = max(1, canvas.winfo_height())
         left = max(0.0, canvas.canvasx(0))
         top = max(0.0, canvas.canvasy(0))
-        right = min(image.width * zoom, canvas.canvasx(canvas_width))
-        bottom = min(image.height * zoom, canvas.canvasy(canvas_height))
+        image_right = image.width * zoom
+        image_bottom = image.height * zoom
+        right = min(image_right, canvas.canvasx(canvas_width))
+        bottom = min(image_bottom, canvas.canvasy(canvas_height))
         if right <= left or bottom <= top:
             return
 
-        # One source-tile buffer around the viewport makes short pans reuse tiles.
-        first_x = max(0, int(left // (tile_size * zoom)) - 1)
-        first_y = max(0, int(top // (tile_size * zoom)) - 1)
-        last_x = min((image.width - 1) // tile_size,
-                     int(max(0, right - 1) // (tile_size * zoom)) + 1)
-        last_y = min((image.height - 1) // tile_size,
-                     int(max(0, bottom - 1) // (tile_size * zoom)) + 1)
+        first_x = max(0, int(left // render_tile))
+        first_y = max(0, int(top // render_tile))
+        last_x = min(int((image_right - 1e-9) // render_tile),
+                     int(max(0.0, right - 1e-9) // render_tile))
+        last_y = min(int((image_bottom - 1e-9) // render_tile),
+                     int(max(0.0, bottom - 1e-9) // render_tile))
         needed = set()
         cache = view['tile_photo_cache']
         items = view['visible_tile_items']
 
         for ty in range(first_y, last_y + 1):
             for tx in range(first_x, last_x + 1):
-                key = (round(zoom, 6), tile_size, tx, ty)
+                key = (round(zoom, 6), tx, ty)
                 needed.add(key)
                 photo = cache.get(key)
+                canvas_x = tx * render_tile
+                canvas_y = ty * render_tile
+                display_width = min(render_tile, max(1, int(round(image_right)) - canvas_x))
+                display_height = min(render_tile, max(1, int(round(image_bottom)) - canvas_y))
+
                 if photo is None:
-                    x0, y0 = tx * tile_size, ty * tile_size
-                    crop = image.crop((x0, y0, min(image.width, x0 + tile_size),
-                                       min(image.height, y0 + tile_size)))
-                    scaled_size = (max(1, int(round(crop.width * zoom))),
-                                   max(1, int(round(crop.height * zoom))))
-                    if scaled_size != crop.size:
-                        crop = crop.resize(scaled_size, Image.Resampling.NEAREST)
+                    # Adjacent crops share rounded source boundaries, avoiding
+                    # gaps or duplicated source pixels between rendered tiles.
+                    x0 = max(0, min(image.width, int(round(canvas_x / zoom))))
+                    y0 = max(0, min(image.height, int(round(canvas_y / zoom))))
+                    x1 = max(x0 + 1, min(image.width,
+                                         int(round((canvas_x + display_width) / zoom))))
+                    y1 = max(y0 + 1, min(image.height,
+                                         int(round((canvas_y + display_height) / zoom))))
+                    crop = image.crop((x0, y0, x1, y1))
+                    if crop.size != (display_width, display_height):
+                        crop = crop.resize((display_width, display_height),
+                                           Image.Resampling.NEAREST)
                     photo = ImageTk.PhotoImage(crop)
                     cache[key] = photo
                 else:
                     cache.move_to_end(key)
 
-                canvas_x, canvas_y = tx * tile_size * zoom, ty * tile_size * zoom
                 item = items.get(key)
                 if item is None:
                     item = canvas.create_image(canvas_x, canvas_y, image=photo,
