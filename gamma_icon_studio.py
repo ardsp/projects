@@ -16,6 +16,7 @@ except ImportError:
     Image = ImageTk = ImageChops = ImageStat = None
 
 APP_TITLE = 'GAMMA Icon Studio'
+DEFAULT_THEME_PRESET = 'Default'
 TEXTURE_EXTENSIONS = {'.dds', '.png', '.tga', '.bmp', '.jpg', '.jpeg', '.webp'}
 CONFIG_EXTENSIONS = {'.ltx', '.ini', '.cfg', '.xml', '.txt', '.script'}
 
@@ -329,8 +330,8 @@ class IconStudio:
 
         self.settings_path = Path(__file__).resolve().with_name('settings.json')
         self.settings = self._load_settings()
-        self.settings.setdefault('grid_color', '#1A1A1A')
-        self.settings.setdefault('background_color', '#000000')
+        self.settings.setdefault('grid_color', '#9D9D9D')
+        self.settings.setdefault('background_color', '#F2F2F2')
         self.settings.setdefault('selected_entry_color', '#FFDF4D')
         self.settings.setdefault('selected_tile_color', '#36A8FF')
         self.settings.setdefault('theme_presets', {})
