@@ -1025,7 +1025,7 @@ class IconStudio:
         name_entry = ttk.Entry(content, textvariable=new_name, width=36)
         name_entry.pack(fill='x', pady=(5, 12))
         buttons = ttk.Frame(content)
-        buttons.pack(fill='x')
+        buttons.pack(anchor='center')
 
         def create():
             name = new_name.get().strip()
