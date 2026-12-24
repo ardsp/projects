@@ -62,6 +62,10 @@ class IconStudio:
         self.tile_clipboard = None
         self.move_preview = None
         self.move_preview_photo = None
+        self._pending_zoom = None
+        self._pending_zoom_event = None
+        self._zoom_after_id = None
+        self._zoom_save_after_id = None
         self._history_busy = False
         self._loading_view_settings = False
         self._entries_modified_store = False
@@ -1179,38 +1183,58 @@ class IconStudio:
         self.redraw()
 
     def set_zoom_at(self, zoom, event):
-        """Zoom around the mouse pointer instead of the canvas origin."""
+        """Apply a pointer-centered zoom without forcing an idle layout pass."""
         if not self.active_view or event.widget != self.canvas:
             return
         old_zoom = self.zoom
         new_zoom = max(0.15, min(3.0, zoom))
         if abs(new_zoom - old_zoom) < 1e-9:
-            return
+            return 'break'
 
-        # Record the image-space point beneath the pointer before resizing.
         image_x = self.canvas.canvasx(event.x) / old_zoom
         image_y = self.canvas.canvasy(event.y) / old_zoom
         self.zoom = new_zoom
         self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
         self.active_view['settings']['zoom'] = self.zoom
         self.redraw()
-        self.canvas.update_idletasks()
 
-        # Restore that same image-space point beneath the pointer.
         region = self.canvas.cget('scrollregion').split()
         if len(region) == 4:
             region_width = max(1.0, float(region[2]) - float(region[0]))
             region_height = max(1.0, float(region[3]) - float(region[1]))
             target_x = max(0.0, image_x * new_zoom - event.x)
             target_y = max(0.0, image_y * new_zoom - event.y)
-            self.canvas.xview_moveto(target_x / region_width)
-            self.canvas.yview_moveto(target_y / region_height)
-        self._save_settings()
+            self.canvas.xview_moveto(min(1.0, target_x / region_width))
+            self.canvas.yview_moveto(min(1.0, target_y / region_height))
+        self._schedule_zoom_settings_save()
         return 'break'
+
+    def _schedule_zoom_settings_save(self):
+        """Persist zoom after the wheel has been idle, not once per wheel event."""
+        if self._zoom_save_after_id is not None:
+            try:
+                self.root.after_cancel(self._zoom_save_after_id)
+            except tk.TclError:
+                pass
+        self._zoom_save_after_id = self.root.after(500, self._save_zoom_settings)
+
+    def _save_zoom_settings(self):
+        self._zoom_save_after_id = None
+        if self.active_view:
+            self._save_settings()
+
+    def _flush_pending_zoom(self):
+        self._zoom_after_id = None
+        event = self._pending_zoom_event
+        zoom = self._pending_zoom
+        self._pending_zoom_event = None
+        self._pending_zoom = None
+        if event is not None and zoom is not None and self.active_view and event.widget == self.canvas:
+            self.set_zoom_at(zoom, event)
 
     def on_canvas_mousewheel(self, event):
         if not self.active_view or event.widget != self.canvas:
-            return
+            return 'break'
         if getattr(event, 'num', None) == 4:
             steps = 1
         elif getattr(event, 'num', None) == 5:
@@ -1220,7 +1244,15 @@ class IconStudio:
             if not delta:
                 return 'break'
             steps = delta / 120.0
-        return self.set_zoom_at(self.zoom * (1.1 ** steps), event)
+
+        # Coalesce bursts of wheel events into one resize/redraw. This avoids
+        # repeatedly scaling a large atlas and writing settings for every tick.
+        base_zoom = self._pending_zoom if self._pending_zoom is not None else self.zoom
+        self._pending_zoom = max(0.15, min(3.0, base_zoom * (1.1 ** steps)))
+        self._pending_zoom_event = event
+        if self._zoom_after_id is None:
+            self._zoom_after_id = self.root.after(25, self._flush_pending_zoom)
+        return 'break'
 
     def on_canvas_pan_start(self, event):
         if not self.active_view or event.widget != self.canvas:
