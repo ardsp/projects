@@ -149,7 +149,7 @@ class IconStudio:
                     self._restoring_tab_settings[key] = item
                     self.open_texture(path)
                     config_path = Path(item['config_path']) if item.get('config_path') else None
-                    if config_path and config_path.is_file():
+                    if config_path and config_path.is_file() and 'entries' not in item:
                         self.import_config_paths(config_path, key)
         self._restoring_tabs = False
         self._restoring_tab_settings = {}
@@ -202,6 +202,13 @@ class IconStudio:
                     'show_grid': view['settings']['show_grid'],
                     'zoom': view['settings']['zoom'],
                     'config_path': str(view['config_path']) if view.get('config_path') else None,
+                    'current_editor_config_path': str(view['current_editor_config_path']) if view.get('current_editor_config_path') else None,
+                    'entries': view.get('entries', {}),
+                    'entry_sources': {name: sorted(sources) for name, sources in view.get('entry_sources', {}).items()},
+                    'selected_name': view.get('selected_name'),
+                    'selection': list(view.get('selection', (0, 0, 1, 1))),
+                    'entry_fields': view.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}),
+                    'entries_modified': bool(view.get('entries_modified', False)),
                 }
                 for view in self.texture_views.values()
             ],
@@ -521,12 +528,16 @@ class IconStudio:
 
         self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
-                                   'canvas': canvas, 'selection': (0, 0, 1, 1),
+                                   'canvas': canvas,
+                                   'selection': tuple(saved.get('selection', (0, 0, 1, 1))),
                                    'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
+                                   'current_editor_config_path': Path(saved['current_editor_config_path']) if saved.get('current_editor_config_path') else None,
                                    'settings': view_settings, 'zoom_label': zoom_label,
-                                   'entries': {}, 'entry_sources': {}, 'selected_name': None,
-                                   'tile_matches': [], 'entries_modified': False,
-                                   'entry_fields': {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}}
+                                   'entries': dict(saved.get('entries', {})),
+                                   'entry_sources': {name: set(sources) for name, sources in saved.get('entry_sources', {}).items()},
+                                   'selected_name': saved.get('selected_name'), 'tile_matches': [],
+                                   'entries_modified': bool(saved.get('entries_modified', False)),
+                                   'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
                                      lambda k=key: self.reload_texture_tab(k),
@@ -676,6 +687,12 @@ class IconStudio:
         self.config_file.set('')
         self.current_editor_config_path = None
         self.tile_match_list.delete(0, 'end')
+        self.entry_list.delete(0, 'end')
+        self.section.set('')
+        self.entry_x.set(0)
+        self.entry_y.set(0)
+        self.entry_w.set(1)
+        self.entry_h.set(1)
         self.tile_matches = []
         for item in self.texture_tab_headers.values():
             item['header'].destroy()
@@ -712,7 +729,14 @@ class IconStudio:
                 self.file_label.configure(text='No texture loaded')
                 self.section.set('')
                 self.texture.set('')
+                self.config_file.set('')
+                self.current_editor_config_path = None
+                self.entry_list.delete(0, 'end')
                 self.tile_match_list.delete(0, 'end')
+                self.entry_x.set(0)
+                self.entry_y.set(0)
+                self.entry_w.set(1)
+                self.entry_h.set(1)
                 self.tile_matches = []
         self._save_settings()
         self.status.configure(text='Closed texture tab')
