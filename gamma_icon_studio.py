@@ -491,24 +491,65 @@ class IconStudio:
             value = str(theme.get(key, self.settings.get(key, '#000000'))).strip()
             if re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
                 self.settings[key] = value.upper()
+        self.settings['icon_color'] = str(theme.get('icon_color', '#FFFFFF')).upper()
+        self.settings['icon_opacity'] = max(0, min(100, int(theme.get('icon_opacity', 0))))
         self._save_settings()
 
+    def _apply_icon_color_filter(self, image, color, opacity):
+        """Tint only the viewport image; never mutate the source used by DDS export."""
+        if opacity <= 0:
+            return image
+        try:
+            import colorsys
+            rgb = tuple(int(color[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+            hue, saturation, brightness = colorsys.rgb_to_hsv(*rgb)
+            source = image.convert('RGBA')
+            alpha = source.getchannel('A')
+            hsv = source.convert('RGB').convert('HSV')
+            _h, _s, value = hsv.split()
+            tint = Image.merge('HSV', (
+                Image.new('L', source.size, round(hue * 255) % 256),
+                Image.new('L', source.size, round(saturation * 255)),
+                value.point(lambda channel: round(channel * brightness)),
+            )).convert('RGB')
+            result = Image.blend(source.convert('RGB'), tint, max(0.0, min(1.0, opacity / 100.0)))
+            result.putalpha(alpha)
+            return result
+        except Exception:
+            return image
+
+    def _refresh_viewport_filter(self, view):
+        if not view or view.get('image') is None:
+            return
+        settings = view.get('settings', {})
+        color = settings.get('icon_color', self.settings.get('icon_color', '#FFFFFF'))
+        opacity = max(0, min(100, int(settings.get('icon_opacity', self.settings.get('icon_opacity', 0)))))
+        cache_key = (id(view['image']), color, opacity)
+        if view.get('display_filter_key') == cache_key and view.get('display_image') is not None:
+            return
+        view['display_image'] = self._apply_icon_color_filter(view['image'], color, opacity)
+        view['display_filter_key'] = cache_key
+        self._invalidate_render_cache(view)
+
     def _preview_theme_colors(self, theme):
-        """Apply editor colors visually without persisting them to settings."""
-        color_keys = ('grid_color', 'background_color',
-                      'selected_entry_color', 'selected_tile_color')
+        color_keys = ('grid_color', 'background_color', 'selected_entry_color',
+                      'selected_tile_color', 'icon_color')
         colors = {}
         for key in color_keys:
-            value = str(theme.get(key, self.settings.get(key, '#000000'))).strip()
-            colors[key] = value.upper() if re.fullmatch(r'#[0-9A-Fa-f]{6}', value) else self.settings.get(key, '#000000')
+            fallback = self.settings.get(key, '#FFFFFF' if key == 'icon_color' else '#000000')
+            value = str(theme.get(key, fallback)).strip()
+            colors[key] = value.upper() if re.fullmatch(r'#[0-9A-Fa-f]{6}', value) else fallback
+        opacity = max(0, min(100, int(theme.get('icon_opacity', self.settings.get('icon_opacity', 0)))))
         for view in self.texture_views.values():
             for key in color_keys:
                 view['settings'][key] = colors[key]
+            view['settings']['icon_opacity'] = opacity
             canvas = view['canvas']
             if not getattr(canvas, 'is_opengl_view', False):
                 canvas.configure(background=colors['background_color'])
                 for item in view.get('grid_vertical_items', []) + view.get('grid_horizontal_items', []):
                     canvas.itemconfigure(item, fill=colors['grid_color'])
+            self._refresh_viewport_filter(view)
         if self.active_view:
             self.redraw()
             self.update_selection_rect()
