@@ -11,11 +11,6 @@ from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 
 try:
-    from ttkthemes import ThemedStyle as _ThemedStyle
-except ImportError:
-    _ThemedStyle = None
-
-try:
     from PIL import Image, ImageTk, ImageChops, ImageStat
 except ImportError:
     Image = ImageTk = ImageChops = ImageStat = None
@@ -338,8 +333,6 @@ class IconStudio:
         self.settings.setdefault('background_color', '#000000')
         self.settings.setdefault('selected_entry_color', '#FFDF4D')
         self.settings.setdefault('selected_tile_color', '#36A8FF')
-        self.settings.setdefault('theme_mode', 'light')
-        self.settings.setdefault('ttk_theme', 'clam')
         self.settings.setdefault('theme_presets', {})
         self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
@@ -486,98 +479,35 @@ class IconStudio:
                 self._activate_texture(key)
 
     def _apply_theme(self, theme):
+        """Permanently apply and save the four editor color settings."""
         color_keys = ('grid_color', 'background_color',
                       'selected_entry_color', 'selected_tile_color')
+        self._preview_theme_colors(theme)
         for key in color_keys:
             value = str(theme.get(key, self.settings.get(key, '#000000'))).strip()
             if re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
                 self.settings[key] = value.upper()
-        mode = str(theme.get('theme_mode', self.settings.get('theme_mode', 'light'))).lower()
-        self.settings['theme_mode'] = mode if mode in ('dark', 'light') else 'light'
-        requested_ttk_theme = str(theme.get('ttk_theme', self.settings.get('ttk_theme', 'clam')))
-        available_ttk_themes = self._available_ttk_themes()
-        self.settings['ttk_theme'] = (requested_ttk_theme if requested_ttk_theme in available_ttk_themes
-                                      else ('clam' if 'clam' in available_ttk_themes else available_ttk_themes[0]))
+        self._save_settings()
+
+    def _preview_theme_colors(self, theme):
+        """Apply editor colors visually without persisting them to settings."""
+        color_keys = ('grid_color', 'background_color',
+                      'selected_entry_color', 'selected_tile_color')
+        colors = {}
+        for key in color_keys:
+            value = str(theme.get(key, self.settings.get(key, '#000000'))).strip()
+            colors[key] = value.upper() if re.fullmatch(r'#[0-9A-Fa-f]{6}', value) else self.settings.get(key, '#000000')
         for view in self.texture_views.values():
             for key in color_keys:
-                view['settings'][key] = self.settings[key]
+                view['settings'][key] = colors[key]
             canvas = view['canvas']
             if not getattr(canvas, 'is_opengl_view', False):
-                canvas.configure(background=self.settings['background_color'])
+                canvas.configure(background=colors['background_color'])
                 for item in view.get('grid_vertical_items', []) + view.get('grid_horizontal_items', []):
-                    canvas.itemconfigure(item, fill=self.settings['grid_color'])
-        self._apply_interface_mode()
+                    canvas.itemconfigure(item, fill=colors['grid_color'])
         if self.active_view:
             self.redraw()
             self.update_selection_rect()
-        self._save_settings()
-
-    def _available_ttk_themes(self):
-        """Return themes currently available through Tk or the optional ttkthemes package."""
-        try:
-            if _ThemedStyle is not None:
-                if not hasattr(self, '_ttk_style'):
-                    self._ttk_style = _ThemedStyle(self.root)
-                style = self._ttk_style
-            else:
-                style = ttk.Style(self.root)
-            return tuple(sorted(set(style.theme_names()), key=str.casefold))
-        except (tk.TclError, RuntimeError):
-            return tuple(ttk.Style(self.root).theme_names())
-
-    def _apply_interface_mode(self):
-        mode = self.settings.get('theme_mode', 'light')
-        try:
-            if _ThemedStyle is not None:
-                if not hasattr(self, '_ttk_style'):
-                    self._ttk_style = _ThemedStyle(self.root)
-                style = self._ttk_style
-            else:
-                style = ttk.Style(self.root)
-            requested_theme = self.settings.get('ttk_theme', 'clam')
-            available_themes = style.theme_names()
-            if requested_theme not in available_themes:
-                requested_theme = 'clam' if 'clam' in available_themes else style.theme_use()
-                self.settings['ttk_theme'] = requested_theme
-            style.theme_use(requested_theme)
-        except (tk.TclError, RuntimeError):
-            style = ttk.Style(self.root)
-            try:
-                style.theme_use('clam')
-            except tk.TclError:
-                pass
-        if mode == 'dark':
-            bg, panel, fg, field, select = '#252525', '#303030', '#E8E8E8', '#181818', '#3D6388'
-        else:
-            bg, panel, fg, field, select = '#F0F0F0', '#FFFFFF', '#202020', '#FFFFFF', '#B8D8F5'
-        self.root.configure(background=bg)
-        for name in ('TFrame', 'TLabelframe'):
-            style.configure(name, background=panel)
-        for name in ('TLabel', 'TLabelframe.Label', 'TCheckbutton', 'TRadiobutton'):
-            style.configure(name, background=panel, foreground=fg)
-        style.configure('TButton', background=panel, foreground=fg)
-        style.map('TButton', background=[('active', select)], foreground=[('disabled', '#888888')])
-        style.configure('TEntry', fieldbackground=field, foreground=fg)
-        style.configure('TCombobox', fieldbackground=field, foreground=fg)
-        style.configure('TSpinbox', fieldbackground=field, foreground=fg)
-        style.configure('TNotebook', background=bg)
-        style.configure('TNotebook.Tab', background=panel, foreground=fg)
-        style.map('TNotebook.Tab', background=[('selected', select)])
-        style.configure('Horizontal.TScrollbar', background=panel)
-        style.configure('Vertical.TScrollbar', background=panel)
-
-        def style_native_widgets(widget):
-            if isinstance(widget, (tk.Listbox, tk.Text, tk.Entry, tk.Spinbox)):
-                try:
-                    widget.configure(background=field, foreground=fg,
-                                     insertbackground=fg, selectbackground=select,
-                                     selectforeground=fg)
-                except tk.TclError:
-                    pass
-            for child in widget.winfo_children():
-                style_native_widgets(child)
-
-        style_native_widgets(self.root)
 
     def open_theme_dialog(self):
         import colorsys
@@ -593,53 +523,28 @@ class IconStudio:
         defaults = {'grid_color': '#1A1A1A', 'background_color': '#000000',
                     'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF'}
         draft = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
-        draft['theme_mode'] = self.settings.get('theme_mode', 'light')
-        draft['ttk_theme'] = self.settings.get('ttk_theme', 'clam')
         states, controls = {}, {}
 
         dialog = tk.Toplevel(self.root)
         dialog.title('Theme')
         dialog.transient(self.root)
-        dialog.geometry('820x650')
-        dialog.minsize(760, 560)
+        dialog.geometry('820x570')
+        dialog.minsize(760, 500)
         outer = ttk.Frame(dialog, padding=12)
         outer.pack(fill='both', expand=True)
-        ttk.Label(outer, text='Theme colors', font=('Segoe UI', 11, 'bold')).pack(anchor='w', pady=(0, 8))
         body = ttk.Frame(outer)
         body.pack(fill='both', expand=True)
         color_panel = ttk.Frame(body)
         color_panel.pack(side='left', fill='both', expand=True, padx=(0, 12))
         preset_panel = ttk.Frame(body)
         preset_panel.pack(side='right', fill='y')
-        ttk.Label(preset_panel, text='Presets', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
-        preset_list = tk.Listbox(preset_panel, width=22, height=22, exportselection=False)
+        preset_header = ttk.Frame(preset_panel)
+        preset_header.pack(fill='x')
+        ttk.Label(preset_header, text='Presets', font=('Segoe UI', 10, 'bold')).pack(side='left', anchor='w')
+        preset_list = tk.Listbox(preset_panel, width=22, height=9, exportselection=False)
         preset_list.pack(fill='y', expand=True, pady=(5, 6))
         for name in sorted(self.settings.get('theme_presets', {})):
             preset_list.insert('end', name)
-
-        mode_var = tk.StringVar(value=draft['theme_mode'])
-        mode_row = ttk.Frame(color_panel)
-        mode_row.pack(fill='x', pady=(0, 10))
-        ttk.Label(mode_row, text='Interface mode:').pack(side='left')
-        mode_box = ttk.Combobox(mode_row, textvariable=mode_var, values=('dark', 'light'),
-                                state='readonly', width=10)
-        mode_box.pack(side='left', padx=8)
-        mode_box.bind('<<ComboboxSelected>>',
-                      lambda _e: draft.__setitem__('theme_mode', mode_var.get()))
-
-        ttk_theme_row = ttk.Frame(color_panel)
-        ttk_theme_row.pack(fill='x', pady=(0, 10))
-        ttk.Label(ttk_theme_row, text='Widget theme:').pack(side='left')
-        ttk_theme_var = tk.StringVar(value=draft['ttk_theme'])
-        ttk_theme_names = self._available_ttk_themes()
-        ttk_theme_box = ttk.Combobox(ttk_theme_row, textvariable=ttk_theme_var,
-                                     values=ttk_theme_names, state='readonly', width=22)
-        ttk_theme_box.pack(side='left', padx=8)
-        ttk_theme_box.bind('<<ComboboxSelected>>',
-                           lambda _e: draft.__setitem__('ttk_theme', ttk_theme_var.get()))
-        if _ThemedStyle is None:
-            ttk.Label(ttk_theme_row, text='(install ttkthemes for additional themes)',
-                      foreground='#777777').pack(side='left', padx=4)
 
         image_refs = {}
         for key, label in keys:
@@ -647,7 +552,11 @@ class IconStudio:
             row.pack(fill='x', pady=4)
             strip = tk.Canvas(row, width=256, height=18, highlightthickness=1,
                               highlightbackground='#777777', cursor='hand2')
-            strip.pack(side='left', padx=(0, 9))
+            strip.pack(side='left', padx=(0, 4))
+            gray_button = tk.Button(row, text='', width=2, height=1, background='#FFFFFF',
+                                    activebackground='#EEEEEE', relief='solid', bd=1,
+                                    cursor='hand2')
+            gray_button.pack(side='left', padx=(0, 9))
             preview = tk.Canvas(row, width=34, height=24, highlightthickness=1,
                                 highlightbackground='#777777')
             preview.pack(side='left', padx=(0, 8))
@@ -664,7 +573,7 @@ class IconStudio:
             except (ValueError, IndexError):
                 rgb = (255, 255, 255)
             hue, saturation, _old_brightness = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
-            states[key] = {'hue': hue, 'saturation': saturation, 'brightness': 1.0}
+            states[key] = {'hue': hue, 'saturation': saturation, 'brightness': 1.0, 'grayscale': False}
             strip_image = Image.new('RGB', (256, 18))
             pixels = strip_image.load()
             for x in range(256):
@@ -694,10 +603,20 @@ class IconStudio:
                 states[color_key]['hue'] = max(0.0, min(1.0, event.x / 255))
                 # Grays and near-black colors have no visible hue until saturation is raised.
                 states[color_key]['saturation'] = 1.0
+                states[color_key]['grayscale'] = False
                 refresh_color(color_key)
 
             def change_brightness(value, color_key=key):
                 states[color_key]['brightness'] = float(value)
+                if states[color_key].get('grayscale'):
+                    states[color_key]['saturation'] = 0.0
+                refresh_color(color_key)
+
+            def choose_grayscale(color_key=key):
+                states[color_key]['saturation'] = 0.0
+                states[color_key]['brightness'] = 1.0
+                states[color_key]['grayscale'] = True
+                controls[color_key]['brightness'].set(1.0)
                 refresh_color(color_key)
 
             def parse_hex(_event=None, color_key=key):
@@ -710,17 +629,21 @@ class IconStudio:
                 controls[color_key]['entry'].configure(foreground='')
                 rgb_value = tuple(int(raw_value[i:i+2], 16) for i in (1, 3, 5))
                 h, sat, val = colorsys.rgb_to_hsv(*(c / 255 for c in rgb_value))
-                states[color_key].update(hue=h, saturation=sat, brightness=val)
+                states[color_key].update(hue=h, saturation=sat, brightness=val, grayscale=(sat == 0.0))
                 controls[color_key]['brightness'].set(val)
                 draft[color_key] = raw_value.upper()
                 refresh_color(color_key)
 
             strip.bind('<Button-1>', choose_hue)
             strip.bind('<B1-Motion>', choose_hue)
+            gray_button.configure(command=choose_grayscale)
             brightness.configure(command=change_brightness)
             hex_entry.bind('<Return>', parse_hex)
             hex_entry.bind('<FocusOut>', parse_hex)
             refresh_color(key)
+
+        original_colors = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
+        preview_active = {'value': False}
 
         def load_preset(_event=None):
             selected = preset_list.curselection()
@@ -734,18 +657,13 @@ class IconStudio:
                 draft[key] = preset[key].upper()
                 rgb = tuple(int(draft[key][i:i+2], 16) for i in (1, 3, 5))
                 h, sat, val = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
-                states[key].update(hue=h, saturation=sat, brightness=val)
+                states[key].update(hue=h, saturation=sat, brightness=val, grayscale=(sat == 0.0))
                 controls[key]['brightness'].set(val)
                 controls[key]['hex'].set(draft[key])
                 controls[key]['preview'].configure(background=draft[key])
                 controls[key]['strip'].coords(controls[key]['marker'], h * 255, 0, h * 255, 18)
-            mode = preset.get('theme_mode', draft['theme_mode'])
-            draft['theme_mode'] = mode if mode in ('dark', 'light') else 'light'
-            mode_var.set(draft['theme_mode'])
-            saved_widget_theme = preset.get('ttk_theme', draft['ttk_theme'])
-            if saved_widget_theme in ttk_theme_names:
-                draft['ttk_theme'] = saved_widget_theme
-                ttk_theme_var.set(saved_widget_theme)
+            self._preview_theme_colors(draft)
+            preview_active['value'] = True
 
         preset_list.bind('<<ListboxSelect>>', load_preset)
 
@@ -767,17 +685,21 @@ class IconStudio:
             preset_list.selection_set(index)
             preset_list.see(index)
 
-        ttk.Button(actions, text='Save preset...', command=save_preset).pack(side='left')
-        ttk.Button(actions, text='Cancel', command=dialog.destroy).pack(side='right', padx=(5, 0))
+        ttk.Button(preset_header, text='Save preset', command=save_preset).pack(side='right')
+        def cancel_theme():
+            if preview_active['value']:
+                self._preview_theme_colors(original_colors)
+            dialog.destroy()
+
+        ttk.Button(actions, text='Cancel', command=cancel_theme).pack(side='right', padx=(5, 0))
 
         def apply_theme():
-            draft['theme_mode'] = mode_var.get()
-            draft['ttk_theme'] = ttk_theme_var.get()
             self._apply_theme(draft)
             dialog.destroy()
 
         ttk.Button(actions, text='OK', command=apply_theme).pack(side='right')
-        dialog.bind('<Escape>', lambda _e: dialog.destroy())
+        dialog.bind('<Escape>', lambda _e: cancel_theme())
+        dialog.protocol('WM_DELETE_WINDOW', cancel_theme)
         self._center_dialog(dialog)
         dialog.grab_set()
 
@@ -845,8 +767,6 @@ class IconStudio:
             'background_color': self.settings.get('background_color', '#000000'),
             'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
             'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF'),
-            'theme_mode': self.settings.get('theme_mode', 'light'),
-            'ttk_theme': self.settings.get('ttk_theme', 'clam'),
             'theme_presets': self.settings.get('theme_presets', {}),
             'open_texture_tabs': [
                 {
@@ -889,7 +809,6 @@ class IconStudio:
         self._build_editor_page()
         self._build_data_page()
 
-        self._apply_interface_mode()
         status_text = ('Ready — OpenGL GPU viewport' if OPENGL_AVAILABLE else
                        'Ready — Tk Canvas fallback; install PyOpenGL for GPU rendering')
         self.status = ttk.Label(self.root, text=status_text, relief='sunken', anchor='w', padding=4)
