@@ -322,11 +322,26 @@ class IconStudio:
         if key in self.texture_views:
             self.texture_tabs.select(self.texture_views[key]['frame'])
             return
+        loading = tk.Toplevel(self.root)
+        loading.title('Loading')
+        loading.transient(self.root)
+        loading.resizable(False, False)
+        ttk.Label(loading, text='Loading texture...', padding=(22, 14)).pack()
+        self.root.update_idletasks()
+        loading.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - loading.winfo_reqwidth()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - loading.winfo_reqheight()) // 2
+        loading.geometry(f'+{x}+{y}')
+        loading.update()
+
         try:
             img = Image.open(path).convert('RGBA')
         except Exception as exc:
-            messagebox.showerror('Could not open texture', f'{path}\n{exc}')
+            loading.destroy()
+            messagebox.showerror('Could not open texture', f'{path}\\n{exc}')
             return
+        else:
+            loading.destroy()
 
         frame = ttk.Frame(self.texture_tabs)
         canvas_frame = ttk.Frame(frame)
@@ -847,7 +862,7 @@ class IconStudio:
         self._refresh_entry_list()
         self.show_entries_for_selection()
         self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
-        messagebox.showinfo('Import complete', f'Imported {len(parsed)} entries from {path.name}.')
+
 
     def _texture_export_stem(self, texture_name):
         return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
