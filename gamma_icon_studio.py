@@ -2,7 +2,7 @@ import json
 import re
 from collections import OrderedDict
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox, simpledialog
+from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 
 try:
@@ -213,11 +213,10 @@ class IconStudio:
         coords.pack(fill='x')
         for label, var, col in [('X', self.x, 0), ('Y', self.y, 1), ('Width', self.w, 2), ('Height', self.h, 3)]:
             cell = ttk.Frame(coords)
-            cell.grid(row=0, column=col, padx=(0, 5), sticky='ew')
-            coords.columnconfigure(col, weight=1)
+            cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
             ttk.Label(cell, text=label).pack(anchor='w')
-            ttk.Spinbox(cell, from_=0, to=200, width=5, textvariable=var,
-                        command=self.update_selection_from_fields).pack(fill='x')
+            ttk.Spinbox(cell, from_=0, to=99999, width=5, textvariable=var,
+                        command=self.update_selection_from_fields).pack(anchor='w')
         for var in (self.x, self.y, self.w, self.h):
             var.trace_add('write', lambda *_: self.update_selection_from_fields())
         lists_frame = ttk.Frame(right)
@@ -899,6 +898,13 @@ class IconStudio:
                 return value + match.suffix
         return value
 
+    def _center_dialog(self, dialog):
+        dialog.update_idletasks()
+        self.root.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - dialog.winfo_width()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - dialog.winfo_height()) // 2
+        dialog.geometry(f'+{x}+{y}')
+
     def rename_selected_entry(self):
         old_name = self.selected_name
         if not old_name or old_name not in self.entries:
@@ -943,6 +949,7 @@ class IconStudio:
 
         ttk.Button(buttons, text='Save', command=save_name).pack(side='right')
         ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='right', padx=(0, 6))
+        self._center_dialog(dialog)
         name_entry.focus_set()
         name_entry.selection_range(0, 'end')
         dialog.bind('<Return>', lambda _event: save_name())
@@ -975,28 +982,48 @@ class IconStudio:
         self.status.configure(text=f'Updated [{name}]')
 
     def create_entry(self):
-        name = simpledialog.askstring('Create new entry', 'Enter the new entry name:', parent=self.root)
-        if name is None:
-            return
-        name = name.strip()
-        if not name:
-            messagebox.showwarning('Entry name required', 'Enter a name for the new entry.')
-            return
-        if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
-            messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.')
-            return
-        if name in self.entries:
-            messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists. Use Update entry instead.')
-            return
-        new_entry = self._entry_from_current_selection()
-        if new_entry is None:
-            return
-        self.entries[name] = new_entry
-        self.selected_name = name
-        self._entries_modified = True
-        self._refresh_entry_list()
-        self.show_entries_for_selection()
-        self.status.configure(text=f'Created [{name}]')
+        dialog = tk.Toplevel(self.root)
+        dialog.title('Create new entry')
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.grab_set()
+        content = ttk.Frame(dialog, padding=12)
+        content.pack(fill='both', expand=True)
+        ttk.Label(content, text='New entry name:').pack(anchor='w')
+        new_name = tk.StringVar()
+        name_entry = ttk.Entry(content, textvariable=new_name, width=36)
+        name_entry.pack(fill='x', pady=(5, 12))
+        buttons = ttk.Frame(content)
+        buttons.pack(fill='x')
+
+        def create():
+            name = new_name.get().strip()
+            if not name:
+                messagebox.showwarning('Entry name required', 'Enter a name for the new entry.', parent=dialog)
+                return
+            if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
+                messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.', parent=dialog)
+                return
+            if name in self.entries:
+                messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists. Use Update entry instead.', parent=dialog)
+                return
+            new_entry = self._entry_from_current_selection()
+            if new_entry is None:
+                return
+            self.entries[name] = new_entry
+            self.selected_name = name
+            self._entries_modified = True
+            self._refresh_entry_list()
+            self.show_entries_for_selection()
+            self.status.configure(text=f'Created [{name}]')
+            dialog.destroy()
+
+        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left')
+        ttk.Button(buttons, text='Create', command=create).pack(side='right')
+        self._center_dialog(dialog)
+        name_entry.focus_set()
+        dialog.bind('<Return>', lambda _event: create())
+        dialog.bind('<Escape>', lambda _event: dialog.destroy())
 
     def remove_entry(self):
         name = self.selected_name
