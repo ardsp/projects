@@ -135,8 +135,22 @@ class IconStudio:
         self.zoom_label = ttk.Label(viewbar, text='75%')
         self.zoom_label.pack(side='left')
 
-        self.texture_tab_bar = ttk.Frame(left)
-        self.texture_tab_bar.pack(fill='x', pady=(8, 0))
+        tab_navigation = ttk.Frame(left)
+        tab_navigation.pack(fill='x', pady=(8, 0))
+        self.texture_tab_canvas = tk.Canvas(
+            tab_navigation, height=68, highlightthickness=0, borderwidth=0
+        )
+        self.texture_tab_canvas.pack(fill='x')
+        self.texture_tab_bar = tk.Frame(self.texture_tab_canvas)
+        self.texture_tab_canvas_window = self.texture_tab_canvas.create_window(
+            (0, 0), window=self.texture_tab_bar, anchor='nw'
+        )
+        self.texture_tab_scrollbar = ttk.Scrollbar(
+            tab_navigation, orient='horizontal', command=self.texture_tab_canvas.xview
+        )
+        self.texture_tab_scrollbar.pack(fill='x')
+        self.texture_tab_canvas.configure(xscrollcommand=self.texture_tab_scrollbar.set)
+        self.texture_tab_bar.bind('<Configure>', self._update_texture_tab_scrollregion)
         self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
@@ -386,6 +400,7 @@ class IconStudio:
         )
         close_button.pack(side='left')
         if import_command:
+            ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
             import_button = tk.Button(
                 header, text='Import config...', command=import_command,
                 relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
@@ -394,6 +409,11 @@ class IconStudio:
             import_button.pack(fill='x', pady=(2, 0))
         header.pack(side='left', padx=(0, 4), pady=2)
         registry[key] = {'frame': frame, 'header': header}
+
+    def _update_texture_tab_scrollregion(self, event=None):
+        self.texture_tab_canvas.configure(
+            scrollregion=self.texture_tab_canvas.bbox('all')
+        )
 
     def _select_file_tab(self, frame):
         notebook = self.texture_tabs if frame in [v['frame'] for v in self.texture_views.values()] else self.config_tabs
