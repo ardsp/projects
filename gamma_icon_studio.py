@@ -1578,6 +1578,32 @@ class IconStudio:
                 self.canvas.create_rectangle(ex1, ey1, ex2, ey2, outline='#ffdf4d', width=3,
                                              tags='selected-entry')
 
+                # Highlight any coincident borders in green so the configured
+                # entry and current tile selection remain distinguishable.
+                green = '#35d05b'
+                tolerance = 0.01
+
+                def draw_shared_horizontal(y_a, y_b, start_a, end_a, start_b, end_b):
+                    if abs(y_a - y_b) > tolerance:
+                        return
+                    start, end = max(start_a, start_b), min(end_a, end_b)
+                    if end > start:
+                        self.canvas.create_line(start, y_a, end, y_a, fill=green, width=4,
+                                                tags='selection-overlap')
+
+                def draw_shared_vertical(x_a, x_b, start_a, end_a, start_b, end_b):
+                    if abs(x_a - x_b) > tolerance:
+                        return
+                    start, end = max(start_a, start_b), min(end_a, end_b)
+                    if end > start:
+                        self.canvas.create_line(x_a, start, x_a, end, fill=green, width=4,
+                                                tags='selection-overlap')
+
+                draw_shared_horizontal(y1, ey1, x1, x2, ex1, ex2)
+                draw_shared_horizontal(y2, ey2, x1, x2, ex1, ex2)
+                draw_shared_vertical(x1, ex1, y1, y2, ey1, ey2)
+                draw_shared_vertical(x2, ex2, y1, y2, ey1, ey2)
+
     def show_entries_for_selection(self):
         self.tile_matches = []
         self.tile_match_list.delete(0, 'end')
