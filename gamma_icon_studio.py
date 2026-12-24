@@ -1013,6 +1013,66 @@ class IconStudio:
         pressed_bg = toolbar_style.lookup('TButton', 'background', state=('pressed',)) or hover_bg
         separator_color = '#929292'
 
+        # Draw the familiar two-overlapping-pages Copy symbol as a crisp,
+        # grid-free image instead of relying on a font glyph.
+        copy_icon = tk.PhotoImage(master=self.root, width=24, height=24)
+        copy_icon.put(toolbar_bg, to=(0, 0, 24, 24))
+        def draw_icon_line(x1, y1, x2, y2, color):
+            for x in range(x1, x2 + 1):
+                for y in range(y1, y2 + 1):
+                    copy_icon.put(color, (x, y))
+        for x in range(5, 17):
+            draw_icon_line(x, 3, x, 3, toolbar_fg)
+            draw_icon_line(x, 17, x, 17, toolbar_fg)
+        for y in range(3, 18):
+            draw_icon_line(5, y, 5, y, toolbar_fg)
+            draw_icon_line(16, y, 16, y, toolbar_fg)
+        for x in range(9, 20):
+            draw_icon_line(x, 7, x, 7, toolbar_fg)
+            draw_icon_line(x, 21, x, 21, toolbar_fg)
+        for y in range(7, 22):
+            draw_icon_line(9, y, 9, y, toolbar_fg)
+            draw_icon_line(19, y, 19, y, toolbar_fg)
+
+        def attach_toolbar_tooltip(widget, message):
+            state = {'after_id': None, 'window': None}
+            def hide_tooltip(_event=None):
+                if state['after_id'] is not None:
+                    try:
+                        widget.after_cancel(state['after_id'])
+                    except tk.TclError:
+                        pass
+                    state['after_id'] = None
+                if state['window'] is not None:
+                    try:
+                        state['window'].destroy()
+                    except tk.TclError:
+                        pass
+                    state['window'] = None
+            def show_tooltip():
+                state['after_id'] = None
+                if not widget.winfo_exists() or not widget.winfo_viewable():
+                    return
+                window = tk.Toplevel(widget)
+                window.wm_overrideredirect(True)
+                window.attributes('-topmost', True)
+                label = tk.Label(
+                    window, text=message, background='#ffffe1',
+                    foreground='#000000', relief='solid', borderwidth=1,
+                    padx=5, pady=2, font=('Segoe UI', 9))
+                label.pack()
+                x = widget.winfo_rootx() + widget.winfo_width() // 2
+                y = widget.winfo_rooty() + widget.winfo_height() + 5
+                window.wm_geometry(f'+{x}+{y}')
+                state['window'] = window
+            state['after_id'] = None
+            widget.bind('<Enter>', lambda event, w=widget: (
+                w.configure(background=hover_bg),
+                state.update(after_id=w.after(1000, show_tooltip))))
+            widget.bind('<Leave>', lambda event, w=widget: (
+                w.configure(background=toolbar_bg), hide_tooltip()))
+            widget.bind('<ButtonPress>', hide_tooltip)
+
         def add_toolbar_group(items):
             group = tk.Frame(
                 top, background=toolbar_bg, bd=0, highlightthickness=1,
@@ -1022,19 +1082,24 @@ class IconStudio:
                 label, command = item[:2]
                 icon_font = item[2] if len(item) > 2 else ('Segoe UI', 9)
                 icon_width = item[3] if len(item) > 3 else None
+                tooltip = item[4] if len(item) > 4 else label
                 column = index * 2
-                button = tk.Button(
-                    group, text=label, command=command,
-                    background=toolbar_bg, foreground=toolbar_fg,
+                options = dict(
+                    command=command, background=toolbar_bg, foreground=toolbar_fg,
                     activebackground=pressed_bg, activeforeground=toolbar_fg,
                     relief='flat', overrelief='flat', bd=0,
                     highlightthickness=0, font=icon_font,
                     width=icon_width if icon_width is not None else 0,
                     padx=9 if icon_width is None else 5, pady=5,
                     takefocus=True, cursor='arrow')
+                if label == '__copy_icon__':
+                    options.update(image=copy_icon, width=0, padx=5, compound='center')
+                else:
+                    options['text'] = label
+                button = tk.Button(group, **options)
                 button.grid(row=0, column=column, sticky='nsew')
-                button.bind('<Enter>', lambda _event, b=button: b.configure(background=hover_bg))
-                button.bind('<Leave>', lambda _event, b=button: b.configure(background=toolbar_bg))
+                button._toolbar_icon = copy_icon if label == '__copy_icon__' else None
+                attach_toolbar_tooltip(button, tooltip)
                 if index < len(items) - 1:
                     separator = tk.Frame(
                         group, width=1, background=separator_color, bd=0,
@@ -1044,20 +1109,20 @@ class IconStudio:
             group.grid_rowconfigure(0, weight=1)
 
         add_toolbar_group([
-            ('Open texture...', self.open_texture_dialog),
-            ('Close all tabs', self.close_all_texture_tabs),
-            ('Export both config files...', self.export_configs),
-            ('Export DDS...', self.export_dds_dialog),
+            ('Open texture...', self.open_texture_dialog, None, None, 'Open a texture'),
+            ('Close all tabs', self.close_all_texture_tabs, None, None, 'Close all texture tabs'),
+            ('Export both config files...', self.export_configs, None, None, 'Export both configuration files'),
+            ('Export DDS...', self.export_dds_dialog, None, None, 'Export texture as DDS'),
         ])
         add_toolbar_group([
-            ('▢▢', self.copy_selected_tiles, ('Segoe UI Symbol', 12), 3),
-            ('✂', self.cut_selected_tiles, ('Segoe UI Symbol', 13), 3),
-            ('📋', self.paste_tiles, ('Segoe UI Emoji', 11), 3),
-            ('＋', self.begin_move_tiles, ('Segoe UI Symbol', 19), 3),
+            ('__copy_icon__', self.copy_selected_tiles, ('Segoe UI', 9), 0, 'Copy selected tiles'),
+            ('✂', self.cut_selected_tiles, ('Segoe UI Symbol', 13), 3, 'Cut selected tiles'),
+            ('📋', self.paste_tiles, ('Segoe UI Emoji', 11), 3, 'Paste tiles'),
+            ('＋', self.begin_move_tiles, ('Segoe UI Symbol', 19), 3, 'Move selected tiles'),
         ])
         add_toolbar_group([
-            ('↶', self.undo, ('Segoe UI Symbol', 16), 3),
-            ('↷', self.redo, ('Segoe UI Symbol', 16), 3),
+            ('↶', self.undo, ('Segoe UI Symbol', 16), 3, 'Undo'),
+            ('↷', self.redo, ('Segoe UI Symbol', 16), 3, 'Redo'),
         ])
 
         self.file_label = ttk.Label(top, text='No texture loaded')
