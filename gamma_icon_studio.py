@@ -98,6 +98,8 @@ class IconStudio:
         self.root.bind_all('<Control-Z>', self._shortcut_undo, add='+')
         self.root.bind_all('<Control-y>', self._shortcut_redo, add='+')
         self.root.bind_all('<Control-Y>', self._shortcut_redo, add='+')
+        self.root.bind_all('<Control-w>', self._shortcut_close_tab, add='+')
+        self.root.bind_all('<Control-W>', self._shortcut_close_tab, add='+')
         self.root.bind_all('<Escape>', self._shortcut_cancel_move, add='+')
         self._refresh_directory_lists()
         self._refresh_entry_list()
@@ -1239,6 +1241,31 @@ class IconStudio:
             return None
         if self.active_view and self.redo():
             return 'break'
+
+    def _shortcut_close_tab(self, event=None):
+        """Close the selected file tab on the currently active main page."""
+        selected_page = self.main_tabs.select()
+        if selected_page == str(self.editor_page):
+            selected_tab = self.texture_tabs.select()
+            if not selected_tab:
+                return None
+            frame = self.texture_tabs.nametowidget(selected_tab)
+            key = next((key for key, view in self.texture_views.items()
+                        if view.get('frame') == frame), None)
+            if key is not None:
+                self.close_texture_tab(key, frame)
+                return 'break'
+        elif selected_page == str(self.data_page):
+            selected_tab = self.config_tabs.select()
+            if not selected_tab:
+                return None
+            frame = self.config_tabs.nametowidget(selected_tab)
+            doc = next((doc for doc in self.config_documents.values()
+                        if doc.get('frame') == frame), None)
+            if doc is not None:
+                self.close_config_tab(doc)
+                return 'break'
+        return None
 
     def _push_history(self, view, record):
         if self._history_busy:
