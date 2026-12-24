@@ -1092,7 +1092,7 @@ class IconStudio:
         ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
         self.texture_dir_entry = ttk.Entry(texture_row, textvariable=self.texture_dir, width=50,
                                             state='disabled')
-        self.texture_dir_entry.pack(side='left', fill='x', expand=True, padx=(0, 5))
+        self.texture_dir_entry.pack(side='left', padx=(0, 5))
         self.texture_dir_lock_button = ttk.Button(
             texture_row, text='🔒', width=3,
             command=lambda: self._toggle_directory_lock('texture'))
@@ -1103,7 +1103,7 @@ class IconStudio:
         ttk.Label(config_row, text='Default config directory:', width=25).pack(side='left')
         self.config_dir_entry = ttk.Entry(config_row, textvariable=self.config_dir, width=50,
                                            state='disabled')
-        self.config_dir_entry.pack(side='left', fill='x', expand=True, padx=(0, 5))
+        self.config_dir_entry.pack(side='left', padx=(0, 5))
         self.config_dir_lock_button = ttk.Button(
             config_row, text='🔒', width=3,
             command=lambda: self._toggle_directory_lock('config'))
@@ -3704,8 +3704,6 @@ class IconStudio:
         if not selection:
             return 'break'
         paths = [Path(self.config_dir.get()) / self.config_file_list.get(index) for index in selection]
-        if not self._confirm_bulk_open(paths):
-            return 'break'
         self._start_file_batch('config', paths)
         return 'break'
 
