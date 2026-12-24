@@ -2729,7 +2729,6 @@ class IconStudio:
         self.entry_w.set(entry.get('w', 1))
         self.entry_h.set(entry.get('h', 1))
         self.update_selection_rect()
-        self._refresh_entry_list()
 
     def parse_config_text(self, text):
         parsed = {}
