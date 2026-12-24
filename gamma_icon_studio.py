@@ -1265,7 +1265,7 @@ class IconStudio:
             messagebox.showwarning('Paste outside texture', 'The selected destination does not have enough room for this tile area.')
             return
         dest_bounds = (left, top, right, bottom)
-        self.active_view['image'].paste(clip['image'], (left, top), clip['image'])
+        self.active_view['image'].paste(clip['image'], (left, top))
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
         self.active_view['image_modified'] = True
