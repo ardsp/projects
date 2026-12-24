@@ -549,6 +549,17 @@ class IconStudio:
                 rgb = tuple(channel + (1.0 - channel) * factor for channel in pure)
             return '#%02X%02X%02X' % tuple(round(channel * 255) for channel in rgb)
 
+        def position_from_rgb(rgb, pure):
+            # Project the entered color onto the black -> pure hue -> white ramp.
+            if max(rgb) - min(rgb) < 1e-6:
+                return 1.0 if max(rgb) > 0.999 else 0.0
+            if max(rgb) <= max(pure) + 1e-6:
+                ratios = [rgb[i] / pure[i] for i in range(3) if pure[i] > 1e-6]
+                return max(0.0, min(0.5, (sum(ratios) / len(ratios)) * 0.5))
+            ratios = [(rgb[i] - pure[i]) / (1.0 - pure[i])
+                      for i in range(3) if pure[i] < 1.0 - 1e-6]
+            return max(0.5, min(1.0, 0.5 + 0.5 * (sum(ratios) / len(ratios))))
+
         def refresh_color(color_key, update_app=True):
             state, ctl = states[color_key], controls[color_key]
             color = slider_color(state['hue'], state['position'])
@@ -565,16 +576,16 @@ class IconStudio:
 
         def set_color_from_hex(color_key, raw_value):
             rgb = tuple(int(raw_value[i:i + 2], 16) / 255 for i in (1, 3, 5))
-            hue, saturation, value = colorsys.rgb_to_hsv(*rgb)
-            # Preserve the exact entered color until the user changes a control.
-            states[color_key].update(hue=hue, position=0.5 if value >= 0.999 else value * 0.5)
+            hue, _saturation, _value = colorsys.rgb_to_hsv(*rgb)
+            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+            position = position_from_rgb(rgb, pure)
+            states[color_key].update(hue=hue, position=position)
             draft[color_key] = raw_value.upper()
             ctl = controls[color_key]
             ctl['hex'].set(raw_value.upper())
             ctl['preview'].configure(background=raw_value.upper())
-            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
             ctl['pure'].configure(background='#%02X%02X%02X' % tuple(round(c * 255) for c in pure))
-            ctl['brightness'].set(states[color_key]['position'])
+            ctl['brightness'].set(position)
             ctl['strip'].coords(ctl['marker'], hue * 255, 0, hue * 255, 18)
 
         for key, label in keys:
@@ -584,10 +595,11 @@ class IconStudio:
                               highlightbackground='#777777', cursor='hand2')
             strip.pack(side='left', padx=(0, 5))
             pure_button = tk.Canvas(row, width=26, height=26, highlightthickness=1,
-                                    highlightbackground='#777777', cursor='hand2')
+                                    highlightbackground='#777777', background='#FFFFFF',
+                                    cursor='hand2')
             pure_button.pack(side='left', padx=(0, 5))
             preview = tk.Canvas(row, width=26, height=26, highlightthickness=1,
-                                highlightbackground='#777777')
+                                highlightbackground='#777777', background='#FFFFFF')
             preview.pack(side='left', padx=(0, 8))
             hex_var = tk.StringVar(value=draft[key])
             hex_entry = ttk.Entry(row, textvariable=hex_var, width=10)
@@ -602,16 +614,17 @@ class IconStudio:
                 rgb = tuple(int(raw[i:i + 2], 16) / 255 for i in (0, 2, 4))
             except (ValueError, IndexError):
                 rgb = (1.0, 1.0, 1.0)
-            hue, _saturation, value = colorsys.rgb_to_hsv(*rgb)
-            position = 0.5 if value >= 0.999 else value * 0.5
+            hue, _saturation, _value = colorsys.rgb_to_hsv(*rgb)
+            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+            position = position_from_rgb(rgb, pure)
             states[key] = {'hue': hue, 'position': position}
 
             strip_image = Image.new('RGB', (256, 18))
             pixels = strip_image.load()
-            for x in range(256):
-                color = colorsys.hsv_to_rgb(x / 255, 1.0, 1.0)
-                for y in range(18):
-                    pixels[x, y] = tuple(round(c * 255) for c in color)
+            for x_pos in range(256):
+                color = colorsys.hsv_to_rgb(x_pos / 255, 1.0, 1.0)
+                for y_pos in range(18):
+                    pixels[x_pos, y_pos] = tuple(round(c * 255) for c in color)
             photo = ImageTk.PhotoImage(strip_image)
             image_refs[key] = photo
             strip.image = photo
@@ -643,6 +656,7 @@ class IconStudio:
                     return
                 controls[color_key]['entry'].configure(foreground='')
                 set_color_from_hex(color_key, raw_value)
+                self._preview_theme_colors(draft)
 
             strip.bind('<Button-1>', choose_hue)
             strip.bind('<B1-Motion>', choose_hue)
@@ -659,8 +673,10 @@ class IconStudio:
 
         preset_actions = ttk.Frame(preset_panel)
         preset_actions.pack(side='left', fill='y', padx=(8, 0))
-        ttk.Button(preset_actions, text='Save', command=lambda: save_preset()).pack(pady=(0, 6))
-        ttk.Button(preset_actions, text='Load', command=lambda: load_preset()).pack()
+        action_buttons = ttk.Frame(preset_actions)
+        action_buttons.pack(expand=True)
+        ttk.Button(action_buttons, text='Save', command=lambda: save_preset()).pack(pady=(0, 6))
+        ttk.Button(action_buttons, text='Load', command=lambda: load_preset()).pack()
 
         def load_preset(_event=None):
             selected = preset_list.curselection()
@@ -684,7 +700,7 @@ class IconStudio:
             name_dialog.grab_set()
             content = ttk.Frame(name_dialog, padding=12)
             content.pack(fill='both', expand=True)
-            ttk.Label(content, text='Preset name:').pack(anchor='w')
+            ttk.Label(content, text='New entry name:').pack(anchor='w')
             name_var = tk.StringVar()
             name_entry = ttk.Entry(content, textvariable=name_var, width=36)
             name_entry.pack(fill='x', pady=(5, 12))
@@ -721,7 +737,6 @@ class IconStudio:
         dialog.bind('<Escape>', lambda _event: close_theme())
         dialog.protocol('WM_DELETE_WINDOW', close_theme)
         dialog.update_idletasks()
-        dialog.geometry('820x340')
         self._center_dialog(dialog)
         dialog.grab_set()
 
