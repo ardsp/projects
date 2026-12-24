@@ -724,6 +724,22 @@ class IconStudio:
         self._center_dialog(dialog)
         dialog.grab_set()
 
+    def _on_view_settings_changed(self, *_):
+        """Persist and redraw when the active texture's grid settings change."""
+        if self._loading_view_settings or not self.active_view:
+            return
+
+        settings = self.active_view['settings']
+        settings.update({
+            'tile_size': self._valid_int(self.tile.get(), 50, 1, 512),
+            'columns': self._valid_int(self.grid_cols.get(), 20, 1, 200),
+            'rows': self._valid_int(self.grid_rows.get(), 20, 1, 200),
+            'show_grid': bool(self.grid_visible.get()),
+            'zoom': self.zoom,
+        })
+        self._save_settings()
+        self.redraw()
+
     def _load_settings(self):
         try:
             data = json.loads(self.settings_path.read_text(encoding='utf-8'))
