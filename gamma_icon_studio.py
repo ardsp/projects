@@ -68,9 +68,9 @@ if OPENGL_AVAILABLE:
             self.request_render()
 
         def set_image(self, image):
-            self._image = image
-            if self._view is not None:
+            if image is not self._image and self._view is not None:
                 self._view['gl_texture_dirty'] = True
+            self._image = image
             self.set_content_size(image.width * self._zoom, image.height * self._zoom)
 
         def set_zoom(self, zoom):
@@ -149,10 +149,15 @@ if OPENGL_AVAILABLE:
 
         def _render_idle(self):
             self._render_after = None
-            if self._ready and self.winfo_exists():
-                try: self.render()
+            if self._ready and self.winfo_exists() and self.winfo_ismapped():
+                try:
+                    self.render()
                 except Exception as exc:
-                    if self._view is not None: self._view['gl_error'] = str(exc)
+                    if self._view is not None:
+                        self._view['gl_error'] = str(exc)
+                        status = self._view.get('status_widget')
+                        if status is not None:
+                            status.configure(text=f'OpenGL viewport error: {exc}')
 
         def _resized(self, _event=None):
             self._notify_scrollbars()
@@ -995,6 +1000,7 @@ class IconStudio:
                                    'saved_entries_snapshot': copy.deepcopy(saved.get('entries', {})),
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         view = self.texture_views[key]
+        view['status_widget'] = self.status
         if getattr(canvas, 'is_opengl_view', False):
             canvas.set_view(view)
             canvas.set_scroll_callbacks(
