@@ -353,24 +353,28 @@ class IconStudio:
         ttk.Label(tex_panel, text='Readable texture files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
         tex_list_frame = ttk.Frame(tex_panel)
         tex_list_frame.pack(fill='both', expand=True, pady=(4, 0))
-        self.texture_file_list = tk.Listbox(tex_list_frame, activestyle='dotbox')
+        self.texture_file_list = tk.Listbox(tex_list_frame, activestyle='dotbox', selectmode='extended', exportselection=False)
         tex_scroll = ttk.Scrollbar(tex_list_frame, orient='vertical', command=self.texture_file_list.yview)
         self.texture_file_list.configure(yscrollcommand=tex_scroll.set)
         self.texture_file_list.pack(side='left', fill='both', expand=True)
         tex_scroll.pack(side='right', fill='y')
         self.texture_file_list.bind('<Double-Button-1>', self.open_selected_texture)
         self.texture_file_list.bind('<Return>', self.open_selected_texture)
+        self.texture_file_list.bind('<Control-a>', self.select_all_texture_files)
+        self.texture_file_list.bind('<Control-A>', self.select_all_texture_files)
 
         ttk.Label(cfg_panel, text='Readable config files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
         cfg_list_frame = ttk.Frame(cfg_panel)
         cfg_list_frame.pack(fill='both', expand=True, pady=(4, 0))
-        self.config_file_list = tk.Listbox(cfg_list_frame, activestyle='dotbox')
+        self.config_file_list = tk.Listbox(cfg_list_frame, activestyle='dotbox', selectmode='extended', exportselection=False)
         cfg_scroll = ttk.Scrollbar(cfg_list_frame, orient='vertical', command=self.config_file_list.yview)
         self.config_file_list.configure(yscrollcommand=cfg_scroll.set)
         self.config_file_list.pack(side='left', fill='both', expand=True)
         cfg_scroll.pack(side='right', fill='y')
         self.config_file_list.bind('<Double-Button-1>', self.open_selected_config)
         self.config_file_list.bind('<Return>', self.open_selected_config)
+        self.config_file_list.bind('<Control-a>', self.select_all_config_files)
+        self.config_file_list.bind('<Control-A>', self.select_all_config_files)
 
         editor_frame = ttk.LabelFrame(self.data_page, text='Config file editor', padding=6)
         editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
@@ -448,12 +452,41 @@ class IconStudio:
             self._save_settings()
             self._refresh_directory_lists()
 
+    def select_all_texture_files(self, event=None):
+        self.texture_file_list.selection_set(0, 'end')
+        if self.texture_file_list.size():
+            self.texture_file_list.see(self.texture_file_list.size() - 1)
+        return 'break'
+
+    def select_all_config_files(self, event=None):
+        self.config_file_list.selection_set(0, 'end')
+        if self.config_file_list.size():
+            self.config_file_list.see(self.config_file_list.size() - 1)
+        return 'break'
+
+    def _confirm_bulk_open(self, paths):
+        if len(paths) <= 20:
+            return True
+        return messagebox.askyesno(
+            'Opening a lot of files',
+            'Man that\'s one heck of a lotta files. Are you sure about that? The developer assumes no responsibility or liability for any data loss, hardware failure, or explosions resulting from this.'
+        )
+
     def open_selected_texture(self, event=None):
-        selection = self.texture_file_list.curselection()
+        selection = list(self.texture_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.texture_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.texture_file_list.selection_clear(0, 'end')
+                self.texture_file_list.selection_set(clicked)
+                selection = [clicked]
         if not selection:
-            return
-        path = Path(self.texture_dir.get()) / self.texture_file_list.get(selection[0])
-        self.open_texture(path)
+            return 'break'
+        paths = [Path(self.texture_dir.get()) / self.texture_file_list.get(index) for index in selection]
+        if not self._confirm_bulk_open(paths):
+            return 'break'
+        for path in paths:
+            self.open_texture(path)
         return 'break'
 
     def open_texture_dialog(self):
@@ -1476,11 +1509,20 @@ class IconStudio:
         messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
 
     def open_selected_config(self, event=None):
-        selection = self.config_file_list.curselection()
+        selection = list(self.config_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.config_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.config_file_list.selection_clear(0, 'end')
+                self.config_file_list.selection_set(clicked)
+                selection = [clicked]
         if not selection:
-            return
-        path = Path(self.config_dir.get()) / self.config_file_list.get(selection[0])
-        self.open_config_document(path)
+            return 'break'
+        paths = [Path(self.config_dir.get()) / self.config_file_list.get(index) for index in selection]
+        if not self._confirm_bulk_open(paths):
+            return 'break'
+        for path in paths:
+            self.open_config_document(path)
         return 'break'
 
     def open_config_document(self, path):
