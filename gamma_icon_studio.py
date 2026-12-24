@@ -132,6 +132,7 @@ class IconStudio:
         self.texture_tabs = ttk.Notebook(left)
         self.texture_tabs.pack(fill='both', expand=True, pady=(8, 0))
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
+        self.texture_tabs.bind('<Button-1>', self._on_texture_tab_click)
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='Item name').pack(anchor='w')
@@ -222,6 +223,7 @@ class IconStudio:
         editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
         self.config_tabs = ttk.Notebook(editor_frame)
         self.config_tabs.pack(fill='both', expand=True)
+        self.config_tabs.bind('<Button-1>', self._on_config_tab_click)
         savebar = ttk.Frame(editor_frame)
         savebar.pack(fill='x', pady=(6, 0))
         ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
@@ -317,7 +319,7 @@ class IconStudio:
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
-        self.texture_tabs.add(frame, text=path.name)
+        self.texture_tabs.add(frame, text=f'{path.name}   ↻   ×')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1)}
         self.texture_tabs.select(frame)
@@ -326,12 +328,132 @@ class IconStudio:
 
     def on_texture_tab_changed(self, event=None):
         if not self.texture_tabs.tabs():
+            self.active_texture_path = None
+            self.active_view = None
+            self.file_label.configure(text='No texture loaded')
             return
         selected = self.texture_tabs.select()
         for key, view in self.texture_views.items():
             if str(view['frame']) == selected:
                 self._activate_texture(key)
                 break
+
+    def _tab_action_at(self, notebook, event):
+        """Return (tab_index, action) when a tab's reload/close glyph is clicked."""
+        try:
+            index = notebook.index(f'@{event.x},{event.y}')
+            x, y, width, height = notebook.bbox(index)
+        except (tk.TclError, ValueError):
+            return None
+        relative_x = event.x - x
+        # The two rightmost tab controls are reload (↻) and close (×).
+        if relative_x >= width - 18:
+            return index, 'close'
+        if relative_x >= width - 42:
+            return index, 'reload'
+        return None
+
+    def _on_texture_tab_click(self, event):
+        action = self._tab_action_at(self.texture_tabs, event)
+        if action:
+            index, command = action
+            path = self.texture_views_by_tab_index(index)
+            if path:
+                if command == 'close':
+                    self.close_texture_tab(path)
+                else:
+                    self.reload_texture_tab(path)
+            return 'break'
+
+    def _on_config_tab_click(self, event):
+        action = self._tab_action_at(self.config_tabs, event)
+        if action:
+            index, command = action
+            doc = self.config_document_by_tab_index(index)
+            if doc:
+                if command == 'close':
+                    self.close_config_tab(doc)
+                else:
+                    self.reload_config_tab(doc)
+            return 'break'
+
+    def texture_views_by_tab_index(self, index):
+        try:
+            frame = self.texture_tabs.nametowidget(self.texture_tabs.tabs()[index])
+        except (IndexError, tk.TclError):
+            return None
+        return next((key for key, view in self.texture_views.items() if view['frame'] == frame), None)
+
+    def config_document_by_tab_index(self, index):
+        try:
+            frame = self.config_tabs.nametowidget(self.config_tabs.tabs()[index])
+        except (IndexError, tk.TclError):
+            return None
+        return next((doc for doc in self.config_documents.values() if doc['frame'] == frame), None)
+
+    def close_texture_tab(self, key):
+        view = self.texture_views.get(key)
+        if not view:
+            return
+        self.texture_tabs.forget(view['frame'])
+        del self.texture_views[key]
+        if self.active_texture_path == key:
+            self.active_texture_path = None
+            self.active_view = None
+            self.image = None
+            self.photo = None
+            self.canvas = None
+            self.image_path = None
+            remaining = self.texture_tabs.tabs()
+            if remaining:
+                self.texture_tabs.select(remaining[0])
+                self.on_texture_tab_changed()
+            else:
+                self.file_label.configure(text='No texture loaded')
+                self.section.set('')
+                self.texture.set('')
+                self.tile_match_list.delete(0, 'end')
+                self.tile_matches = []
+        self.status.configure(text='Closed texture tab')
+
+    def reload_texture_tab(self, key):
+        view = self.texture_views.get(key)
+        if not view:
+            return
+        try:
+            image = Image.open(view['path']).convert('RGBA')
+        except Exception as exc:
+            messagebox.showerror('Could not reload texture', f"{view['path']}\\n{exc}")
+            return
+        view['image'] = image
+        if self.active_texture_path == key:
+            self.image = image
+            self.redraw()
+            self.status.configure(text=f'Reloaded {view["path"].name} — {image.width}×{image.height}')
+        else:
+            self.status.configure(text=f'Reloaded {view["path"].name}')
+
+    def close_config_tab(self, doc):
+        self.config_tabs.forget(doc['frame'])
+        key = str(doc['path'].resolve()).casefold()
+        self.config_documents.pop(key, None)
+        self.status.configure(text=f'Closed {doc["path"].name}')
+
+    def reload_config_tab(self, doc):
+        editor = doc['editor']
+        if editor.edit_modified():
+            if not messagebox.askyesno('Discard unsaved changes?',
+                    f'Reload {doc["path"].name} from disk and discard unsaved changes?'):
+                return
+        try:
+            content = doc['path'].read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError) as exc:
+            messagebox.showerror('Could not reload config', f"{doc['path']}\\n{exc}")
+            return
+        editor.delete('1.0', 'end')
+        editor.insert('1.0', content)
+        editor.edit_modified(False)
+        self.status.configure(text=f'Reloaded {doc["path"].name}')
 
     def _activate_texture(self, key):
         if self.active_view:
@@ -677,7 +799,8 @@ class IconStudio:
         text_frame.rowconfigure(0, weight=1)
         text_frame.columnconfigure(0, weight=1)
         editor.insert('1.0', content)
-        self.config_tabs.add(frame, text=path.name)
+        editor.edit_modified(False)
+        self.config_tabs.add(frame, text=f'{path.name}   ↻   ×')
         self.config_documents[key] = {'path': path, 'frame': frame, 'editor': editor}
         self.config_tabs.select(frame)
 
