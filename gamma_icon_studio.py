@@ -3166,6 +3166,25 @@ class IconStudio:
         self.entry_w.set(entry.get('w', 1))
         self.entry_h.set(entry.get('h', 1))
         self._refresh_entry_list()
+
+        # A choice in "Entries using selected tiles" should also navigate the
+        # Configured entries list to the matching definition. Keep this behavior
+        # local to this handler; direct selections in Configured entries retain
+        # their existing viewport behavior.
+        configured_names = sorted(self.entries)
+        try:
+            configured_index = configured_names.index(name)
+            self.entry_list.selection_clear(0, 'end')
+            self.entry_list.selection_set(configured_index)
+            self.entry_list.activate(configured_index)
+            self.entry_list.update_idletasks()
+            row_height = max(1, self.entry_list.winfo_reqheight() // max(1, int(self.entry_list.cget('height'))))
+            visible_rows = max(1, self.entry_list.winfo_height() // row_height)
+            top_index = max(0, configured_index - visible_rows // 2)
+            self.entry_list.yview(top_index)
+        except (ValueError, tk.TclError, ZeroDivisionError):
+            pass
+
         self.update_selection_rect()
 
     def _texture_with_extension(self, value):
