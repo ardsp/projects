@@ -3574,7 +3574,7 @@ class IconStudio:
             dxgi_format = struct.unpack_from('<I', data, 128)[0]
         elif fourcc == b'DXT5' and expected_format == 'BC3_UNORM':
             dxgi_format = 77
-        elif fourcc == b'\\x00\\x00\\x00\\x00' and expected_format == 'B8G8R8A8_UNORM':
+        elif not any(fourcc) and expected_format == 'B8G8R8A8_UNORM':
             # Legacy uncompressed BGRA8 DDS files have no FourCC. Validate
             # their RGB bit depth and channel masks instead.
             pixel_flags = struct.unpack_from('<I', data, 80)[0]
