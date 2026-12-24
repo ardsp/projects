@@ -2330,9 +2330,9 @@ class IconStudio:
 
         explanation = ttk.Label(
             content,
-            text=('BC7 Fine searches more encoding modes for the best result. '
+            text=('Fine / Maximum uses DirectXTex’s maximum BC7 mode search; it is not the same encoder as Intel Texture Works Fine. '
                   'Linear/sRGB changes color interpretation, not compression quality. '
-                  'Mipmaps are off by default to avoid blending neighboring atlas icons.'),
+                  'BC3 has a fixed quality path. Mipmaps are off by default to avoid blending neighboring atlas icons.'),
             wraplength=390, justify='left')
         explanation.grid(row=5, column=0, columnspan=2, sticky='w', pady=(6, 12))
 
