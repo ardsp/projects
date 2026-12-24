@@ -524,7 +524,7 @@ class IconStudio:
         ttk.Label(outer, text='Brightness').grid(row=4, column=0, sticky='w', pady=(4, 0))
         brightness_scale = ttk.Scale(outer, from_=0.05, to=1.0, variable=brightness_var)
         brightness_scale.grid(row=5, column=0, sticky='ew', pady=(2, 8))
-        state = {'hue': hue, 'saturation': 1.0 - 0.5, 'value': brightness}
+        state = {'hue': hue, 'saturation': saturation, 'value': brightness}
 
         def current_hex():
             rr, gg, bb = colorsys.hsv_to_rgb(state['hue'], state['saturation'], brightness_var.get())
@@ -1130,7 +1130,7 @@ class IconStudio:
                 if hasattr(self, 'status'):
                     self.status.configure(text=f'OpenGL initialization failed; using Tk Canvas: {exc}')
         else:
-            canvas = tk.Canvas(canvas_frame, background='#000000',
+            canvas = tk.Canvas(canvas_frame, background=view_settings['background_color'],
                                highlightthickness=0, cursor='crosshair')
         sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
         sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
