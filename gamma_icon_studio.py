@@ -599,6 +599,8 @@ class IconStudio:
         view = self.texture_views.get(key)
         if not view:
             return
+        if self.active_texture_path == key:
+            self._save_active_view_settings()
         self.texture_tabs.forget(view['frame'])
         header = self.texture_tab_headers.pop(key, None)
         if header:
@@ -622,6 +624,7 @@ class IconStudio:
                 self.tile_match_list.delete(0, 'end')
                 self.tile_matches = []
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+        self._save_settings()
         self.status.configure(text='Closed texture tab')
 
     def reload_texture_tab(self, key):
