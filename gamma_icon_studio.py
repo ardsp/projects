@@ -455,26 +455,28 @@ class IconStudio:
                 self._activate_texture(key)
 
     def _choose_view_color(self, view_key, setting_name):
-        view = self.texture_views.get(view_key)
-        if not view:
+        if view_key not in self.texture_views:
             return
-        current = view['settings'].get(setting_name, '#1A1A1A' if setting_name == 'grid_color' else '#000000')
+        default = '#1A1A1A' if setting_name == 'grid_color' else '#000000'
+        current = self.settings.get(setting_name, default)
         self._show_color_picker(
             'Choose grid color' if setting_name == 'grid_color' else 'Choose background color',
-            current, lambda color, v=view, name=setting_name: self._apply_view_color(v, name, color))
+            current, lambda color, name=setting_name: self._apply_view_color(name, color))
 
-    def _apply_view_color(self, view, setting_name, color):
-        view['settings'][setting_name] = color
-        canvas = view['canvas']
-        if setting_name == 'background_color' and not getattr(canvas, 'is_opengl_view', False):
-            canvas.configure(background=color)
-        if setting_name == 'grid_color' and not getattr(canvas, 'is_opengl_view', False):
-            for item in view.get('grid_vertical_items', []) + view.get('grid_horizontal_items', []):
-                canvas.itemconfigure(item, fill=color)
-        if getattr(canvas, 'is_opengl_view', False):
-            canvas.request_render()
+    def _apply_view_color(self, setting_name, color):
+        self.settings[setting_name] = color
+        for view in self.texture_views.values():
+            view['settings'][setting_name] = color
+            canvas = view['canvas']
+            if setting_name == 'background_color' and not getattr(canvas, 'is_opengl_view', False):
+                canvas.configure(background=color)
+            if setting_name == 'grid_color' and not getattr(canvas, 'is_opengl_view', False):
+                for item in view.get('grid_vertical_items', []) + view.get('grid_horizontal_items', []):
+                    canvas.itemconfigure(item, fill=color)
+            if getattr(canvas, 'is_opengl_view', False):
+                canvas.request_render()
         self._save_settings()
-        if view is self.active_view:
+        if self.active_view:
             self.redraw()
 
     def _show_color_picker(self, title, initial_color, on_apply):
@@ -485,101 +487,91 @@ class IconStudio:
         if len(value) != 6:
             value = '000000'
         rgb = tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
-        hue, _saturation, brightness = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+        hue, saturation, brightness = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+
         dialog = tk.Toplevel(self.root)
         dialog.title(title)
         dialog.transient(self.root)
         dialog.resizable(False, False)
-        dialog.grab_set()
         outer = ttk.Frame(dialog, padding=12)
         outer.pack(fill='both', expand=True)
 
-        ttk.Label(outer, text='Hue spectrum').grid(row=0, column=0, sticky='w')
-        hue_canvas = tk.Canvas(outer, width=256, height=18, highlightthickness=1,
-                               highlightbackground='#777777', cursor='crosshair')
-        hue_canvas.grid(row=1, column=0, sticky='w', pady=(3, 10))
-        hue_image = Image.new('RGB', (256, 18))
-        hue_pixels = hue_image.load()
-        for px in range(256):
-            color = tuple(round(c * 255) for c in colorsys.hsv_to_rgb(px / 255, 1, 1))
-            for py in range(18):
-                hue_pixels[px, py] = color
-        hue_photo = ImageTk.PhotoImage(hue_image)
-        hue_canvas.create_image(0, 0, image=hue_photo, anchor='nw')
-        hue_marker = hue_canvas.create_line(hue * 255, 0, hue * 255, 18, fill='white', width=2)
-
-        ttk.Label(outer, text='Color square').grid(row=2, column=0, sticky='w')
-        square = tk.Canvas(outer, width=256, height=180, highlightthickness=1,
+        ttk.Label(outer, text='Color').grid(row=0, column=0, sticky='w')
+        square = tk.Canvas(outer, width=256, height=256, highlightthickness=1,
                            highlightbackground='#777777', cursor='crosshair')
-        square.grid(row=3, column=0, sticky='w', pady=(3, 8))
+        square.grid(row=1, column=0, sticky='w', pady=(3, 8))
         square_photo = None
         marker = square.create_oval(0, 0, 10, 10, outline='white', width=2)
-        brightness_var = tk.DoubleVar(value=brightness)
-        preview = tk.Canvas(outer, width=44, height=34, highlightthickness=1,
-                            highlightbackground='#777777')
-        preview.grid(row=3, column=1, padx=(12, 0), sticky='n')
-        hex_var = tk.StringVar(value='#%02X%02X%02X' % rgb)
-        ttk.Label(outer, textvariable=hex_var, width=10).grid(row=3, column=1, padx=(12, 0), pady=(42, 0), sticky='n')
 
-        ttk.Label(outer, text='Brightness').grid(row=4, column=0, sticky='w', pady=(4, 0))
+        brightness_var = tk.DoubleVar(value=max(0.05, brightness))
+        preview = tk.Canvas(outer, width=48, height=36, highlightthickness=1,
+                            highlightbackground='#777777')
+        preview.grid(row=1, column=1, padx=(12, 0), sticky='n')
+        hex_var = tk.StringVar(value='#%02X%02X%02X' % rgb)
+        ttk.Label(outer, textvariable=hex_var, width=10).grid(
+            row=1, column=1, padx=(12, 0), pady=(44, 0), sticky='n')
+
+        ttk.Label(outer, text='Brightness').grid(row=2, column=0, sticky='w', pady=(4, 0))
         brightness_scale = ttk.Scale(outer, from_=0.05, to=1.0, variable=brightness_var)
-        brightness_scale.grid(row=5, column=0, sticky='ew', pady=(2, 8))
-        state = {'hue': hue, 'saturation': saturation, 'value': brightness}
+        brightness_scale.grid(row=3, column=0, sticky='ew', pady=(2, 8))
+
+        state = {'hue': hue, 'saturation': saturation}
 
         def current_hex():
-            rr, gg, bb = colorsys.hsv_to_rgb(state['hue'], state['saturation'], brightness_var.get())
-            return '#%02X%02X%02X' % (round(rr * 255), round(gg * 255), round(bb * 255))
+            rr, gg, bb = colorsys.hsv_to_rgb(
+                state['hue'], state['saturation'], brightness_var.get())
+            return '#%02X%02X%02X' % (
+                round(rr * 255), round(gg * 255), round(bb * 255))
 
         def update_marker():
             px = state['hue'] * 255
-            py = (1.0 - state['saturation']) * 179
+            py = (1.0 - state['saturation']) * 255
             square.coords(marker, px - 5, py - 5, px + 5, py + 5)
-            hue_canvas.coords(hue_marker, state['hue'] * 255, 0, state['hue'] * 255, 18)
             color = current_hex()
             hex_var.set(color)
             preview.delete('all')
-            preview.create_rectangle(0, 0, 44, 34, fill=color, outline=color)
+            preview.create_rectangle(0, 0, 48, 36, fill=color, outline=color)
 
         def render_square():
             nonlocal square_photo
-            image = Image.new('RGB', (256, 180))
+            image = Image.new('RGB', (256, 256))
             pixels = image.load()
-            value = max(0.05, min(1.0, brightness_var.get()))
-            for py in range(180):
-                saturation = 1.0 - py / 179
+            level = max(0.05, min(1.0, brightness_var.get()))
+            for py in range(256):
+                sat = 1.0 - py / 255
                 for px in range(256):
-                    pixels[px, py] = tuple(round(c * 255) for c in
-                                           colorsys.hsv_to_rgb(px / 255, saturation, value))
+                    pixels[px, py] = tuple(
+                        round(channel * 255) for channel in
+                        colorsys.hsv_to_rgb(px / 255, sat, level))
             square_photo = ImageTk.PhotoImage(image)
             square.delete('gradient')
-            square.create_image(0, 0, image=square_photo, anchor='nw', tags=('gradient',))
+            square.create_image(0, 0, image=square_photo, anchor='nw',
+                                tags=('gradient',))
             square.tag_lower('gradient')
             update_marker()
 
         def pick_square(event):
             state['hue'] = max(0.0, min(1.0, event.x / 255))
-            state['saturation'] = 1.0 - max(0.0, min(1.0, event.y / 179))
+            state['saturation'] = 1.0 - max(0.0, min(1.0, event.y / 255))
             update_marker()
 
-        def pick_hue(event):
-            state['hue'] = max(0.0, min(1.0, event.x / 255))
-            update_marker()
-
-        hue_canvas.bind('<Button-1>', pick_hue)
-        hue_canvas.bind('<B1-Motion>', pick_hue)
         square.bind('<Button-1>', pick_square)
         square.bind('<B1-Motion>', pick_square)
         brightness_scale.configure(command=lambda _value: render_square())
         render_square()
+
         buttons = ttk.Frame(outer)
-        buttons.grid(row=6, column=0, columnspan=2, pady=(4, 0))
+        buttons.grid(row=4, column=0, columnspan=2, pady=(4, 0))
         ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=4)
+
         def apply():
             on_apply(current_hex())
             dialog.destroy()
+
         ttk.Button(buttons, text='OK', command=apply).pack(side='left', padx=4)
         outer.columnconfigure(0, weight=1)
         self._center_dialog(dialog)
+        dialog.grab_set()
 
     def _on_view_settings_changed(self, *_):
         if self._loading_view_settings or not self.active_view:
@@ -617,6 +609,8 @@ class IconStudio:
             'texture_directory': self.texture_dir.get().strip(),
             'config_directory': self.config_dir.get().strip(),
             'texconv_path': self.settings.get('texconv_path', ''),
+            'grid_color': self.settings.get('grid_color', '#1A1A1A'),
+            'background_color': self.settings.get('background_color', '#000000'),
             'open_texture_tabs': [
                 {
                     'path': str(view['path']),
@@ -625,8 +619,6 @@ class IconStudio:
                     'rows': view['settings']['rows'],
                     'show_grid': view['settings']['show_grid'],
                     'zoom': view['settings']['zoom'],
-                    'grid_color': view['settings'].get('grid_color', '#1A1A1A'),
-                    'background_color': view['settings'].get('background_color', '#000000'),
                     'config_path': str(view['config_path']) if view.get('config_path') else None,
                     'current_editor_config_path': str(view['current_editor_config_path']) if view.get('current_editor_config_path') else None,
                     'entries': view.get('entries', {}),
@@ -1099,8 +1091,8 @@ class IconStudio:
         zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
         view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
                          'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom,
-                         'grid_color': saved.get('grid_color', '#1A1A1A'),
-                         'background_color': saved.get('background_color', '#000000')}
+                         'grid_color': self.settings.get('grid_color', '#1A1A1A'),
+                         'background_color': self.settings.get('background_color', '#000000')}
         viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
         viewbar.pack(fill='x')
         ttk.Label(viewbar, text='Tile size:').pack(side='left')
@@ -1115,8 +1107,8 @@ class IconStudio:
         zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
         zoom_label.pack(side='left')
         ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
-        ttk.Button(viewbar, text='Grid color...', command=lambda k=key: self._choose_view_color(k, 'grid_color')).pack(side='left', padx=(8, 2))
-        ttk.Button(viewbar, text='Background color...', command=lambda k=key: self._choose_view_color(k, 'background_color')).pack(side='left', padx=2)
+        ttk.Button(viewbar, text='Grid color...', command=lambda: self._choose_view_color(key, 'grid_color')).pack(side='left', padx=(8, 2))
+        ttk.Button(viewbar, text='Background color...', command=lambda: self._choose_view_color(key, 'background_color')).pack(side='left', padx=2)
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
         if OPENGL_AVAILABLE:
@@ -1591,8 +1583,10 @@ class IconStudio:
         self.grid_cols.set(settings['columns'])
         self.grid_rows.set(settings['rows'])
         self.grid_visible.set(settings['show_grid'])
+        settings['grid_color'] = self.settings.get('grid_color', '#1A1A1A')
+        settings['background_color'] = self.settings.get('background_color', '#000000')
         if not getattr(self.canvas, 'is_opengl_view', False):
-            self.canvas.configure(background=settings.get('background_color', '#000000'))
+            self.canvas.configure(background=settings['background_color'])
         self.zoom = settings['zoom']
         if getattr(self.canvas, 'is_opengl_view', False):
             self.canvas.set_zoom(self.zoom)
@@ -1863,13 +1857,13 @@ class IconStudio:
 
         while len(vertical) < cols + 1:
             vertical.append(canvas.create_line(0, 0, 0, 0,
-                                               fill=view['settings'].get('grid_color', '#1A1A1A'),
+                                               fill=self.settings.get('grid_color', '#1A1A1A'),
                                                width=1, tags=('grid-line',)))
         while len(horizontal) < rows + 1:
             horizontal.append(canvas.create_line(0, 0, 0, 0,
                                                  fill=view['settings'].get('grid_color', '#1A1A1A'),
                                                  width=1, tags=('grid-line',)))
-        grid_color = view['settings'].get('grid_color', '#1A1A1A')
+        grid_color = self.settings.get('grid_color', '#1A1A1A')
         for col, item in enumerate(vertical):
             x = col * tile * self.zoom
             canvas.coords(item, x, 0, x, min(rows * tile, image.height) * self.zoom)
