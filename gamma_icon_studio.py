@@ -50,6 +50,7 @@ class IconStudio:
         self.selected_name = None
         self.tile_matches = []
         self.drag_start = None
+        self._loading_view_settings = False
 
         self.zoom = 0.75
         self.tile = tk.IntVar(value=50)
@@ -66,8 +67,63 @@ class IconStudio:
         self.h = tk.IntVar(value=1)
 
         self._build_ui()
+        for variable in (self.tile, self.grid_cols, self.grid_rows, self.grid_visible):
+            variable.trace_add('write', self._on_view_settings_changed)
+        self.root.protocol('WM_DELETE_WINDOW', self._on_application_close)
         self._refresh_directory_lists()
         self._refresh_entry_list()
+        self._restore_texture_tabs()
+
+    def _valid_int(self, value, default, minimum, maximum):
+        try:
+            return max(minimum, min(maximum, int(value)))
+        except (TypeError, ValueError):
+            return default
+
+    def _valid_float(self, value, default, minimum, maximum):
+        try:
+            return max(minimum, min(maximum, float(value)))
+        except (TypeError, ValueError):
+            return default
+
+    def _restore_texture_tabs(self):
+        saved_tabs = self.settings.get('open_texture_tabs', [])
+        self._restoring_tab_settings = {}
+        self._restoring_tabs = True
+        if isinstance(saved_tabs, list):
+            for item in saved_tabs:
+                if not isinstance(item, dict) or not item.get('path'):
+                    continue
+                path = Path(item['path'])
+                if path.is_file():
+                    self._restoring_tab_settings[str(path.resolve()).casefold()] = item
+                    self.open_texture(path)
+        self._restoring_tabs = False
+        self._restoring_tab_settings = {}
+        if self.texture_tabs.tabs():
+            self.texture_tabs.select(self.texture_tabs.tabs()[0])
+            key = self.texture_views_by_tab_index(0)
+            if key:
+                self._activate_texture(key)
+
+    def _on_view_settings_changed(self, *_):
+        if self._loading_view_settings or not self.active_view:
+            return
+        settings = self.active_view['settings']
+        settings.update({
+            'tile_size': self._valid_int(self.tile.get(), 50, 1, 512),
+            'columns': self._valid_int(self.grid_cols.get(), 20, 1, 200),
+            'rows': self._valid_int(self.grid_rows.get(), 20, 1, 200),
+            'show_grid': bool(self.grid_visible.get()),
+            'zoom': self.zoom,
+        })
+        self.active_view['settings_dirty'] = True
+        self.redraw()
+
+    def _on_application_close(self):
+        self._save_active_view_settings()
+        self._save_settings()
+        self.root.destroy()
 
     def _load_settings(self):
         try:
@@ -80,6 +136,18 @@ class IconStudio:
         data = {
             'texture_directory': self.texture_dir.get().strip(),
             'config_directory': self.config_dir.get().strip(),
+            'open_texture_tabs': [
+                {
+                    'path': str(view['path']),
+                    'tile_size': view['settings']['tile_size'],
+                    'columns': view['settings']['columns'],
+                    'rows': view['settings']['rows'],
+                    'show_grid': view['settings']['show_grid'],
+                    'zoom': view['settings']['zoom'],
+                    'config_path': str(view['config_path']) if view.get('config_path') else None,
+                }
+                for view in self.texture_views.values()
+            ],
         }
         try:
             self.settings_path.write_text(json.dumps(data, indent=4) + '\n', encoding='utf-8')
@@ -109,6 +177,7 @@ class IconStudio:
         top = ttk.Frame(self.editor_page, padding=8)
         top.pack(fill='x')
         ttk.Button(top, text='Open texture...', command=self.open_texture_dialog).pack(side='left')
+        ttk.Button(top, text='Close all tabs', command=self.close_all_texture_tabs).pack(side='left', padx=5)
         ttk.Button(top, text='Export both config files...', command=self.export_configs).pack(side='left', padx=5)
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=12)
@@ -360,9 +429,17 @@ class IconStudio:
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
         self.texture_tabs.add(frame, text='')
+        saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
+        tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
+        cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
+        rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
+        zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1),
-                                   'config_path': None}
+                                   'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
+                                   'settings': {'tile_size': tile_size, 'columns': cols, 'rows': rows,
+                                                'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom},
+                                   'settings_dirty': False}
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
                                      lambda k=key: self.reload_texture_tab(k),
@@ -372,6 +449,8 @@ class IconStudio:
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
         self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
 
     def on_texture_tab_changed(self, event=None):
         if not self.texture_tabs.tabs():
@@ -473,6 +552,49 @@ class IconStudio:
             return None
         return next((doc for doc in self.config_documents.values() if doc['frame'] == frame), None)
 
+    def _save_active_view_settings(self):
+        if not self.active_view:
+            return
+        self.active_view['settings'].update({
+            'tile_size': self._valid_int(self.tile.get(), 50, 1, 512),
+            'columns': self._valid_int(self.grid_cols.get(), 20, 1, 200),
+            'rows': self._valid_int(self.grid_rows.get(), 20, 1, 200),
+            'show_grid': bool(self.grid_visible.get()),
+            'zoom': self.zoom,
+        })
+
+    def close_all_texture_tabs(self):
+        if not self.texture_views:
+            return
+        self._save_active_view_settings()
+        edited = [view['path'].name for view in self.texture_views.values() if view.get('settings_dirty')]
+        if edited:
+            names = '\\n'.join(f'• {name}' for name in edited)
+            if not messagebox.askyesno(
+                'Close all tabs?',
+                'These texture tabs have unsaved setting changes:\\n\\n'
+                f'{names}\\n\\nClose all tabs and discard those changes?'
+            ):
+                return
+        for key in list(self.texture_views):
+            view = self.texture_views.pop(key)
+            self.texture_tabs.forget(view['frame'])
+            header = self.texture_tab_headers.pop(key, None)
+            if header:
+                header['header'].destroy()
+        self.active_texture_path = None
+        self.active_view = None
+        self.image = self.photo = self.canvas = self.image_path = None
+        self.file_label.configure(text='No texture loaded')
+        self.section.set('')
+        self.texture.set('')
+        self.config_file.set('')
+        self.current_editor_config_path = None
+        self.tile_match_list.delete(0, 'end')
+        self.tile_matches = []
+        self._save_settings()
+        self.status.configure(text='Closed all texture tabs')
+
     def close_texture_tab(self, key):
         view = self.texture_views.get(key)
         if not view:
@@ -548,18 +670,26 @@ class IconStudio:
     def _activate_texture(self, key):
         if self.active_view:
             self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
+            self._save_active_view_settings()
         self.active_texture_path = key
         self.active_view = self.texture_views[key]
         self.image = self.active_view['image']
         self.canvas = self.active_view['canvas']
         self.image_path = self.active_view['path']
         self.photo = self.active_view['photo']
+        settings = self.active_view['settings']
+        self._loading_view_settings = True
+        self.tile.set(settings['tile_size'])
+        self.grid_cols.set(settings['columns'])
+        self.grid_rows.set(settings['rows'])
+        self.grid_visible.set(settings['show_grid'])
+        self.zoom = settings['zoom']
         self.x.set(self.active_view['selection'][0])
         self.y.set(self.active_view['selection'][1])
         self.w.set(self.active_view['selection'][2])
         self.h.set(self.active_view['selection'][3])
-        self.grid_cols.set(max(1, self.image.width // max(1, self.tile.get())))
-        self.grid_rows.set(max(1, self.image.height // max(1, self.tile.get())))
+        self._loading_view_settings = False
+        self.zoom_label.configure(text=f'{round(self.zoom * 100)}%')
         self.texture.set(self.image_path.name)
         config_path = self.active_view.get('config_path')
         self.current_editor_config_path = config_path
@@ -571,6 +701,9 @@ class IconStudio:
     def set_zoom(self, zoom):
         self.zoom = max(0.15, min(3.0, zoom))
         self.zoom_label.configure(text=f'{round(self.zoom * 100)}%')
+        if self.active_view:
+            self.active_view['settings']['zoom'] = self.zoom
+            self.active_view['settings_dirty'] = True
         self.redraw()
 
     def redraw(self):
