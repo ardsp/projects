@@ -3,6 +3,7 @@ import json
 import re
 import shutil
 import subprocess
+import sys
 import struct
 import tempfile
 from collections import OrderedDict
@@ -329,7 +330,10 @@ class IconStudio:
         root.geometry('1320x860')
         root.minsize(1000, 680)
 
-        self.settings_path = Path(__file__).resolve().with_name('settings.json')
+        # In a PyInstaller one-file build, keep settings beside the executable
+        # rather than inside the temporary extraction directory.
+        settings_base = Path(sys.executable).resolve() if getattr(sys, 'frozen', False) else Path(__file__).resolve()
+        self.settings_path = settings_base.with_name('settings.json')
         self.settings = self._load_settings()
         if self.settings.get('grid_color') == '#1A1A1A':
             self.settings['grid_color'] = '#9D9D9D'
@@ -3596,6 +3600,13 @@ class IconStudio:
                 f'max channel error: {max_error:.0f}/255.')
 
     def _find_texconv(self):
+        # PyInstaller extracts bundled binaries into its private runtime folder.
+        # Prefer this copy so packaged builds never prompt for an external texconv.
+        if getattr(sys, 'frozen', False):
+            bundled = Path(getattr(sys, '_MEIPASS', Path(sys.executable).resolve().parent)) / 'texconv.exe'
+            if bundled.is_file():
+                return str(bundled)
+
         configured = str(self.settings.get('texconv_path', '') or '').strip()
         if configured and Path(configured).is_file():
             return configured
