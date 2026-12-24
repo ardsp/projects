@@ -374,8 +374,14 @@ class IconStudio:
 
         editor_frame = ttk.LabelFrame(self.data_page, text='Config file editor', padding=6)
         editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
-        self.config_tab_bar = ttk.Frame(editor_frame)
-        self.config_tab_bar.pack(fill='x')
+        self.config_tab_canvas = tk.Canvas(editor_frame, height=68, highlightthickness=0, bd=0)
+        self.config_tab_canvas.pack(fill='x')
+        self.config_tab_bar = ttk.Frame(self.config_tab_canvas)
+        self.config_tab_window = self.config_tab_canvas.create_window((0, 0), window=self.config_tab_bar, anchor='nw')
+        self.config_tab_scroll = ttk.Scrollbar(editor_frame, orient='horizontal', command=self.config_tab_canvas.xview)
+        self.config_tab_scroll.pack(fill='x')
+        self.config_tab_canvas.configure(xscrollcommand=self.config_tab_scroll.set)
+        self.config_tab_bar.bind('<Configure>', self._update_config_tab_scrollregion)
         self.config_tabs = ttk.Notebook(editor_frame, style='Hidden.TNotebook')
         self.config_tabs.pack(fill='both', expand=True)
         self.config_tabs.bind('<<NotebookTabChanged>>', self._on_config_tab_changed)
@@ -505,12 +511,12 @@ class IconStudio:
         ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
         ttk.Label(viewbar, text='Rows:').pack(side='left')
         ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
-        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(8, 0))
         ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
         ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
         ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
         zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
         zoom_label.pack(side='left')
+        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
         canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
@@ -541,7 +547,7 @@ class IconStudio:
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
                                      lambda k=key: self.reload_texture_tab(k),
-                                     lambda k=key: self.close_texture_tab(k),
+                                     lambda k=key, f=frame: self.close_texture_tab(k, f),
                                      action_commands=[
                                          ('Import config...', lambda k=key: self.import_config_dialog(k)),
                                          ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
@@ -597,13 +603,34 @@ class IconStudio:
         registry[key] = {'frame': frame, 'header': header}
 
     def _update_texture_tab_scrollregion(self, event=None):
-        if not self.texture_tab_headers:
-            width = max(1, self.texture_tab_canvas.winfo_width())
-            height = max(1, self.texture_tab_canvas.winfo_height())
-            self.texture_tab_canvas.configure(scrollregion=(0, 0, width, height))
-            self.texture_tab_canvas.xview_moveto(0)
+        self._update_tab_scrollregion(self.texture_tab_canvas, self.texture_tab_headers)
+
+    def _update_config_tab_scrollregion(self, event=None):
+        self._update_tab_scrollregion(self.config_tab_canvas, self.config_tab_headers)
+
+    def _update_tab_scrollregion(self, canvas, registry):
+        if not registry:
+            width = max(1, canvas.winfo_width())
+            height = max(1, canvas.winfo_height())
+            canvas.configure(scrollregion=(0, 0, width, height))
+            canvas.xview_moveto(0)
             return
-        self.texture_tab_canvas.configure(scrollregion=self.texture_tab_canvas.bbox('all'))
+        bounds = canvas.bbox('all')
+        if bounds:
+            canvas.configure(scrollregion=bounds)
+
+    def _forget_tab_frame(self, notebook, frame):
+        """Remove a tab even if its registry entry has already gone stale."""
+        try:
+            if str(frame) in notebook.tabs():
+                notebook.forget(frame)
+        except tk.TclError:
+            pass
+        try:
+            if frame.winfo_exists():
+                frame.destroy()
+        except (tk.TclError, AttributeError):
+            pass
 
     def _select_file_tab(self, frame):
         notebook = self.texture_tabs if frame in [v['frame'] for v in self.texture_views.values()] else self.config_tabs
@@ -673,22 +700,45 @@ class IconStudio:
         )
 
     def close_all_texture_tabs(self):
-        if not self.texture_views:
+        # The notebook is the source of truth: remove every actual tab, including
+        # any orphaned frame left behind by an earlier failed close operation.
+        if not self.texture_tabs.tabs() and not self.texture_views and not self.texture_tab_headers:
+            self._reset_editor_after_all_tabs_closed()
             return
         if any(view.get('entries_modified', False) for view in self.texture_views.values()) and not messagebox.askyesno(
                 'Close all texture tabs?',
                 'One or more Editor tabs have unsaved configured-entry changes. Close all tabs anyway?'):
             return
         self._save_active_view_settings()
-        for key in list(self.texture_views):
-            view = self.texture_views.pop(key)
-            self.texture_tabs.forget(view['frame'])
-            header = self.texture_tab_headers.pop(key, None)
-            if header:
-                header['header'].destroy()
+        for tab_id in list(self.texture_tabs.tabs()):
+            try:
+                frame = self.texture_tabs.nametowidget(tab_id)
+                self._forget_tab_frame(self.texture_tabs, frame)
+            except tk.TclError:
+                try:
+                    self.texture_tabs.forget(tab_id)
+                except tk.TclError:
+                    pass
+        for item in list(self.texture_tab_headers.values()):
+            try:
+                item['header'].destroy()
+            except tk.TclError:
+                pass
+        self.texture_tab_headers.clear()
+        self.texture_views.clear()
         self.active_texture_path = None
         self.active_view = None
+        self._entries_store = {}
+        self._entry_sources_store = {}
+        self._selected_name_store = None
+        self._tile_matches_store = []
+        self._entries_modified_store = False
         self.image = self.photo = self.canvas = self.image_path = None
+        self._reset_editor_after_all_tabs_closed()
+        self._save_settings()
+        self.status.configure(text='Closed all texture tabs')
+
+    def _reset_editor_after_all_tabs_closed(self):
         self.file_label.configure(text='No texture loaded')
         self.section.set('')
         self.texture.set('')
@@ -696,56 +746,66 @@ class IconStudio:
         self.current_editor_config_path = None
         self.tile_match_list.delete(0, 'end')
         self.entry_list.delete(0, 'end')
-        self.section.set('')
         self.entry_x.set(0)
         self.entry_y.set(0)
         self.entry_w.set(1)
         self.entry_h.set(1)
-        self.tile_matches = []
-        self.texture_tab_headers.clear()
+        self.x.set(0)
+        self.y.set(0)
+        self.w.set(1)
+        self.h.set(1)
+        self.drag_start = None
+        self._update_texture_tab_scrollregion()
         self.root.update_idletasks()
         self._update_texture_tab_scrollregion()
-        self._save_settings()
-        self.status.configure(text='Closed all texture tabs')
 
-    def close_texture_tab(self, key):
+    def close_texture_tab(self, key, frame=None):
         view = self.texture_views.get(key)
-        if not view:
-            return
-        if not self._confirm_discard_entry_changes(f'Close {view["path"].name}?', view):
-            return
-        if self.active_texture_path == key:
-            self._save_active_view_settings()
-        self.texture_tabs.forget(view['frame'])
         header = self.texture_tab_headers.pop(key, None)
+        target_frame = view['frame'] if view else (frame or (header.get('frame') if header else None))
+        if target_frame is None:
+            return
+        if view and not self._confirm_discard_entry_changes(f'Close {view["path"].name}?', view):
+            # Restore the header registry when the user cancels the close.
+            if header:
+                self.texture_tab_headers[key] = header
+            return
+        if self.active_texture_path == key and view:
+            self._save_active_view_settings()
+        self._forget_tab_frame(self.texture_tabs, target_frame)
         if header:
-            header['header'].destroy()
-        del self.texture_views[key]
-        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+            try:
+                header['header'].destroy()
+            except tk.TclError:
+                pass
+        if view:
+            self.texture_views.pop(key, None)
         if self.active_texture_path == key:
             self.active_texture_path = None
             self.active_view = None
-            self.image = None
-            self.photo = None
-            self.canvas = None
-            self.image_path = None
-            remaining = self.texture_tabs.tabs()
-            if remaining:
-                self.texture_tabs.select(remaining[0])
+            self.image = self.photo = self.canvas = self.image_path = None
+        remaining = self.texture_tabs.tabs()
+        if remaining:
+            # Prefer the notebook's selected tab; if it has no matching view,
+            # select the first valid workspace instead.
+            selected = self.texture_tabs.select()
+            next_key = next((k for k, v in self.texture_views.items()
+                             if str(v['frame']) == selected), None)
+            if next_key is None:
+                next_key = next(iter(self.texture_views), None)
+                if next_key:
+                    self.texture_tabs.select(self.texture_views[next_key]['frame'])
+            if next_key:
                 self.on_texture_tab_changed()
             else:
-                self.file_label.configure(text='No texture loaded')
-                self.section.set('')
-                self.texture.set('')
-                self.config_file.set('')
-                self.current_editor_config_path = None
-                self.entry_list.delete(0, 'end')
-                self.tile_match_list.delete(0, 'end')
-                self.entry_x.set(0)
-                self.entry_y.set(0)
-                self.entry_w.set(1)
-                self.entry_h.set(1)
-                self.tile_matches = []
+                # Remove any remaining orphaned notebook pages.
+                for tab_id in list(self.texture_tabs.tabs()):
+                    self._forget_tab_frame(self.texture_tabs, self.texture_tabs.nametowidget(tab_id))
+                self._reset_editor_after_all_tabs_closed()
+        else:
+            self._reset_editor_after_all_tabs_closed()
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+        self._update_texture_tab_scrollregion()
         self._save_settings()
         self.status.configure(text='Closed texture tab')
 
@@ -827,6 +887,7 @@ class IconStudio:
             header['header'].destroy()
         self.config_documents.pop(key, None)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
+        self._update_config_tab_scrollregion()
         self.status.configure(text=f'Closed {doc["path"].name}')
 
     def reload_config_tab(self, doc):
@@ -1459,6 +1520,7 @@ class IconStudio:
                                      ])
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
+        self._update_config_tab_scrollregion()
 
     def save_active_config(self):
         selected = self.config_tabs.select()
