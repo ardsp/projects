@@ -348,6 +348,7 @@ class IconStudio:
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
         self.texture_dir_locked = tk.BooleanVar(value=True)
         self.config_dir_locked = tk.BooleanVar(value=True)
+        self._directory_drag_state = {}
 
         self._entries_store = {}
         self._entry_sources_store = {}
@@ -1111,6 +1112,9 @@ class IconStudio:
         ttk.Button(config_row, text='...', width=4, command=self.choose_config_directory).pack(side='left')
         for entry in (self.texture_dir_entry, self.config_dir_entry):
             entry.bind('<FocusIn>', self._clear_directory_entry_selection, add='+')
+            entry.bind('<ButtonPress-1>', self._start_directory_text_drag, add='+')
+            entry.bind('<B1-Motion>', self._track_directory_text_drag, add='+')
+            entry.bind('<ButtonRelease-1>', self._stop_directory_text_drag, add='+')
         self.texture_dir.trace_add('write', self._on_directory_changed)
         self.config_dir.trace_add('write', self._on_directory_changed)
 
@@ -1212,6 +1216,60 @@ class IconStudio:
         if entry is not None:
             try:
                 entry.selection_clear()
+            except tk.TclError:
+                pass
+
+    def _start_directory_text_drag(self, event):
+        entry = event.widget
+        try:
+            self._stop_directory_text_drag(event)
+            self._directory_drag_state[entry] = {
+                'anchor': entry.index(f'@{event.x}'),
+                'x': event.x,
+                'direction': 0,
+                'after_id': None,
+            }
+        except tk.TclError:
+            pass
+
+    def _track_directory_text_drag(self, event):
+        entry = event.widget
+        state = self._directory_drag_state.get(entry)
+        if state is None:
+            return
+        state['x'] = event.x
+        width = max(1, entry.winfo_width())
+        edge = 12
+        direction = -1 if event.x <= edge else (1 if event.x >= width - edge else 0)
+        state['direction'] = direction
+        if direction and state['after_id'] is None:
+            self._directory_text_drag_scroll(entry)
+
+    def _directory_text_drag_scroll(self, entry):
+        state = self._directory_drag_state.get(entry)
+        if state is None or not state['direction']:
+            return
+        try:
+            before = entry.xview()
+            entry.xview_scroll(state['direction'], 'units')
+            after = entry.xview()
+            endpoint_x = 1 if state['direction'] < 0 else max(1, entry.winfo_width() - 2)
+            endpoint = entry.index(f'@{endpoint_x}')
+            entry.selection_range(state['anchor'], endpoint)
+            if before == after:
+                state['after_id'] = None
+                return
+            state['after_id'] = self.root.after(
+                30, lambda widget=entry: self._directory_text_drag_scroll(widget))
+        except tk.TclError:
+            self._directory_drag_state.pop(entry, None)
+
+    def _stop_directory_text_drag(self, event):
+        entry = getattr(event, 'widget', None)
+        state = self._directory_drag_state.pop(entry, None)
+        if state and state.get('after_id') is not None:
+            try:
+                self.root.after_cancel(state['after_id'])
             except tk.TclError:
                 pass
 
