@@ -868,10 +868,10 @@ class IconStudio:
 
     def _texture_with_extension(self, value):
         """Display the real texture filename while preserving any LTX folder prefix."""
-        value = str(value or '').strip().replace('/', '\\\\')
+        value = str(value or '').strip().replace('/', chr(92))
         if not value:
             return value
-        path = Path(value.replace('\\\\', '/'))
+        path = Path(value.replace(chr(92), '/'))
         if path.suffix:
             return value
         stem = path.stem.casefold()
@@ -915,7 +915,7 @@ class IconStudio:
             if not name:
                 messagebox.showwarning('Entry name required', 'Enter a new entry name.', parent=dialog)
                 return
-            if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
+            if any(char in name for char in '[]\r\n') or name.startswith(('@', '!')):
                 messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.', parent=dialog)
                 return
             if name != old_name and name in self.entries:
@@ -943,7 +943,7 @@ class IconStudio:
     def add_entry(self):
         name = self.section.get().strip()
         if not name:
-            messagebox.showwarning('Item name required', 'Enter an item name, e.g. detector_advanced.')
+            messagebox.showwarning('Entry name required', 'Enter an entry name, e.g. detector_advanced.')
             return
         if any(char in name for char in '[]\r\n') or name.startswith(('@', '!')):
             messagebox.showwarning('Invalid item name', 'Enter the section name without brackets or @/! prefix.')
