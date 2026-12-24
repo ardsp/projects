@@ -222,6 +222,7 @@ class IconStudio:
             var.trace_add('write', lambda *_: self.update_selection_from_fields())
         lists_frame = ttk.Frame(right)
         lists_frame.pack(fill='both', expand=True, pady=(8, 4))
+        lists_frame.rowconfigure(0, weight=1)
         lists_frame.columnconfigure(0, weight=1)
         lists_frame.columnconfigure(1, weight=1)
 
@@ -247,7 +248,6 @@ class IconStudio:
         match_scroll.pack(side='right', fill='y')
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
-        ttk.Label(right, text='Click a tile or change the selected coordinates to find entries using those tiles.').pack(anchor='w', pady=(3, 6))
         ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
         ttk.Button(right, text='Update entry', command=self.update_entry).pack(fill='x', pady=(2, 4))
         ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
