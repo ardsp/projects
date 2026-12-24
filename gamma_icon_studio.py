@@ -410,7 +410,8 @@ class IconStudio:
         self.root.bind_all('<Control-Y>', self._shortcut_redo, add='+')
         self.root.bind_all('<Control-w>', self._shortcut_close_tab, add='+')
         self.root.bind_all('<Control-W>', self._shortcut_close_tab, add='+')
-        self.root.bind_all('<Escape>', self._shortcut_cancel_move, add='+')
+        self.root.bind_all('<Escape>', self._cancel_text_input_or_move, add='+')
+        self.root.bind_all('<Button-1>', self._cancel_text_input_on_outside_click, add='+')
         self._refresh_directory_lists()
         self._refresh_entry_list()
         self._restore_texture_tabs()
@@ -1208,6 +1209,58 @@ class IconStudio:
             return True
         except Exception:
             return False
+
+    @staticmethod
+    def _is_text_input_widget(widget):
+        return isinstance(widget, (tk.Entry, ttk.Entry, tk.Text, ttk.Spinbox,
+                                   tk.Spinbox, ttk.Combobox))
+
+    def _cancel_text_input_on_outside_click(self, event=None):
+        clicked = getattr(event, 'widget', None)
+        if clicked is None or self._is_text_input_widget(clicked):
+            return
+        try:
+            focused = self.root.focus_get()
+        except tk.TclError:
+            focused = None
+        if focused is None or not self._is_text_input_widget(focused):
+            return
+
+        # Defer until Tk has processed the click, then move focus to the
+        # clicked control (or its window) so typing no longer targets the
+        # previous entry/text editor.
+        def clear_focus():
+            try:
+                if clicked.winfo_exists():
+                    clicked.focus_set()
+                else:
+                    self.root.focus_set()
+            except tk.TclError:
+                try:
+                    self.root.focus_set()
+                except tk.TclError:
+                    pass
+
+        try:
+            self.root.after_idle(clear_focus)
+        except tk.TclError:
+            pass
+
+    def _cancel_text_input_or_move(self, event=None):
+        try:
+            focused = self.root.focus_get()
+        except tk.TclError:
+            focused = None
+        if focused is not None and self._is_text_input_widget(focused):
+            try:
+                focused.winfo_toplevel().focus_set()
+            except tk.TclError:
+                try:
+                    self.root.focus_set()
+                except tk.TclError:
+                    pass
+            return 'break'
+        return self._shortcut_cancel_move(event)
 
     def _clear_directory_entry_selection(self, event=None):
         # Clear any automatic focus selection synchronously. Deferring this
