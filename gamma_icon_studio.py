@@ -740,9 +740,11 @@ class IconStudio:
             name = preset_list.get(selected[0])
             preset = self.settings.get('theme_presets', {}).get(name, {})
             for key, _label in keys:
-                value = preset.get(key)
+                value = preset.get(key, defaults[key])
                 if re.fullmatch(r'#[0-9A-Fa-f]{6}', str(value or '')):
                     set_color_from_hex(key, value)
+            draft['icon_opacity'] = max(0, min(100, int(preset.get('icon_opacity', 0))))
+            opacity_var.set(draft['icon_opacity'])
             hex_var.set(draft[current_key()])
             draw_sv_box()
             self._preview_theme_colors(draft)
