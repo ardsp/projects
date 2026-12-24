@@ -697,8 +697,6 @@ class IconStudio:
         self.entry_w.set(1)
         self.entry_h.set(1)
         self.tile_matches = []
-        for item in self.texture_tab_headers.values():
-            item['header'].destroy()
         self.texture_tab_headers.clear()
         self._save_settings()
         self.status.configure(text='Closed all texture tabs')
@@ -1405,6 +1403,7 @@ class IconStudio:
             messagebox.showerror('Export failed', str(exc))
             return
         self._entries_modified = False
+        self._save_settings()
         self.status.configure(text=f'Exported {len(self.entries)} entries into {len(created)} config files')
         messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
 
