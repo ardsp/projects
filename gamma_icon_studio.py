@@ -2,7 +2,7 @@ import json
 import re
 from collections import OrderedDict
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
+from tkinter import ttk, filedialog, messagebox, simpledialog
 from pathlib import Path
 
 try:
@@ -192,9 +192,9 @@ class IconStudio:
         body = ttk.Panedwindow(self.editor_page, orient='horizontal')
         body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
         left = ttk.Frame(body, padding=5)
-        right = ttk.Frame(body, padding=8, width=340)
+        right = ttk.Frame(body, padding=8, width=500)
         body.add(left, weight=4)
-        body.add(right, weight=1)
+        body.add(right, weight=2)
 
         self.texture_tabs = ttk.Notebook(left)
         self.texture_tabs.pack(fill='both', expand=True)
@@ -220,14 +220,15 @@ class IconStudio:
                         command=self.update_selection_from_fields).pack(fill='x')
         for var in (self.x, self.y, self.w, self.h):
             var.trace_add('write', lambda *_: self.update_selection_from_fields())
-        ttk.Button(right, text='Add / update entry', command=self.add_entry).pack(fill='x', pady=(10, 4))
-        ttk.Button(right, text='Rename selected entry', command=self.rename_selected_entry).pack(fill='x', pady=(0, 4))
-        ttk.Button(right, text='Remove selected entry', command=self.remove_entry).pack(fill='x')
-        ttk.Separator(right).pack(fill='x', pady=10)
+        lists_frame = ttk.Frame(right)
+        lists_frame.pack(fill='both', expand=True, pady=(8, 4))
+        lists_frame.columnconfigure(0, weight=1)
+        lists_frame.columnconfigure(1, weight=1)
 
-        ttk.Label(right, text='Configured entries', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
-        entry_frame = ttk.Frame(right)
-        entry_frame.pack(fill='both', expand=True, pady=(4, 6))
+        configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
+        configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
+        entry_frame = ttk.Frame(configured_frame)
+        entry_frame.pack(fill='both', expand=True)
         self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox')
         entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
         self.entry_list.configure(yscrollcommand=entry_scroll.set)
@@ -235,16 +236,23 @@ class IconStudio:
         entry_scroll.pack(side='right', fill='y')
         self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
 
-        ttk.Label(right, text='Entries using selected tiles', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(8, 2))
-        match_frame = ttk.Frame(right)
-        match_frame.pack(fill='x', pady=(0, 5))
-        self.tile_match_list = tk.Listbox(match_frame, height=6, activestyle='dotbox')
+        matches_frame = ttk.LabelFrame(lists_frame, text='Entries using selected tiles', padding=5)
+        matches_frame.grid(row=0, column=1, sticky='nsew', padx=(4, 0))
+        match_frame = ttk.Frame(matches_frame)
+        match_frame.pack(fill='both', expand=True)
+        self.tile_match_list = tk.Listbox(match_frame, height=10, activestyle='dotbox')
         match_scroll = ttk.Scrollbar(match_frame, orient='vertical', command=self.tile_match_list.yview)
         self.tile_match_list.configure(yscrollcommand=match_scroll.set)
         self.tile_match_list.pack(side='left', fill='both', expand=True)
         match_scroll.pack(side='right', fill='y')
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
-        ttk.Label(right, text='Click a tile or change the selected coordinates to find entries using those tiles.').pack(anchor='w', pady=(3, 0))
+
+        ttk.Label(right, text='Click a tile or change the selected coordinates to find entries using those tiles.').pack(anchor='w', pady=(3, 6))
+        ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
+        ttk.Button(right, text='Update entry', command=self.update_entry).pack(fill='x', pady=(2, 4))
+        ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
+        ttk.Button(right, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
+        ttk.Button(right, text='Remove entry', command=self.remove_entry).pack(fill='x', pady=(4, 0))
 
     def _build_data_page(self):
         top = ttk.Frame(self.data_page, padding=8)
@@ -940,30 +948,55 @@ class IconStudio:
         dialog.bind('<Return>', lambda _event: save_name())
         dialog.bind('<Escape>', lambda _event: dialog.destroy())
 
-    def add_entry(self):
-        name = self.section.get().strip()
-        if not name:
-            messagebox.showwarning('Entry name required', 'Enter an entry name, e.g. detector_advanced.')
-            return
-        if any(char in name for char in '[]\r\n') or name.startswith(('@', '!')):
-            messagebox.showwarning('Invalid item name', 'Enter the section name without brackets or @/! prefix.')
-            return
+    def _entry_from_current_selection(self):
         texture_name = self.texture.get().strip()
         if not texture_name:
-            messagebox.showwarning('Texture required', 'Enter the texture filename, including its extension.')
-            return
+            messagebox.showwarning('Texture required', 'Select a texture and entry coordinates first.')
+            return None
         if not Path(texture_name).suffix:
-            messagebox.showwarning('Texture extension required', 'Include the texture file extension, e.g. gamma_rich_base_000.dds.')
+            messagebox.showwarning('Texture extension required', 'The texture filename must include its extension.')
+            return None
+        return {'texture': texture_name, 'x': max(0, self.x.get()), 'y': max(0, self.y.get()),
+                'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+
+    def update_entry(self):
+        name = self.selected_name
+        if not name or name not in self.entries:
+            messagebox.showinfo('No entry selected', 'Select an existing configured entry to update.')
             return
-        new_entry = {'texture': texture_name, 'x': max(0, self.x.get()), 'y': max(0, self.y.get()),
-                     'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
-        if self.entries.get(name) != new_entry:
+        updated = self._entry_from_current_selection()
+        if updated is None:
+            return
+        if self.entries.get(name) != updated:
+            self.entries[name] = updated
             self._entries_modified = True
-        self.entries[name] = new_entry
-        self.selected_name = name
         self._refresh_entry_list()
         self.show_entries_for_selection()
-        self.status.configure(text=f'Added / updated [{name}]')
+        self.status.configure(text=f'Updated [{name}]')
+
+    def create_entry(self):
+        name = simpledialog.askstring('Create new entry', 'Enter the new entry name:', parent=self.root)
+        if name is None:
+            return
+        name = name.strip()
+        if not name:
+            messagebox.showwarning('Entry name required', 'Enter a name for the new entry.')
+            return
+        if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
+            messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.')
+            return
+        if name in self.entries:
+            messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists. Use Update entry instead.')
+            return
+        new_entry = self._entry_from_current_selection()
+        if new_entry is None:
+            return
+        self.entries[name] = new_entry
+        self.selected_name = name
+        self._entries_modified = True
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
+        self.status.configure(text=f'Created [{name}]')
 
     def remove_entry(self):
         name = self.selected_name
