@@ -1479,17 +1479,42 @@ class IconStudio:
                 'Set both tabs to the same Tile size before pasting.'
             )
             return
+        max_x = max(0, self.image.width // tile - clip['width_tiles'])
+        max_y = max(0, self.image.height // tile - clip['height_tiles'])
+        if x > max_x or y > max_y:
+            messagebox.showwarning('Paste outside texture', 'The selected destination does not have enough room for this tile area.')
+            return
+        self.cancel_move_preview()
+        self.move_preview = {
+            'operation': 'paste',
+            'source_key': self.active_texture_path,
+            'source_x': int(clip.get('source_x', 0)),
+            'source_y': int(clip.get('source_y', 0)),
+            'width_tiles': clip['width_tiles'],
+            'height_tiles': clip['height_tiles'],
+            'tile_size': tile,
+            'image': clip['image'].copy(),
+            'entries': copy.deepcopy(clip.get('entries', [])),
+            'destination_x': x,
+            'destination_y': y,
+        }
+        self._update_move_preview()
+        self.status.configure(text='Paste preview: position the tiles, then click to place. Press Esc to cancel.')
+
+    def _commit_paste_preview(self, clip):
+        tile = clip['tile_size']
+        x, y = clip['destination_x'], clip['destination_y']
         left, top = x * tile, y * tile
         right, bottom = left + clip['image'].width, top + clip['image'].height
         if right > self.image.width or bottom > self.image.height:
             messagebox.showwarning('Paste outside texture', 'The selected destination does not have enough room for this tile area.')
             return
-        dest_bounds = (left, top, right, bottom)
         if not self._confirm_tile_overwrite(x, y, clip['width_tiles'], clip['height_tiles'], 'Pasting'):
             return
-        before = self.active_view['image'].crop(dest_bounds).copy()
+        dest_bounds = (left, top, right, bottom)
+        before = self.image.crop(dest_bounds).copy()
         entries_before = self._entry_state_snapshot(self.active_view)
-        self.active_view['image'].paste(clip['image'], (left, top))
+        self.image.paste(clip['image'], (left, top))
         transferred = []
         for item in clip.get('entries', []):
             name = item['name']
@@ -1505,18 +1530,25 @@ class IconStudio:
         if transferred:
             self.selected_name = transferred[-1]
             self.section.set(transferred[-1])
-        after = self.active_view['image'].crop(dest_bounds).copy()
+        after = self.image.crop(dest_bounds).copy()
         entries_after = self._entry_state_snapshot(self.active_view)
         self._push_history(self.active_view, {'kind': 'image_entries', 'label': 'paste tiles',
                                               'bounds': dest_bounds, 'before': before, 'after': after,
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self.image = self.active_view['image']
+        self.x.set(x)
+        self.y.set(y)
+        self.w.set(clip['width_tiles'])
+        self.h.set(clip['height_tiles'])
+        self.active_view['selection'] = (x, y, clip['width_tiles'], clip['height_tiles'])
+        self.cancel_move_preview()
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
         self.redraw()
         self.status.configure(text=f'Pasted {clip["width_tiles"]}×{clip["height_tiles"]} tile area into {self.image_path.name}')
-        if clip.get('cut'):
-            clip['cut'] = False
+        if self.tile_clipboard and self.tile_clipboard.get('cut'):
+            self.tile_clipboard['cut'] = False
 
     def _shortcut_cancel_move(self, event=None):
         if self.move_preview:
@@ -1541,6 +1573,7 @@ class IconStudio:
                 return
         self.cancel_move_preview()
         self.move_preview = {
+            'operation': 'move',
             'source_key': self.active_texture_path,
             'source_x': x, 'source_y': y, 'width_tiles': w, 'height_tiles': h,
             'tile_size': tile, 'image': self.active_view['image'].crop(bounds).copy(),
@@ -1598,6 +1631,9 @@ class IconStudio:
             return
         self.on_canvas_motion(event)
         clip = self.move_preview
+        if clip.get('operation') == 'paste':
+            self._commit_paste_preview(clip)
+            return
         tile = clip['tile_size']
         sx, sy = clip['source_x'], clip['source_y']
         dx, dy = clip['destination_x'], clip['destination_y']
