@@ -1240,7 +1240,7 @@ class IconStudio:
 
     def _refresh_history_dirty_state(self, view):
         applied = view.get('history', [])[:view.get('history_index', 0)]
-        view['image_modified'] = any(item.get('kind') == 'image' for item in applied)
+        view['image_modified'] = any(item.get('kind') in ('image', 'image_entries') for item in applied)
         saved_entries = view.get('saved_entries_snapshot', {})
         view['entries_modified'] = bool(view.get('base_entries_modified', False)) or (
             view.get('entries', {}) != saved_entries
@@ -1259,12 +1259,17 @@ class IconStudio:
     def _apply_history_record(self, view, record, use_after):
         self._history_busy = True
         try:
-            if record['kind'] == 'image':
+            if record['kind'] in ('image', 'image_entries'):
                 patch = record['after'] if use_after else record['before']
                 view['image'].paste(patch, (record['bounds'][0], record['bounds'][1]))
                 view['photo'] = None
                 view['photo_zoom'] = None
-            else:
+            if record['kind'] == 'image_entries':
+                state = record['entries_after'] if use_after else record['entries_before']
+                view['entries'] = copy.deepcopy(state['entries'])
+                view['entry_sources'] = copy.deepcopy(state['entry_sources'])
+                view['selected_name'] = state['selected_name']
+            elif record['kind'] == 'entries':
                 state = record['after'] if use_after else record['before']
                 view['entries'] = copy.deepcopy(state['entries'])
                 view['entry_sources'] = copy.deepcopy(state['entry_sources'])
@@ -1302,27 +1307,37 @@ class IconStudio:
         self.status.configure(text=f'Redid {record.get("label", "edit")}')
         return True
 
-    def _confirm_tile_overwrite(self, x, y, w, h, action):
-        if not self.active_view:
-            return False
-        stem = self.active_view['path'].stem
-        affected = []
-        for name, entry in self.entries.items():
+    def _entries_in_tile_region(self, view, x, y, w, h):
+        stem = view['path'].stem
+        contained, partial = [], []
+        for name, entry in view.get('entries', {}).items():
             if texture_key(entry.get('texture', '')) != texture_key(stem):
                 continue
             ex, ey = int(entry.get('x', 0)), int(entry.get('y', 0))
             ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
             if ex < x + w and x < ex + ew and ey < y + h and y < ey + eh:
-                affected.append(name)
+                item = {'name': name, 'entry': copy.deepcopy(entry),
+                        'sources': copy.deepcopy(view.get('entry_sources', {}).get(name, set()))}
+                if x <= ex and y <= ey and ex + ew <= x + w and ey + eh <= y + h:
+                    contained.append(item)
+                else:
+                    partial.append(item)
+        return contained, partial
+
+    def _confirm_tile_overwrite(self, x, y, w, h, action):
+        if not self.active_view:
+            return False
+        contained, partial = self._entries_in_tile_region(self.active_view, x, y, w, h)
+        affected = contained + partial
         if not affected:
             return True
-        preview = ', '.join(sorted(affected)[:8])
+        preview = ', '.join(sorted(item['name'] for item in affected)[:8])
         if len(affected) > 8:
             preview += f', and {len(affected) - 8} more'
         return messagebox.askyesno(
             'Configured entries use these tiles',
             f'{action} overlaps tiles referenced by {len(affected)} configured entr(y/ies):\n\n'
-            f'{preview}\n\nThe entry coordinates will remain unchanged. Continue?'
+            f'{preview}\n\nContinue?'
         )
 
     def _selected_tile_pixels(self):
@@ -1357,6 +1372,7 @@ class IconStudio:
             'source_x': x,
             'source_y': y,
             'cut': False,
+            'entries': copy.deepcopy(self._entries_in_tile_region(self.active_view, x, y, w, h)[0]),
         }
         self.status.configure(text=f'Copied {w}×{h} tile area — available in any Editor tab')
 
@@ -1365,9 +1381,20 @@ class IconStudio:
         if selected is None:
             return
         x, y, w, h, tile, bounds = selected
-        if not self._confirm_tile_overwrite(x, y, w, h, 'Cutting'):
-            return
+        contained, partial = self._entries_in_tile_region(self.active_view, x, y, w, h)
+        if partial:
+            preview = ', '.join(sorted(item['name'] for item in partial)[:8])
+            if len(partial) > 8:
+                preview += f', and {len(partial) - 8} more'
+            if not messagebox.askyesno(
+                    'Partially selected configured entries',
+                    f'{len(partial)} configured entr(y/ies) extend beyond the selected cut area:\n\n'
+                    f'{preview}\n\nOnly part of these entries would be cut. Their definitions will remain '
+                    'unchanged, but some referenced pixels will be removed. This may indicate that you '
+                    'missed tiles. Proceed anyway?'):
+                return
         before = self.active_view['image'].crop(bounds).copy()
+        entries_before = self._entry_state_snapshot(self.active_view)
         self.tile_clipboard = {
             'image': before.copy(),
             'width_tiles': w,
@@ -1377,11 +1404,20 @@ class IconStudio:
             'source_x': x,
             'source_y': y,
             'cut': True,
+            'entries': copy.deepcopy(contained),
         }
+        for item in contained:
+            self.entries.pop(item['name'], None)
+            self.entry_sources.pop(item['name'], None)
+        if self.selected_name and self.selected_name not in self.entries:
+            self.selected_name = None
+            self.section.set('')
         self.active_view['image'].paste((0, 0, 0, 0), bounds)
         after = self.active_view['image'].crop(bounds).copy()
-        self._push_history(self.active_view, {'kind': 'image', 'label': 'cut tiles',
-                                              'bounds': bounds, 'before': before, 'after': after})
+        entries_after = self._entry_state_snapshot(self.active_view)
+        self._push_history(self.active_view, {'kind': 'image_entries', 'label': 'cut tiles',
+                                              'bounds': bounds, 'before': before, 'after': after,
+                                              'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
         self.image = self.active_view['image']
@@ -1416,10 +1452,28 @@ class IconStudio:
         if not self._confirm_tile_overwrite(x, y, clip['width_tiles'], clip['height_tiles'], 'Pasting'):
             return
         before = self.active_view['image'].crop(dest_bounds).copy()
+        entries_before = self._entry_state_snapshot(self.active_view)
         self.active_view['image'].paste(clip['image'], (left, top))
+        transferred = []
+        for item in clip.get('entries', []):
+            name = item['name']
+            entry = copy.deepcopy(item['entry'])
+            entry['x'] = x + int(entry.get('x', 0)) - int(clip.get('source_x', 0))
+            entry['y'] = y + int(entry.get('y', 0)) - int(clip.get('source_y', 0))
+            entry['texture'] = self._texture_with_extension(self.active_view['path'].name)
+            self.entries[name] = entry
+            existing_sources = set(self.entry_sources.get(name, set()))
+            transferred_sources = set(item.get('sources', set()))
+            self.entry_sources[name] = existing_sources | transferred_sources
+            transferred.append(name)
+        if transferred:
+            self.selected_name = transferred[-1]
+            self.section.set(transferred[-1])
         after = self.active_view['image'].crop(dest_bounds).copy()
-        self._push_history(self.active_view, {'kind': 'image', 'label': 'paste tiles',
-                                              'bounds': dest_bounds, 'before': before, 'after': after})
+        entries_after = self._entry_state_snapshot(self.active_view)
+        self._push_history(self.active_view, {'kind': 'image_entries', 'label': 'paste tiles',
+                                              'bounds': dest_bounds, 'before': before, 'after': after,
+                                              'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
         self.image = self.active_view['image']
