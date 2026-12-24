@@ -145,8 +145,12 @@ class IconStudio:
                     continue
                 path = Path(item['path'])
                 if path.is_file():
-                    self._restoring_tab_settings[str(path.resolve()).casefold()] = item
+                    key = str(path.resolve()).casefold()
+                    self._restoring_tab_settings[key] = item
                     self.open_texture(path)
+                    config_path = Path(item['config_path']) if item.get('config_path') else None
+                    if config_path and config_path.is_file():
+                        self.import_config_paths(config_path, key)
         self._restoring_tabs = False
         self._restoring_tab_settings = {}
         if self.texture_tabs.tabs():
@@ -170,7 +174,9 @@ class IconStudio:
         self.redraw()
 
     def _on_application_close(self):
-        if not self._confirm_discard_entry_changes('Exit GAMMA Icon Studio?'):
+        if any(view.get('entries_modified', False) for view in self.texture_views.values()) and not messagebox.askyesno(
+                'Exit GAMMA Icon Studio?',
+                'One or more Editor tabs have unsaved configured-entry changes. Exit anyway?'):
             return
         self._save_active_view_settings()
         self._save_settings()
@@ -637,8 +643,9 @@ class IconStudio:
             'zoom': self.zoom,
         })
 
-    def _confirm_discard_entry_changes(self, title):
-        if not self._entries_modified:
+    def _confirm_discard_entry_changes(self, title, view=None):
+        modified = view.get('entries_modified', False) if view is not None else self._entries_modified
+        if not modified:
             return True
         return messagebox.askyesno(
             title,
@@ -649,7 +656,9 @@ class IconStudio:
     def close_all_texture_tabs(self):
         if not self.texture_views:
             return
-        if not self._confirm_discard_entry_changes('Close all texture tabs?'):
+        if any(view.get('entries_modified', False) for view in self.texture_views.values()) and not messagebox.askyesno(
+                'Close all texture tabs?',
+                'One or more Editor tabs have unsaved configured-entry changes. Close all tabs anyway?'):
             return
         self._save_active_view_settings()
         for key in list(self.texture_views):
@@ -678,7 +687,7 @@ class IconStudio:
         view = self.texture_views.get(key)
         if not view:
             return
-        if not self._confirm_discard_entry_changes(f'Close {view["path"].name}?'):
+        if not self._confirm_discard_entry_changes(f'Close {view["path"].name}?', view):
             return
         if self.active_texture_path == key:
             self._save_active_view_settings()
@@ -812,6 +821,7 @@ class IconStudio:
             self._save_active_view_settings()
         self.active_texture_path = key
         self.active_view = self.texture_views[key]
+        self.drag_start = None
         self.image = self.active_view['image']
         self.canvas = self.active_view['canvas']
         self.image_path = self.active_view['path']
@@ -836,7 +846,7 @@ class IconStudio:
         self._loading_view_settings = False
         self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
         self.texture.set(self.image_path.name)
-        config_path = self.active_view.get('config_path')
+        config_path = self.active_view.get('current_editor_config_path') or self.active_view.get('config_path')
         self.current_editor_config_path = config_path
         self.config_file.set(config_path.name if config_path else '')
         self.file_label.configure(text=f'{self.image_path.name} — {self.image.width}×{self.image.height}')
