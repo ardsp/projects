@@ -737,6 +737,9 @@ class IconStudio:
         self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
                                    'canvas': canvas,
+                                   'tile_photo_cache': OrderedDict(), 'visible_tile_items': {},
+                                   'grid_vertical_items': [], 'grid_horizontal_items': [],
+                                   'viewport_render_after_id': None,
                                    'selection': tuple(saved.get('selection', (0, 0, 1, 1))),
                                    'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
                                    'current_editor_config_path': Path(saved['current_editor_config_path']) if saved.get('current_editor_config_path') else None,
@@ -750,6 +753,11 @@ class IconStudio:
                                    'base_entries_modified': bool(saved.get('entries_modified', False)),
                                    'saved_entries_snapshot': copy.deepcopy(saved.get('entries', {})),
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
+        view = self.texture_views[key]
+        canvas.configure(
+            xscrollcommand=lambda *args, c=sx, v=view: self._on_canvas_xscroll(v, c, *args),
+            yscrollcommand=lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
+        canvas.bind('<Configure>', lambda _event, v=view: self._schedule_viewport_render(v))
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
                                      lambda k=key: self.reload_texture_tab(k),
@@ -1179,6 +1187,7 @@ class IconStudio:
         if self.active_view:
             self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
             self.active_view['settings']['zoom'] = self.zoom
+            self.active_view['tile_photo_cache'].clear()
             self._save_settings()
         self.redraw()
 
@@ -1196,6 +1205,7 @@ class IconStudio:
         self.zoom = new_zoom
         self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
         self.active_view['settings']['zoom'] = self.zoom
+        self.active_view['tile_photo_cache'].clear()
         self.redraw()
 
         region = self.canvas.cget('scrollregion').split()
@@ -1272,34 +1282,140 @@ class IconStudio:
             self.canvas.configure(cursor='crosshair')
         return 'break'
 
-    def redraw(self):
-        if not self.active_view:
+    def _on_canvas_xscroll(self, view, scrollbar, *args):
+        scrollbar.set(*args)
+        self._schedule_viewport_render(view)
+
+    def _on_canvas_yscroll(self, view, scrollbar, *args):
+        scrollbar.set(*args)
+        self._schedule_viewport_render(view)
+
+    def _schedule_viewport_render(self, view=None):
+        view = view or self.active_view
+        if not view or not view.get('canvas'):
             return
-        self.canvas.delete('all')
-        img = self.active_view['image']
-        sw = max(1, int(img.width * self.zoom))
-        sh = max(1, int(img.height * self.zoom))
-        photo = self.active_view.get('photo')
-        if photo is None or self.active_view.get('photo_zoom') != self.zoom:
-            resized = img.resize((sw, sh), Image.Resampling.NEAREST)
-            photo = ImageTk.PhotoImage(resized)
-            self.active_view['photo'] = photo
-            self.active_view['photo_zoom'] = self.zoom
-        self.photo = photo
-        self.canvas.create_image(0, 0, image=photo, anchor='nw', tags='texture')
+        if view.get('viewport_render_after_id') is not None:
+            return
+        try:
+            view['viewport_render_after_id'] = self.root.after_idle(
+                lambda v=view: self._render_visible_tiles(v))
+        except tk.TclError:
+            view['viewport_render_after_id'] = None
+
+    def _render_visible_tiles(self, view):
+        view['viewport_render_after_id'] = None
+        canvas = view.get('canvas')
+        if not canvas or not canvas.winfo_exists() or view is not self.active_view:
+            return
+        image = view['image']
+        zoom = self.zoom
+        # Keep each rendered tile near 384 display pixels across. Larger source
+        # tiles at low zoom prevent the viewport from spawning hundreds of items.
+        tile_size = max(128, min(2048, int(round(384.0 / zoom / 128.0)) * 128))
+        canvas_width = max(1, canvas.winfo_width())
+        canvas_height = max(1, canvas.winfo_height())
+        left = max(0.0, canvas.canvasx(0))
+        top = max(0.0, canvas.canvasy(0))
+        right = min(image.width * zoom, canvas.canvasx(canvas_width))
+        bottom = min(image.height * zoom, canvas.canvasy(canvas_height))
+        if right <= left or bottom <= top:
+            return
+
+        # One source-tile buffer around the viewport makes short pans reuse tiles.
+        first_x = max(0, int(left // (tile_size * zoom)) - 1)
+        first_y = max(0, int(top // (tile_size * zoom)) - 1)
+        last_x = min((image.width - 1) // tile_size,
+                     int(max(0, right - 1) // (tile_size * zoom)) + 1)
+        last_y = min((image.height - 1) // tile_size,
+                     int(max(0, bottom - 1) // (tile_size * zoom)) + 1)
+        needed = set()
+        cache = view['tile_photo_cache']
+        items = view['visible_tile_items']
+
+        for ty in range(first_y, last_y + 1):
+            for tx in range(first_x, last_x + 1):
+                key = (round(zoom, 6), tile_size, tx, ty)
+                needed.add(key)
+                photo = cache.get(key)
+                if photo is None:
+                    x0, y0 = tx * tile_size, ty * tile_size
+                    crop = image.crop((x0, y0, min(image.width, x0 + tile_size),
+                                       min(image.height, y0 + tile_size)))
+                    scaled_size = (max(1, int(round(crop.width * zoom))),
+                                   max(1, int(round(crop.height * zoom))))
+                    if scaled_size != crop.size:
+                        crop = crop.resize(scaled_size, Image.Resampling.NEAREST)
+                    photo = ImageTk.PhotoImage(crop)
+                    cache[key] = photo
+                else:
+                    cache.move_to_end(key)
+
+                canvas_x, canvas_y = tx * tile_size * zoom, ty * tile_size * zoom
+                item = items.get(key)
+                if item is None:
+                    item = canvas.create_image(canvas_x, canvas_y, image=photo,
+                                               anchor='nw', tags=('texture-tile',))
+                    items[key] = item
+                else:
+                    canvas.coords(item, canvas_x, canvas_y)
+                    canvas.itemconfigure(item, image=photo)
+
+        for key, item in list(items.items()):
+            if key not in needed:
+                canvas.delete(item)
+                del items[key]
+
+        # Bound cached PhotoImages while retaining all currently displayed tiles.
+        visible_keys = set(items)
+        while len(cache) > 32:
+            oldest = next(iter(cache))
+            if oldest in visible_keys:
+                cache.move_to_end(oldest)
+                if all(item in visible_keys for item in cache):
+                    break
+            else:
+                del cache[oldest]
+
+        self._update_grid_items(view)
+        self.update_selection_rect()
+        self._update_move_preview()
+
+    def _update_grid_items(self, view):
+        canvas = view['canvas']
+        image = view['image']
         tile = max(1, self.tile.get())
         cols = max(1, self.grid_cols.get())
         rows = max(1, self.grid_rows.get())
-        if self.grid_visible.get():
-            for col in range(cols + 1):
-                px = col * tile * self.zoom
-                self.canvas.create_line(px, 0, px, min(rows * tile, img.height) * self.zoom, fill='#1A1A1A', width=1)
-            for row in range(rows + 1):
-                py = row * tile * self.zoom
-                self.canvas.create_line(0, py, min(cols * tile, img.width) * self.zoom, py, fill='#1A1A1A', width=1)
-        self.canvas.configure(scrollregion=(0, 0, sw, sh))
-        self.update_selection_rect()
-        self._update_move_preview()
+        vertical = view['grid_vertical_items']
+        horizontal = view['grid_horizontal_items']
+
+        while len(vertical) < cols + 1:
+            vertical.append(canvas.create_line(0, 0, 0, 0, fill='#1A1A1A',
+                                               width=1, tags=('grid-line',)))
+        while len(horizontal) < rows + 1:
+            horizontal.append(canvas.create_line(0, 0, 0, 0, fill='#1A1A1A',
+                                                 width=1, tags=('grid-line',)))
+        for col, item in enumerate(vertical):
+            x = col * tile * self.zoom
+            canvas.coords(item, x, 0, x, min(rows * tile, image.height) * self.zoom)
+            canvas.itemconfigure(item, state='normal' if self.grid_visible.get()
+                                 and col <= cols else 'hidden')
+        for row, item in enumerate(horizontal):
+            y = row * tile * self.zoom
+            canvas.coords(item, 0, y, min(cols * tile, image.width) * self.zoom, y)
+            canvas.itemconfigure(item, state='normal' if self.grid_visible.get()
+                                 and row <= rows else 'hidden')
+        canvas.tag_raise('grid-line')
+
+    def redraw(self):
+        if not self.active_view:
+            return
+        image = self.active_view['image']
+        width = max(1, int(image.width * self.zoom))
+        height = max(1, int(image.height * self.zoom))
+        self.canvas.configure(scrollregion=(0, 0, width, height))
+        self._update_grid_items(self.active_view)
+        self._render_visible_tiles(self.active_view)
 
     def canvas_to_cell(self, canvas, cx, cy):
         ix = canvas.canvasx(cx) / self.zoom
@@ -1403,6 +1519,7 @@ class IconStudio:
                 view['image'].paste(patch, (record['bounds'][0], record['bounds'][1]))
                 view['photo'] = None
                 view['photo_zoom'] = None
+                view['tile_photo_cache'].clear()
             if record['kind'] == 'image_entries':
                 state = record['entries_after'] if use_after else record['entries_before']
                 view['entries'] = copy.deepcopy(state['entries'])
@@ -1587,6 +1704,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
+        self.active_view['tile_photo_cache'].clear()
         self.image = self.active_view['image']
         self._refresh_entry_list()
         self.redraw()
