@@ -723,6 +723,12 @@ class IconStudio:
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
         canvas.bind('<Motion>', self.on_canvas_motion)
+        canvas.bind('<MouseWheel>', self.on_canvas_mousewheel)
+        canvas.bind('<Button-4>', self.on_canvas_mousewheel)
+        canvas.bind('<Button-5>', self.on_canvas_mousewheel)
+        canvas.bind('<ButtonPress-2>', self.on_canvas_pan_start)
+        canvas.bind('<B2-Motion>', self.on_canvas_pan_motion)
+        canvas.bind('<ButtonRelease-2>', self.on_canvas_pan_end)
     
         self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
@@ -1171,6 +1177,68 @@ class IconStudio:
             self.active_view['settings']['zoom'] = self.zoom
             self._save_settings()
         self.redraw()
+
+    def set_zoom_at(self, zoom, event):
+        """Zoom around the mouse pointer instead of the canvas origin."""
+        if not self.active_view or event.widget != self.canvas:
+            return
+        old_zoom = self.zoom
+        new_zoom = max(0.15, min(3.0, zoom))
+        if abs(new_zoom - old_zoom) < 1e-9:
+            return
+
+        # Record the image-space point beneath the pointer before resizing.
+        image_x = self.canvas.canvasx(event.x) / old_zoom
+        image_y = self.canvas.canvasy(event.y) / old_zoom
+        self.zoom = new_zoom
+        self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
+        self.active_view['settings']['zoom'] = self.zoom
+        self.redraw()
+        self.canvas.update_idletasks()
+
+        # Restore that same image-space point beneath the pointer.
+        region = self.canvas.cget('scrollregion').split()
+        if len(region) == 4:
+            region_width = max(1.0, float(region[2]) - float(region[0]))
+            region_height = max(1.0, float(region[3]) - float(region[1]))
+            target_x = max(0.0, image_x * new_zoom - event.x)
+            target_y = max(0.0, image_y * new_zoom - event.y)
+            self.canvas.xview_moveto(target_x / region_width)
+            self.canvas.yview_moveto(target_y / region_height)
+        self._save_settings()
+        return 'break'
+
+    def on_canvas_mousewheel(self, event):
+        if not self.active_view or event.widget != self.canvas:
+            return
+        if getattr(event, 'num', None) == 4:
+            steps = 1
+        elif getattr(event, 'num', None) == 5:
+            steps = -1
+        else:
+            delta = getattr(event, 'delta', 0)
+            if not delta:
+                return 'break'
+            steps = delta / 120.0
+        return self.set_zoom_at(self.zoom * (1.1 ** steps), event)
+
+    def on_canvas_pan_start(self, event):
+        if not self.active_view or event.widget != self.canvas:
+            return
+        self.canvas.scan_mark(event.x, event.y)
+        self.canvas.configure(cursor='fleur')
+        return 'break'
+
+    def on_canvas_pan_motion(self, event):
+        if not self.active_view or event.widget != self.canvas:
+            return
+        self.canvas.scan_dragto(event.x, event.y, gain=1)
+        return 'break'
+
+    def on_canvas_pan_end(self, event):
+        if event.widget == self.canvas:
+            self.canvas.configure(cursor='crosshair')
+        return 'break'
 
     def redraw(self):
         if not self.active_view:
