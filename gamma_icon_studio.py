@@ -646,6 +646,9 @@ class IconStudio:
     def _save_active_view_settings(self):
         if not self.active_view:
             return
+        self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
+        self.active_view['entry_fields'] = {'name': self.section.get(), 'x': self.entry_x.get(),
+                                            'y': self.entry_y.get(), 'w': self.entry_w.get(), 'h': self.entry_h.get()}
         self.active_view['settings'].update({
             'tile_size': self._valid_int(self.tile.get(), 50, 1, 512),
             'columns': self._valid_int(self.grid_cols.get(), 20, 1, 200),
@@ -877,6 +880,8 @@ class IconStudio:
         self._refresh_entry_list()
         self.redraw()
         self.show_entries_for_selection()
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
 
     def set_zoom(self, zoom):
         self.zoom = max(0.15, min(3.0, zoom))
