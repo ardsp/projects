@@ -58,6 +58,8 @@ class IconStudio:
         self.grid_visible = tk.BooleanVar(value=True)
         self.section = tk.StringVar()
         self.texture = tk.StringVar()
+        self.config_file = tk.StringVar()
+        self.current_editor_config_path = None
         self.x = tk.IntVar(value=0)
         self.y = tk.IntVar(value=0)
         self.w = tk.IntVar(value=1)
@@ -141,9 +143,11 @@ class IconStudio:
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='Item name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.section).pack(fill='x', pady=(2, 8))
-        ttk.Label(right, text='Texture name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.texture).pack(fill='x', pady=(2, 8))
+        ttk.Entry(right, textvariable=self.section, state='disabled').pack(fill='x', pady=(2, 8))
+        ttk.Label(right, text='Texture file').pack(anchor='w')
+        ttk.Entry(right, textvariable=self.texture, state='disabled').pack(fill='x', pady=(2, 8))
+        ttk.Label(right, text='Config file').pack(anchor='w')
+        ttk.Entry(right, textvariable=self.config_file, state='disabled').pack(fill='x', pady=(2, 8))
         ttk.Separator(right).pack(fill='x', pady=5)
         ttk.Label(right, text='Selected grid coordinates').pack(anchor='w', pady=(3, 5))
         coords = ttk.Frame(right)
@@ -626,6 +630,15 @@ class IconStudio:
         self.selected_name = name
         self.section.set(name)
         self.texture.set(entry['texture'])
+        sources = self.entry_sources.get(name, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
         self.x.set(entry['x'])
         self.y.set(entry['y'])
         self.w.set(entry.get('w', 1))
@@ -693,6 +706,15 @@ class IconStudio:
                 break
         self.section.set(name)
         self.texture.set(entry['texture'])
+        sources = self.entry_sources.get(name, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
         self.x.set(entry['x'])
         self.y.set(entry['y'])
         self.w.set(entry.get('w', 1))
@@ -756,6 +778,8 @@ class IconStudio:
                 self.entries[name] = entry
                 self.entry_sources.setdefault(name, set()).add(str(path.resolve()))
                 imported += 1
+            self.current_editor_config_path = path.resolve()
+            self.config_file.set(path.name)
             self.editor_config_paths.add(str(path.resolve()))
         self._refresh_entry_list()
         self.show_entries_for_selection()
@@ -876,6 +900,8 @@ class IconStudio:
             for name, entry in parsed.items():
                 self.entries[name] = entry
                 self.entry_sources.setdefault(name, set()).add(key)
+            self.current_editor_config_path = path.resolve()
+            self.config_file.set(path.name)
             self._refresh_entry_list()
             self.show_entries_for_selection()
         self.status.configure(text=f'Saved {path.name}' + (' and refreshed Editor data' if refresh_editor else ''))
