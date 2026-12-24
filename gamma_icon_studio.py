@@ -522,10 +522,12 @@ class IconStudio:
             ('background_color', 'Background color'),
             ('selected_entry_color', 'Selected entry color'),
             ('selected_tile_color', 'Selected tile color'),
+            ('icon_color', 'Icon color'),
         )
-        defaults = {'grid_color': '#1A1A1A', 'background_color': '#000000',
-                    'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF'}
+        defaults = {'grid_color': '#9D9D9D', 'background_color': '#F2F2F2',
+                    'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF', 'icon_color': '#FFFFFF'}
         draft = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
+        draft['icon_opacity'] = int(self.settings.get('icon_opacity', 0))
         states = {}
         image_refs = {}
 
@@ -541,7 +543,7 @@ class IconStudio:
 
         selector_panel = ttk.Frame(body)
         selector_panel.pack(side='left', fill='y', padx=(0, 12))
-        property_panel = ttk.LabelFrame(selector_panel, text='Color property', padding=7)
+        property_panel = ttk.Frame(selector_panel)
         property_panel.pack(fill='x', pady=(0, 8))
         selected_key = tk.StringVar(value=keys[0][0])
         property_buttons = {}
@@ -554,7 +556,6 @@ class IconStudio:
 
         picker_panel = ttk.Frame(selector_panel)
         picker_panel.pack(fill='x')
-        ttk.Label(picker_panel, text='Saturation and brightness').pack(anchor='w', pady=(0, 4))
         picker_row = ttk.Frame(picker_panel)
         picker_row.pack(anchor='w')
         sv_canvas = tk.Canvas(picker_row, width=256, height=180, highlightthickness=1,
@@ -563,14 +564,16 @@ class IconStudio:
         hue_canvas = tk.Canvas(picker_row, width=18, height=180, highlightthickness=1,
                                highlightbackground='#777777', cursor='hand2')
         hue_canvas.pack(side='left', padx=(2, 0))
-        ttk.Label(picker_panel, text='Hue').pack(anchor='e', pady=(2, 0))
 
         hex_row = ttk.Frame(selector_panel)
-        hex_row.pack(fill='x', pady=(10, 0))
-        ttk.Label(hex_row, text='Hex').pack(side='left', padx=(0, 6))
+        hex_row.pack(fill='x', pady=(0, 7))
         hex_var = tk.StringVar()
         hex_entry = ttk.Entry(hex_row, textvariable=hex_var, width=10)
-        hex_entry.pack(side='left')
+        hex_entry.pack(side='left', anchor='w')
+        opacity_var = tk.DoubleVar(value=draft['icon_opacity'])
+        opacity_scale = ttk.Scale(hex_row, from_=0, to=100, variable=opacity_var,
+                                  command=lambda value: change_opacity(value))
+        opacity_scale.pack(side='left', padx=(8, 0), fill='x', expand=True)
 
         preset_panel = ttk.Frame(body)
         preset_panel.pack(side='left', fill='y')
@@ -578,8 +581,11 @@ class IconStudio:
         preset_toolbar.pack(side='top', fill='x', pady=(0, 6))
         preset_list = tk.Listbox(preset_panel, width=22, height=14, exportselection=False)
         preset_list.pack(side='top', fill='both', expand=True)
-        for name in sorted(self.settings.get('theme_presets', {}), key=str.casefold):
+        presets = self.settings.setdefault('theme_presets', {})
+        presets[DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0}
+        for name in sorted((n for n in presets if n != DEFAULT_THEME_PRESET), key=str.casefold):
             preset_list.insert('end', name)
+        preset_list.insert('end', DEFAULT_THEME_PRESET)
 
         def current_key():
             return selected_key.get()
@@ -654,7 +660,13 @@ class IconStudio:
 
         def select_property(color_key):
             hex_var.set(draft[color_key])
+            opacity_scale.state(['!disabled'] if color_key == 'icon_color' else ['disabled'])
             draw_sv_box()
+
+        def change_opacity(value):
+            if current_key() == 'icon_color':
+                draft['icon_opacity'] = max(0, min(100, round(float(value))))
+                self._preview_theme_colors(draft)
 
         def change_sv(event):
             state = states[current_key()]
@@ -699,6 +711,9 @@ class IconStudio:
                 messagebox.showinfo('No preset selected', 'Select a preset to delete.', parent=dialog)
                 return
             name = preset_list.get(selected[0])
+            if name == DEFAULT_THEME_PRESET:
+                messagebox.showinfo('Default preset', 'The Default preset cannot be deleted.', parent=dialog)
+                return
             if not messagebox.askyesno('Delete preset', f'Delete the preset "{name}"?', parent=dialog):
                 return
             self.settings.get('theme_presets', {}).pop(name, None)
@@ -722,6 +737,9 @@ class IconStudio:
 
             def save():
                 name = name_var.get().strip()
+                if name == DEFAULT_THEME_PRESET:
+                    messagebox.showwarning('Reserved preset name', 'That name is reserved for the built-in Default preset.', parent=name_dialog)
+                    return
                 if not name:
                     messagebox.showwarning('Preset name required', 'Enter a name for the preset.', parent=name_dialog)
                     return
