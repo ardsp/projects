@@ -1001,7 +1001,7 @@ class IconStudio:
             if not name:
                 messagebox.showwarning('Entry name required', 'Enter a name for the new entry.', parent=dialog)
                 return
-            if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
+            if any(char in name for char in '[]\r\n') or name.startswith(('@', '!')):
                 messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.', parent=dialog)
                 return
             if name in self.entries:
