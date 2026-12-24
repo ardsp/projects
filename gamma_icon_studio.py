@@ -1188,7 +1188,8 @@ class IconStudio:
         if self.active_view:
             self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
             self.active_view['settings']['zoom'] = self.zoom
-            self.active_view['tile_photo_cache'].clear()
+            # Retain prior zoom levels in the bounded tile LRU cache so they
+            # can be reused when the user reverses or revisits a zoom level.
             self._save_settings()
         self.redraw()
 
@@ -1206,7 +1207,8 @@ class IconStudio:
         self.zoom = new_zoom
         self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
         self.active_view['settings']['zoom'] = self.zoom
-        self.active_view['tile_photo_cache'].clear()
+        # Cache keys include zoom and source tile size; keep older levels for
+        # quick reuse instead of rebuilding every tile after each wheel step.
         self.redraw()
 
         region = self.canvas.cget('scrollregion').split()
@@ -1368,7 +1370,7 @@ class IconStudio:
 
         # Bound cached PhotoImages while retaining all currently displayed tiles.
         visible_keys = set(items)
-        while len(cache) > 32:
+        while len(cache) > 64:
             oldest = next(iter(cache))
             if oldest in visible_keys:
                 cache.move_to_end(oldest)
