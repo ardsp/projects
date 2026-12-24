@@ -527,7 +527,7 @@ class IconStudio:
         except Exception:
             return image
 
-    def _refresh_viewport_filter(self, view):
+    def _refresh_viewport_filter(self, view, force=False):
         if not view or view.get('image') is None:
             return
         settings = view.get('settings', {})
@@ -535,7 +535,7 @@ class IconStudio:
         opacity = max(0, min(100, int(settings.get('icon_opacity', self.settings.get('icon_opacity', 0)))))
         color_opacity = max(0, min(100, int(settings.get('icon_color_opacity', self.settings.get('icon_color_opacity', 0)))))
         cache_key = (id(view['image']), color, opacity, color_opacity)
-        if view.get('display_filter_key') == cache_key and view.get('display_image') is not None:
+        if not force and view.get('display_filter_key') == cache_key and view.get('display_image') is not None:
             return
         view['display_image'] = self._apply_icon_color_filter(view['image'], color, opacity, color_opacity)
         view['display_filter_key'] = cache_key
@@ -625,7 +625,7 @@ class IconStudio:
         color_opacity_var = tk.DoubleVar(value=draft['icon_color_opacity'])
         color_opacity_group = ttk.Frame(sliders_row)
         color_opacity_group.pack(side='left', fill='x', expand=True)
-        ttk.Label(color_opacity_group, text='Color opacity').pack(anchor='w')
+        ttk.Label(color_opacity_group, text='Opacity').pack(anchor='w')
         color_opacity_scale = ttk.Scale(color_opacity_group, from_=0, to=100, variable=color_opacity_var,
                                         command=lambda value: change_color_opacity(value))
         color_opacity_scale.pack(fill='x')
@@ -2385,7 +2385,7 @@ class IconStudio:
                 view['image'].paste(patch, (record['bounds'][0], record['bounds'][1]))
                 view['photo'] = None
                 view['photo_zoom'] = None
-                self._invalidate_render_cache(view)
+                self._refresh_viewport_filter(view, force=True)
             if record['kind'] == 'image_entries':
                 state = record['entries_after'] if use_after else record['entries_before']
                 view['entries'] = copy.deepcopy(state['entries'])
@@ -2570,7 +2570,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self._invalidate_render_cache(self.active_view)
+        self._refresh_viewport_filter(self.active_view, force=True)
         self.image = self.active_view['image']
         self._refresh_entry_list()
         self.redraw()
@@ -2654,7 +2654,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self._invalidate_render_cache(self.active_view)
+        self._refresh_viewport_filter(self.active_view, force=True)
         self.x.set(x)
         self.y.set(y)
         self.w.set(clip['width_tiles'])
@@ -2835,7 +2835,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self._invalidate_render_cache(self.active_view)
+        self._refresh_viewport_filter(self.active_view, force=True)
         self.x.set(dx)
         self.y.set(dy)
         self.w.set(clip['width_tiles'])
