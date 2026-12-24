@@ -596,6 +596,16 @@ class IconStudio:
             button.pack(anchor='w', fill='x', pady=2)
             property_buttons[key] = button
 
+        hex_row = ttk.Frame(selector_panel)
+        hex_row.pack(fill='x', pady=(0, 7))
+        hex_var = tk.StringVar()
+        hex_entry = ttk.Entry(hex_row, textvariable=hex_var, width=10)
+        hex_entry.pack(side='left', anchor='w')
+        opacity_var = tk.DoubleVar(value=draft['icon_opacity'])
+        opacity_scale = ttk.Scale(hex_row, from_=0, to=100, variable=opacity_var,
+                                  command=lambda value: change_opacity(value))
+        opacity_scale.pack(side='left', padx=(8, 0), fill='x', expand=True)
+
         picker_panel = ttk.Frame(selector_panel)
         picker_panel.pack(fill='x')
         picker_row = ttk.Frame(picker_panel)
@@ -606,16 +616,6 @@ class IconStudio:
         hue_canvas = tk.Canvas(picker_row, width=18, height=180, highlightthickness=1,
                                highlightbackground='#777777', cursor='hand2')
         hue_canvas.pack(side='left', padx=(2, 0))
-
-        hex_row = ttk.Frame(selector_panel)
-        hex_row.pack(fill='x', pady=(0, 7))
-        hex_var = tk.StringVar()
-        hex_entry = ttk.Entry(hex_row, textvariable=hex_var, width=10)
-        hex_entry.pack(side='left', anchor='w')
-        opacity_var = tk.DoubleVar(value=draft['icon_opacity'])
-        opacity_scale = ttk.Scale(hex_row, from_=0, to=100, variable=opacity_var,
-                                  command=lambda value: change_opacity(value))
-        opacity_scale.pack(side='left', padx=(8, 0), fill='x', expand=True)
 
         preset_panel = ttk.Frame(body)
         preset_panel.pack(side='left', fill='y')
@@ -792,6 +792,11 @@ class IconStudio:
                 names = list(preset_list.get(0, 'end'))
                 if name not in names:
                     preset_list.insert('end', name)
+                # Keep the immutable Default preset at the very bottom.
+                current_names = list(preset_list.get(0, 'end'))
+                if DEFAULT_THEME_PRESET in current_names:
+                    preset_list.delete(current_names.index(DEFAULT_THEME_PRESET))
+                    preset_list.insert('end', DEFAULT_THEME_PRESET)
                 index = list(preset_list.get(0, 'end')).index(name)
                 preset_list.selection_clear(0, 'end')
                 preset_list.selection_set(index)
