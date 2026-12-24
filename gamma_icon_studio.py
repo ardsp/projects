@@ -1301,7 +1301,7 @@ class IconStudio:
         view['image'] = image
         view['photo'] = None
         view['photo_zoom'] = None
-        view['tile_photo_cache'].clear()
+        self._invalidate_render_cache(view)
         applied_history = view.get('history', [])[:view.get('history_index', 0)]
         view['history'] = [item for item in applied_history if item.get('kind') != 'image']
         view['history_index'] = len(view['history'])
@@ -1534,6 +1534,12 @@ class IconStudio:
                 lambda v=view: self._render_visible_tiles(v))
         except tk.TclError:
             view['viewport_render_after_id'] = None
+
+    def _invalidate_render_cache(self, view):
+        view['tile_photo_cache'].clear()
+        canvas = view.get('canvas')
+        if getattr(canvas, 'is_opengl_view', False):
+            canvas.invalidate_texture()
 
     def _render_visible_tiles(self, view):
         view['viewport_render_after_id'] = None
@@ -1774,7 +1780,7 @@ class IconStudio:
                 view['image'].paste(patch, (record['bounds'][0], record['bounds'][1]))
                 view['photo'] = None
                 view['photo_zoom'] = None
-                view['tile_photo_cache'].clear()
+                self._invalidate_render_cache(view)
             if record['kind'] == 'image_entries':
                 state = record['entries_after'] if use_after else record['entries_before']
                 view['entries'] = copy.deepcopy(state['entries'])
@@ -1959,7 +1965,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self.active_view['tile_photo_cache'].clear()
+        self._invalidate_render_cache(self.active_view)
         self.image = self.active_view['image']
         self._refresh_entry_list()
         self.redraw()
@@ -2043,7 +2049,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self.active_view['tile_photo_cache'].clear()
+        self._invalidate_render_cache(self.active_view)
         self.x.set(x)
         self.y.set(y)
         self.w.set(clip['width_tiles'])
@@ -2219,7 +2225,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self.active_view['tile_photo_cache'].clear()
+        self._invalidate_render_cache(self.active_view)
         self.x.set(dx)
         self.y.set(dy)
         self.w.set(clip['width_tiles'])
