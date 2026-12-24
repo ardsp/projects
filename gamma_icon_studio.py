@@ -346,6 +346,8 @@ class IconStudio:
         self.settings['theme_presets'][DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0,'icon_color_opacity':0}
         self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
+        self.texture_dir_locked = tk.BooleanVar(value=True)
+        self.config_dir_locked = tk.BooleanVar(value=True)
 
         self._entries_store = {}
         self._entry_sources_store = {}
@@ -1088,13 +1090,27 @@ class IconStudio:
         texture_row = ttk.Frame(dirs)
         texture_row.pack(fill='x', pady=(0, 5))
         ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
-        ttk.Entry(texture_row, textvariable=self.texture_dir).pack(side='left', fill='x', expand=True, padx=(0, 5))
+        self.texture_dir_entry = ttk.Entry(texture_row, textvariable=self.texture_dir, width=50,
+                                            state='disabled')
+        self.texture_dir_entry.pack(side='left', fill='x', expand=True, padx=(0, 5))
+        self.texture_dir_lock_button = ttk.Button(
+            texture_row, text='🔒', width=3,
+            command=lambda: self._toggle_directory_lock('texture'))
+        self.texture_dir_lock_button.pack(side='left', padx=(0, 4))
         ttk.Button(texture_row, text='...', width=4, command=self.choose_texture_directory).pack(side='left')
         config_row = ttk.Frame(dirs)
         config_row.pack(fill='x')
         ttk.Label(config_row, text='Default config directory:', width=25).pack(side='left')
-        ttk.Entry(config_row, textvariable=self.config_dir).pack(side='left', fill='x', expand=True, padx=(0, 5))
+        self.config_dir_entry = ttk.Entry(config_row, textvariable=self.config_dir, width=50,
+                                           state='disabled')
+        self.config_dir_entry.pack(side='left', fill='x', expand=True, padx=(0, 5))
+        self.config_dir_lock_button = ttk.Button(
+            config_row, text='🔒', width=3,
+            command=lambda: self._toggle_directory_lock('config'))
+        self.config_dir_lock_button.pack(side='left', padx=(0, 4))
         ttk.Button(config_row, text='...', width=4, command=self.choose_config_directory).pack(side='left')
+        for entry in (self.texture_dir_entry, self.config_dir_entry):
+            entry.bind('<FocusIn>', self._clear_directory_entry_selection, add='+')
         self.texture_dir.trace_add('write', self._on_directory_changed)
         self.config_dir.trace_add('write', self._on_directory_changed)
 
@@ -1189,6 +1205,37 @@ class IconStudio:
         except Exception:
             return False
 
+    def _clear_directory_entry_selection(self, _event=None):
+        # Keep the path visible without highlighting its entire contents on tab focus.
+        self.root.after_idle(lambda: self._clear_directory_entry_selection_idle())
+
+    def _clear_directory_entry_selection_idle(self):
+        for entry in (getattr(self, 'texture_dir_entry', None),
+                      getattr(self, 'config_dir_entry', None)):
+            if entry is not None:
+                try:
+                    entry.selection_clear()
+                except tk.TclError:
+                    pass
+
+    def _toggle_directory_lock(self, kind):
+        if kind == 'texture':
+            locked_var = self.texture_dir_locked
+            entry = self.texture_dir_entry
+            button = self.texture_dir_lock_button
+        else:
+            locked_var = self.config_dir_locked
+            entry = self.config_dir_entry
+            button = self.config_dir_lock_button
+        locked = not locked_var.get()
+        locked_var.set(locked)
+        entry.configure(state='disabled' if locked else 'normal')
+        button.configure(text='🔒' if locked else '🔓')
+        if not locked:
+            entry.focus_set()
+            entry.icursor('end')
+            entry.selection_clear()
+
     def _on_directory_changed(self, *_):
         self._save_settings()
         self._refresh_directory_lists()
@@ -1218,14 +1265,6 @@ class IconStudio:
         if self.config_file_list.size():
             self.config_file_list.see(self.config_file_list.size() - 1)
         return 'break'
-
-    def _confirm_bulk_open(self, paths):
-        if len(paths) <= 20:
-            return True
-        return messagebox.askyesno(
-            'Opening a lot of files',
-            'Man that\'s one heck of a lotta files. Are you sure about that? The developer assumes no responsibility or liability for any data loss, hardware failure, or explosions resulting from this.'
-        )
 
     def _start_file_batch(self, kind, paths):
         if kind == 'texture' and Image is None:
@@ -1373,8 +1412,6 @@ class IconStudio:
         if not selection:
             return 'break'
         paths = [Path(self.texture_dir.get()) / self.texture_file_list.get(index) for index in selection]
-        if not self._confirm_bulk_open(paths):
-            return 'break'
         self._start_file_batch('texture', paths)
         return 'break'
 
