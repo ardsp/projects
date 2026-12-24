@@ -123,11 +123,11 @@ if OPENGL_AVAILABLE:
                 return self._sy / h, min(1.0, (self._sy + self.winfo_height()) / h)
 
         def xview_moveto(self, fraction):
-            self._sx = max(0.0, min(1.0, float(fraction))) * self._max_x()
+            self._sx = max(0.0, min(self._max_x(), max(0.0, float(fraction)) * self._content_width))
             self._notify_scrollbars(); self.request_render()
 
         def yview_moveto(self, fraction):
-            self._sy = max(0.0, min(1.0, float(fraction))) * self._max_y()
+            self._sy = max(0.0, min(self._max_y(), max(0.0, float(fraction)) * self._content_height))
             self._notify_scrollbars(); self.request_render()
 
         def scan_mark(self, x, y): self._scan = (x, y, self._sx, self._sy)
@@ -1470,8 +1470,8 @@ class IconStudio:
         target_x = max(0.0, image_x * new_zoom - event.x)
         target_y = max(0.0, image_y * new_zoom - event.y)
         if getattr(self.canvas, 'is_opengl_view', False):
-            self.canvas.xview_moveto(target_x / max(1.0, self.canvas._max_x()))
-            self.canvas.yview_moveto(target_y / max(1.0, self.canvas._max_y()))
+            self.canvas.xview_moveto(target_x / max(1.0, self.canvas._content_width))
+            self.canvas.yview_moveto(target_y / max(1.0, self.canvas._content_height))
         else:
             region = self.canvas.cget('scrollregion').split()
             if len(region) == 4:
