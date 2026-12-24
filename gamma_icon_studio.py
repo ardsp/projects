@@ -946,7 +946,7 @@ class IconStudio:
         name_entry = ttk.Entry(content, textvariable=new_name, width=36)
         name_entry.pack(fill='x', pady=(5, 12))
         buttons = ttk.Frame(content)
-        buttons.pack(fill='x')
+        buttons.pack(anchor='center')
 
         def save_name():
             name = new_name.get().strip()
@@ -1002,7 +1002,13 @@ class IconStudio:
         if self.entries.get(name) != updated:
             self.entries[name] = updated
             self._entries_modified = True
+        self.section.set(name)
+        self.entry_x.set(updated['x'])
+        self.entry_y.set(updated['y'])
+        self.entry_w.set(updated['w'])
+        self.entry_h.set(updated['h'])
         self._refresh_entry_list()
+        self.update_selection_rect()
         self.show_entries_for_selection()
         self.status.configure(text=f'Updated [{name}]')
 
@@ -1038,7 +1044,13 @@ class IconStudio:
             self.entries[name] = new_entry
             self.selected_name = name
             self._entries_modified = True
+            self.section.set(name)
+            self.entry_x.set(new_entry['x'])
+            self.entry_y.set(new_entry['y'])
+            self.entry_w.set(new_entry['w'])
+            self.entry_h.set(new_entry['h'])
             self._refresh_entry_list()
+            self.update_selection_rect()
             self.show_entries_for_selection()
             self.status.configure(text=f'Created [{name}]')
             dialog.destroy()
@@ -1059,7 +1071,13 @@ class IconStudio:
         self._entries_modified = True
         self.entry_sources.pop(name, None)
         self.selected_name = None
+        self.section.set('')
+        self.entry_x.set(0)
+        self.entry_y.set(0)
+        self.entry_w.set(1)
+        self.entry_h.set(1)
         self._refresh_entry_list()
+        self.update_selection_rect()
         self.show_entries_for_selection()
         self.status.configure(text=f'Removed [{name}]')
 
