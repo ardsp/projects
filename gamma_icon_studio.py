@@ -251,9 +251,9 @@ class IconStudio:
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
         ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
-        ttk.Label(right, text='Entry name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.section, state='disabled').pack(fill='x', pady=(2, 6))
-        ttk.Label(right, text='Selected entry grid coordinates').pack(anchor='w', pady=(2, 5))
+        ttk.Label(right, text='Name').pack(anchor='w')
+        ttk.Entry(right, textvariable=self.section).pack(fill='x', pady=(2, 6))
+        ttk.Label(right, text='Grid coordinates').pack(anchor='w', pady=(2, 5))
         entry_coords = ttk.Frame(right)
         entry_coords.pack(fill='x', pady=(0, 5))
         for label, var, col in [('X', self.entry_x, 0), ('Y', self.entry_y, 1), ('Width', self.entry_w, 2), ('Height', self.entry_h, 3)]:
@@ -452,7 +452,7 @@ class IconStudio:
         zoom_label.pack(side='left')
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
-        canvas = tk.Canvas(canvas_frame, background='#252525', highlightthickness=0, cursor='crosshair')
+        canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
         sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
         sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
         canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
@@ -773,10 +773,10 @@ class IconStudio:
         if self.grid_visible.get():
             for col in range(cols + 1):
                 px = col * tile * self.zoom
-                self.canvas.create_line(px, 0, px, min(rows * tile, img.height) * self.zoom, fill='#68d5ff', width=1)
+                self.canvas.create_line(px, 0, px, min(rows * tile, img.height) * self.zoom, fill='#1A1A1A', width=1)
             for row in range(rows + 1):
                 py = row * tile * self.zoom
-                self.canvas.create_line(0, py, min(cols * tile, img.width) * self.zoom, py, fill='#68d5ff', width=1)
+                self.canvas.create_line(0, py, min(cols * tile, img.width) * self.zoom, py, fill='#1A1A1A', width=1)
         self.canvas.configure(scrollregion=(0, 0, sw, sh))
         self.update_selection_rect()
 
@@ -992,21 +992,42 @@ class IconStudio:
                 'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
 
     def update_entry(self):
-        name = self.selected_name
-        if not name or name not in self.entries:
+        old_name = self.selected_name
+        if not old_name or old_name not in self.entries:
             messagebox.showinfo('No entry selected', 'Select an existing configured entry to update.')
             return
-        updated = self._entry_from_current_selection()
-        if updated is None:
+
+        name = self.section.get().strip()
+        if not name:
+            messagebox.showwarning('Entry name required', 'Enter an entry name.')
             return
-        if self.entries.get(name) != updated:
-            self.entries[name] = updated
-            self._entries_modified = True
+        if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
+            messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.')
+            return
+        if name != old_name and name in self.entries:
+            messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists.')
+            return
+
+        try:
+            updated = {
+                'texture': self.entries[old_name].get('texture', ''),
+                'x': max(0, int(self.entry_x.get())),
+                'y': max(0, int(self.entry_y.get())),
+                'w': max(1, int(self.entry_w.get())),
+                'h': max(1, int(self.entry_h.get())),
+            }
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning('Invalid grid coordinates', 'Enter valid numeric grid coordinates.')
+            return
+
+        if name != old_name:
+            self.entries[name] = self.entries.pop(old_name)
+            if old_name in self.entry_sources:
+                self.entry_sources[name] = self.entry_sources.pop(old_name)
+        self.entries[name] = updated
+        self.selected_name = name
         self.section.set(name)
-        self.entry_x.set(updated['x'])
-        self.entry_y.set(updated['y'])
-        self.entry_w.set(updated['w'])
-        self.entry_h.set(updated['h'])
+        self._entries_modified = True
         self._refresh_entry_list()
         self.update_selection_rect()
         self.show_entries_for_selection()
