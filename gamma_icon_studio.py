@@ -90,6 +90,7 @@ class IconStudio:
     def _build_ui(self):
         style = ttk.Style(self.root)
         style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
+        style.layout('Hidden.TNotebook.Tab', [])
         self.main_tabs = ttk.Notebook(self.root)
         self.main_tabs.pack(fill='both', expand=True, padx=8, pady=8)
 
@@ -108,7 +109,6 @@ class IconStudio:
         top = ttk.Frame(self.editor_page, padding=8)
         top.pack(fill='x')
         ttk.Button(top, text='Open texture...', command=self.open_texture_dialog).pack(side='left')
-        ttk.Button(top, text='Import config...', command=self.import_config_dialog).pack(side='left', padx=5)
         ttk.Button(top, text='Export both config files...', command=self.export_configs).pack(side='left', padx=5)
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=12)
@@ -332,11 +332,13 @@ class IconStudio:
 
         self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
-                                   'canvas': canvas, 'selection': (0, 0, 1, 1)}
+                                   'canvas': canvas, 'selection': (0, 0, 1, 1),
+                                   'config_path': None}
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
                                      lambda k=key: self.reload_texture_tab(k),
-                                     lambda k=key: self.close_texture_tab(k))
+                                     lambda k=key: self.close_texture_tab(k),
+                                     lambda k=key: self.import_config_dialog(k))
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
@@ -355,29 +357,39 @@ class IconStudio:
                 break
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
 
-    def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command):
-        """Create a real tab selector plus independent Reload and Close buttons."""
-        header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=1)
+    def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
+                                import_command=None):
+        """Create a custom file tab with its own controls and optional config import."""
+        header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=2)
+        controls = tk.Frame(header)
+        controls.pack(fill='x')
         select_button = tk.Button(
-            header, text=title, command=lambda: self._select_file_tab(frame),
+            controls, text=title, command=lambda: self._select_file_tab(frame),
             relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
             activebackground='#dceeff', activeforeground='#102a43'
         )
         select_button.pack(side='left')
-        tk.Frame(header, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
+        tk.Frame(controls, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
         reload_button = tk.Button(
-            header, text='↻', command=reload_command,
+            controls, text='↻', command=reload_command,
             relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
             activebackground='#cce8ff', activeforeground='#102a43'
         )
         reload_button.pack(side='left')
-        tk.Frame(header, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
+        tk.Frame(controls, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
         close_button = tk.Button(
-            header, text='×', command=close_command,
+            controls, text='×', command=close_command,
             relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
             activebackground='#ffd6d6', activeforeground='#8b0000'
         )
         close_button.pack(side='left')
+        if import_command:
+            import_button = tk.Button(
+                header, text='Import config...', command=import_command,
+                relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+                activebackground='#dceeff', activeforeground='#102a43'
+            )
+            import_button.pack(fill='x', pady=(2, 0))
         header.pack(side='left', padx=(0, 4), pady=2)
         registry[key] = {'frame': frame, 'header': header}
 
@@ -506,6 +518,9 @@ class IconStudio:
         self.grid_cols.set(max(1, self.image.width // max(1, self.tile.get())))
         self.grid_rows.set(max(1, self.image.height // max(1, self.tile.get())))
         self.texture.set(self.image_path.name)
+        config_path = self.active_view.get('config_path')
+        self.current_editor_config_path = config_path
+        self.config_file.set(config_path.name if config_path else '')
         self.file_label.configure(text=f'{self.image_path.name} — {self.image.width}×{self.image.height}')
         self.redraw()
         self.show_entries_for_selection()
@@ -759,32 +774,50 @@ class IconStudio:
         commit()
         return parsed
 
-    def import_config_dialog(self):
-        paths = filedialog.askopenfilenames(title='Import config files', initialdir=self.config_dir.get() or None,
+    def import_config_dialog(self, texture_key_value):
+        view = self.texture_views.get(texture_key_value)
+        if not view:
+            return
+        path = filedialog.askopenfilename(title=f'Import config for {view["path"].name}',
+            initialdir=self.config_dir.get() or None,
             filetypes=[('Config files', '*.ltx *.ini *.cfg *.xml *.txt *.script'), ('All files', '*.*')])
-        if paths:
-            self.import_config_paths([Path(path) for path in paths])
+        if path:
+            self.import_config_paths(Path(path), texture_key_value)
 
-    def import_config_paths(self, paths):
-        imported = 0
-        for path in paths:
-            try:
-                text = path.read_text(encoding='utf-8-sig')
-            except (OSError, UnicodeError) as exc:
-                messagebox.showerror('Import failed', f'{path}\n{exc}')
-                continue
-            parsed = self.parse_config_text(text)
-            for name, entry in parsed.items():
-                self.entries[name] = entry
-                self.entry_sources.setdefault(name, set()).add(str(path.resolve()))
-                imported += 1
-            self.current_editor_config_path = path.resolve()
+    def import_config_paths(self, path, texture_key_value):
+        view = self.texture_views.get(texture_key_value)
+        if not view:
+            return
+        path = Path(path).resolve()
+        try:
+            text = path.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError) as exc:
+            messagebox.showerror('Import failed', f'{path}\n{exc}')
+            return
+        old_path = view.get('config_path')
+        if old_path:
+            old_key = str(old_path.resolve())
+            for name in list(self.entries):
+                sources = self.entry_sources.get(name, set())
+                if old_key in sources:
+                    sources.discard(old_key)
+                    if not sources:
+                        self.entry_sources.pop(name, None)
+                        self.entries.pop(name, None)
+        parsed = self.parse_config_text(text)
+        source_key = str(path)
+        for name, entry in parsed.items():
+            self.entries[name] = entry
+            self.entry_sources.setdefault(name, set()).add(source_key)
+        view['config_path'] = path
+        self.editor_config_paths.add(source_key)
+        if self.active_texture_path == texture_key_value:
+            self.current_editor_config_path = path
             self.config_file.set(path.name)
-            self.editor_config_paths.add(str(path.resolve()))
         self._refresh_entry_list()
         self.show_entries_for_selection()
-        self.status.configure(text=f'Imported or merged {imported} section entries')
-        messagebox.showinfo('Import complete', f'Imported or merged {imported} entries.')
+        self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
+        messagebox.showinfo('Import complete', f'Imported {len(parsed)} entries from {path.name}.')
 
     def _texture_export_stem(self, texture_name):
         return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
