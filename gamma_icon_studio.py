@@ -485,7 +485,9 @@ class IconStudio:
         self._build_editor_page()
         self._build_data_page()
 
-        self.status = ttk.Label(self.root, text='Ready', relief='sunken', anchor='w', padding=4)
+        status_text = ('Ready — OpenGL GPU viewport' if OPENGL_AVAILABLE else
+                       'Ready — Tk Canvas fallback; install PyOpenGL for GPU rendering')
+        self.status = ttk.Label(self.root, text=status_text, relief='sunken', anchor='w', padding=4)
         self.status.pack(fill='x', side='bottom')
 
     def _build_editor_page(self):
@@ -909,6 +911,7 @@ class IconStudio:
         self._create_texture_view(path, img)
 
     def _create_texture_view(self, path, img):
+        global OPENGL_AVAILABLE
         path = Path(path).resolve()
         key = str(path).casefold()
         if key in self.texture_views:
@@ -937,8 +940,19 @@ class IconStudio:
         ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
-        canvas = (OpenGLTextureCanvas(canvas_frame, img, zoom) if OPENGL_AVAILABLE else
-                  tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair'))
+        if OPENGL_AVAILABLE:
+            try:
+                canvas = OpenGLTextureCanvas(canvas_frame, img, zoom)
+                canvas.configure(cursor='crosshair')
+            except Exception as exc:
+                OPENGL_AVAILABLE = False
+                canvas = tk.Canvas(canvas_frame, background='#000000',
+                                   highlightthickness=0, cursor='crosshair')
+                if hasattr(self, 'status'):
+                    self.status.configure(text=f'OpenGL initialization failed; using Tk Canvas: {exc}')
+        else:
+            canvas = tk.Canvas(canvas_frame, background='#000000',
+                               highlightthickness=0, cursor='crosshair')
         sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
         sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
         if getattr(canvas, 'is_opengl_view', False):
@@ -1002,7 +1016,9 @@ class IconStudio:
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
-        self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
+        self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}' +
+                              (' — OpenGL GPU' if getattr(canvas, 'is_opengl_view', False) else
+                               ' — Tk Canvas renderer'))
         if not getattr(self, '_restoring_tabs', False):
             self._save_settings()
     
@@ -1547,6 +1563,7 @@ class IconStudio:
         if not canvas or not canvas.winfo_exists() or view is not self.active_view:
             return
         if getattr(canvas, 'is_opengl_view', False):
+            self.update_selection_rect()
             canvas.request_render()
             return
         image = view['image']
@@ -2097,7 +2114,12 @@ class IconStudio:
 
     def cancel_move_preview(self):
         if self.canvas:
-            self.canvas.delete('move-preview')
+            if getattr(self.canvas, 'is_opengl_view', False):
+                if self.active_view:
+                    self.active_view['move_overlay'] = None
+                self.canvas.request_render()
+            else:
+                self.canvas.delete('move-preview')
         self.move_preview = None
         self.move_preview_photo = None
 
