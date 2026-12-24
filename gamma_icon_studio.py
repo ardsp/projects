@@ -1017,8 +1017,13 @@ class IconStudio:
         # Windows can return symbolic system colors such as SystemButtonFace,
         # which Tk widgets accept but PhotoImage.put() does not.
         copy_icon = tk.PhotoImage(master=self.root, width=24, height=24)
-        red, green, blue = self.root.winfo_rgb(toolbar_fg)
-        copy_icon_fg = '#%02X%02X%02X' % (red >> 8, green >> 8, blue >> 8)
+        try:
+            red, green, blue = self.root.winfo_rgb(toolbar_fg)
+            copy_icon_fg = '#%02X%02X%02X' % (red >> 8, green >> 8, blue >> 8)
+        except tk.TclError:
+            # Some Windows themes expose symbolic system colors rather than
+            # RGB color names. Keep the icon drawable if that lookup fails.
+            copy_icon_fg = '#202020'
 
         # Draw a simple two-overlapping-pages outline. Unpainted PhotoImage
         # pixels remain transparent, so this works with light and dark themes.
