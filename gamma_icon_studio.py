@@ -652,70 +652,70 @@ class IconStudio:
         path = Path(path).resolve()
         key = str(path).casefold()
         if key in self.texture_views:
-            return
-            frame = ttk.Frame(self.texture_tabs)
-            saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
-            tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
-            cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
-            rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
-            zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
-            view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
-                             'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom}
-            viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
-            viewbar.pack(fill='x')
-            ttk.Label(viewbar, text='Tile size:').pack(side='left')
-            ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
-            ttk.Label(viewbar, text='Columns:').pack(side='left')
-            ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
-            ttk.Label(viewbar, text='Rows:').pack(side='left')
-            ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
-            ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
-            ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
-            ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
-            zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
-            zoom_label.pack(side='left')
-            ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
-            canvas_frame = ttk.Frame(frame)
-            canvas_frame.pack(fill='both', expand=True)
-            canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
-            sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
-            sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
-            canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
-            canvas.grid(row=0, column=0, sticky='nsew')
-            sy.grid(row=0, column=1, sticky='ns')
-            sx.grid(row=1, column=0, sticky='ew')
-            canvas_frame.rowconfigure(0, weight=1)
-            canvas_frame.columnconfigure(0, weight=1)
-            canvas.bind('<ButtonPress-1>', self.on_press)
-            canvas.bind('<B1-Motion>', self.on_drag)
-            canvas.bind('<ButtonRelease-1>', self.on_release)
+        return
+        frame = ttk.Frame(self.texture_tabs)
+        saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
+        tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
+        cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
+        rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
+        zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
+        view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
+                         'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom}
+        viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
+        viewbar.pack(fill='x')
+        ttk.Label(viewbar, text='Tile size:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
+        ttk.Label(viewbar, text='Columns:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
+        ttk.Label(viewbar, text='Rows:').pack(side='left')
+        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
+        ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
+        ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
+        ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
+        zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
+        zoom_label.pack(side='left')
+        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
+        canvas_frame = ttk.Frame(frame)
+        canvas_frame.pack(fill='both', expand=True)
+        canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
+        sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
+        sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
+        canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
+        canvas.grid(row=0, column=0, sticky='nsew')
+        sy.grid(row=0, column=1, sticky='ns')
+        sx.grid(row=1, column=0, sticky='ew')
+        canvas_frame.rowconfigure(0, weight=1)
+        canvas_frame.columnconfigure(0, weight=1)
+        canvas.bind('<ButtonPress-1>', self.on_press)
+        canvas.bind('<B1-Motion>', self.on_drag)
+        canvas.bind('<ButtonRelease-1>', self.on_release)
     
-            self.texture_tabs.add(frame, text='')
-            self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
-                                       'canvas': canvas,
-                                       'selection': tuple(saved.get('selection', (0, 0, 1, 1))),
-                                       'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
-                                       'current_editor_config_path': Path(saved['current_editor_config_path']) if saved.get('current_editor_config_path') else None,
-                                       'settings': view_settings, 'zoom_label': zoom_label,
-                                       'entries': dict(saved.get('entries', {})),
-                                       'entry_sources': {name: set(sources) for name, sources in saved.get('entry_sources', {}).items()},
-                                       'selected_name': saved.get('selected_name'), 'tile_matches': [],
-                                       'entries_modified': bool(saved.get('entries_modified', False)),
-                                       'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
-            self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
-                                         key, path.name, frame,
-                                         lambda k=key: self.reload_texture_tab(k),
-                                         lambda k=key, f=frame: self.close_texture_tab(k, f),
-                                         action_commands=[
-                                             ('Import config...', lambda k=key: self.import_config_dialog(k)),
-                                             ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
-                                         ])
-            self.texture_tabs.select(frame)
-            self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
-            self._activate_texture(key)
-            self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
-            if not getattr(self, '_restoring_tabs', False):
-                self._save_settings()
+        self.texture_tabs.add(frame, text='')
+        self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
+                                   'canvas': canvas,
+                                   'selection': tuple(saved.get('selection', (0, 0, 1, 1))),
+                                   'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
+                                   'current_editor_config_path': Path(saved['current_editor_config_path']) if saved.get('current_editor_config_path') else None,
+                                   'settings': view_settings, 'zoom_label': zoom_label,
+                                   'entries': dict(saved.get('entries', {})),
+                                   'entry_sources': {name: set(sources) for name, sources in saved.get('entry_sources', {}).items()},
+                                   'selected_name': saved.get('selected_name'), 'tile_matches': [],
+                                   'entries_modified': bool(saved.get('entries_modified', False)),
+                                   'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
+        self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
+                                     key, path.name, frame,
+                                     lambda k=key: self.reload_texture_tab(k),
+                                     lambda k=key, f=frame: self.close_texture_tab(k, f),
+                                     action_commands=[
+                                         ('Import config...', lambda k=key: self.import_config_dialog(k)),
+                                         ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
+                                     ])
+        self.texture_tabs.select(frame)
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+        self._activate_texture(key)
+        self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
     
     def on_texture_tab_changed(self, event=None):
         if not self.texture_tabs.tabs():
@@ -1655,11 +1655,12 @@ class IconStudio:
         if key in self.config_documents:
             self.config_tabs.select(self.config_documents[key]['frame'])
             return
-        try:
-            content = path.read_text(encoding='utf-8-sig')
-        except (OSError, UnicodeError) as exc:
-            messagebox.showerror('Could not open config', f'{path}\n{exc}')
-            return
+        if content is None:
+            try:
+                content = path.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError) as exc:
+                messagebox.showerror('Could not open config', f'{path}\\n{exc}')
+                return
         frame = ttk.Frame(self.config_tabs)
         text_frame = ttk.Frame(frame)
         text_frame.pack(fill='both', expand=True)
