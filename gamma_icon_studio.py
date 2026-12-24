@@ -3581,6 +3581,7 @@ class IconStudio:
             'BC3_UNORM': 77, 'BC3_UNORM_SRGB': 78,
             'BC7_UNORM': 98, 'BC7_UNORM_SRGB': 99,
             'R8G8B8A8_UNORM': 28, 'R8G8B8A8_UNORM_SRGB': 29,
+            'B8G8R8A8_UNORM': 87,
         }
         if dxgi_format != expected_codes.get(expected_format):
             raise RuntimeError(
@@ -3664,7 +3665,7 @@ class IconStudio:
 
         ttk.Label(content, text='DDS format').grid(row=1, column=0, sticky='w', padx=(0, 16), pady=4)
         format_box = ttk.Combobox(content, textvariable=format_var,
-                                  values=('BC3', 'BC7', 'RGBA8 (uncompressed)'),
+                                  values=('Recommended (Anomaly)', 'BC3', 'BC7', 'RGBA8 (uncompressed)'),
                                   state='readonly', width=24)
         format_box.grid(row=1, column=1, sticky='ew', pady=4)
 
@@ -3685,23 +3686,33 @@ class IconStudio:
 
         explanation = ttk.Label(
             content,
-            text=('Fine / Maximum uses DirectXTex’s maximum BC7 mode search; it is not the same encoder as Intel Texture Works Fine. '
+            text=('Recommended (Anomaly) exports 32-bit BGRA8 / ARGB8 (DXGI B8G8R8A8_UNORM), '
+                  'the compatibility-oriented format documented for Anomaly inventory atlases. '
+                  'It uses linear color and no mipmaps. BC7 Fine / Maximum uses DirectXTex’s '
+                  'maximum mode search; it is not the same encoder as Intel Texture Works Fine. '
                   'Linear/sRGB changes color interpretation, not compression quality. '
-                  'BC3 has a fixed quality path; RGBA8 is uncompressed and useful as a reference. '
-                  'Mipmaps are off by default to avoid blending neighboring atlas icons.'),
+                  'BC3 has a fixed quality path; RGBA8 is uncompressed. Mipmaps are off by default '
+                  'to avoid blending neighboring atlas icons.'),
             wraplength=390, justify='left')
         explanation.grid(row=5, column=0, columnspan=2, sticky='w', pady=(6, 12))
 
         def update_quality_state(_event=None):
-            if format_var.get() in ('BC3', 'RGBA8 (uncompressed)'):
+            recommended = format_var.get() == 'Recommended (Anomaly)'
+            if format_var.get() in ('BC3', 'RGBA8 (uncompressed)', 'Recommended (Anomaly)'):
                 quality_var.set('Standard')
                 quality_box.configure(state='disabled')
             else:
                 quality_box.configure(state='readonly')
                 if quality_var.get() == 'Standard':
                     quality_var.set('Fine / Maximum')
+            color_box.configure(state='disabled' if recommended else 'readonly')
+            mipmaps_check.configure(state='disabled' if recommended else 'normal')
+            if recommended:
+                color_var.set('Linear')
+                mipmaps_var.set(False)
 
         format_box.bind('<<ComboboxSelected>>', update_quality_state)
+        update_quality_state()
 
         def export():
             output = filedialog.asksaveasfilename(
@@ -3717,12 +3728,16 @@ class IconStudio:
                 return
 
             selected_format = format_var.get()
-            color_suffix = '_SRGB' if color_var.get() == 'sRGB' else ''
-            format_base = 'R8G8B8A8' if selected_format == 'RGBA8 (uncompressed)' else selected_format
-            dxgi_format = f'{format_base}_UNORM{color_suffix}'
+            recommended = selected_format == 'Recommended (Anomaly)'
+            color_suffix = '_SRGB' if color_var.get() == 'sRGB' and not recommended else ''
+            if recommended:
+                dxgi_format = 'B8G8R8A8_UNORM'
+            else:
+                format_base = 'R8G8B8A8' if selected_format == 'RGBA8 (uncompressed)' else selected_format
+                dxgi_format = f'{format_base}_UNORM{color_suffix}'
             args = [texconv, '-nologo', '-f', dxgi_format,
-                    '-m', '0' if mipmaps_var.get() else '1', '-y']
-            if color_var.get() == 'sRGB':
+                    '-m', '1' if recommended or not mipmaps_var.get() else '0', '-y']
+            if color_var.get() == 'sRGB' and not recommended:
                 args.append('-srgb')
             if selected_format == 'BC7':
                 quality_flag = {'Quick': 'q', 'Standard': None,
@@ -3776,8 +3791,9 @@ class IconStudio:
             self.status.configure(text=f'Exported {Path(output).name} — {dxgi_format}')
             messagebox.showinfo('DDS export complete',
                                 f'Created {output}\nFormat: {dxgi_format}\n'
-                                f'Quality: {quality_var.get()}\n'
-                                f'Mipmaps: {"full chain" if mipmaps_var.get() else "disabled"}\n'
+                                f'Quality: {"Recommended" if recommended else quality_var.get()}\n'
+                                f'Color space: {"Linear (fixed)" if recommended else color_var.get()}\n'
+                                f'Mipmaps: {"disabled (fixed)" if recommended else ("full chain" if mipmaps_var.get() else "disabled")}\n'
                                 f'{verification}')
 
         buttons = ttk.Frame(content)
