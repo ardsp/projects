@@ -89,8 +89,6 @@ if OPENGL_AVAILABLE:
             self._image_width, self._image_height = max(1, int(width)), max(1, int(height))
             self._content_width = max(vw, self._image_width)
             self._content_height = max(vh, self._image_height)
-            self._sx = min(self._sx, self._max_x())
-            self._sy = min(self._sy, self._max_y())
             self._notify_scrollbars()
             self.request_render()
 
@@ -104,8 +102,14 @@ if OPENGL_AVAILABLE:
         def _notify_scrollbars(self):
             w, h = max(1, self._content_width), max(1, self._content_height)
             vw, vh = max(1, self.winfo_width()), max(1, self.winfo_height())
-            if self._xcommand: self._xcommand(self._sx / w, min(1.0, (self._sx + vw) / w))
-            if self._ycommand: self._ycommand(self._sy / h, min(1.0, (self._sy + vh) / h))
+            # Scrollbars remain bounded indicators even when middle-button
+            # panning moves the image beyond its original edges.
+            x0 = max(0.0, min(1.0, self._sx / w))
+            y0 = max(0.0, min(1.0, self._sy / h))
+            x1 = max(x0, min(1.0, (self._sx + vw) / w))
+            y1 = max(y0, min(1.0, (self._sy + vh) / h))
+            if self._xcommand: self._xcommand(x0, x1)
+            if self._ycommand: self._ycommand(y0, y1)
 
         def canvasx(self, x=0): return float(x) + self._sx - self._center_offset()[0]
         def canvasy(self, y=0): return float(y) + self._sy - self._center_offset()[1]
@@ -140,12 +144,20 @@ if OPENGL_AVAILABLE:
             self._sy = max(0.0, min(self._max_y(), max(0.0, float(fraction)) * self._content_height))
             self._notify_scrollbars(); self.request_render()
 
+        def set_view_origin(self, x, y):
+            """Set an unrestricted viewport origin, including beyond image edges."""
+            self._sx, self._sy = float(x), float(y)
+            self._notify_scrollbars()
+            self.request_render()
+
         def scan_mark(self, x, y): self._scan = (x, y, self._sx, self._sy)
         def scan_dragto(self, x, y, gain=1):
             if self._scan:
                 ox, oy, sx, sy = self._scan
-                self._sx = max(0.0, min(self._max_x(), sx - (x - ox) * gain))
-                self._sy = max(0.0, min(self._max_y(), sy - (y - oy) * gain))
+                # Deliberately do not clamp: the user can move the texture
+                # completely away from any canvas edge and inspect any region.
+                self._sx = sx - (x - ox) * gain
+                self._sy = sy - (y - oy) * gain
                 self._notify_scrollbars(); self.request_render()
 
         def invalidate_texture(self):
@@ -174,8 +186,6 @@ if OPENGL_AVAILABLE:
             # image remains centered when it is smaller than the new canvas.
             self._content_width = max(max(1, self.winfo_width()), self._image_width)
             self._content_height = max(max(1, self.winfo_height()), self._image_height)
-            self._sx = min(self._sx, self._max_x())
-            self._sy = min(self._sy, self._max_y())
             self._notify_scrollbars()
             self.request_render()
 
@@ -1490,8 +1500,11 @@ class IconStudio:
         target_x = max(0.0, image_x * new_zoom - event.x)
         target_y = max(0.0, image_y * new_zoom - event.y)
         if getattr(self.canvas, 'is_opengl_view', False):
-            self.canvas.xview_moveto(target_x / max(1.0, self.canvas._content_width))
-            self.canvas.yview_moveto(target_y / max(1.0, self.canvas._content_height))
+            offset_x, offset_y = self.canvas._center_offset()
+            self.canvas.set_view_origin(
+                image_x * new_zoom + offset_x - event.x,
+                image_y * new_zoom + offset_y - event.y
+            )
         else:
             region = self.canvas.cget('scrollregion').split()
             if len(region) == 4:
