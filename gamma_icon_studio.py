@@ -201,7 +201,7 @@ class IconStudio:
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
-        ttk.Label(right, text='Item name').pack(anchor='w')
+        ttk.Label(right, text='Entry name').pack(anchor='w')
         ttk.Entry(right, textvariable=self.section, state='disabled').pack(fill='x', pady=(2, 8))
         ttk.Label(right, text='Texture file').pack(anchor='w')
         ttk.Entry(right, textvariable=self.texture, state='disabled').pack(fill='x', pady=(2, 8))
@@ -221,6 +221,7 @@ class IconStudio:
         for var in (self.x, self.y, self.w, self.h):
             var.trace_add('write', lambda *_: self.update_selection_from_fields())
         ttk.Button(right, text='Add / update entry', command=self.add_entry).pack(fill='x', pady=(10, 4))
+        ttk.Button(right, text='Rename selected entry', command=self.rename_selected_entry).pack(fill='x', pady=(0, 4))
         ttk.Button(right, text='Remove selected entry', command=self.remove_entry).pack(fill='x')
         ttk.Separator(right).pack(fill='x', pady=10)
 
@@ -412,9 +413,9 @@ class IconStudio:
                          'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom}
         tab_toolbar = ttk.Frame(frame, padding=(5, 5, 5, 2))
         tab_toolbar.pack(fill='x')
-        ttk.Button(tab_toolbar, text='Reload', command=lambda k=key: self.reload_texture_tab(k)).pack(side='left')
-        ttk.Button(tab_toolbar, text='Close tab', command=lambda k=key: self.close_texture_tab(k)).pack(side='left', padx=4)
         ttk.Button(tab_toolbar, text='Import config...', command=lambda k=key: self.import_config_dialog(k)).pack(side='left')
+        ttk.Button(tab_toolbar, text='Reload texture', command=lambda k=key: self.reload_texture_tab(k)).pack(side='left', padx=4)
+        ttk.Button(tab_toolbar, text='Close tab', command=lambda k=key: self.close_texture_tab(k)).pack(side='left')
         viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
         viewbar.pack(fill='x')
         ttk.Label(viewbar, text='Tile size:').pack(side='left')
@@ -632,11 +633,25 @@ class IconStudio:
         view = self.texture_views.get(key)
         if not view:
             return
+        loading = tk.Toplevel(self.root)
+        loading.title('Reloading')
+        loading.transient(self.root)
+        loading.resizable(False, False)
+        ttk.Label(loading, text='Reloading texture...', padding=(22, 14)).pack()
+        self.root.update_idletasks()
+        loading.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - loading.winfo_reqwidth()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - loading.winfo_reqheight()) // 2
+        loading.geometry(f'+{x}+{y}')
+        loading.update()
         try:
             image = Image.open(view['path']).convert('RGBA')
         except Exception as exc:
+            loading.destroy()
             messagebox.showerror('Could not reload texture', f"{view['path']}\\n{exc}")
             return
+        else:
+            loading.destroy()
         cache_key = str(view['path'].resolve()).casefold()
         self.texture_image_cache[cache_key] = image
         self.texture_image_cache.move_to_end(cache_key)
@@ -834,7 +849,7 @@ class IconStudio:
         entry = self.entries[name]
         self.selected_name = name
         self.section.set(name)
-        self.texture.set(entry['texture'])
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
         sources = self.entry_sources.get(name, set())
         source_path = next(iter(sorted(sources)), None)
         if source_path:
@@ -850,6 +865,80 @@ class IconStudio:
         self.h.set(entry.get('h', 1))
         self._refresh_entry_list()
         self.update_selection_from_fields()
+
+    def _texture_with_extension(self, value):
+        """Display the real texture filename while preserving any LTX folder prefix."""
+        value = str(value or '').strip().replace('/', '\\\\')
+        if not value:
+            return value
+        path = Path(value.replace('\\\\', '/'))
+        if path.suffix:
+            return value
+        stem = path.stem.casefold()
+        for view in self.texture_views.values():
+            texture_path = view['path']
+            if texture_path.stem.casefold() == stem:
+                return value + texture_path.suffix
+        directory = Path(self.texture_dir.get()) if self.texture_dir.get() else None
+        if directory and directory.is_dir():
+            try:
+                match = next((item for item in directory.rglob('*')
+                              if item.is_file() and item.stem.casefold() == stem
+                              and item.suffix.lower() in TEXTURE_EXTENSIONS), None)
+            except OSError:
+                match = None
+            if match:
+                return value + match.suffix
+        return value
+
+    def rename_selected_entry(self):
+        old_name = self.selected_name
+        if not old_name or old_name not in self.entries:
+            messagebox.showinfo('No entry selected', 'Select an entry to rename.')
+            return
+        dialog = tk.Toplevel(self.root)
+        dialog.title('Rename entry')
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.grab_set()
+        content = ttk.Frame(dialog, padding=12)
+        content.pack(fill='both', expand=True)
+        ttk.Label(content, text='New entry name:').pack(anchor='w')
+        new_name = tk.StringVar(value=old_name)
+        name_entry = ttk.Entry(content, textvariable=new_name, width=36)
+        name_entry.pack(fill='x', pady=(5, 12))
+        buttons = ttk.Frame(content)
+        buttons.pack(fill='x')
+
+        def save_name():
+            name = new_name.get().strip()
+            if not name:
+                messagebox.showwarning('Entry name required', 'Enter a new entry name.', parent=dialog)
+                return
+            if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
+                messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.', parent=dialog)
+                return
+            if name != old_name and name in self.entries:
+                messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists.', parent=dialog)
+                return
+            if name != old_name:
+                self.entries[name] = self.entries.pop(old_name)
+                if old_name in self.entry_sources:
+                    self.entry_sources[name] = self.entry_sources.pop(old_name)
+                self._entries_modified = True
+                self.selected_name = name
+                self.section.set(name)
+                self._refresh_entry_list()
+                self.show_entries_for_selection()
+                self.status.configure(text=f'Renamed [{old_name}] to [{name}]')
+            dialog.destroy()
+
+        ttk.Button(buttons, text='Save', command=save_name).pack(side='right')
+        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='right', padx=(0, 6))
+        name_entry.focus_set()
+        name_entry.selection_range(0, 'end')
+        dialog.bind('<Return>', lambda _event: save_name())
+        dialog.bind('<Escape>', lambda _event: dialog.destroy())
 
     def add_entry(self):
         name = self.section.get().strip()
@@ -914,7 +1003,7 @@ class IconStudio:
                     self._activate_texture(key)
                 break
         self.section.set(name)
-        self.texture.set(entry['texture'])
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
         sources = self.entry_sources.get(name, set())
         source_path = next(iter(sorted(sources)), None)
         if source_path:
@@ -1003,6 +1092,7 @@ class IconStudio:
         parsed = self.parse_config_text(text)
         source_key = str(path)
         for name, entry in parsed.items():
+            entry['texture'] = self._texture_with_extension(entry.get('texture', ''))
             self.entries[name] = entry
             self.entry_sources.setdefault(name, set()).add(source_key)
         view['config_path'] = path
