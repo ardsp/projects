@@ -1355,8 +1355,8 @@ class IconStudio:
                 if photo is None:
                     # Adjacent crops share rounded source boundaries, avoiding
                     # gaps or duplicated source pixels between rendered tiles.
-                    x0 = max(0, min(image.width, int(round(canvas_x / zoom))))
-                    y0 = max(0, min(image.height, int(round(canvas_y / zoom))))
+                    x0 = max(0, min(image.width - 1, int(round(canvas_x / zoom))))
+                    y0 = max(0, min(image.height - 1, int(round(canvas_y / zoom))))
                     x1 = max(x0 + 1, min(image.width,
                                          int(round((canvas_x + display_width) / zoom))))
                     y1 = max(y0 + 1, min(image.height,
