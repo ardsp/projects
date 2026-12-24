@@ -338,7 +338,7 @@ class IconStudio:
             img = Image.open(path).convert('RGBA')
         except Exception as exc:
             loading.destroy()
-            messagebox.showerror('Could not open texture', f'{path}\\n{exc}')
+            messagebox.showerror('Could not open texture', f'{path}\n{exc}')
             return
         else:
             loading.destroy()
