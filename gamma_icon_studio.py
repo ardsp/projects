@@ -1,6 +1,9 @@
 import copy
 import json
 import re
+import shutil
+import subprocess
+import tempfile
 from collections import OrderedDict
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
@@ -210,6 +213,7 @@ class IconStudio:
         data = {
             'texture_directory': self.texture_dir.get().strip(),
             'config_directory': self.config_dir.get().strip(),
+            'texconv_path': self.settings.get('texconv_path', ''),
             'open_texture_tabs': [
                 {
                     'path': str(view['path']),
@@ -260,6 +264,7 @@ class IconStudio:
         ttk.Button(top, text='Open texture...', command=self.open_texture_dialog).pack(side='left')
         ttk.Button(top, text='Close all tabs', command=self.close_all_texture_tabs).pack(side='left', padx=5)
         ttk.Button(top, text='Export both config files...', command=self.export_configs).pack(side='left', padx=5)
+        ttk.Button(top, text='Export DDS...', command=self.export_dds_dialog).pack(side='left', padx=5)
         ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=7)
         ttk.Button(top, text='Copy tiles', command=self.copy_selected_tiles).pack(side='left', padx=2)
         ttk.Button(top, text='Cut tiles', command=self.cut_selected_tiles).pack(side='left', padx=2)
@@ -2206,6 +2211,164 @@ class IconStudio:
         self.show_entries_for_selection()
         self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
 
+
+    def _find_texconv(self):
+        configured = str(self.settings.get('texconv_path', '') or '').strip()
+        if configured and Path(configured).is_file():
+            return configured
+        discovered = shutil.which('texconv')
+        if discovered:
+            return discovered
+        selected = filedialog.askopenfilename(
+            title='Locate DirectXTex texconv.exe',
+            filetypes=[('texconv executable', 'texconv.exe'), ('Executable files', '*.exe'), ('All files', '*.*')])
+        if not selected:
+            return None
+        self.settings['texconv_path'] = selected
+        self._save_settings()
+        return selected
+
+    def export_dds_dialog(self):
+        if not self.active_view or self.image is None:
+            messagebox.showinfo('No texture loaded', 'Open a texture in the Editor before exporting DDS.')
+            return
+
+        dialog = tk.Toplevel(self.root)
+        dialog.title('Export DDS')
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.grab_set()
+        content = ttk.Frame(dialog, padding=14)
+        content.pack(fill='both', expand=True)
+
+        ttk.Label(content, text=f'Export current edited texture: {self.image_path.name}',
+                  font=('Segoe UI', 10, 'bold')).grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 12))
+
+        format_var = tk.StringVar(value='BC7')
+        quality_var = tk.StringVar(value='Fine / Maximum')
+        color_var = tk.StringVar(value='Linear')
+        mipmaps_var = tk.BooleanVar(value=False)
+
+        ttk.Label(content, text='Compression format').grid(row=1, column=0, sticky='w', padx=(0, 16), pady=4)
+        format_box = ttk.Combobox(content, textvariable=format_var, values=('BC3', 'BC7'),
+                                  state='readonly', width=24)
+        format_box.grid(row=1, column=1, sticky='ew', pady=4)
+
+        ttk.Label(content, text='Quality').grid(row=2, column=0, sticky='w', padx=(0, 16), pady=4)
+        quality_box = ttk.Combobox(content, textvariable=quality_var,
+                                   values=('Quick', 'Standard', 'Fine / Maximum'),
+                                   state='readonly', width=24)
+        quality_box.grid(row=2, column=1, sticky='ew', pady=4)
+
+        ttk.Label(content, text='Color space').grid(row=3, column=0, sticky='w', padx=(0, 16), pady=4)
+        color_box = ttk.Combobox(content, textvariable=color_var,
+                                 values=('Linear', 'sRGB'), state='readonly', width=24)
+        color_box.grid(row=3, column=1, sticky='ew', pady=4)
+
+        mipmaps_check = ttk.Checkbutton(content, text='Generate full mipmap chain',
+                                        variable=mipmaps_var)
+        mipmaps_check.grid(row=4, column=0, columnspan=2, sticky='w', pady=(8, 4))
+
+        explanation = ttk.Label(
+            content,
+            text=('BC7 Fine searches more encoding modes for the best result. '
+                  'Linear/sRGB changes color interpretation, not compression quality. '
+                  'Mipmaps are off by default to avoid blending neighboring atlas icons.'),
+            wraplength=390, justify='left')
+        explanation.grid(row=5, column=0, columnspan=2, sticky='w', pady=(6, 12))
+
+        def update_quality_state(_event=None):
+            if format_var.get() == 'BC3':
+                quality_var.set('Standard')
+                quality_box.configure(state='disabled')
+            else:
+                quality_box.configure(state='readonly')
+                if quality_var.get() == 'Standard':
+                    quality_var.set('Fine / Maximum')
+
+        format_box.bind('<<ComboboxSelected>>', update_quality_state)
+
+        def export():
+            output = filedialog.asksaveasfilename(
+                parent=dialog, title='Save DDS texture',
+                initialdir=str(self.image_path.parent),
+                initialfile=f'{self.image_path.stem}.dds',
+                defaultextension='.dds',
+                filetypes=[('DDS texture', '*.dds')])
+            if not output:
+                return
+            texconv = self._find_texconv()
+            if not texconv:
+                return
+
+            selected_format = format_var.get()
+            color_suffix = '_SRGB' if color_var.get() == 'sRGB' else ''
+            dxgi_format = f'{selected_format}_UNORM{color_suffix}'
+            args = [texconv, '-nologo', '-f', dxgi_format,
+                    '-m', '0' if mipmaps_var.get() else '1', '-y']
+            if color_var.get() == 'sRGB':
+                args.append('-srgb')
+            if selected_format == 'BC7':
+                quality_flag = {'Quick': 'q', 'Standard': None,
+                                 'Fine / Maximum': 'x'}.get(quality_var.get())
+                if quality_flag:
+                    args.extend(['-bc', quality_flag])
+
+            progress = tk.Toplevel(dialog)
+            progress.title('Exporting DDS')
+            progress.transient(dialog)
+            progress.resizable(False, False)
+            ttk.Label(progress, text='Compressing texture...', padding=(22, 14)).pack()
+            progress.update_idletasks()
+            px = self.root.winfo_rootx() + (self.root.winfo_width() - progress.winfo_reqwidth()) // 2
+            py = self.root.winfo_rooty() + (self.root.winfo_height() - progress.winfo_reqheight()) // 2
+            progress.geometry(f'+{px}+{py}')
+            progress.update()
+
+            try:
+                with tempfile.TemporaryDirectory(prefix='gamma_icon_dds_') as temp_dir:
+                    temp_root = Path(temp_dir)
+                    input_path = temp_root / 'icon_atlas.png'
+                    output_dir = temp_root / 'output'
+                    output_dir.mkdir()
+                    self.image.convert('RGBA').save(input_path, format='PNG')
+                    command = args + ['-o', str(output_dir), str(input_path)]
+                    result = subprocess.run(command, capture_output=True, text=True,
+                                            timeout=300, check=False)
+                    generated = output_dir / 'icon_atlas.dds'
+                    if result.returncode != 0 or not generated.is_file():
+                        details = '\\n'.join(part for part in
+                                               (result.stdout.strip(), result.stderr.strip()) if part)
+                        raise RuntimeError(details or f'texconv exited with code {result.returncode}')
+                    shutil.copy2(generated, output)
+            except subprocess.TimeoutExpired:
+                messagebox.showerror('DDS export timed out',
+                                     'Texture compression exceeded five minutes.', parent=dialog)
+                return
+            except (OSError, RuntimeError) as exc:
+                messagebox.showerror('DDS export failed', str(exc), parent=dialog)
+                return
+            finally:
+                try:
+                    progress.destroy()
+                except tk.TclError:
+                    pass
+
+            dialog.destroy()
+            self.status.configure(text=f'Exported {Path(output).name} — {dxgi_format}')
+            messagebox.showinfo('DDS export complete',
+                                f'Created {output}\\nFormat: {dxgi_format}\\n'
+                                f'Quality: {quality_var.get()}\\n'
+                                f'Mipmaps: {"full chain" if mipmaps_var.get() else "disabled"}')
+
+        buttons = ttk.Frame(content)
+        buttons.grid(row=6, column=0, columnspan=2, pady=(4, 0))
+        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=5)
+        ttk.Button(buttons, text='Export', command=export).pack(side='left', padx=5)
+        content.columnconfigure(1, weight=1)
+        dialog.bind('<Escape>', lambda _event: dialog.destroy())
+        dialog.bind('<Return>', lambda _event: export())
+        self._center_dialog(dialog)
 
     def _texture_export_stem(self, texture_name):
         return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
