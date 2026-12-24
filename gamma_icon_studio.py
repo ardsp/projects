@@ -70,6 +70,10 @@ class IconStudio:
         self.y = tk.IntVar(value=0)
         self.w = tk.IntVar(value=1)
         self.h = tk.IntVar(value=1)
+        self.entry_x = tk.IntVar(value=0)
+        self.entry_y = tk.IntVar(value=0)
+        self.entry_w = tk.IntVar(value=1)
+        self.entry_h = tk.IntVar(value=1)
 
         self._build_ui()
         for variable in (self.tile, self.grid_cols, self.grid_rows, self.grid_visible):
@@ -201,8 +205,6 @@ class IconStudio:
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
-        ttk.Label(right, text='Entry name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.section, state='disabled').pack(fill='x', pady=(2, 8))
         ttk.Label(right, text='Texture file').pack(anchor='w')
         ttk.Entry(right, textvariable=self.texture, state='disabled').pack(fill='x', pady=(2, 8))
         ttk.Label(right, text='Config file').pack(anchor='w')
@@ -229,7 +231,8 @@ class IconStudio:
         configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
         entry_frame = ttk.Frame(configured_frame)
         entry_frame.pack(fill='both', expand=True)
-        self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox')
+        self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
+                                     selectbackground='#ffdf4d', selectforeground='#202020')
         entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
         self.entry_list.configure(yscrollcommand=entry_scroll.set)
         self.entry_list.pack(side='left', fill='both', expand=True)
@@ -248,6 +251,16 @@ class IconStudio:
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
         ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
+        ttk.Label(right, text='Entry name').pack(anchor='w')
+        ttk.Entry(right, textvariable=self.section, state='disabled').pack(fill='x', pady=(2, 6))
+        ttk.Label(right, text='Selected entry grid coordinates').pack(anchor='w', pady=(2, 5))
+        entry_coords = ttk.Frame(right)
+        entry_coords.pack(fill='x', pady=(0, 5))
+        for label, var, col in [('X', self.entry_x, 0), ('Y', self.entry_y, 1), ('Width', self.entry_w, 2), ('Height', self.entry_h, 3)]:
+            cell = ttk.Frame(entry_coords)
+            cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
+            ttk.Label(cell, text=label).pack(anchor='w')
+            ttk.Spinbox(cell, from_=0, to=99999, width=5, textvariable=var, state='disabled').pack(anchor='w')
         ttk.Button(right, text='Update entry', command=self.update_entry).pack(fill='x', pady=(2, 4))
         ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
         ttk.Button(right, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
@@ -826,7 +839,18 @@ class IconStudio:
         x1, y1 = x * tile * self.zoom, y * tile * self.zoom
         x2 = min((x + w) * tile, self.image.width) * self.zoom
         y2 = min((y + h) * tile, self.image.height) * self.zoom
-        self.canvas.create_rectangle(x1, y1, x2, y2, outline='#ffdf4d', width=3, tags='selection')
+        self.canvas.create_rectangle(x1, y1, x2, y2, outline='#36a8ff', width=3, tags='selection')
+        self.canvas.delete('selected-entry')
+        if self.selected_name in self.entries:
+            entry = self.entries[self.selected_name]
+            if texture_key(entry.get('texture')) == texture_key(self.image_path.name):
+                ex, ey = max(0, int(entry.get('x', 0))), max(0, int(entry.get('y', 0)))
+                ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+                ex1, ey1 = ex * tile * self.zoom, ey * tile * self.zoom
+                ex2 = min((ex + ew) * tile, self.image.width) * self.zoom
+                ey2 = min((ey + eh) * tile, self.image.height) * self.zoom
+                self.canvas.create_rectangle(ex1, ey1, ex2, ey2, outline='#ffdf4d', width=3,
+                                             tags='selected-entry')
 
     def show_entries_for_selection(self):
         self.tile_matches = []
@@ -866,12 +890,12 @@ class IconStudio:
             self.config_file.set(self.current_editor_config_path.name)
         else:
             self.config_file.set('')
-        self.x.set(entry['x'])
-        self.y.set(entry['y'])
-        self.w.set(entry.get('w', 1))
-        self.h.set(entry.get('h', 1))
+        self.entry_x.set(entry['x'])
+        self.entry_y.set(entry['y'])
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
         self._refresh_entry_list()
-        self.update_selection_from_fields()
+        self.update_selection_rect()
 
     def _texture_with_extension(self, value):
         """Display the real texture filename while preserving any LTX folder prefix."""
@@ -947,8 +971,9 @@ class IconStudio:
                 self.status.configure(text=f'Renamed [{old_name}] to [{name}]')
             dialog.destroy()
 
-        ttk.Button(buttons, text='Save', command=save_name).pack(side='right')
-        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='right', padx=(0, 6))
+        ttk.Button(buttons, text='Save', command=save_name).pack(side='left', padx=6)
+        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=6)
+        buttons.pack_configure(anchor='center')
         self._center_dialog(dialog)
         name_entry.focus_set()
         name_entry.selection_range(0, 'end')
@@ -1018,8 +1043,9 @@ class IconStudio:
             self.status.configure(text=f'Created [{name}]')
             dialog.destroy()
 
-        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left')
-        ttk.Button(buttons, text='Create', command=create).pack(side='right')
+        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=6)
+        ttk.Button(buttons, text='Create', command=create).pack(side='left', padx=6)
+        buttons.pack_configure(anchor='center')
         self._center_dialog(dialog)
         name_entry.focus_set()
         dialog.bind('<Return>', lambda _event: create())
@@ -1073,11 +1099,12 @@ class IconStudio:
             self.config_file.set(self.current_editor_config_path.name)
         else:
             self.config_file.set('')
-        self.x.set(entry['x'])
-        self.y.set(entry['y'])
-        self.w.set(entry.get('w', 1))
-        self.h.set(entry.get('h', 1))
-        self.update_selection_from_fields()
+        self.entry_x.set(entry['x'])
+        self.entry_y.set(entry['y'])
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        self.update_selection_rect()
+        self._refresh_entry_list()
 
     def parse_config_text(self, text):
         parsed = {}
@@ -1157,6 +1184,8 @@ class IconStudio:
             self.entry_sources.setdefault(name, set()).add(source_key)
         view['config_path'] = path
         self.editor_config_paths.add(source_key)
+        # Persist the per-texture config assignment immediately, not only on exit.
+        self._save_settings()
         if self.active_texture_path == texture_key_value:
             self.current_editor_config_path = path
             self.config_file.set(path.name)
