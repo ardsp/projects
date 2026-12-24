@@ -1004,15 +1004,14 @@ class IconStudio:
         top = ttk.Frame(self.editor_page, padding=8)
         top.pack(fill='x')
 
-        # Use flat Tk buttons inside one shared group outline. ttk.Button keeps
-        # the platform theme's individual button chrome, which prevents a truly
-        # joined segmented-toolbar appearance.
+        # Build each toolbar group as a real grid of button cells. Dedicated
+        # one-pixel grid columns provide visible separators without text glyphs.
         toolbar_style = ttk.Style(self.root)
         toolbar_bg = toolbar_style.lookup('TButton', 'background') or toolbar_style.lookup('TFrame', 'background') or self.root.cget('background')
         toolbar_fg = toolbar_style.lookup('TButton', 'foreground') or self.root.cget('foreground')
         hover_bg = toolbar_style.lookup('TButton', 'background', state=('active',)) or toolbar_bg
         pressed_bg = toolbar_style.lookup('TButton', 'background', state=('pressed',)) or hover_bg
-        separator_color = toolbar_style.lookup('TSeparator', 'background') or toolbar_style.lookup('TFrame', 'bordercolor') or '#B8B8B8'
+        separator_color = '#929292'
 
         def add_toolbar_group(items):
             group = tk.Frame(
@@ -1020,20 +1019,24 @@ class IconStudio:
                 highlightbackground=separator_color, highlightcolor=separator_color)
             group.pack(side='left', padx=(0, 8))
             for index, (label, command) in enumerate(items):
-                if index:
-                    tk.Frame(group, width=1, background=separator_color,
-                             bd=0).pack(side='left', fill='y', pady=5)
+                column = index * 2
                 button = tk.Button(
                     group, text=label, command=command,
                     background=toolbar_bg, foreground=toolbar_fg,
                     activebackground=pressed_bg, activeforeground=toolbar_fg,
                     relief='flat', overrelief='flat', bd=0,
-                    highlightthickness=1, highlightbackground=toolbar_bg,
-                    highlightcolor=separator_color,
+                    highlightthickness=0,
                     padx=9, pady=5, takefocus=True, cursor='arrow')
-                button.pack(side='left', fill='y')
+                button.grid(row=0, column=column, sticky='nsew')
                 button.bind('<Enter>', lambda _event, b=button: b.configure(background=hover_bg))
                 button.bind('<Leave>', lambda _event, b=button: b.configure(background=toolbar_bg))
+                if index < len(items) - 1:
+                    separator = tk.Frame(
+                        group, width=2, background=separator_color, bd=0,
+                        highlightthickness=0)
+                    separator.grid(row=0, column=column + 1, sticky='ns')
+                    separator.grid_propagate(False)
+            group.grid_rowconfigure(0, weight=1)
 
         add_toolbar_group([
             ('Open texture...', self.open_texture_dialog),
