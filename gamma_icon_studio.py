@@ -1505,16 +1505,14 @@ class IconStudio:
                 return 'break'
             steps = delta / 120.0
 
-        # Coalesce bursts of wheel events into one resize/redraw. This avoids
-        # repeatedly scaling a large atlas and writing settings for every tick.
+        # Accumulate wheel input, but apply it on the next UI frame instead
+        # of waiting until the wheel has been idle. Keeping one scheduled flush
+        # coalesces high-frequency events without adding continuous-scroll lag.
         base_zoom = self._pending_zoom if self._pending_zoom is not None else self.zoom
         self._pending_zoom = max(0.15, min(3.0, base_zoom * (1.1 ** steps)))
         self._pending_zoom_event = event
-        # Debounce the expensive viewport resample until the wheel settles.
-        # This coalesces a burst of wheel ticks into one fixed-resolution render.
-        if self._zoom_after_id is not None:
-            self.root.after_cancel(self._zoom_after_id)
-        self._zoom_after_id = self.root.after(60, self._flush_pending_zoom)
+        if self._zoom_after_id is None:
+            self._zoom_after_id = self.root.after(16, self._flush_pending_zoom)
         return 'break'
 
     def on_canvas_pan_start(self, event):
