@@ -1,3 +1,4 @@
+import copy
 import json
 import re
 from collections import OrderedDict
@@ -55,6 +56,7 @@ class IconStudio:
         self._tile_matches_store = []
         self.drag_start = None
         self.tile_clipboard = None
+        self._history_busy = False
         self._loading_view_settings = False
         self._entries_modified_store = False
 
@@ -86,6 +88,10 @@ class IconStudio:
         self.root.bind_all('<Control-X>', self._shortcut_cut_tiles, add='+')
         self.root.bind_all('<Control-v>', self._shortcut_paste_tiles, add='+')
         self.root.bind_all('<Control-V>', self._shortcut_paste_tiles, add='+')
+        self.root.bind_all('<Control-z>', self._shortcut_undo, add='+')
+        self.root.bind_all('<Control-Z>', self._shortcut_undo, add='+')
+        self.root.bind_all('<Control-y>', self._shortcut_redo, add='+')
+        self.root.bind_all('<Control-Y>', self._shortcut_redo, add='+')
         self._refresh_directory_lists()
         self._refresh_entry_list()
         self._restore_texture_tabs()
@@ -181,9 +187,10 @@ class IconStudio:
         self.redraw()
 
     def _on_application_close(self):
-        if any(view.get('entries_modified', False) for view in self.texture_views.values()) and not messagebox.askyesno(
+        if any(view.get('entries_modified', False) or view.get('image_modified', False)
+               for view in self.texture_views.values()) and not messagebox.askyesno(
                 'Exit GAMMA Icon Studio?',
-                'One or more Editor tabs have unsaved configured-entry changes. Exit anyway?'):
+                'One or more Editor tabs have unsaved texture or configured-entry changes. Exit anyway?'):
             return
         self._save_active_view_settings()
         self._save_settings()
@@ -254,6 +261,9 @@ class IconStudio:
         ttk.Button(top, text='Copy tiles', command=self.copy_selected_tiles).pack(side='left', padx=2)
         ttk.Button(top, text='Cut tiles', command=self.cut_selected_tiles).pack(side='left', padx=2)
         ttk.Button(top, text='Paste tiles', command=self.paste_tiles).pack(side='left', padx=2)
+        ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=7)
+        ttk.Button(top, text='Undo', command=self.undo).pack(side='left', padx=2)
+        ttk.Button(top, text='Redo', command=self.redo).pack(side='left', padx=2)
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=12)
 
@@ -713,6 +723,8 @@ class IconStudio:
                                    'selected_name': saved.get('selected_name'), 'tile_matches': [],
                                    'entries_modified': bool(saved.get('entries_modified', False)),
                                    'image_modified': False,
+                                   'history': [], 'history_index': 0,
+                                   'base_entries_modified': bool(saved.get('entries_modified', False)),
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
@@ -860,13 +872,22 @@ class IconStudio:
         })
 
     def _confirm_discard_entry_changes(self, title, view=None):
-        modified = view.get('entries_modified', False) if view is not None else self._entries_modified
-        if not modified:
+        target = view if view is not None else self.active_view
+        if not target:
             return True
+        image_dirty = bool(target.get('image_modified', False))
+        entries_dirty = bool(target.get('entries_modified', False))
+        if not image_dirty and not entries_dirty:
+            return True
+        changes = []
+        if image_dirty:
+            changes.append('texture pixel edits')
+        if entries_dirty:
+            changes.append('configured-entry changes')
         return messagebox.askyesno(
             title,
-            'Configured entries have unsaved changes, including modified coordinates.\n\n'
-            'Do you want to continue closing the tabs?'
+            'This Editor tab has unsaved ' + ' and '.join(changes) + '.\n\n'
+            'Do you want to discard these changes and continue?'
         )
 
     def close_all_texture_tabs(self):
@@ -875,9 +896,10 @@ class IconStudio:
         if not self.texture_tabs.tabs() and not self.texture_views and not self.texture_tab_headers:
             self._reset_editor_after_all_tabs_closed()
             return
-        if any(view.get('entries_modified', False) for view in self.texture_views.values()) and not messagebox.askyesno(
+        if any(view.get('entries_modified', False) or view.get('image_modified', False)
+               for view in self.texture_views.values()) and not messagebox.askyesno(
                 'Close all texture tabs?',
-                'One or more Editor tabs have unsaved configured-entry changes. Close all tabs anyway?'):
+                'One or more Editor tabs have unsaved texture or configured-entry changes. Close all tabs and discard those changes?'):
             return
         self._save_active_view_settings()
         for tab_id in list(self.texture_tabs.tabs()):
@@ -983,6 +1005,8 @@ class IconStudio:
         view = self.texture_views.get(key)
         if not view:
             return
+        if not self._confirm_discard_entry_changes(f'Reload {view["path"].name}?', view):
+            return
         loading = tk.Toplevel(self.root)
         loading.title('Reloading')
         loading.transient(self.root)
@@ -1010,6 +1034,9 @@ class IconStudio:
         view['image'] = image
         view['photo'] = None
         view['photo_zoom'] = None
+        view['history'] = []
+        view['history_index'] = 0
+        view['image_modified'] = False
         if self.active_texture_path == key:
             self.image = image
             self.redraw()
@@ -1182,6 +1209,116 @@ class IconStudio:
             self.paste_tiles()
             return 'break'
 
+    def _shortcut_undo(self, event):
+        widget = getattr(event, 'widget', None)
+        if widget is not None and isinstance(widget, (tk.Entry, tk.Text, ttk.Entry, ttk.Spinbox, tk.Spinbox)):
+            return None
+        if self.active_view and self.undo():
+            return 'break'
+
+    def _shortcut_redo(self, event):
+        widget = getattr(event, 'widget', None)
+        if widget is not None and isinstance(widget, (tk.Entry, tk.Text, ttk.Entry, ttk.Spinbox, tk.Spinbox)):
+            return None
+        if self.active_view and self.redo():
+            return 'break'
+
+    def _push_history(self, view, record):
+        if self._history_busy:
+            return
+        history = view.setdefault('history', [])
+        index = view.setdefault('history_index', 0)
+        del history[index:]
+        history.append(record)
+        view['history_index'] = len(history)
+        self._refresh_history_dirty_state(view)
+
+    def _refresh_history_dirty_state(self, view):
+        applied = view.get('history', [])[:view.get('history_index', 0)]
+        view['image_modified'] = any(item.get('kind') == 'image' for item in applied)
+        view['entries_modified'] = bool(view.get('base_entries_modified', False)) or any(
+            item.get('kind') == 'entries' for item in applied
+        )
+
+    def _entry_state_snapshot(self, view):
+        return {'entries': copy.deepcopy(view.get('entries', {})),
+                'entry_sources': copy.deepcopy(view.get('entry_sources', {})),
+                'selected_name': view.get('selected_name')}
+
+    def _record_entry_change(self, view, before, label):
+        after = self._entry_state_snapshot(view)
+        self._push_history(view, {'kind': 'entries', 'label': label,
+                                  'before': before, 'after': after})
+
+    def _apply_history_record(self, view, record, use_after):
+        self._history_busy = True
+        try:
+            if record['kind'] == 'image':
+                patch = record['after'] if use_after else record['before']
+                view['image'].paste(patch, (record['bounds'][0], record['bounds'][1]))
+                view['photo'] = None
+                view['photo_zoom'] = None
+            else:
+                state = record['after'] if use_after else record['before']
+                view['entries'] = copy.deepcopy(state['entries'])
+                view['entry_sources'] = copy.deepcopy(state['entry_sources'])
+                view['selected_name'] = state['selected_name']
+            self._refresh_history_dirty_state(view)
+        finally:
+            self._history_busy = False
+        if self.active_view is view:
+            self.image = view['image']
+            self._refresh_entry_list()
+            self.show_entries_for_selection()
+            self.redraw()
+
+    def undo(self):
+        view = self.active_view
+        if not view or view.get('history_index', 0) <= 0:
+            return False
+        index = view['history_index'] - 1
+        record = view['history'][index]
+        self._apply_history_record(view, record, False)
+        view['history_index'] = index
+        self._refresh_history_dirty_state(view)
+        self.status.configure(text=f'Undid {record.get("label", "edit")}')
+        return True
+
+    def redo(self):
+        view = self.active_view
+        if not view or view.get('history_index', 0) >= len(view.get('history', [])):
+            return False
+        index = view['history_index']
+        record = view['history'][index]
+        self._apply_history_record(view, record, True)
+        view['history_index'] = index + 1
+        self._refresh_history_dirty_state(view)
+        self.status.configure(text=f'Redid {record.get("label", "edit")}')
+        return True
+
+    def _confirm_tile_overwrite(self, x, y, w, h, action):
+        if not self.active_view:
+            return False
+        stem = self.active_view['path'].stem
+        affected = []
+        for name, entry in self.entries.items():
+            if texture_key(entry.get('texture', '')) != texture_key(stem):
+                continue
+            ex, ey = int(entry.get('x', 0)), int(entry.get('y', 0))
+            ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+            if ex < x + w and x < ex + ew and ey < y + h and y < ey + eh:
+                affected.append(name)
+        if not affected:
+            return True
+        preview = ', '.join(sorted(affected)[:8])
+        if len(affected) > 8:
+            preview += f', and {len(affected) - 8} more'
+        return messagebox.askyesno(
+            'Configured entries use these tiles',
+            f'{action} overlaps tiles referenced by {len(affected)} configured entr(y/ies):\\n\\n'
+            f'{preview}\\n\\nThe entry coordinates will remain unchanged. Continue?'
+        )
+
     def _selected_tile_pixels(self):
         if not self.active_view:
             return None
@@ -1222,8 +1359,11 @@ class IconStudio:
         if selected is None:
             return
         x, y, w, h, tile, bounds = selected
+        if not self._confirm_tile_overwrite(x, y, w, h, 'Cutting'):
+            return
+        before = self.active_view['image'].crop(bounds).copy()
         self.tile_clipboard = {
-            'image': self.active_view['image'].crop(bounds).copy(),
+            'image': before.copy(),
             'width_tiles': w,
             'height_tiles': h,
             'tile_size': tile,
@@ -1233,9 +1373,11 @@ class IconStudio:
             'cut': True,
         }
         self.active_view['image'].paste((0, 0, 0, 0), bounds)
+        after = self.active_view['image'].crop(bounds).copy()
+        self._push_history(self.active_view, {'kind': 'image', 'label': 'cut tiles',
+                                              'bounds': bounds, 'before': before, 'after': after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self.active_view['image_modified'] = True
         self.image = self.active_view['image']
         self.redraw()
         self.status.configure(text=f'Cut {w}×{h} tile area — paste it into any compatible Editor tab')
@@ -1265,10 +1407,15 @@ class IconStudio:
             messagebox.showwarning('Paste outside texture', 'The selected destination does not have enough room for this tile area.')
             return
         dest_bounds = (left, top, right, bottom)
+        if not self._confirm_tile_overwrite(x, y, clip['width_tiles'], clip['height_tiles'], 'Pasting'):
+            return
+        before = self.active_view['image'].crop(dest_bounds).copy()
         self.active_view['image'].paste(clip['image'], (left, top))
+        after = self.active_view['image'].crop(dest_bounds).copy()
+        self._push_history(self.active_view, {'kind': 'image', 'label': 'paste tiles',
+                                              'bounds': dest_bounds, 'before': before, 'after': after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
-        self.active_view['image_modified'] = True
         self.image = self.active_view['image']
         self.redraw()
         self.status.configure(text=f'Pasted {clip["width_tiles"]}×{clip["height_tiles"]} tile area into {self.image_path.name}')
@@ -1451,10 +1598,12 @@ class IconStudio:
                 messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists.', parent=dialog)
                 return
             if name != old_name:
+                before_state = self._entry_state_snapshot(self.active_view)
                 self.entries[name] = self.entries.pop(old_name)
                 if old_name in self.entry_sources:
                     self.entry_sources[name] = self.entry_sources.pop(old_name)
                 self._entries_modified = True
+                self._record_entry_change(self.active_view, before_state, 'rename entry')
                 self.selected_name = name
                 self.section.set(name)
                 self._refresh_entry_list()
@@ -1511,6 +1660,7 @@ class IconStudio:
             messagebox.showwarning('Invalid grid coordinates', 'Enter valid numeric grid coordinates.')
             return
 
+        before_state = self._entry_state_snapshot(self.active_view)
         if name != old_name:
             self.entries[name] = self.entries.pop(old_name)
             if old_name in self.entry_sources:
@@ -1519,6 +1669,7 @@ class IconStudio:
         self.selected_name = name
         self.section.set(name)
         self._entries_modified = True
+        self._record_entry_change(self.active_view, before_state, 'update entry')
         self._refresh_entry_list()
         self.update_selection_rect()
         self.show_entries_for_selection()
@@ -1553,9 +1704,11 @@ class IconStudio:
             new_entry = self._entry_from_current_selection()
             if new_entry is None:
                 return
+            before_state = self._entry_state_snapshot(self.active_view)
             self.entries[name] = new_entry
             self.selected_name = name
             self._entries_modified = True
+            self._record_entry_change(self.active_view, before_state, 'create entry')
             self.section.set(name)
             self.entry_x.set(new_entry['x'])
             self.entry_y.set(new_entry['y'])
@@ -1579,6 +1732,7 @@ class IconStudio:
         name = self.selected_name
         if not name or name not in self.entries:
             return
+        before_state = self._entry_state_snapshot(self.active_view)
         del self.entries[name]
         self._entries_modified = True
         self.entry_sources.pop(name, None)
@@ -1591,6 +1745,7 @@ class IconStudio:
         self._refresh_entry_list()
         self.update_selection_rect()
         self.show_entries_for_selection()
+        self._record_entry_change(self.active_view, before_state, 'remove entry')
         self.status.configure(text=f'Removed [{name}]')
 
     def _refresh_entry_list(self):
@@ -1755,6 +1910,13 @@ class IconStudio:
             messagebox.showerror('Export failed', str(exc))
             return
         self._entries_modified = False
+        if self.active_view:
+            self.active_view['base_entries_modified'] = False
+            self.active_view['history'] = [item for item in self.active_view.get('history', [])
+                                           if item.get('kind') != 'entries']
+            self.active_view['history_index'] = min(self.active_view.get('history_index', 0),
+                                                     len(self.active_view['history']))
+            self._refresh_history_dirty_state(self.active_view)
         self._save_settings()
         self.status.configure(text=f'Exported {len(self.entries)} entries into {len(created)} config files')
         messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
