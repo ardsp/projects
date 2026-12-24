@@ -349,6 +349,8 @@ class IconStudio:
             self.active_texture_path = None
             self.active_view = None
             self.file_label.configure(text='No texture loaded')
+            self.current_editor_config_path = None
+            self.config_file.set('')
             return
         selected = self.texture_tabs.select()
         for key, view in self.texture_views.items():
@@ -407,11 +409,17 @@ class IconStudio:
                 highlightbackground='#4b86b4'
             )
             for child in item['header'].winfo_children():
-                if isinstance(child, tk.Button):
-                    child.configure(
-                        bg='#d8eafa' if active else self.root.cget('bg'),
-                        activebackground='#cce8ff'
-                    )
+                if isinstance(child, tk.Frame):
+                    child.configure(bg='#d8eafa' if active else self.root.cget('bg'))
+                    buttons = child.winfo_children()
+                else:
+                    buttons = [child]
+                for widget in buttons:
+                    if isinstance(widget, tk.Button):
+                        widget.configure(
+                            bg='#d8eafa' if active else self.root.cget('bg'),
+                            activebackground='#cce8ff'
+                        )
 
     def _on_config_tab_changed(self, event=None):
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
