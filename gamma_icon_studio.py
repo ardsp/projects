@@ -246,7 +246,7 @@ class IconStudio:
         body.add(left, weight=4)
         body.add(right, weight=2)
 
-        self.texture_tab_canvas = tk.Canvas(left, height=38, highlightthickness=0, bd=0)
+        self.texture_tab_canvas = tk.Canvas(left, height=68, highlightthickness=0, bd=0)
         self.texture_tab_canvas.pack(fill='x')
         self.texture_tab_bar = ttk.Frame(self.texture_tab_canvas)
         self.texture_tab_window = self.texture_tab_canvas.create_window((0, 0), window=self.texture_tab_bar, anchor='nw')
@@ -1231,14 +1231,6 @@ class IconStudio:
         name = self.entry_list.get(selection[0])
         entry = self.entries[name]
         self.selected_name = name
-        # Activate the matching texture workspace before applying its coordinates.
-        target = texture_key(entry.get('texture'))
-        for key, view in self.texture_views.items():
-            if texture_key(view['path'].name) == target:
-                self.texture_tabs.select(view['frame'])
-                if self.active_texture_path != key:
-                    self._activate_texture(key)
-                break
         self.section.set(name)
         self.texture.set(self._texture_with_extension(entry.get('texture', '')))
         sources = self.entry_sources.get(name, set())
@@ -1338,8 +1330,10 @@ class IconStudio:
         view['config_path'] = path
         view['current_editor_config_path'] = path
         self.editor_config_paths.add(source_key)
-        # Persist the per-texture config assignment immediately, not only on exit.
-        self._save_settings()
+        # Persist assignments immediately during normal use, but do not truncate
+        # the saved tab list while restoring several workspaces at startup.
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
         if self.active_texture_path == texture_key_value:
             self.current_editor_config_path = path
             self.config_file.set(path.name)
