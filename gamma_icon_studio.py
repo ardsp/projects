@@ -319,7 +319,7 @@ class IconStudio:
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
-        self.texture_tabs.add(frame, text=f'{path.name}   ↻   ×')
+        self.texture_tabs.add(frame, text=f'{path.name} │ ↻ │ ×')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1)}
         self.texture_tabs.select(frame)
@@ -339,17 +339,37 @@ class IconStudio:
                 break
 
     def _tab_action_at(self, notebook, event):
-        """Return (tab_index, action) when a tab's reload/close glyph is clicked."""
+        """Hit-test only the visible reload/close glyphs at the right of a tab."""
         try:
             index = notebook.index(f'@{event.x},{event.y}')
             x, y, width, height = notebook.bbox(index)
-        except (tk.TclError, ValueError):
+            if not (y <= event.y <= y + height):
+                return None
+            tab_text = notebook.tab(index, 'text')
+        except (tk.TclError, ValueError, IndexError):
             return None
-        relative_x = event.x - x
-        # The two rightmost tab controls are reload (↻) and close (×).
-        if relative_x >= width - 18:
+
+        # Tab captions use explicit separators: filename | ↻ | ×.
+        # Measure the actual glyphs rather than relying on fixed pixel offsets;
+        # fixed offsets can cover the entire tab on narrow tabs/platforms.
+        import tkinter.font as tkfont
+        try:
+            font_name = ttk.Style(notebook).lookup('TNotebook.Tab', 'font')
+            font = tkfont.nametofont(font_name) if font_name else tkfont.nametofont('TkDefaultFont')
+        except (tk.TclError, TypeError):
+            font = tkfont.nametofont('TkDefaultFont')
+
+        close_width = font.measure('×')
+        reload_width = font.measure('↻')
+        separator_width = font.measure(' │ ')
+        right = x + width
+        close_start = right - close_width - 7
+        reload_end = close_start - separator_width
+        reload_start = reload_end - reload_width - 7
+
+        if close_start <= event.x <= right - 2:
             return index, 'close'
-        if relative_x >= width - 42:
+        if reload_start <= event.x <= reload_end:
             return index, 'reload'
         return None
 
@@ -800,7 +820,7 @@ class IconStudio:
         text_frame.columnconfigure(0, weight=1)
         editor.insert('1.0', content)
         editor.edit_modified(False)
-        self.config_tabs.add(frame, text=f'{path.name}   ↻   ×')
+        self.config_tabs.add(frame, text=f'{path.name} │ ↻ │ ×')
         self.config_documents[key] = {'path': path, 'frame': frame, 'editor': editor}
         self.config_tabs.select(frame)
 
