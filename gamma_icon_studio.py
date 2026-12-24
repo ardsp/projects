@@ -1068,6 +1068,7 @@ class IconStudio:
         view['image'] = image
         view['photo'] = None
         view['photo_zoom'] = None
+        view['tile_photo_cache'].clear()
         applied_history = view.get('history', [])[:view.get('history_index', 0)]
         view['history'] = [item for item in applied_history if item.get('kind') != 'image']
         view['history_index'] = len(view['history'])
@@ -1378,7 +1379,6 @@ class IconStudio:
 
         self._update_grid_items(view)
         self.update_selection_rect()
-        self._update_move_preview()
 
     def _update_grid_items(self, view):
         canvas = view['canvas']
@@ -1788,6 +1788,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
+        self.active_view['tile_photo_cache'].clear()
         self.x.set(x)
         self.y.set(y)
         self.w.set(clip['width_tiles'])
@@ -1950,6 +1951,7 @@ class IconStudio:
                                               'entries_before': entries_before, 'entries_after': entries_after})
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
+        self.active_view['tile_photo_cache'].clear()
         self.x.set(dx)
         self.y.set(dy)
         self.w.set(clip['width_tiles'])
