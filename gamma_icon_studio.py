@@ -472,6 +472,141 @@ class IconStudio:
             'Man that\'s one heck of a lotta files. Are you sure about that? The developer assumes no responsibility or liability for any data loss, hardware failure, or explosions resulting from this.'
         )
 
+    def _start_file_batch(self, kind, paths):
+        if kind == 'texture' and Image is None:
+            messagebox.showerror('Missing dependency', 'Pillow is required. Install it with: pip install Pillow')
+            return
+        # Keep already-open tabs untouched; only staged files are committed after
+        # every selected file has been read/decoded successfully.
+        unique_paths = []
+        seen = set()
+        for path in paths:
+            path = Path(path).resolve()
+            key = str(path).casefold()
+            if key not in seen:
+                seen.add(key)
+                unique_paths.append(path)
+        if not unique_paths:
+            return
+        if kind == 'texture':
+            unique_paths = [p for p in unique_paths if str(p).casefold() not in self.texture_views]
+        else:
+            unique_paths = [p for p in unique_paths if str(p).casefold() not in self.config_documents]
+        if not unique_paths:
+            # Selecting already-open files simply focuses the last selected one.
+            path = Path(paths[-1]).resolve()
+            key = str(path).casefold()
+            if kind == 'texture' and key in self.texture_views:
+                self.texture_tabs.select(self.texture_views[key]['frame'])
+            elif kind == 'config' and key in self.config_documents:
+                self.config_tabs.select(self.config_documents[key]['frame'])
+            return
+
+        dialog = tk.Toplevel(self.root)
+        dialog.title('Loading')
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.protocol('WM_DELETE_WINDOW', lambda: cancel_batch())
+        prompt = 'Loading textures...' if kind == 'texture' else 'Loading configs...'
+        label = ttk.Label(dialog, text=prompt, padding=(22, 12))
+        label.pack()
+        detail = ttk.Label(dialog, text=f'0 / {len(unique_paths)}', padding=(12, 0, 12, 8))
+        detail.pack()
+        state = {'cancelled': False, 'index': 0, 'staged': [], 'after_id': None,
+                 'new_cache_keys': set()}
+        button = ttk.Button(dialog, text='Cancel')
+        button.pack(pady=(0, 12))
+
+        def cancel_batch():
+            if state['cancelled']:
+                return
+            state['cancelled'] = True
+            if state['after_id'] is not None:
+                try:
+                    self.root.after_cancel(state['after_id'])
+                except tk.TclError:
+                    pass
+                state['after_id'] = None
+            if kind == 'texture':
+                for cache_key in state['new_cache_keys']:
+                    self.texture_image_cache.pop(cache_key, None)
+            state['staged'].clear()
+            try:
+                dialog.destroy()
+            except tk.TclError:
+                pass
+            self.status.configure(text='File loading cancelled; no new tabs were opened')
+
+        button.configure(command=cancel_batch)
+        self.root.update_idletasks()
+        dialog.update_idletasks()
+        x = self.root.winfo_rootx() + (self.root.winfo_width() - dialog.winfo_reqwidth()) // 2
+        y = self.root.winfo_rooty() + (self.root.winfo_height() - dialog.winfo_reqheight()) // 2
+        dialog.geometry(f'+{x}+{y}')
+        dialog.grab_set()
+
+        def finish_batch():
+            if state['cancelled']:
+                return
+            try:
+                if kind == 'texture':
+                    for path, image in state['staged']:
+                        self._create_texture_view(path, image)
+                else:
+                    for path, content in state['staged']:
+                        self.open_config_document(path, content=content)
+            except Exception as exc:
+                # A commit-time UI error should not leave a partially opened batch.
+                if kind == 'texture':
+                    for path, _image in state['staged']:
+                        key = str(path).casefold()
+                        view = self.texture_views.get(key)
+                        if view:
+                            self.close_texture_tab(key, view['frame'])
+                else:
+                    for path, _content in state['staged']:
+                        key = str(path).casefold()
+                        doc = self.config_documents.get(key)
+                        if doc:
+                            self.close_config_tab(doc)
+                if kind == 'texture':
+                    for cache_key in state['new_cache_keys']:
+                        self.texture_image_cache.pop(cache_key, None)
+                dialog.destroy()
+                messagebox.showerror('Could not finish loading files', str(exc))
+                return
+            dialog.destroy()
+            self.status.configure(text=f'Loaded {len(state["staged"])} { "texture(s)" if kind == "texture" else "config(s)" }')
+
+        def load_next():
+            state['after_id'] = None
+            if state['cancelled']:
+                return
+            if state['index'] >= len(unique_paths):
+                finish_batch()
+                return
+            path = unique_paths[state['index']]
+            cache_key = str(path).casefold()
+            try:
+                if kind == 'texture':
+                    was_cached = cache_key in self.texture_image_cache
+                    image, _ = self._get_cached_texture(path)
+                    if not was_cached:
+                        state['new_cache_keys'].add(cache_key)
+                    state['staged'].append((path, image))
+                else:
+                    content = path.read_text(encoding='utf-8-sig')
+                    state['staged'].append((path, content))
+            except Exception as exc:
+                cancel_batch()
+                messagebox.showerror('Could not open file', f'{path}\\n{exc}')
+                return
+            state['index'] += 1
+            detail.configure(text=f'{state["index"]} / {len(unique_paths)}')
+            state['after_id'] = self.root.after(10, load_next)
+
+        state['after_id'] = self.root.after(10, load_next)
+
     def open_selected_texture(self, event=None):
         selection = list(self.texture_file_list.curselection())
         if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
@@ -485,8 +620,7 @@ class IconStudio:
         paths = [Path(self.texture_dir.get()) / self.texture_file_list.get(index) for index in selection]
         if not self._confirm_bulk_open(paths):
             return 'break'
-        for path in paths:
-            self.open_texture(path)
+        self._start_file_batch('texture', paths)
         return 'break'
 
     def open_texture_dialog(self):
@@ -507,91 +641,82 @@ class IconStudio:
         if key in self.texture_views:
             self.texture_tabs.select(self.texture_views[key]['frame'])
             return
-        loading = tk.Toplevel(self.root)
-        loading.title('Loading')
-        loading.transient(self.root)
-        loading.resizable(False, False)
-        ttk.Label(loading, text='Loading texture...', padding=(22, 14)).pack()
-        self.root.update_idletasks()
-        loading.update_idletasks()
-        x = self.root.winfo_rootx() + (self.root.winfo_width() - loading.winfo_reqwidth()) // 2
-        y = self.root.winfo_rooty() + (self.root.winfo_height() - loading.winfo_reqheight()) // 2
-        loading.geometry(f'+{x}+{y}')
-        loading.update()
-
         try:
-            img, was_cached = self._get_cached_texture(path)
+            img, _was_cached = self._get_cached_texture(path)
         except Exception as exc:
-            loading.destroy()
-            messagebox.showerror('Could not open texture', f'{path}\n{exc}')
+            messagebox.showerror('Could not open texture', f'{path}\\n{exc}')
             return
-        else:
-            loading.destroy()
+        self._create_texture_view(path, img)
 
-        frame = ttk.Frame(self.texture_tabs)
-        saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
-        tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
-        cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
-        rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
-        zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
-        view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
-                         'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom}
-        viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
-        viewbar.pack(fill='x')
-        ttk.Label(viewbar, text='Tile size:').pack(side='left')
-        ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
-        ttk.Label(viewbar, text='Columns:').pack(side='left')
-        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
-        ttk.Label(viewbar, text='Rows:').pack(side='left')
-        ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
-        ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
-        ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
-        ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
-        zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
-        zoom_label.pack(side='left')
-        ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
-        canvas_frame = ttk.Frame(frame)
-        canvas_frame.pack(fill='both', expand=True)
-        canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
-        sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
-        sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
-        canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
-        canvas.grid(row=0, column=0, sticky='nsew')
-        sy.grid(row=0, column=1, sticky='ns')
-        sx.grid(row=1, column=0, sticky='ew')
-        canvas_frame.rowconfigure(0, weight=1)
-        canvas_frame.columnconfigure(0, weight=1)
-        canvas.bind('<ButtonPress-1>', self.on_press)
-        canvas.bind('<B1-Motion>', self.on_drag)
-        canvas.bind('<ButtonRelease-1>', self.on_release)
-
-        self.texture_tabs.add(frame, text='')
-        self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
-                                   'canvas': canvas,
-                                   'selection': tuple(saved.get('selection', (0, 0, 1, 1))),
-                                   'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
-                                   'current_editor_config_path': Path(saved['current_editor_config_path']) if saved.get('current_editor_config_path') else None,
-                                   'settings': view_settings, 'zoom_label': zoom_label,
-                                   'entries': dict(saved.get('entries', {})),
-                                   'entry_sources': {name: set(sources) for name, sources in saved.get('entry_sources', {}).items()},
-                                   'selected_name': saved.get('selected_name'), 'tile_matches': [],
-                                   'entries_modified': bool(saved.get('entries_modified', False)),
-                                   'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
-        self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
-                                     key, path.name, frame,
-                                     lambda k=key: self.reload_texture_tab(k),
-                                     lambda k=key, f=frame: self.close_texture_tab(k, f),
-                                     action_commands=[
-                                         ('Import config...', lambda k=key: self.import_config_dialog(k)),
-                                         ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
-                                     ])
-        self.texture_tabs.select(frame)
-        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
-        self._activate_texture(key)
-        self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
-        if not getattr(self, '_restoring_tabs', False):
-            self._save_settings()
-
+    def _create_texture_view(self, path, img):
+        path = Path(path).resolve()
+        key = str(path).casefold()
+        if key in self.texture_views:
+            return
+            frame = ttk.Frame(self.texture_tabs)
+            saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
+            tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
+            cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
+            rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
+            zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
+            view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
+                             'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom}
+            viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
+            viewbar.pack(fill='x')
+            ttk.Label(viewbar, text='Tile size:').pack(side='left')
+            ttk.Spinbox(viewbar, from_=1, to=512, width=5, textvariable=self.tile, command=self.redraw).pack(side='left', padx=(4, 10))
+            ttk.Label(viewbar, text='Columns:').pack(side='left')
+            ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_cols, command=self.redraw).pack(side='left', padx=4)
+            ttk.Label(viewbar, text='Rows:').pack(side='left')
+            ttk.Spinbox(viewbar, from_=1, to=200, width=5, textvariable=self.grid_rows, command=self.redraw).pack(side='left', padx=4)
+            ttk.Label(viewbar, text='Zoom:').pack(side='left', padx=(12, 3))
+            ttk.Button(viewbar, text='−', width=3, command=lambda: self.set_zoom(self.zoom / 1.2)).pack(side='left')
+            ttk.Button(viewbar, text='+', width=3, command=lambda: self.set_zoom(self.zoom * 1.2)).pack(side='left', padx=3)
+            zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
+            zoom_label.pack(side='left')
+            ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
+            canvas_frame = ttk.Frame(frame)
+            canvas_frame.pack(fill='both', expand=True)
+            canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
+            sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
+            sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
+            canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
+            canvas.grid(row=0, column=0, sticky='nsew')
+            sy.grid(row=0, column=1, sticky='ns')
+            sx.grid(row=1, column=0, sticky='ew')
+            canvas_frame.rowconfigure(0, weight=1)
+            canvas_frame.columnconfigure(0, weight=1)
+            canvas.bind('<ButtonPress-1>', self.on_press)
+            canvas.bind('<B1-Motion>', self.on_drag)
+            canvas.bind('<ButtonRelease-1>', self.on_release)
+    
+            self.texture_tabs.add(frame, text='')
+            self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
+                                       'canvas': canvas,
+                                       'selection': tuple(saved.get('selection', (0, 0, 1, 1))),
+                                       'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
+                                       'current_editor_config_path': Path(saved['current_editor_config_path']) if saved.get('current_editor_config_path') else None,
+                                       'settings': view_settings, 'zoom_label': zoom_label,
+                                       'entries': dict(saved.get('entries', {})),
+                                       'entry_sources': {name: set(sources) for name, sources in saved.get('entry_sources', {}).items()},
+                                       'selected_name': saved.get('selected_name'), 'tile_matches': [],
+                                       'entries_modified': bool(saved.get('entries_modified', False)),
+                                       'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
+            self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
+                                         key, path.name, frame,
+                                         lambda k=key: self.reload_texture_tab(k),
+                                         lambda k=key, f=frame: self.close_texture_tab(k, f),
+                                         action_commands=[
+                                             ('Import config...', lambda k=key: self.import_config_dialog(k)),
+                                             ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
+                                         ])
+            self.texture_tabs.select(frame)
+            self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+            self._activate_texture(key)
+            self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
+            if not getattr(self, '_restoring_tabs', False):
+                self._save_settings()
+    
     def on_texture_tab_changed(self, event=None):
         if not self.texture_tabs.tabs():
             self.active_texture_path = None
@@ -1521,11 +1646,10 @@ class IconStudio:
         paths = [Path(self.config_dir.get()) / self.config_file_list.get(index) for index in selection]
         if not self._confirm_bulk_open(paths):
             return 'break'
-        for path in paths:
-            self.open_config_document(path)
+        self._start_file_batch('config', paths)
         return 'break'
 
-    def open_config_document(self, path):
+    def open_config_document(self, path, content=None):
         path = Path(path).resolve()
         key = str(path).casefold()
         if key in self.config_documents:
