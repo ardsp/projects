@@ -1205,18 +1205,15 @@ class IconStudio:
         except Exception:
             return False
 
-    def _clear_directory_entry_selection(self, _event=None):
-        # Keep the path visible without highlighting its entire contents on tab focus.
-        self.root.after_idle(lambda: self._clear_directory_entry_selection_idle())
-
-    def _clear_directory_entry_selection_idle(self):
-        for entry in (getattr(self, 'texture_dir_entry', None),
-                      getattr(self, 'config_dir_entry', None)):
-            if entry is not None:
-                try:
-                    entry.selection_clear()
-                except tk.TclError:
-                    pass
+    def _clear_directory_entry_selection(self, event=None):
+        # Clear any automatic focus selection synchronously. Deferring this
+        # until idle can interfere with the user's immediate mouse selection.
+        entry = getattr(event, 'widget', None)
+        if entry is not None:
+            try:
+                entry.selection_clear()
+            except tk.TclError:
+                pass
 
     def _toggle_directory_lock(self, kind):
         if kind == 'texture':
