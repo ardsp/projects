@@ -995,8 +995,10 @@ class IconStudio:
         source_path = next(iter(sorted(sources)), None)
         if source_path:
             self.current_editor_config_path = Path(source_path)
+            self.active_view['current_editor_config_path'] = self.current_editor_config_path
             self.config_file.set(Path(source_path).name)
         elif self.current_editor_config_path:
+            self.active_view['current_editor_config_path'] = self.current_editor_config_path
             self.config_file.set(self.current_editor_config_path.name)
         else:
             self.config_file.set('')
@@ -1243,8 +1245,10 @@ class IconStudio:
         source_path = next(iter(sorted(sources)), None)
         if source_path:
             self.current_editor_config_path = Path(source_path)
+            self.active_view['current_editor_config_path'] = self.current_editor_config_path
             self.config_file.set(Path(source_path).name)
         elif self.current_editor_config_path:
+            self.active_view['current_editor_config_path'] = self.current_editor_config_path
             self.config_file.set(self.current_editor_config_path.name)
         else:
             self.config_file.set('')
@@ -1332,6 +1336,7 @@ class IconStudio:
             self.entries[name] = entry
             self.entry_sources.setdefault(name, set()).add(source_key)
         view['config_path'] = path
+        view['current_editor_config_path'] = path
         self.editor_config_paths.add(source_key)
         # Persist the per-texture config assignment immediately, not only on exit.
         self._save_settings()
@@ -1435,12 +1440,17 @@ class IconStudio:
         doc = next((item for item in self.config_documents.values() if str(item['frame']) == selected), None)
         if not doc:
             return
-        path = doc['path']
-        key = str(path.resolve())
-        refresh_editor = key in self.editor_config_paths
-        if refresh_editor:
-            answer = messagebox.askyesno('Update Editor data?',
-                f'This file is currently being used in the Editor ({path.name}). Save and update?')
+        path = doc['path'].resolve()
+        key = str(path)
+        assigned = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == path
+        ]
+        if assigned:
+            answer = messagebox.askyesno(
+                'Update Editor data?',
+                f'This config is assigned to {len(assigned)} Editor tab(s). Save and update those workspaces?'
+            )
             if not answer:
                 return
         content = doc['editor'].get('1.0', 'end-1c')
@@ -1450,24 +1460,16 @@ class IconStudio:
         except OSError as exc:
             messagebox.showerror('Save failed', str(exc))
             return
-        if refresh_editor:
-            parsed = self.parse_config_text(content)
-            # Replace entries previously imported from this file, then load its current contents.
-            for name in list(self.entries):
-                sources = self.entry_sources.get(name, set())
-                if key in sources:
-                    sources.discard(key)
-                    if not sources:
-                        self.entry_sources.pop(name, None)
-                        self.entries.pop(name, None)
-            for name, entry in parsed.items():
-                self.entries[name] = entry
-                self.entry_sources.setdefault(name, set()).add(key)
-            self.current_editor_config_path = path.resolve()
-            self.config_file.set(path.name)
-            self._refresh_entry_list()
-            self.show_entries_for_selection()
-        self.status.configure(text=f'Saved {path.name}' + (' and refreshed Editor data' if refresh_editor else ''))
+        if assigned:
+            previous_key = self.active_texture_path
+            for view_key, view in assigned:
+                self.texture_tabs.select(view['frame'])
+                self.on_texture_tab_changed()
+                self.import_config_paths(path, view_key)
+            if previous_key in self.texture_views:
+                self.texture_tabs.select(self.texture_views[previous_key]['frame'])
+                self.on_texture_tab_changed()
+        self.status.configure(text=f'Saved {path.name}' + (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else ''))
         messagebox.showinfo('Saved', f'Saved {path.name}.')
 
 if __name__ == '__main__':
