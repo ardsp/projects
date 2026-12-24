@@ -32,6 +32,229 @@ def ltx_texture_value(value):
     return str(Path(value).with_suffix('')) if Path(value).suffix else value
 
 
+# Optional GPU viewport. Without PyOpenGL, the existing Tk Canvas renderer remains available.
+try:
+    from OpenGL import GL as _GL
+    from OpenGL.Tk import GLFrame as _GLFrame
+    OPENGL_AVAILABLE = True
+except Exception:
+    _GL = _GLFrame = None
+    OPENGL_AVAILABLE = False
+
+
+if OPENGL_AVAILABLE:
+    class OpenGLTextureCanvas(_GLFrame):
+        """OpenGL texture viewport exposing the small Canvas API used by the editor."""
+        is_opengl_view = True
+
+        def __init__(self, master, image, zoom):
+            super().__init__(master, width=640, height=480, profile='legacy')
+            self._image, self._zoom = image, float(zoom)
+            self._content_width = max(1, round(image.width * zoom))
+            self._content_height = max(1, round(image.height * zoom))
+            self._sx = self._sy = 0.0
+            self._xcommand = self._ycommand = None
+            self._scan = None
+            self._view = None
+            self._ready = False
+            self._texture = self._preview_texture = 0
+            self._preview_image_id = None
+            self._render_after = None
+            self.bind('<Configure>', self._resized, add='+')
+
+        def set_view(self, view):
+            self._view = view
+            view['gl_texture_dirty'] = True
+            self.request_render()
+
+        def set_image(self, image):
+            self._image = image
+            if self._view is not None:
+                self._view['gl_texture_dirty'] = True
+            self.set_content_size(image.width * self._zoom, image.height * self._zoom)
+
+        def set_zoom(self, zoom):
+            self._zoom = float(zoom)
+            self.request_render()
+
+        def set_scroll_callbacks(self, xcommand, ycommand):
+            self._xcommand, self._ycommand = xcommand, ycommand
+            self._notify_scrollbars()
+
+        def set_content_size(self, width, height):
+            self._content_width, self._content_height = max(1, int(width)), max(1, int(height))
+            self._sx = min(self._sx, self._max_x())
+            self._sy = min(self._sy, self._max_y())
+            self._notify_scrollbars()
+            self.request_render()
+
+        def _max_x(self): return max(0.0, self._content_width - max(1, self.winfo_width()))
+        def _max_y(self): return max(0.0, self._content_height - max(1, self.winfo_height()))
+
+        def _notify_scrollbars(self):
+            w, h = max(1, self._content_width), max(1, self._content_height)
+            vw, vh = max(1, self.winfo_width()), max(1, self.winfo_height())
+            if self._xcommand: self._xcommand(self._sx / w, min(1.0, (self._sx + vw) / w))
+            if self._ycommand: self._ycommand(self._sy / h, min(1.0, (self._sy + vh) / h))
+
+        def canvasx(self, x=0): return float(x) + self._sx
+        def canvasy(self, y=0): return float(y) + self._sy
+
+        def xview(self, *args):
+            if args:
+                if args[0] == 'moveto': self.xview_moveto(float(args[1]))
+                elif args[0] == 'scroll':
+                    step = 40 if args[2] == 'units' else max(1, self.winfo_width() - 40)
+                    self._sx = max(0.0, min(self._max_x(), self._sx + float(args[1]) * step))
+                    self._notify_scrollbars(); self.request_render()
+            else:
+                w = max(1, self._content_width)
+                return self._sx / w, min(1.0, (self._sx + self.winfo_width()) / w)
+
+        def yview(self, *args):
+            if args:
+                if args[0] == 'moveto': self.yview_moveto(float(args[1]))
+                elif args[0] == 'scroll':
+                    step = 40 if args[2] == 'units' else max(1, self.winfo_height() - 40)
+                    self._sy = max(0.0, min(self._max_y(), self._sy + float(args[1]) * step))
+                    self._notify_scrollbars(); self.request_render()
+            else:
+                h = max(1, self._content_height)
+                return self._sy / h, min(1.0, (self._sy + self.winfo_height()) / h)
+
+        def xview_moveto(self, fraction):
+            self._sx = max(0.0, min(1.0, float(fraction))) * self._max_x()
+            self._notify_scrollbars(); self.request_render()
+
+        def yview_moveto(self, fraction):
+            self._sy = max(0.0, min(1.0, float(fraction))) * self._max_y()
+            self._notify_scrollbars(); self.request_render()
+
+        def scan_mark(self, x, y): self._scan = (x, y, self._sx, self._sy)
+        def scan_dragto(self, x, y, gain=1):
+            if self._scan:
+                ox, oy, sx, sy = self._scan
+                self._sx = max(0.0, min(self._max_x(), sx - (x - ox) * gain))
+                self._sy = max(0.0, min(self._max_y(), sy - (y - oy) * gain))
+                self._notify_scrollbars(); self.request_render()
+
+        def invalidate_texture(self):
+            if self._view is not None: self._view['gl_texture_dirty'] = True
+            self.request_render()
+
+        def request_render(self):
+            if self._render_after is None:
+                try: self._render_after = self.after_idle(self._render_idle)
+                except tk.TclError: self._render_after = None
+
+        def _render_idle(self):
+            self._render_after = None
+            if self._ready and self.winfo_exists():
+                try: self.render()
+                except Exception as exc:
+                    if self._view is not None: self._view['gl_error'] = str(exc)
+
+        def _resized(self, _event=None):
+            self._notify_scrollbars()
+            self.request_render()
+
+        def initgl(self):
+            _GL.glClearColor(0.0, 0.0, 0.0, 1.0)
+            _GL.glDisable(_GL.GL_DEPTH_TEST)
+            _GL.glEnable(_GL.GL_BLEND)
+            _GL.glBlendFunc(_GL.GL_SRC_ALPHA, _GL.GL_ONE_MINUS_SRC_ALPHA)
+            _GL.glPixelStorei(_GL.GL_UNPACK_ALIGNMENT, 1)
+            self._texture = _GL.glGenTextures(1)
+            self._preview_texture = _GL.glGenTextures(1)
+            self._ready = True
+            self.request_render()
+
+        def _upload(self, texture, image):
+            rgba = image.convert('RGBA')
+            _GL.glBindTexture(_GL.GL_TEXTURE_2D, texture)
+            _GL.glTexParameteri(_GL.GL_TEXTURE_2D, _GL.GL_TEXTURE_MIN_FILTER, _GL.GL_NEAREST)
+            _GL.glTexParameteri(_GL.GL_TEXTURE_2D, _GL.GL_TEXTURE_MAG_FILTER, _GL.GL_NEAREST)
+            _GL.glTexParameteri(_GL.GL_TEXTURE_2D, _GL.GL_TEXTURE_WRAP_S, _GL.GL_CLAMP)
+            _GL.glTexParameteri(_GL.GL_TEXTURE_2D, _GL.GL_TEXTURE_WRAP_T, _GL.GL_CLAMP)
+            _GL.glTexImage2D(_GL.GL_TEXTURE_2D, 0, _GL.GL_RGBA, rgba.width, rgba.height,
+                             0, _GL.GL_RGBA, _GL.GL_UNSIGNED_BYTE, rgba.tobytes())
+
+        def _quad(self, texture, x1, y1, x2, y2, alpha=1.0):
+            _GL.glEnable(_GL.GL_TEXTURE_2D)
+            _GL.glBindTexture(_GL.GL_TEXTURE_2D, texture)
+            _GL.glColor4f(1.0, 1.0, 1.0, alpha)
+            _GL.glBegin(_GL.GL_QUADS)
+            _GL.glTexCoord2f(0, 1); _GL.glVertex2f(x1, y1)
+            _GL.glTexCoord2f(1, 1); _GL.glVertex2f(x2, y1)
+            _GL.glTexCoord2f(1, 0); _GL.glVertex2f(x2, y2)
+            _GL.glTexCoord2f(0, 0); _GL.glVertex2f(x1, y2)
+            _GL.glEnd()
+
+        def _outline(self, rect, color, line_width=3):
+            if not rect: return
+            x1, y1, x2, y2 = rect
+            _GL.glDisable(_GL.GL_TEXTURE_2D)
+            _GL.glColor4f(*color)
+            _GL.glLineWidth(line_width)
+            _GL.glBegin(_GL.GL_LINE_LOOP)
+            for x, y in ((x1,y1),(x2,y1),(x2,y2),(x1,y2)): _GL.glVertex2f(x,y)
+            _GL.glEnd()
+
+        def redraw(self):
+            if not self._ready: return
+            vw, vh = max(1, self.winfo_width()), max(1, self.winfo_height())
+            _GL.glViewport(0, 0, vw, vh)
+            _GL.glClear(_GL.GL_COLOR_BUFFER_BIT)
+            _GL.glMatrixMode(_GL.GL_PROJECTION); _GL.glLoadIdentity()
+            _GL.glOrtho(self._sx, self._sx + vw, self._sy + vh, self._sy, -1, 1)
+            _GL.glMatrixMode(_GL.GL_MODELVIEW); _GL.glLoadIdentity()
+            view, image = self._view, self._image
+            if view is None or image is None: return
+            if view.get('gl_texture_dirty', True):
+                self._upload(self._texture, image)
+                view['gl_texture_dirty'] = False
+            z = self._zoom
+            self._quad(self._texture, 0, 0, image.width*z, image.height*z)
+
+            settings = view.get('settings', {})
+            tile = max(1, int(settings.get('tile_size', 50)))
+            if settings.get('show_grid', True):
+                cols, rows = max(1, int(settings.get('columns',20))), max(1, int(settings.get('rows',20)))
+                _GL.glDisable(_GL.GL_TEXTURE_2D); _GL.glColor4f(.10,.10,.10,.95)
+                _GL.glLineWidth(1); _GL.glBegin(_GL.GL_LINES)
+                for col in range(cols+1):
+                    x=col*tile*z
+                    if x <= image.width*z:
+                        _GL.glVertex2f(x,0); _GL.glVertex2f(x,min(rows*tile,image.height)*z)
+                for row in range(rows+1):
+                    y=row*tile*z
+                    if y <= image.height*z:
+                        _GL.glVertex2f(0,y); _GL.glVertex2f(min(cols*tile,image.width)*z,y)
+                _GL.glEnd()
+
+            ov = view.get('selection_overlay', {})
+            self._outline(ov.get('selection'), (.21,.66,1,1))
+            self._outline(ov.get('entry'), (1,.87,.30,1))
+            if ov.get('overlaps'):
+                _GL.glDisable(_GL.GL_TEXTURE_2D); _GL.glColor4f(.21,.82,.36,1)
+                _GL.glLineWidth(4); _GL.glBegin(_GL.GL_LINES)
+                for x1,y1,x2,y2 in ov['overlaps']:
+                    _GL.glVertex2f(x1,y1); _GL.glVertex2f(x2,y2)
+                _GL.glEnd()
+
+            preview = view.get('move_overlay')
+            if preview:
+                source = preview.get('image')
+                if source is not None and id(source) != self._preview_image_id:
+                    self._upload(self._preview_texture, source)
+                    self._preview_image_id = id(source)
+                if source is not None:
+                    self._quad(self._preview_texture, preview['left'], preview['top'],
+                               preview['right'], preview['bottom'], .55)
+                self._outline(preview.get('rect'), (.21,.82,.36,1))
+            _GL.glFlush()
+
+
 class IconStudio:
     def __init__(self, root):
         self.root = root
@@ -714,10 +937,14 @@ class IconStudio:
         ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
-        canvas = tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair')
+        canvas = (OpenGLTextureCanvas(canvas_frame, img, zoom) if OPENGL_AVAILABLE else
+                  tk.Canvas(canvas_frame, background='#000000', highlightthickness=0, cursor='crosshair'))
         sx = ttk.Scrollbar(canvas_frame, orient='horizontal', command=canvas.xview)
         sy = ttk.Scrollbar(canvas_frame, orient='vertical', command=canvas.yview)
-        canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
+        if getattr(canvas, 'is_opengl_view', False):
+            canvas.set_scroll_callbacks(sx.set, sy.set)
+        else:
+            canvas.configure(xscrollcommand=sx.set, yscrollcommand=sy.set)
         canvas.grid(row=0, column=0, sticky='nsew')
         sy.grid(row=0, column=1, sticky='ns')
         sx.grid(row=1, column=0, sticky='ew')
@@ -754,9 +981,15 @@ class IconStudio:
                                    'saved_entries_snapshot': copy.deepcopy(saved.get('entries', {})),
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         view = self.texture_views[key]
-        canvas.configure(
-            xscrollcommand=lambda *args, c=sx, v=view: self._on_canvas_xscroll(v, c, *args),
-            yscrollcommand=lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
+        if getattr(canvas, 'is_opengl_view', False):
+            canvas.set_view(view)
+            canvas.set_scroll_callbacks(
+                lambda *args, c=sx, v=view: self._on_canvas_xscroll(v, c, *args),
+                lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
+        else:
+            canvas.configure(
+                xscrollcommand=lambda *args, c=sx, v=view: self._on_canvas_xscroll(v, c, *args),
+                yscrollcommand=lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
         canvas.bind('<Configure>', lambda _event, v=view: self._schedule_viewport_render(v))
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
@@ -1151,6 +1384,8 @@ class IconStudio:
         self.drag_start = None
         self.image = self.active_view['image']
         self.canvas = self.active_view['canvas']
+        if getattr(self.canvas, 'is_opengl_view', False):
+            self.canvas.set_image(self.active_view['image'])
         self.image_path = self.active_view['path']
         self.photo = self.active_view['photo']
         settings = self.active_view['settings']
@@ -1160,6 +1395,8 @@ class IconStudio:
         self.grid_rows.set(settings['rows'])
         self.grid_visible.set(settings['show_grid'])
         self.zoom = settings['zoom']
+        if getattr(self.canvas, 'is_opengl_view', False):
+            self.canvas.set_zoom(self.zoom)
         self.x.set(self.active_view['selection'][0])
         self.y.set(self.active_view['selection'][1])
         self.w.set(self.active_view['selection'][2])
@@ -1185,6 +1422,8 @@ class IconStudio:
 
     def set_zoom(self, zoom):
         self.zoom = max(0.15, min(3.0, zoom))
+        if self.active_view and getattr(self.active_view.get('canvas'), 'is_opengl_view', False):
+            self.active_view['canvas'].set_zoom(self.zoom)
         if self.active_view:
             self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
             self.active_view['settings']['zoom'] = self.zoom
@@ -1194,47 +1433,32 @@ class IconStudio:
         self.redraw()
 
     def set_zoom_at(self, zoom, event):
-        """Apply a pointer-centered zoom without forcing an idle layout pass."""
         if not self.active_view or event.widget != self.canvas:
             return
         old_zoom = self.zoom
         new_zoom = max(0.15, min(3.0, zoom))
         if abs(new_zoom - old_zoom) < 1e-9:
             return 'break'
-
         image_x = self.canvas.canvasx(event.x) / old_zoom
         image_y = self.canvas.canvasy(event.y) / old_zoom
         self.zoom = new_zoom
         self.active_view['zoom_label'].configure(text=f'{round(self.zoom * 100)}%')
         self.active_view['settings']['zoom'] = self.zoom
-        # Cache keys include zoom and source tile size; keep older levels for
-        # quick reuse instead of rebuilding every tile after each wheel step.
         self.redraw()
-
-        region = self.canvas.cget('scrollregion').split()
-        if len(region) == 4:
-            region_width = max(1.0, float(region[2]) - float(region[0]))
-            region_height = max(1.0, float(region[3]) - float(region[1]))
-            target_x = max(0.0, image_x * new_zoom - event.x)
-            target_y = max(0.0, image_y * new_zoom - event.y)
-            self.canvas.xview_moveto(min(1.0, target_x / region_width))
-            self.canvas.yview_moveto(min(1.0, target_y / region_height))
+        target_x = max(0.0, image_x * new_zoom - event.x)
+        target_y = max(0.0, image_y * new_zoom - event.y)
+        if getattr(self.canvas, 'is_opengl_view', False):
+            self.canvas.xview_moveto(target_x / max(1.0, self.canvas._max_x()))
+            self.canvas.yview_moveto(target_y / max(1.0, self.canvas._max_y()))
+        else:
+            region = self.canvas.cget('scrollregion').split()
+            if len(region) == 4:
+                rw = max(1.0, float(region[2]) - float(region[0]))
+                rh = max(1.0, float(region[3]) - float(region[1]))
+                self.canvas.xview_moveto(min(1.0, target_x / rw))
+                self.canvas.yview_moveto(min(1.0, target_y / rh))
         self._schedule_zoom_settings_save()
         return 'break'
-
-    def _schedule_zoom_settings_save(self):
-        """Persist zoom after the wheel has been idle, not once per wheel event."""
-        if self._zoom_save_after_id is not None:
-            try:
-                self.root.after_cancel(self._zoom_save_after_id)
-            except tk.TclError:
-                pass
-        self._zoom_save_after_id = self.root.after(500, self._save_zoom_settings)
-
-    def _save_zoom_settings(self):
-        self._zoom_save_after_id = None
-        if self.active_view:
-            self._save_settings()
 
     def _flush_pending_zoom(self):
         self._zoom_after_id = None
@@ -1300,6 +1524,9 @@ class IconStudio:
         view = view or self.active_view
         if not view or not view.get('canvas'):
             return
+        if getattr(view['canvas'], 'is_opengl_view', False):
+            view['canvas'].request_render()
+            return
         if view.get('viewport_render_after_id') is not None:
             return
         try:
@@ -1312,6 +1539,9 @@ class IconStudio:
         view['viewport_render_after_id'] = None
         canvas = view.get('canvas')
         if not canvas or not canvas.winfo_exists() or view is not self.active_view:
+            return
+        if getattr(canvas, 'is_opengl_view', False):
+            canvas.request_render()
             return
         image = view['image']
         zoom = self.zoom
@@ -1400,6 +1630,9 @@ class IconStudio:
 
     def _update_grid_items(self, view):
         canvas = view['canvas']
+        if getattr(canvas, 'is_opengl_view', False):
+            canvas.request_render()
+            return
         image = view['image']
         tile = max(1, self.tile.get())
         cols = max(1, self.grid_cols.get())
@@ -1431,7 +1664,11 @@ class IconStudio:
         image = self.active_view['image']
         width = max(1, int(image.width * self.zoom))
         height = max(1, int(image.height * self.zoom))
-        self.canvas.configure(scrollregion=(0, 0, width, height))
+        if getattr(self.canvas, 'is_opengl_view', False):
+            self.canvas.set_content_size(width, height)
+            self.canvas.set_zoom(self.zoom)
+        else:
+            self.canvas.configure(scrollregion=(0, 0, width, height))
         self._update_grid_items(self.active_view)
         self._render_visible_tiles(self.active_view)
 
@@ -1872,6 +2109,19 @@ class IconStudio:
     def _update_move_preview(self):
         if not self.canvas:
             return
+        if getattr(self.canvas, 'is_opengl_view', False):
+            clip = self.move_preview
+            if not clip or clip.get('source_key') != self.active_texture_path:
+                self.active_view['move_overlay'] = None
+            else:
+                tile=clip['tile_size']; x=clip['destination_x']; y=clip['destination_y']
+                left,top=x*tile*self.zoom,y*tile*self.zoom
+                right=left+clip['image'].width*self.zoom
+                bottom=top+clip['image'].height*self.zoom
+                self.active_view['move_overlay']={'image':clip['image'],'left':left,'top':top,
+                    'right':right,'bottom':bottom,'rect':(left,top,right,bottom)}
+            self.canvas.request_render()
+            return
         self.canvas.delete('move-preview')
         clip = self.move_preview
         if not clip or clip.get('source_key') != self.active_texture_path:
@@ -2027,8 +2277,37 @@ class IconStudio:
         self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
         self.show_entries_for_selection()
 
+    def _update_opengl_selection_overlay(self):
+        tile = max(1, self.tile.get())
+        image = self.active_view['image']
+        x,y = max(0,self.x.get()),max(0,self.y.get())
+        w,h = max(1,self.w.get()),max(1,self.h.get())
+        x1,y1=x*tile*self.zoom,y*tile*self.zoom
+        x2=min((x+w)*tile,image.width)*self.zoom
+        y2=min((y+h)*tile,image.height)*self.zoom
+        ov={'selection':(x1,y1,x2,y2),'entry':None,'overlaps':[]}
+        if self.selected_name in self.entries:
+            entry=self.entries[self.selected_name]
+            if texture_key(entry.get('texture')) == texture_key(self.image_path.name):
+                ex,ey=max(0,int(entry.get('x',0))),max(0,int(entry.get('y',0)))
+                ew,eh=max(1,int(entry.get('w',1))),max(1,int(entry.get('h',1)))
+                a,b=ex*tile*self.zoom,ey*tile*self.zoom
+                c=min((ex+ew)*tile,image.width)*self.zoom
+                d=min((ey+eh)*tile,image.height)*self.zoom
+                ov['entry']=(a,b,c,d)
+                if abs(y1-b)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y1,min(x2,c),y1))
+                if abs(y2-d)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y2,min(x2,c),y2))
+                if abs(x1-a)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x1,max(y1,b),x1,min(y2,d)))
+                if abs(x2-c)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x2,max(y1,b),x2,min(y2,d)))
+        self.active_view['selection_overlay']=ov
+
     def update_selection_rect(self):
         if not self.active_view:
+            return
+        if getattr(self.canvas, 'is_opengl_view', False):
+            self._update_opengl_selection_overlay()
+            self._update_move_preview()
+            self.canvas.request_render()
             return
         self.canvas.delete('selection')
         tile = max(1, self.tile.get())
