@@ -1003,20 +1003,41 @@ class IconStudio:
     def _build_editor_page(self):
         top = ttk.Frame(self.editor_page, padding=8)
         top.pack(fill='x')
-        ttk.Button(top, text='Open texture...', command=self.open_texture_dialog).pack(side='left')
-        ttk.Button(top, text='Close all tabs', command=self.close_all_texture_tabs).pack(side='left', padx=5)
-        ttk.Button(top, text='Export both config files...', command=self.export_configs).pack(side='left', padx=5)
-        ttk.Button(top, text='Export DDS...', command=self.export_dds_dialog).pack(side='left', padx=5)
-        ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=7)
-        ttk.Button(top, text='Copy tiles', command=self.copy_selected_tiles).pack(side='left', padx=2)
-        ttk.Button(top, text='Cut tiles', command=self.cut_selected_tiles).pack(side='left', padx=2)
-        ttk.Button(top, text='Paste tiles', command=self.paste_tiles).pack(side='left', padx=2)
-        ttk.Button(top, text='Move', command=self.begin_move_tiles).pack(side='left', padx=2)
-        ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=7)
-        ttk.Button(top, text='Undo', command=self.undo).pack(side='left', padx=2)
-        ttk.Button(top, text='Redo', command=self.redo).pack(side='left', padx=2)
+
+        # Keep related actions visually joined, with a fine divider between
+        # neighboring buttons instead of the old individually spaced layout.
+        toolbar_style = ttk.Style(self.root)
+        toolbar_style.configure('EditorToolbar.TButton', padding=(8, 5))
+
+        def add_toolbar_group(items):
+            group = ttk.Frame(top)
+            group.pack(side='left', padx=(0, 8))
+            for index, (label, command) in enumerate(items):
+                if index:
+                    ttk.Separator(group, orient='vertical').pack(
+                        side='left', fill='y', padx=2, pady=5)
+                ttk.Button(group, text=label, command=command,
+                           style='EditorToolbar.TButton').pack(side='left')
+
+        add_toolbar_group([
+            ('Open texture...', self.open_texture_dialog),
+            ('Close all tabs', self.close_all_texture_tabs),
+            ('Export both config files...', self.export_configs),
+            ('Export DDS...', self.export_dds_dialog),
+        ])
+        add_toolbar_group([
+            ('Copy tiles', self.copy_selected_tiles),
+            ('Cut tiles', self.cut_selected_tiles),
+            ('Paste tiles', self.paste_tiles),
+            ('Move', self.begin_move_tiles),
+        ])
+        add_toolbar_group([
+            ('Undo', self.undo),
+            ('Redo', self.redo),
+        ])
+
         self.file_label = ttk.Label(top, text='No texture loaded')
-        self.file_label.pack(side='left', padx=12)
+        self.file_label.pack(side='left', padx=4)
 
         body = ttk.Panedwindow(self.editor_page, orient='horizontal')
         body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
