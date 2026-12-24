@@ -1026,7 +1026,7 @@ class IconStudio:
                 button = tk.Button(
                     group, text=label, command=command,
                     background=toolbar_bg, foreground=toolbar_fg,
-                    activebackground=hover_bg, activeforeground=toolbar_fg,
+                    activebackground=pressed_bg, activeforeground=toolbar_fg,
                     relief='flat', overrelief='flat', bd=0,
                     highlightthickness=1, highlightbackground=toolbar_bg,
                     highlightcolor=separator_color,
