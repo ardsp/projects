@@ -724,6 +724,38 @@ class IconStudio:
         self._center_dialog(dialog)
         dialog.grab_set()
 
+    def _schedule_zoom_settings_save(self):
+        """Debounce persistence while the user is rapidly zooming."""
+        if self._zoom_save_after_id is not None:
+            try:
+                self.root.after_cancel(self._zoom_save_after_id)
+            except tk.TclError:
+                pass
+        self._zoom_save_after_id = self.root.after(250, self._flush_zoom_settings_save)
+
+    def _flush_zoom_settings_save(self):
+        self._zoom_save_after_id = None
+        if not self.active_view:
+            return
+        self._save_active_view_settings()
+        self._save_settings()
+
+    def _on_application_close(self):
+        if any(view.get('entries_modified', False) or view.get('image_modified', False)
+               for view in self.texture_views.values()) and not messagebox.askyesno(
+                'Exit GAMMA Icon Studio?',
+                'One or more Editor tabs have unsaved texture or configured-entry changes. Exit anyway?'):
+            return
+        if self._zoom_save_after_id is not None:
+            try:
+                self.root.after_cancel(self._zoom_save_after_id)
+            except tk.TclError:
+                pass
+            self._zoom_save_after_id = None
+        self._save_active_view_settings()
+        self._save_settings()
+        self.root.destroy()
+
     def _on_view_settings_changed(self, *_):
         """Persist and redraw when the active texture's grid settings change."""
         if self._loading_view_settings or not self.active_view:
