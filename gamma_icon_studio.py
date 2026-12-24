@@ -56,6 +56,8 @@ class IconStudio:
         self._tile_matches_store = []
         self.drag_start = None
         self.tile_clipboard = None
+        self.move_preview = None
+        self.move_preview_photo = None
         self._history_busy = False
         self._loading_view_settings = False
         self._entries_modified_store = False
@@ -92,6 +94,7 @@ class IconStudio:
         self.root.bind_all('<Control-Z>', self._shortcut_undo, add='+')
         self.root.bind_all('<Control-y>', self._shortcut_redo, add='+')
         self.root.bind_all('<Control-Y>', self._shortcut_redo, add='+')
+        self.root.bind_all('<Escape>', self._shortcut_cancel_move, add='+')
         self._refresh_directory_lists()
         self._refresh_entry_list()
         self._restore_texture_tabs()
@@ -261,6 +264,7 @@ class IconStudio:
         ttk.Button(top, text='Copy tiles', command=self.copy_selected_tiles).pack(side='left', padx=2)
         ttk.Button(top, text='Cut tiles', command=self.cut_selected_tiles).pack(side='left', padx=2)
         ttk.Button(top, text='Paste tiles', command=self.paste_tiles).pack(side='left', padx=2)
+        ttk.Button(top, text='Move', command=self.begin_move_tiles).pack(side='left', padx=2)
         ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=7)
         ttk.Button(top, text='Undo', command=self.undo).pack(side='left', padx=2)
         ttk.Button(top, text='Redo', command=self.redo).pack(side='left', padx=2)
@@ -710,6 +714,7 @@ class IconStudio:
         canvas.bind('<ButtonPress-1>', self.on_press)
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
+        canvas.bind('<Motion>', self.on_canvas_motion)
     
         self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
@@ -1186,6 +1191,7 @@ class IconStudio:
                 self.canvas.create_line(0, py, min(cols * tile, img.width) * self.zoom, py, fill='#1A1A1A', width=1)
         self.canvas.configure(scrollregion=(0, 0, sw, sh))
         self.update_selection_rect()
+        self._update_move_preview()
 
     def canvas_to_cell(self, canvas, cx, cy):
         ix = canvas.canvasx(cx) / self.zoom
@@ -1512,9 +1518,168 @@ class IconStudio:
         if clip.get('cut'):
             clip['cut'] = False
 
+    def _shortcut_cancel_move(self, event=None):
+        if self.move_preview:
+            self.cancel_move_preview()
+            return 'break'
+
+    def begin_move_tiles(self):
+        selected = self._selected_tile_pixels()
+        if selected is None:
+            return
+        x, y, w, h, tile, bounds = selected
+        contained, partial = self._entries_in_tile_region(self.active_view, x, y, w, h)
+        if partial:
+            names = ', '.join(sorted(item['name'] for item in partial)[:8])
+            if len(partial) > 8:
+                names += f', and {len(partial) - 8} more'
+            if not messagebox.askyesno(
+                    'Partially selected configured entries',
+                    f'{len(partial)} configured entr(y/ies) extend beyond the selected move area:\n\n'
+                    f'{names}\n\nOnly the selected pixels will move. Their definitions will remain '
+                    'unchanged unless their remaining pixels are later removed. Continue?'):
+                return
+        self.cancel_move_preview()
+        self.move_preview = {
+            'source_key': self.active_texture_path,
+            'source_x': x, 'source_y': y, 'width_tiles': w, 'height_tiles': h,
+            'tile_size': tile, 'image': self.active_view['image'].crop(bounds).copy(),
+            'entries': copy.deepcopy(contained), 'destination_x': x, 'destination_y': y,
+        }
+        self._update_move_preview()
+        self.status.configure(text='Move preview: position the tiles, then click to place. Press Esc to cancel.')
+
+    def cancel_move_preview(self):
+        if self.canvas:
+            self.canvas.delete('move-preview')
+        self.move_preview = None
+        self.move_preview_photo = None
+
+    def on_canvas_motion(self, event):
+        if not self.move_preview or not self.active_view or event.widget != self.canvas:
+            return
+        clip = self.move_preview
+        cx, cy = self.canvas_to_cell(event.widget, event.x, event.y)
+        max_x = max(0, self.image.width // clip['tile_size'] - clip['width_tiles'])
+        max_y = max(0, self.image.height // clip['tile_size'] - clip['height_tiles'])
+        clip['destination_x'] = max(0, min(max_x, cx))
+        clip['destination_y'] = max(0, min(max_y, cy))
+        self._update_move_preview()
+
+    def _update_move_preview(self):
+        if not self.canvas:
+            return
+        self.canvas.delete('move-preview')
+        clip = self.move_preview
+        if not clip or clip.get('source_key') != self.active_texture_path:
+            return
+        tile = clip['tile_size']
+        x, y = clip['destination_x'], clip['destination_y']
+        left, top = x * tile * self.zoom, y * tile * self.zoom
+        right = left + clip['image'].width * self.zoom
+        bottom = top + clip['image'].height * self.zoom
+        preview = clip['image'].convert('RGBA').copy()
+        alpha = preview.getchannel('A').point(lambda value: int(value * 0.55))
+        preview.putalpha(alpha)
+        size = (max(1, int(round(preview.width * self.zoom))),
+                max(1, int(round(preview.height * self.zoom))))
+        if size != preview.size:
+            preview = preview.resize(size, Image.Resampling.NEAREST)
+        self.move_preview_photo = ImageTk.PhotoImage(preview)
+        self.canvas.create_image(left, top, image=self.move_preview_photo, anchor='nw', tags='move-preview')
+        self.canvas.create_rectangle(left, top, right, bottom, outline='#35d05b', width=3,
+                                     tags='move-preview')
+        self.canvas.tag_raise('move-preview')
+
+    def commit_move_preview(self, event):
+        clip = self.move_preview
+        if not clip or clip.get('source_key') != self.active_texture_path:
+            self.cancel_move_preview()
+            return
+        self.on_canvas_motion(event)
+        clip = self.move_preview
+        tile = clip['tile_size']
+        sx, sy = clip['source_x'], clip['source_y']
+        dx, dy = clip['destination_x'], clip['destination_y']
+        if (sx, sy) == (dx, dy):
+            self.cancel_move_preview()
+            self.redraw()
+            self.status.configure(text='Move cancelled — destination is unchanged')
+            return
+        source = (sx * tile, sy * tile,
+                  sx * tile + clip['image'].width, sy * tile + clip['image'].height)
+        dest = (dx * tile, dy * tile, dx * tile + clip['image'].width,
+                dy * tile + clip['image'].height)
+        if dest[2] > self.image.width or dest[3] > self.image.height:
+            messagebox.showwarning('Move outside texture', 'The destination does not have enough room.')
+            return
+        if not self._confirm_tile_overwrite(dx, dy, clip['width_tiles'], clip['height_tiles'], 'Moving'):
+            return
+        bounds = (min(source[0], dest[0]), min(source[1], dest[1]),
+                  max(source[2], dest[2]), max(source[3], dest[3]))
+        before = self.image.crop(bounds).copy()
+        entries_before = self._entry_state_snapshot(self.active_view)
+        # Clear the source only after retaining its pixels in the preview copy.
+        self.image.paste((0, 0, 0, 0), source)
+        self.image.paste(clip['image'], (dest[0], dest[1]))
+
+        # Remove definitions fully contained in either overwritten region, then
+        # transfer the moved definitions with their source references intact.
+        src_contained, src_partial = self._entries_in_tile_region(
+            self.active_view, sx, sy, clip['width_tiles'], clip['height_tiles'])
+        dst_contained, dst_partial = self._entries_in_tile_region(
+            self.active_view, dx, dy, clip['width_tiles'], clip['height_tiles'])
+        moved_names = {item['name'] for item in clip.get('entries', [])}
+        for item in src_contained + dst_contained:
+            if item['name'] not in moved_names:
+                self.entries.pop(item['name'], None)
+                self.entry_sources.pop(item['name'], None)
+        for item in src_partial + dst_partial:
+            name = item['name']
+            entry = self.entries.get(name)
+            if entry and self._entry_region_is_transparent(self.active_view, entry, tile):
+                self.entries.pop(name, None)
+                self.entry_sources.pop(name, None)
+        transferred = []
+        for item in clip.get('entries', []):
+            name = item['name']
+            entry = copy.deepcopy(item['entry'])
+            entry['x'] = dx + int(entry.get('x', 0)) - sx
+            entry['y'] = dy + int(entry.get('y', 0)) - sy
+            entry['texture'] = self._texture_with_extension(self.active_view['path'].name)
+            self.entries[name] = entry
+            self.entry_sources[name] = set(item.get('sources', set()))
+            transferred.append(name)
+        if transferred:
+            self.selected_name = transferred[-1]
+            self.section.set(transferred[-1])
+        elif self.selected_name and self.selected_name not in self.entries:
+            self.selected_name = None
+            self.section.set('')
+        after = self.image.crop(bounds).copy()
+        entries_after = self._entry_state_snapshot(self.active_view)
+        self._push_history(self.active_view, {'kind': 'image_entries', 'label': 'move tiles',
+                                              'bounds': bounds, 'before': before, 'after': after,
+                                              'entries_before': entries_before, 'entries_after': entries_after})
+        self.active_view['photo'] = None
+        self.active_view['photo_zoom'] = None
+        self.x.set(dx)
+        self.y.set(dy)
+        self.w.set(clip['width_tiles'])
+        self.h.set(clip['height_tiles'])
+        self.active_view['selection'] = (dx, dy, clip['width_tiles'], clip['height_tiles'])
+        self.cancel_move_preview()
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
+        self.redraw()
+        self.status.configure(text=f'Moved {clip["width_tiles"]}×{clip["height_tiles"]} tile area')
+
     def on_press(self, event):
         if not self.active_view or event.widget != self.canvas:
             return
+        if self.move_preview:
+            self.commit_move_preview(event)
+            return 'break'
         self.drag_start = self.canvas_to_cell(event.widget, event.x, event.y)
         self.x.set(self.drag_start[0])
         self.y.set(self.drag_start[1])
@@ -1603,6 +1768,7 @@ class IconStudio:
                 draw_shared_horizontal(y2, ey2, x1, x2, ex1, ex2)
                 draw_shared_vertical(x1, ex1, y1, y2, ey1, ey2)
                 draw_shared_vertical(x2, ex2, y1, y2, ey1, ey2)
+        self._update_move_preview()
 
     def show_entries_for_selection(self):
         self.tile_matches = []
