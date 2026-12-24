@@ -1018,21 +1018,26 @@ class IconStudio:
                 top, background=toolbar_bg, bd=0, highlightthickness=1,
                 highlightbackground=separator_color, highlightcolor=separator_color)
             group.pack(side='left', padx=(0, 8))
-            for index, (label, command) in enumerate(items):
+            for index, item in enumerate(items):
+                label, command = item[:2]
+                icon_font = item[2] if len(item) > 2 else ('Segoe UI', 9)
+                icon_width = item[3] if len(item) > 3 else None
                 column = index * 2
                 button = tk.Button(
                     group, text=label, command=command,
                     background=toolbar_bg, foreground=toolbar_fg,
                     activebackground=pressed_bg, activeforeground=toolbar_fg,
                     relief='flat', overrelief='flat', bd=0,
-                    highlightthickness=0,
-                    padx=9, pady=5, takefocus=True, cursor='arrow')
+                    highlightthickness=0, font=icon_font,
+                    width=icon_width if icon_width is not None else 0,
+                    padx=9 if icon_width is None else 5, pady=5,
+                    takefocus=True, cursor='arrow')
                 button.grid(row=0, column=column, sticky='nsew')
                 button.bind('<Enter>', lambda _event, b=button: b.configure(background=hover_bg))
                 button.bind('<Leave>', lambda _event, b=button: b.configure(background=toolbar_bg))
                 if index < len(items) - 1:
                     separator = tk.Frame(
-                        group, width=2, background=separator_color, bd=0,
+                        group, width=1, background=separator_color, bd=0,
                         highlightthickness=0)
                     separator.grid(row=0, column=column + 1, sticky='ns')
                     separator.grid_propagate(False)
@@ -1045,14 +1050,14 @@ class IconStudio:
             ('Export DDS...', self.export_dds_dialog),
         ])
         add_toolbar_group([
-            ('Copy tiles', self.copy_selected_tiles),
-            ('Cut tiles', self.cut_selected_tiles),
-            ('Paste tiles', self.paste_tiles),
-            ('Move', self.begin_move_tiles),
+            ('▢▢', self.copy_selected_tiles, ('Segoe UI Symbol', 12), 3),
+            ('✂', self.cut_selected_tiles, ('Segoe UI Symbol', 13), 3),
+            ('📋', self.paste_tiles, ('Segoe UI Emoji', 11), 3),
+            ('＋', self.begin_move_tiles, ('Segoe UI Symbol', 19), 3),
         ])
         add_toolbar_group([
-            ('Undo', self.undo),
-            ('Redo', self.redo),
+            ('↶', self.undo, ('Segoe UI Symbol', 16), 3),
+            ('↷', self.redo, ('Segoe UI Symbol', 16), 3),
         ])
 
         self.file_label = ttk.Label(top, text='No texture loaded')
