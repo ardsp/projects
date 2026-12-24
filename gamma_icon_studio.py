@@ -82,11 +82,20 @@ if OPENGL_AVAILABLE:
             self._notify_scrollbars()
 
         def set_content_size(self, width, height):
-            self._content_width, self._content_height = max(1, int(width)), max(1, int(height))
+            # Keep a viewport-sized virtual area when the texture is smaller
+            # than the canvas, allowing it to be centered without scrollbars.
+            vw, vh = max(1, self.winfo_width()), max(1, self.winfo_height())
+            self._image_width, self._image_height = max(1, int(width)), max(1, int(height))
+            self._content_width = max(vw, self._image_width)
+            self._content_height = max(vh, self._image_height)
             self._sx = min(self._sx, self._max_x())
             self._sy = min(self._sy, self._max_y())
             self._notify_scrollbars()
             self.request_render()
+
+        def _center_offset(self):
+            return (max(0.0, (self.winfo_width() - self._image_width) / 2.0),
+                    max(0.0, (self.winfo_height() - self._image_height) / 2.0))
 
         def _max_x(self): return max(0.0, self._content_width - max(1, self.winfo_width()))
         def _max_y(self): return max(0.0, self._content_height - max(1, self.winfo_height()))
@@ -97,8 +106,8 @@ if OPENGL_AVAILABLE:
             if self._xcommand: self._xcommand(self._sx / w, min(1.0, (self._sx + vw) / w))
             if self._ycommand: self._ycommand(self._sy / h, min(1.0, (self._sy + vh) / h))
 
-        def canvasx(self, x=0): return float(x) + self._sx
-        def canvasy(self, y=0): return float(y) + self._sy
+        def canvasx(self, x=0): return float(x) + self._sx - self._center_offset()[0]
+        def canvasy(self, y=0): return float(y) + self._sy - self._center_offset()[1]
 
         def xview(self, *args):
             if args:
@@ -214,6 +223,8 @@ if OPENGL_AVAILABLE:
             _GL.glMatrixMode(_GL.GL_PROJECTION); _GL.glLoadIdentity()
             _GL.glOrtho(self._sx, self._sx + vw, self._sy + vh, self._sy, -1, 1)
             _GL.glMatrixMode(_GL.GL_MODELVIEW); _GL.glLoadIdentity()
+            ox, oy = self._center_offset()
+            _GL.glTranslatef(ox, oy, 0.0)
             view, image = self._view, self._image
             if view is None or image is None: return
             if view.get('gl_texture_dirty', True):
@@ -978,6 +989,7 @@ class IconStudio:
         canvas.bind('<Button-4>', self.on_canvas_mousewheel)
         canvas.bind('<Button-5>', self.on_canvas_mousewheel)
         canvas.bind('<ButtonPress-2>', self.on_canvas_pan_start)
+        canvas.bind('<Double-Button-2>', self.on_canvas_fit)
         canvas.bind('<B2-Motion>', self.on_canvas_pan_motion)
         canvas.bind('<ButtonRelease-2>', self.on_canvas_pan_end)
     
@@ -1513,6 +1525,20 @@ class IconStudio:
         self._pending_zoom_event = event
         if self._zoom_after_id is None:
             self._zoom_after_id = self.root.after(16, self._flush_pending_zoom)
+        return 'break'
+
+    def on_canvas_fit(self, event=None):
+        if not self.active_view:
+            return 'break'
+        image = self.active_view['image']
+        vw, vh = max(1, self.canvas.winfo_width()), max(1, self.canvas.winfo_height())
+        fit_zoom = min(vw / image.width, vh / image.height)
+        self.set_zoom(max(0.15, min(3.0, fit_zoom)))
+        # Reset the scroll origin; the OpenGL viewport centers textures that
+        # are smaller than the available canvas area.
+        self.canvas.xview_moveto(0)
+        self.canvas.yview_moveto(0)
+        self._schedule_zoom_settings_save()
         return 'break'
 
     def on_canvas_pan_start(self, event):
