@@ -3574,6 +3574,19 @@ class IconStudio:
             dxgi_format = struct.unpack_from('<I', data, 128)[0]
         elif fourcc == b'DXT5' and expected_format == 'BC3_UNORM':
             dxgi_format = 77
+        elif fourcc == b'\\x00\\x00\\x00\\x00' and expected_format == 'B8G8R8A8_UNORM':
+            # Legacy uncompressed BGRA8 DDS files have no FourCC. Validate
+            # their RGB bit depth and channel masks instead.
+            pixel_flags = struct.unpack_from('<I', data, 80)[0]
+            rgb_bit_count = struct.unpack_from('<I', data, 88)[0]
+            masks = struct.unpack_from('<4I', data, 92)
+            expected_masks = (0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
+            if (pixel_flags & 0x40) and rgb_bit_count == 32 and masks == expected_masks:
+                dxgi_format = 87
+            else:
+                raise RuntimeError(
+                    'The DDS has a zero FourCC marker, but its legacy pixel-format '
+                    'fields are not a recognized 32-bit BGRA8 layout.')
         else:
             raise RuntimeError(f'Unexpected DDS pixel format marker: {fourcc!r}')
 
@@ -3749,7 +3762,9 @@ class IconStudio:
             progress.title('Exporting DDS')
             progress.transient(dialog)
             progress.resizable(False, False)
-            ttk.Label(progress, text='Compressing texture...', padding=(22, 14)).pack()
+            is_uncompressed = selected_format in ('Recommended (Anomaly)', 'RGBA8 (uncompressed)')
+            progress_message = 'Writing uncompressed DDS...' if is_uncompressed else 'Compressing texture...'
+            ttk.Label(progress, text=progress_message, padding=(22, 14)).pack()
             progress.update_idletasks()
             px = self.root.winfo_rootx() + (self.root.winfo_width() - progress.winfo_reqwidth()) // 2
             py = self.root.winfo_rooty() + (self.root.winfo_height() - progress.winfo_reqheight()) // 2
