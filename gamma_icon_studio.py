@@ -2696,10 +2696,30 @@ class IconStudio:
         self.status.configure(text=f'Removed [{name}]')
 
     def _refresh_entry_list(self):
+        # Rebuilding a Tk Listbox resets its viewport to the top. Preserve the
+        # first visible entry so deletions and other refreshes do not jump.
+        old_top = None
+        old_top_index = 0
+        if self.entry_list.size():
+            try:
+                old_top_index = self.entry_list.nearest(0)
+                old_top = self.entry_list.get(old_top_index)
+            except tk.TclError:
+                pass
+
         self.entry_list.delete(0, 'end')
         names = sorted(self.entries)
         for name in names:
             self.entry_list.insert('end', name)
+
+        if old_top in names:
+            self.entry_list.yview(names.index(old_top))
+        elif names:
+            # If the former top entry was deleted, keep the same approximate
+            # list position, clamped to the new final item.
+            old_index = max(0, min(self.entry_list.size() - 1, old_top_index))
+            self.entry_list.yview(old_index)
+
         if self.selected_name in self.entries:
             index = names.index(self.selected_name)
             self.entry_list.selection_set(index)
