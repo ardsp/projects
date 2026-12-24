@@ -54,6 +54,7 @@ class IconStudio:
         self._selected_name_store = None
         self._tile_matches_store = []
         self.drag_start = None
+        self.tile_clipboard = None
         self._loading_view_settings = False
         self._entries_modified_store = False
 
@@ -79,6 +80,12 @@ class IconStudio:
         for variable in (self.tile, self.grid_cols, self.grid_rows, self.grid_visible):
             variable.trace_add('write', self._on_view_settings_changed)
         self.root.protocol('WM_DELETE_WINDOW', self._on_application_close)
+        self.root.bind_all('<Control-c>', self._shortcut_copy_tiles, add='+')
+        self.root.bind_all('<Control-C>', self._shortcut_copy_tiles, add='+')
+        self.root.bind_all('<Control-x>', self._shortcut_cut_tiles, add='+')
+        self.root.bind_all('<Control-X>', self._shortcut_cut_tiles, add='+')
+        self.root.bind_all('<Control-v>', self._shortcut_paste_tiles, add='+')
+        self.root.bind_all('<Control-V>', self._shortcut_paste_tiles, add='+')
         self._refresh_directory_lists()
         self._refresh_entry_list()
         self._restore_texture_tabs()
@@ -243,6 +250,10 @@ class IconStudio:
         ttk.Button(top, text='Open texture...', command=self.open_texture_dialog).pack(side='left')
         ttk.Button(top, text='Close all tabs', command=self.close_all_texture_tabs).pack(side='left', padx=5)
         ttk.Button(top, text='Export both config files...', command=self.export_configs).pack(side='left', padx=5)
+        ttk.Separator(top, orient='vertical').pack(side='left', fill='y', padx=7)
+        ttk.Button(top, text='Copy tiles', command=self.copy_selected_tiles).pack(side='left', padx=2)
+        ttk.Button(top, text='Cut tiles', command=self.cut_selected_tiles).pack(side='left', padx=2)
+        ttk.Button(top, text='Paste tiles', command=self.paste_tiles).pack(side='left', padx=2)
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=12)
 
@@ -701,6 +712,7 @@ class IconStudio:
                                    'entry_sources': {name: set(sources) for name, sources in saved.get('entry_sources', {}).items()},
                                    'selected_name': saved.get('selected_name'), 'tile_matches': [],
                                    'entries_modified': bool(saved.get('entries_modified', False)),
+                                   'image_modified': False,
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
@@ -1148,6 +1160,120 @@ class IconStudio:
         iy = canvas.canvasy(cy) / self.zoom
         tile = max(1, self.tile.get())
         return int(ix // tile), int(iy // tile)
+
+    def _tile_clipboard_allowed(self, event):
+        widget = getattr(event, 'widget', None)
+        if widget is not None and isinstance(widget, (tk.Entry, tk.Text, ttk.Entry, ttk.Spinbox, tk.Spinbox)):
+            return False
+        return bool(self.active_view)
+
+    def _shortcut_copy_tiles(self, event):
+        if self._tile_clipboard_allowed(event):
+            self.copy_selected_tiles()
+            return 'break'
+
+    def _shortcut_cut_tiles(self, event):
+        if self._tile_clipboard_allowed(event):
+            self.cut_selected_tiles()
+            return 'break'
+
+    def _shortcut_paste_tiles(self, event):
+        if self._tile_clipboard_allowed(event):
+            self.paste_tiles()
+            return 'break'
+
+    def _selected_tile_pixels(self):
+        if not self.active_view:
+            return None
+        try:
+            x, y = max(0, int(self.x.get())), max(0, int(self.y.get()))
+            w, h = max(1, int(self.w.get())), max(1, int(self.h.get()))
+            tile = max(1, int(self.tile.get()))
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning('Invalid selection', 'The selected tile coordinates are invalid.')
+            return None
+        left, top = x * tile, y * tile
+        right = min((x + w) * tile, self.image.width)
+        bottom = min((y + h) * tile, self.image.height)
+        if left >= right or top >= bottom:
+            messagebox.showwarning('Invalid selection', 'The selected area is outside the texture.')
+            return None
+        return (x, y, w, h, tile, (left, top, right, bottom))
+
+    def copy_selected_tiles(self):
+        selected = self._selected_tile_pixels()
+        if selected is None:
+            return
+        x, y, w, h, tile, bounds = selected
+        self.tile_clipboard = {
+            'image': self.active_view['image'].crop(bounds).copy(),
+            'width_tiles': w,
+            'height_tiles': h,
+            'tile_size': tile,
+            'source_key': self.active_texture_path,
+            'source_x': x,
+            'source_y': y,
+            'cut': False,
+        }
+        self.status.configure(text=f'Copied {w}×{h} tile area — available in any Editor tab')
+
+    def cut_selected_tiles(self):
+        selected = self._selected_tile_pixels()
+        if selected is None:
+            return
+        x, y, w, h, tile, bounds = selected
+        self.tile_clipboard = {
+            'image': self.active_view['image'].crop(bounds).copy(),
+            'width_tiles': w,
+            'height_tiles': h,
+            'tile_size': tile,
+            'source_key': self.active_texture_path,
+            'source_x': x,
+            'source_y': y,
+            'cut': True,
+        }
+        self.active_view['image'].paste((0, 0, 0, 0), bounds)
+        self.active_view['photo'] = None
+        self.active_view['photo_zoom'] = None
+        self.active_view['image_modified'] = True
+        self.image = self.active_view['image']
+        self.redraw()
+        self.status.configure(text=f'Cut {w}×{h} tile area — paste it into any compatible Editor tab')
+
+    def paste_tiles(self):
+        if not self.active_view or not self.tile_clipboard:
+            if self.active_view:
+                messagebox.showinfo('Clipboard empty', 'Copy or cut a tile area first.')
+            return
+        clip = self.tile_clipboard
+        try:
+            tile = max(1, int(self.tile.get()))
+            x, y = max(0, int(self.x.get())), max(0, int(self.y.get()))
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning('Invalid destination', 'Enter valid destination tile coordinates.')
+            return
+        if tile != clip['tile_size']:
+            messagebox.showwarning(
+                'Incompatible tile size',
+                f'The copied area uses {clip["tile_size"]} px tiles, but this tab uses {tile} px tiles. '
+                'Set both tabs to the same Tile size before pasting.'
+            )
+            return
+        left, top = x * tile, y * tile
+        right, bottom = left + clip['image'].width, top + clip['image'].height
+        if right > self.image.width or bottom > self.image.height:
+            messagebox.showwarning('Paste outside texture', 'The selected destination does not have enough room for this tile area.')
+            return
+        dest_bounds = (left, top, right, bottom)
+        self.active_view['image'].paste(clip['image'], (left, top), clip['image'])
+        self.active_view['photo'] = None
+        self.active_view['photo_zoom'] = None
+        self.active_view['image_modified'] = True
+        self.image = self.active_view['image']
+        self.redraw()
+        self.status.configure(text=f'Pasted {clip["width_tiles"]}×{clip["height_tiles"]} tile area into {self.image_path.name}')
+        if clip.get('cut'):
+            clip['cut'] = False
 
     def on_press(self, event):
         if not self.active_view or event.widget != self.canvas:
