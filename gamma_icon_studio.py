@@ -334,7 +334,10 @@ class IconStudio:
         self.settings.setdefault('background_color', '#F2F2F2')
         self.settings.setdefault('selected_entry_color', '#FFDF4D')
         self.settings.setdefault('selected_tile_color', '#36A8FF')
+        self.settings.setdefault('icon_color', '#FFFFFF')
+        self.settings.setdefault('icon_opacity', 0)
         self.settings.setdefault('theme_presets', {})
+        self.settings['theme_presets'][DEFAULT_THEME_PRESET] = {'grid_color':'#9D9D9D','background_color':'#F2F2F2','selected_entry_color':'#FFDF4D','selected_tile_color':'#36A8FF','icon_color':'#FFFFFF','icon_opacity':0}
         self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
 
@@ -832,6 +835,8 @@ class IconStudio:
             'background_color': self.settings.get('background_color', '#000000'),
             'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
             'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF'),
+            'icon_color': self.settings.get('icon_color', '#FFFFFF'),
+            'icon_opacity': self.settings.get('icon_opacity', 0),
             'theme_presets': self.settings.get('theme_presets', {}),
             'open_texture_tabs': [
                 {
