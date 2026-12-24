@@ -666,17 +666,16 @@ class IconStudio:
             hex_entry.bind('<FocusOut>', parse_hex)
             set_color_from_hex(key, draft[key])
 
+        preset_toolbar = ttk.Frame(preset_panel)
+        preset_toolbar.pack(side='top', fill='x', pady=(0, 6))
         preset_list = tk.Listbox(preset_panel, width=22, height=14, exportselection=False)
-        preset_list.pack(side='left', fill='y')
+        preset_list.pack(side='top', fill='both', expand=True)
         for name in sorted(self.settings.get('theme_presets', {}), key=str.casefold):
             preset_list.insert('end', name)
 
-        preset_actions = ttk.Frame(preset_panel)
-        preset_actions.pack(side='left', fill='y', padx=(8, 0))
-        action_buttons = ttk.Frame(preset_actions)
-        action_buttons.pack(expand=True)
-        ttk.Button(action_buttons, text='Save', command=lambda: save_preset()).pack(pady=(0, 6))
-        ttk.Button(action_buttons, text='Load', command=lambda: load_preset()).pack()
+        ttk.Button(preset_toolbar, text='Save', command=lambda: save_preset()).pack(side='left', padx=(0, 4))
+        ttk.Button(preset_toolbar, text='Load', command=lambda: load_preset()).pack(side='left', padx=4)
+        ttk.Button(preset_toolbar, text='Delete', command=lambda: delete_preset()).pack(side='left', padx=4)
 
         def load_preset(_event=None):
             selected = preset_list.curselection()
@@ -691,6 +690,19 @@ class IconStudio:
                     continue
                 set_color_from_hex(key, value)
             self._preview_theme_colors(draft)
+
+        def delete_preset():
+            selected = preset_list.curselection()
+            if not selected:
+                messagebox.showinfo('No preset selected', 'Select a preset to delete.', parent=dialog)
+                return
+            name = preset_list.get(selected[0])
+            if not messagebox.askyesno('Delete preset', f'Delete the preset "{name}"?', parent=dialog):
+                return
+            presets = self.settings.get('theme_presets', {})
+            presets.pop(name, None)
+            self._save_settings()
+            preset_list.delete(selected[0])
 
         def save_preset():
             name_dialog = tk.Toplevel(dialog)
