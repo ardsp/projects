@@ -553,7 +553,7 @@ class IconStudio:
             # Project the entered color onto the black -> pure hue -> white ramp.
             if max(rgb) - min(rgb) < 1e-6:
                 return 1.0 if max(rgb) > 0.999 else 0.0
-            if max(rgb) <= max(pure) + 1e-6:
+            if all(rgb[i] <= pure[i] + 1e-6 for i in range(3)):
                 ratios = [rgb[i] / pure[i] for i in range(3) if pure[i] > 1e-6]
                 return max(0.0, min(0.5, (sum(ratios) / len(ratios)) * 0.5))
             ratios = [(rgb[i] - pure[i]) / (1.0 - pure[i])
@@ -700,7 +700,7 @@ class IconStudio:
             name_dialog.grab_set()
             content = ttk.Frame(name_dialog, padding=12)
             content.pack(fill='both', expand=True)
-            ttk.Label(content, text='New entry name:').pack(anchor='w')
+            ttk.Label(content, text='Preset name:').pack(anchor='w')
             name_var = tk.StringVar()
             name_entry = ttk.Entry(content, textvariable=name_var, width=36)
             name_entry.pack(fill='x', pady=(5, 12))
