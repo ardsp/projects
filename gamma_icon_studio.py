@@ -262,6 +262,7 @@ if OPENGL_AVAILABLE:
             _GL.glTranslatef(ox, oy, 0.0)
             view, image = self._view, self._image
             if view is None or image is None: return
+            image = view.get('display_image', image)
             if view.get('gl_texture_dirty', True):
                 self._upload(self._texture, image)
                 view['gl_texture_dirty'] = False
@@ -1377,8 +1378,10 @@ class IconStudio:
         zoom = self._valid_float(saved.get('zoom'), 0.75, 0.15, 3.0)
         view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
                          'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom,
-                         'grid_color': self.settings.get('grid_color', '#1A1A1A'),
-                         'background_color': self.settings.get('background_color', '#000000'),
+                         'grid_color': self.settings.get('grid_color', '#9D9D9D'),
+                         'background_color': self.settings.get('background_color', '#F2F2F2'),
+                         'icon_color': self.settings.get('icon_color', '#FFFFFF'),
+                         'icon_opacity': self.settings.get('icon_opacity', 0),
                          'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
                          'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF')}
         viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
@@ -1874,6 +1877,9 @@ class IconStudio:
         settings['background_color'] = self.settings.get('background_color', '#000000')
         settings['selected_entry_color'] = self.settings.get('selected_entry_color', '#FFDF4D')
         settings['selected_tile_color'] = self.settings.get('selected_tile_color', '#36A8FF')
+        settings['icon_color'] = self.settings.get('icon_color', '#FFFFFF')
+        settings['icon_opacity'] = self.settings.get('icon_opacity', 0)
+        self._refresh_viewport_filter(self.active_view)
         if not getattr(self.canvas, 'is_opengl_view', False):
             self.canvas.configure(background=settings['background_color'])
         self.zoom = settings['zoom']
@@ -2047,7 +2053,7 @@ class IconStudio:
             self.update_selection_rect()
             canvas.request_render()
             return
-        image = view['image']
+        image = view.get('display_image', view['image'])
         zoom = self.zoom
 
         # Render into a fixed 384x384 canvas-space tile grid at every zoom.
