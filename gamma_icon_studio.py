@@ -32,6 +32,16 @@ def ltx_texture_value(value):
     return str(Path(value).with_suffix('')) if Path(value).suffix else value
 
 
+def blend_hex_colors(first, second):
+    """Return the channel-wise midpoint between two #RRGGBB colors."""
+    try:
+        a = tuple(int(first[i:i + 2], 16) for i in (1, 3, 5))
+        b = tuple(int(second[i:i + 2], 16) for i in (1, 3, 5))
+        return '#%02X%02X%02X' % tuple(round((x + y) / 2) for x, y in zip(a, b))
+    except (TypeError, ValueError, IndexError):
+        return '#35D05B'
+
+
 # Optional GPU viewport. Without PyOpenGL, the existing Tk Canvas renderer remains available.
 try:
     from OpenGL import GL as _GL
@@ -279,10 +289,19 @@ if OPENGL_AVAILABLE:
                 _GL.glEnd()
 
             ov = view.get('selection_overlay', {})
-            self._outline(ov.get('selection'), (.21,.66,1,1))
-            self._outline(ov.get('entry'), (1,.87,.30,1))
+            tile_color = settings.get('selected_tile_color', '#36A8FF')
+            entry_color = settings.get('selected_entry_color', '#FFDF4D')
+            try:
+                tile_rgba = tuple(int(tile_color[i:i+2], 16) / 255.0 for i in (1, 3, 5)) + (1.0,)
+                entry_rgba = tuple(int(entry_color[i:i+2], 16) / 255.0 for i in (1, 3, 5)) + (1.0,)
+                overlap_hex = blend_hex_colors(tile_color, entry_color)
+                overlap_rgba = tuple(int(overlap_hex[i:i+2], 16) / 255.0 for i in (1, 3, 5)) + (1.0,)
+            except (ValueError, TypeError, IndexError):
+                tile_rgba, entry_rgba, overlap_rgba = (.21,.66,1,1), (1,.87,.30,1), (.21,.82,.36,1)
+            self._outline(ov.get('selection'), tile_rgba)
+            self._outline(ov.get('entry'), entry_rgba)
             if ov.get('overlaps'):
-                _GL.glDisable(_GL.GL_TEXTURE_2D); _GL.glColor4f(.21,.82,.36,1)
+                _GL.glDisable(_GL.GL_TEXTURE_2D); _GL.glColor4f(*overlap_rgba)
                 _GL.glLineWidth(4); _GL.glBegin(_GL.GL_LINES)
                 for x1,y1,x2,y2 in ov['overlaps']:
                     _GL.glVertex2f(x1,y1); _GL.glVertex2f(x2,y2)
@@ -310,6 +329,12 @@ class IconStudio:
 
         self.settings_path = Path(__file__).resolve().with_name('settings.json')
         self.settings = self._load_settings()
+        self.settings.setdefault('grid_color', '#1A1A1A')
+        self.settings.setdefault('background_color', '#000000')
+        self.settings.setdefault('selected_entry_color', '#FFDF4D')
+        self.settings.setdefault('selected_tile_color', '#36A8FF')
+        self.settings.setdefault('theme_mode', 'dark')
+        self.settings.setdefault('theme_presets', {})
         self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
 
@@ -454,188 +479,237 @@ class IconStudio:
             if key:
                 self._activate_texture(key)
 
-    def _choose_view_color(self, view_key, setting_name):
-        if view_key not in self.texture_views:
-            return
-        default = '#1A1A1A' if setting_name == 'grid_color' else '#000000'
-        current = self.settings.get(setting_name, default)
-        self._show_color_picker(
-            'Choose grid color' if setting_name == 'grid_color' else 'Choose background color',
-            current, lambda color, name=setting_name: self._apply_view_color(name, color))
-
-    def _apply_view_color(self, setting_name, color):
-        self.settings[setting_name] = color
+    def _apply_theme(self, theme):
+        color_keys = ('grid_color', 'background_color',
+                      'selected_entry_color', 'selected_tile_color')
+        for key in color_keys:
+            value = str(theme.get(key, self.settings.get(key, '#000000'))).strip()
+            if re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
+                self.settings[key] = value.upper()
+        mode = str(theme.get('theme_mode', self.settings.get('theme_mode', 'dark'))).lower()
+        self.settings['theme_mode'] = mode if mode in ('dark', 'light') else 'dark'
         for view in self.texture_views.values():
-            view['settings'][setting_name] = color
+            for key in color_keys:
+                view['settings'][key] = self.settings[key]
             canvas = view['canvas']
-            if setting_name == 'background_color' and not getattr(canvas, 'is_opengl_view', False):
-                canvas.configure(background=color)
-            if setting_name == 'grid_color' and not getattr(canvas, 'is_opengl_view', False):
+            if not getattr(canvas, 'is_opengl_view', False):
+                canvas.configure(background=self.settings['background_color'])
                 for item in view.get('grid_vertical_items', []) + view.get('grid_horizontal_items', []):
-                    canvas.itemconfigure(item, fill=color)
-            if getattr(canvas, 'is_opengl_view', False):
-                canvas.request_render()
-        self._save_settings()
+                    canvas.itemconfigure(item, fill=self.settings['grid_color'])
+        self._apply_interface_mode()
         if self.active_view:
             self.redraw()
+            self.update_selection_rect()
+        self._save_settings()
 
-    def _show_color_picker(self, title, initial_color, on_apply):
+    def _apply_interface_mode(self):
+        mode = self.settings.get('theme_mode', 'dark')
+        style = ttk.Style(self.root)
+        try:
+            style.theme_use('clam')
+        except tk.TclError:
+            pass
+        if mode == 'dark':
+            bg, panel, fg, field, select = '#252525', '#303030', '#E8E8E8', '#181818', '#3D6388'
+        else:
+            bg, panel, fg, field, select = '#F0F0F0', '#FFFFFF', '#202020', '#FFFFFF', '#B8D8F5'
+        self.root.configure(background=bg)
+        for name in ('TFrame', 'TLabelframe'):
+            style.configure(name, background=panel)
+        for name in ('TLabel', 'TLabelframe.Label', 'TCheckbutton', 'TRadiobutton'):
+            style.configure(name, background=panel, foreground=fg)
+        style.configure('TButton', background=panel, foreground=fg)
+        style.map('TButton', background=[('active', select)], foreground=[('disabled', '#888888')])
+        style.configure('TEntry', fieldbackground=field, foreground=fg)
+        style.configure('TCombobox', fieldbackground=field, foreground=fg)
+        style.configure('TSpinbox', fieldbackground=field, foreground=fg)
+        style.configure('TNotebook', background=bg)
+        style.configure('TNotebook.Tab', background=panel, foreground=fg)
+        style.map('TNotebook.Tab', background=[('selected', select)])
+        style.configure('Horizontal.TScrollbar', background=panel)
+        style.configure('Vertical.TScrollbar', background=panel)
+
+    def open_theme_dialog(self):
         import colorsys
         from PIL import Image, ImageTk
+        from tkinter import simpledialog
 
-        value = str(initial_color or '#000000').lstrip('#')
-        if len(value) != 6:
-            value = '000000'
-        rgb = tuple(int(value[i:i + 2], 16) for i in (0, 2, 4))
-        hue, saturation, brightness = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+        keys = (
+            ('grid_color', 'Grid color'),
+            ('background_color', 'Background color'),
+            ('selected_entry_color', 'Selected entry color'),
+            ('selected_tile_color', 'Selected tile color'),
+        )
+        defaults = {'grid_color': '#1A1A1A', 'background_color': '#000000',
+                    'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF'}
+        draft = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
+        draft['theme_mode'] = self.settings.get('theme_mode', 'dark')
+        states, controls = {}, {}
 
         dialog = tk.Toplevel(self.root)
-        dialog.title(title)
+        dialog.title('Theme')
         dialog.transient(self.root)
-        dialog.resizable(False, False)
+        dialog.geometry('820x650')
+        dialog.minsize(760, 560)
         outer = ttk.Frame(dialog, padding=12)
         outer.pack(fill='both', expand=True)
+        ttk.Label(outer, text='Theme colors', font=('Segoe UI', 11, 'bold')).pack(anchor='w', pady=(0, 8))
+        body = ttk.Frame(outer)
+        body.pack(fill='both', expand=True)
+        color_panel = ttk.Frame(body)
+        color_panel.pack(side='left', fill='both', expand=True, padx=(0, 12))
+        preset_panel = ttk.Frame(body)
+        preset_panel.pack(side='right', fill='y')
+        ttk.Label(preset_panel, text='Presets', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        preset_list = tk.Listbox(preset_panel, width=22, height=22, exportselection=False)
+        preset_list.pack(fill='y', expand=True, pady=(5, 6))
+        for name in sorted(self.settings.get('theme_presets', {})):
+            preset_list.insert('end', name)
 
-        ttk.Label(outer, text='Color').grid(row=0, column=0, sticky='w')
-        square = tk.Canvas(outer, width=256, height=256, highlightthickness=1,
-                           highlightbackground='#777777', cursor='crosshair')
-        square.grid(row=1, column=0, sticky='w', pady=(3, 8))
-        square_photo = None
-        marker = square.create_oval(0, 0, 10, 10, outline='white', width=2)
+        mode_var = tk.StringVar(value=draft['theme_mode'])
+        mode_row = ttk.Frame(color_panel)
+        mode_row.pack(fill='x', pady=(0, 10))
+        ttk.Label(mode_row, text='Interface mode:').pack(side='left')
+        mode_box = ttk.Combobox(mode_row, textvariable=mode_var, values=('dark', 'light'),
+                                state='readonly', width=10)
+        mode_box.pack(side='left', padx=8)
+        mode_box.bind('<<ComboboxSelected>>',
+                      lambda _e: draft.__setitem__('theme_mode', mode_var.get()))
 
-        brightness_var = tk.DoubleVar(value=max(0.05, brightness))
-        preview = tk.Canvas(outer, width=48, height=36, highlightthickness=1,
-                            highlightbackground='#777777')
-        preview.grid(row=1, column=1, padx=(12, 0), sticky='n')
-        hex_var = tk.StringVar(value='#%02X%02X%02X' % rgb)
-        ttk.Label(outer, textvariable=hex_var, width=10).grid(
-            row=1, column=1, padx=(12, 0), pady=(44, 0), sticky='n')
+        image_refs = {}
+        for key, label in keys:
+            row = ttk.LabelFrame(color_panel, text=label, padding=7)
+            row.pack(fill='x', pady=4)
+            strip = tk.Canvas(row, width=256, height=18, highlightthickness=1,
+                              highlightbackground='#777777', cursor='hand2')
+            strip.pack(side='left', padx=(0, 9))
+            preview = tk.Canvas(row, width=34, height=24, highlightthickness=1,
+                                highlightbackground='#777777')
+            preview.pack(side='left', padx=(0, 8))
+            hex_var = tk.StringVar(value=draft[key])
+            hex_entry = ttk.Entry(row, textvariable=hex_var, width=10)
+            hex_entry.pack(side='left')
+            ttk.Label(row, text='Brightness').pack(side='left', padx=(9, 3))
+            brightness_var = tk.DoubleVar(value=1.0)
+            brightness = ttk.Scale(row, from_=0.0, to=1.0, variable=brightness_var, length=110)
+            brightness.pack(side='left', padx=3)
+            raw = draft[key].lstrip('#')
+            try:
+                rgb = tuple(int(raw[i:i+2], 16) for i in (0, 2, 4))
+            except (ValueError, IndexError):
+                rgb = (255, 255, 255)
+            hue, saturation, _old_brightness = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+            states[key] = {'hue': hue, 'saturation': saturation, 'brightness': 1.0}
+            strip_image = Image.new('RGB', (256, 18))
+            pixels = strip_image.load()
+            for x in range(256):
+                color = colorsys.hsv_to_rgb(x / 255, 1.0, 1.0)
+                for y in range(18):
+                    pixels[x, y] = tuple(round(c * 255) for c in color)
+            photo = ImageTk.PhotoImage(strip_image)
+            image_refs[key] = photo
+            strip.create_image(0, 0, image=photo, anchor='nw')
+            marker = strip.create_line(hue * 255, 0, hue * 255, 18, fill='white', width=3)
+            controls[key] = {'hex': hex_var, 'entry': hex_entry, 'preview': preview,
+                             'strip': strip, 'marker': marker, 'brightness': brightness_var}
 
-        ttk.Label(outer, text='Brightness').grid(row=2, column=0, sticky='w', pady=(4, 0))
-        brightness_scale = ttk.Scale(outer, from_=0.05, to=1.0, variable=brightness_var)
-        brightness_scale.grid(row=3, column=0, sticky='ew', pady=(2, 8))
+            def refresh_color(color_key=key):
+                state = states[color_key]
+                ctl = controls[color_key]
+                rgb_now = colorsys.hsv_to_rgb(state['hue'], state['saturation'], state['brightness'])
+                color = '#%02X%02X%02X' % tuple(round(c * 255) for c in rgb_now)
+                draft[color_key] = color
+                ctl['hex'].set(color)
+                ctl['preview'].delete('all')
+                ctl['preview'].create_rectangle(0, 0, 34, 24, fill=color, outline=color)
+                ctl['strip'].coords(ctl['marker'], state['hue'] * 255, 0,
+                                    state['hue'] * 255, 18)
 
-        state = {'hue': hue, 'saturation': saturation}
+            def choose_hue(event, color_key=key):
+                states[color_key]['hue'] = max(0.0, min(1.0, event.x / 255))
+                refresh_color(color_key)
 
-        def current_hex():
-            rr, gg, bb = colorsys.hsv_to_rgb(
-                state['hue'], state['saturation'], brightness_var.get())
-            return '#%02X%02X%02X' % (
-                round(rr * 255), round(gg * 255), round(bb * 255))
+            def change_brightness(value, color_key=key):
+                states[color_key]['brightness'] = float(value)
+                refresh_color(color_key)
 
-        def update_marker():
-            px = state['hue'] * 255
-            py = (1.0 - state['saturation']) * 255
-            square.coords(marker, px - 5, py - 5, px + 5, py + 5)
-            color = current_hex()
-            hex_var.set(color)
-            preview.delete('all')
-            preview.create_rectangle(0, 0, 48, 36, fill=color, outline=color)
+            def parse_hex(_event=None, color_key=key):
+                raw_value = controls[color_key]['hex'].get().strip()
+                if not raw_value.startswith('#'):
+                    raw_value = '#' + raw_value
+                if not re.fullmatch(r'#[0-9A-Fa-f]{6}', raw_value):
+                    controls[color_key]['entry'].configure(foreground='#CC3333')
+                    return
+                controls[color_key]['entry'].configure(foreground='')
+                rgb_value = tuple(int(raw_value[i:i+2], 16) for i in (1, 3, 5))
+                h, sat, val = colorsys.rgb_to_hsv(*(c / 255 for c in rgb_value))
+                states[color_key].update(hue=h, saturation=sat, brightness=val)
+                controls[color_key]['brightness'].set(val)
+                draft[color_key] = raw_value.upper()
+                refresh_color(color_key)
 
-        def render_square():
-            nonlocal square_photo
-            image = Image.new('RGB', (256, 256))
-            pixels = image.load()
-            level = max(0.05, min(1.0, brightness_var.get()))
-            for py in range(256):
-                sat = 1.0 - py / 255
-                for px in range(256):
-                    pixels[px, py] = tuple(
-                        round(channel * 255) for channel in
-                        colorsys.hsv_to_rgb(px / 255, sat, level))
-            square_photo = ImageTk.PhotoImage(image)
-            square.delete('gradient')
-            square.create_image(0, 0, image=square_photo, anchor='nw',
-                                tags=('gradient',))
-            square.tag_lower('gradient')
-            update_marker()
+            strip.bind('<Button-1>', choose_hue)
+            strip.bind('<B1-Motion>', choose_hue)
+            brightness.configure(command=change_brightness)
+            hex_entry.bind('<Return>', parse_hex)
+            hex_entry.bind('<FocusOut>', parse_hex)
+            refresh_color(key)
 
-        def pick_square(event):
-            state['hue'] = max(0.0, min(1.0, event.x / 255))
-            state['saturation'] = 1.0 - max(0.0, min(1.0, event.y / 255))
-            update_marker()
+        def load_preset(_event=None):
+            selected = preset_list.curselection()
+            if not selected:
+                return
+            name = preset_list.get(selected[0])
+            preset = self.settings.get('theme_presets', {}).get(name, {})
+            for key, _label in keys:
+                if key not in preset or not re.fullmatch(r'#[0-9A-Fa-f]{6}', str(preset[key])):
+                    continue
+                draft[key] = preset[key].upper()
+                rgb = tuple(int(draft[key][i:i+2], 16) for i in (1, 3, 5))
+                h, sat, val = colorsys.rgb_to_hsv(*(c / 255 for c in rgb))
+                states[key].update(hue=h, saturation=sat, brightness=val)
+                controls[key]['brightness'].set(val)
+                controls[key]['hex'].set(draft[key])
+                controls[key]['preview'].delete('all')
+                controls[key]['preview'].create_rectangle(0, 0, 34, 24,
+                                                           fill=draft[key], outline=draft[key])
+                controls[key]['strip'].coords(controls[key]['marker'], h * 255, 0, h * 255, 18)
+            mode = preset.get('theme_mode', draft['theme_mode'])
+            draft['theme_mode'] = mode if mode in ('dark', 'light') else 'dark'
+            mode_var.set(draft['theme_mode'])
 
-        square.bind('<Button-1>', pick_square)
-        square.bind('<B1-Motion>', pick_square)
-        brightness_scale.configure(command=lambda _value: render_square())
-        render_square()
+        preset_list.bind('<<ListboxSelect>>', load_preset)
 
-        buttons = ttk.Frame(outer)
-        buttons.grid(row=4, column=0, columnspan=2, pady=(4, 0))
-        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=4)
+        actions = ttk.Frame(outer)
+        actions.pack(fill='x', pady=(10, 0))
 
-        def apply():
-            on_apply(current_hex())
+        def save_preset():
+            name = simpledialog.askstring('Save theme preset', 'Preset name:', parent=dialog)
+            if not name or not name.strip():
+                return
+            name = name.strip()
+            self.settings.setdefault('theme_presets', {})[name] = dict(draft)
+            self._save_settings()
+            names = list(preset_list.get(0, 'end'))
+            if name not in names:
+                preset_list.insert('end', name)
+            index = list(preset_list.get(0, 'end')).index(name)
+            preset_list.selection_clear(0, 'end')
+            preset_list.selection_set(index)
+            preset_list.see(index)
+
+        ttk.Button(actions, text='Save preset...', command=save_preset).pack(side='left')
+        ttk.Button(actions, text='Cancel', command=dialog.destroy).pack(side='right', padx=(5, 0))
+
+        def apply_theme():
+            draft['theme_mode'] = mode_var.get()
+            self._apply_theme(draft)
             dialog.destroy()
 
-        ttk.Button(buttons, text='OK', command=apply).pack(side='left', padx=4)
-        outer.columnconfigure(0, weight=1)
+        ttk.Button(actions, text='OK', command=apply_theme).pack(side='right')
+        dialog.bind('<Escape>', lambda _e: dialog.destroy())
         self._center_dialog(dialog)
         dialog.grab_set()
-
-    def _on_view_settings_changed(self, *_):
-        if self._loading_view_settings or not self.active_view:
-            return
-        settings = self.active_view['settings']
-        settings.update({
-            'tile_size': self._valid_int(self.tile.get(), 50, 1, 512),
-            'columns': self._valid_int(self.grid_cols.get(), 20, 1, 200),
-            'rows': self._valid_int(self.grid_rows.get(), 20, 1, 200),
-            'show_grid': bool(self.grid_visible.get()),
-            'zoom': self.zoom,
-        })
-        self._save_settings()
-        self.redraw()
-
-    def _on_application_close(self):
-        if any(view.get('entries_modified', False) or view.get('image_modified', False)
-               for view in self.texture_views.values()) and not messagebox.askyesno(
-                'Exit GAMMA Icon Studio?',
-                'One or more Editor tabs have unsaved texture or configured-entry changes. Exit anyway?'):
-            return
-        self._save_active_view_settings()
-        self._save_settings()
-        self.root.destroy()
-
-    def _load_settings(self):
-        try:
-            data = json.loads(self.settings_path.read_text(encoding='utf-8'))
-            return data if isinstance(data, dict) else {}
-        except (OSError, json.JSONDecodeError):
-            return {}
-
-    def _save_settings(self):
-        data = {
-            'texture_directory': self.texture_dir.get().strip(),
-            'config_directory': self.config_dir.get().strip(),
-            'texconv_path': self.settings.get('texconv_path', ''),
-            'grid_color': self.settings.get('grid_color', '#1A1A1A'),
-            'background_color': self.settings.get('background_color', '#000000'),
-            'open_texture_tabs': [
-                {
-                    'path': str(view['path']),
-                    'tile_size': view['settings']['tile_size'],
-                    'columns': view['settings']['columns'],
-                    'rows': view['settings']['rows'],
-                    'show_grid': view['settings']['show_grid'],
-                    'zoom': view['settings']['zoom'],
-                    'config_path': str(view['config_path']) if view.get('config_path') else None,
-                    'current_editor_config_path': str(view['current_editor_config_path']) if view.get('current_editor_config_path') else None,
-                    'entries': view.get('entries', {}),
-                    'entry_sources': {name: sorted(sources) for name, sources in view.get('entry_sources', {}).items()},
-                    'selected_name': view.get('selected_name'),
-                    'selection': list(view.get('selection', (0, 0, 1, 1))),
-                    'entry_fields': view.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}),
-                    'entries_modified': bool(view.get('entries_modified', False)),
-                }
-                for view in self.texture_views.values()
-            ],
-        }
-        try:
-            self.settings_path.write_text(json.dumps(data, indent=4) + '\n', encoding='utf-8')
-            self.settings = data
-        except OSError as exc:
-            messagebox.showerror('Could not save settings', str(exc))
 
     def _build_ui(self):
         style = ttk.Style(self.root)
@@ -652,6 +726,7 @@ class IconStudio:
         self._build_editor_page()
         self._build_data_page()
 
+        self._apply_interface_mode()
         status_text = ('Ready — OpenGL GPU viewport' if OPENGL_AVAILABLE else
                        'Ready — Tk Canvas fallback; install PyOpenGL for GPU rendering')
         self.status = ttk.Label(self.root, text=status_text, relief='sunken', anchor='w', padding=4)
@@ -1092,7 +1167,9 @@ class IconStudio:
         view_settings = {'tile_size': tile_size, 'columns': cols, 'rows': rows,
                          'show_grid': bool(saved.get('show_grid', True)), 'zoom': zoom,
                          'grid_color': self.settings.get('grid_color', '#1A1A1A'),
-                         'background_color': self.settings.get('background_color', '#000000')}
+                         'background_color': self.settings.get('background_color', '#000000'),
+                         'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
+                         'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF')}
         viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
         viewbar.pack(fill='x')
         ttk.Label(viewbar, text='Tile size:').pack(side='left')
@@ -1107,8 +1184,7 @@ class IconStudio:
         zoom_label = ttk.Label(viewbar, text=f'{round(zoom * 100)}%')
         zoom_label.pack(side='left')
         ttk.Checkbutton(viewbar, text='Show grid', variable=self.grid_visible, command=self.redraw).pack(side='left', padx=(12, 0))
-        ttk.Button(viewbar, text='Grid color...', command=lambda: self._choose_view_color(key, 'grid_color')).pack(side='left', padx=(8, 2))
-        ttk.Button(viewbar, text='Background color...', command=lambda: self._choose_view_color(key, 'background_color')).pack(side='left', padx=2)
+        ttk.Button(viewbar, text='Theme', command=self.open_theme_dialog).pack(side='left', padx=(8, 2))
         canvas_frame = ttk.Frame(frame)
         canvas_frame.pack(fill='both', expand=True)
         if OPENGL_AVAILABLE:
@@ -1585,6 +1661,8 @@ class IconStudio:
         self.grid_visible.set(settings['show_grid'])
         settings['grid_color'] = self.settings.get('grid_color', '#1A1A1A')
         settings['background_color'] = self.settings.get('background_color', '#000000')
+        settings['selected_entry_color'] = self.settings.get('selected_entry_color', '#FFDF4D')
+        settings['selected_tile_color'] = self.settings.get('selected_tile_color', '#36A8FF')
         if not getattr(self.canvas, 'is_opengl_view', False):
             self.canvas.configure(background=settings['background_color'])
         self.zoom = settings['zoom']
@@ -2541,7 +2619,7 @@ class IconStudio:
         x1, y1 = x * tile * self.zoom, y * tile * self.zoom
         x2 = min((x + w) * tile, self.image.width) * self.zoom
         y2 = min((y + h) * tile, self.image.height) * self.zoom
-        self.canvas.create_rectangle(x1, y1, x2, y2, outline='#36a8ff', width=3, tags='selection')
+        self.canvas.create_rectangle(x1, y1, x2, y2, outline=self.settings.get('selected_tile_color', '#36A8FF'), width=3, tags='selection')
         self.canvas.delete('selected-entry')
         if self.selected_name in self.entries:
             entry = self.entries[self.selected_name]
@@ -2551,12 +2629,12 @@ class IconStudio:
                 ex1, ey1 = ex * tile * self.zoom, ey * tile * self.zoom
                 ex2 = min((ex + ew) * tile, self.image.width) * self.zoom
                 ey2 = min((ey + eh) * tile, self.image.height) * self.zoom
-                self.canvas.create_rectangle(ex1, ey1, ex2, ey2, outline='#ffdf4d', width=3,
+                self.canvas.create_rectangle(ex1, ey1, ex2, ey2, outline=self.settings.get('selected_entry_color', '#FFDF4D'), width=3,
                                              tags='selected-entry')
 
                 # Highlight any coincident borders in green so the configured
                 # entry and current tile selection remain distinguishable.
-                green = '#35d05b'
+                green = blend_hex_colors(self.settings.get('selected_tile_color', '#36A8FF'), self.settings.get('selected_entry_color', '#FFDF4D'))
                 tolerance = 0.01
 
                 def draw_shared_horizontal(y_a, y_b, start_a, end_a, start_b, end_b):
