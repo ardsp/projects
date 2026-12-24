@@ -1852,6 +1852,7 @@ class IconStudio:
             messagebox.showerror('Import failed', f'{path}\n{exc}')
             return
         entries_were_dirty = bool(view.get('entries_modified', False))
+        entries_before_import = self._entry_state_snapshot(view)
         old_path = view.get('config_path')
         if old_path:
             old_key = str(old_path.resolve())
@@ -1872,6 +1873,13 @@ class IconStudio:
             view['saved_entries_snapshot'] = copy.deepcopy(view.get('entries', {}))
             view['base_entries_modified'] = False
             view['entries_modified'] = False
+            applied_history = view.get('history', [])[:view.get('history_index', 0)]
+            view['history'] = [item for item in applied_history if item.get('kind') == 'image']
+            view['history_index'] = len(view['history'])
+        else:
+            self._push_history(view, {'kind': 'entries', 'label': 'import config',
+                                      'before': entries_before_import,
+                                      'after': self._entry_state_snapshot(view)})
         view['config_path'] = path
         view['current_editor_config_path'] = path
         self.editor_config_paths.add(source_key)
