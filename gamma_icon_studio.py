@@ -545,7 +545,6 @@ class IconStudio:
                                      action_commands=[
                                          ('Import config...', lambda k=key: self.import_config_dialog(k)),
                                          ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
-                                         ('Close tab', lambda k=key: self.close_texture_tab(k)),
                                      ])
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
@@ -570,22 +569,22 @@ class IconStudio:
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
                                 action_commands=None):
-        """Create a custom config tab with title, close control, and file actions."""
+        """Create a custom file tab with a top-left close control and file actions."""
         header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=2)
         controls = tk.Frame(header)
         controls.pack(fill='x')
-        select_button = tk.Button(
-            controls, text=title, command=lambda: self._select_file_tab(frame),
-            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
-            activebackground='#dceeff', activeforeground='#102a43'
-        )
-        select_button.pack(side='left')
         close_button = tk.Button(
             controls, text='×', command=close_command,
             relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
             activebackground='#ffd6d6', activeforeground='#8b0000'
         )
-        close_button.pack(side='left')
+        close_button.pack(side='left', anchor='nw')
+        select_button = tk.Button(
+            controls, text=title, command=lambda: self._select_file_tab(frame),
+            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+            activebackground='#dceeff', activeforeground='#102a43'
+        )
+        select_button.pack(side='left', anchor='nw')
         if action_commands:
             ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
             action_bar = tk.Frame(header)
@@ -1449,7 +1448,6 @@ class IconStudio:
                                      action_commands=[
                                          ('Assign to editor tab...', lambda d=self.config_documents[key]: self.assign_config_to_editor_tab(d)),
                                          ('Reload config', lambda d=self.config_documents[key]: self.reload_config_tab(d)),
-                                         ('Close tab', lambda d=self.config_documents[key]: self.close_config_tab(d)),
                                      ])
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
