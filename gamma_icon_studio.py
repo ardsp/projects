@@ -786,6 +786,8 @@ class IconStudio:
         view = self.texture_views.get(texture_key_value)
         if not view:
             return
+        self.texture_tabs.select(view['frame'])
+        self.on_texture_tab_changed()
         path = filedialog.askopenfilename(title=f'Import config for {view["path"].name}',
             initialdir=self.config_dir.get() or None,
             filetypes=[('Config files', '*.ltx *.ini *.cfg *.xml *.txt *.script'), ('All files', '*.*')])
