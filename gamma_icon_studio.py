@@ -2234,6 +2234,7 @@ class IconStudio:
         expected_codes = {
             'BC3_UNORM': 77, 'BC3_UNORM_SRGB': 78,
             'BC7_UNORM': 98, 'BC7_UNORM_SRGB': 99,
+            'R8G8B8A8_UNORM': 28, 'R8G8B8A8_UNORM_SRGB': 29,
         }
         if dxgi_format != expected_codes.get(expected_format):
             raise RuntimeError(
@@ -2308,8 +2309,9 @@ class IconStudio:
         color_var = tk.StringVar(value='Linear')
         mipmaps_var = tk.BooleanVar(value=False)
 
-        ttk.Label(content, text='Compression format').grid(row=1, column=0, sticky='w', padx=(0, 16), pady=4)
-        format_box = ttk.Combobox(content, textvariable=format_var, values=('BC3', 'BC7'),
+        ttk.Label(content, text='DDS format').grid(row=1, column=0, sticky='w', padx=(0, 16), pady=4)
+        format_box = ttk.Combobox(content, textvariable=format_var,
+                                  values=('BC3', 'BC7', 'RGBA8 (uncompressed)'),
                                   state='readonly', width=24)
         format_box.grid(row=1, column=1, sticky='ew', pady=4)
 
@@ -2332,12 +2334,13 @@ class IconStudio:
             content,
             text=('Fine / Maximum uses DirectXTex’s maximum BC7 mode search; it is not the same encoder as Intel Texture Works Fine. '
                   'Linear/sRGB changes color interpretation, not compression quality. '
-                  'BC3 has a fixed quality path. Mipmaps are off by default to avoid blending neighboring atlas icons.'),
+                  'BC3 has a fixed quality path; RGBA8 is uncompressed and useful as a reference. '
+                  'Mipmaps are off by default to avoid blending neighboring atlas icons.'),
             wraplength=390, justify='left')
         explanation.grid(row=5, column=0, columnspan=2, sticky='w', pady=(6, 12))
 
         def update_quality_state(_event=None):
-            if format_var.get() == 'BC3':
+            if format_var.get() in ('BC3', 'RGBA8 (uncompressed)'):
                 quality_var.set('Standard')
                 quality_box.configure(state='disabled')
             else:
@@ -2362,7 +2365,8 @@ class IconStudio:
 
             selected_format = format_var.get()
             color_suffix = '_SRGB' if color_var.get() == 'sRGB' else ''
-            dxgi_format = f'{selected_format}_UNORM{color_suffix}'
+            format_base = 'R8G8B8A8' if selected_format == 'RGBA8 (uncompressed)' else selected_format
+            dxgi_format = f'{format_base}_UNORM{color_suffix}'
             args = [texconv, '-nologo', '-f', dxgi_format,
                     '-m', '0' if mipmaps_var.get() else '1', '-y']
             if color_var.get() == 'sRGB':
