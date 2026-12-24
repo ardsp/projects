@@ -3,6 +3,7 @@ import json
 import re
 import shutil
 import subprocess
+import struct
 import tempfile
 from collections import OrderedDict
 import tkinter as tk
@@ -10,9 +11,9 @@ from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 
 try:
-    from PIL import Image, ImageTk
+    from PIL import Image, ImageTk, ImageChops, ImageStat
 except ImportError:
-    Image = ImageTk = None
+    Image = ImageTk = ImageChops = ImageStat = None
 
 APP_TITLE = 'GAMMA Icon Studio'
 TEXTURE_EXTENSIONS = {'.dds', '.png', '.tga', '.bmp', '.jpg', '.jpeg', '.webp'}
@@ -2212,6 +2213,64 @@ class IconStudio:
         self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
 
 
+    def _verify_dds_export(self, texconv, dds_path, source_image, expected_format, mipmaps_enabled):
+        data = Path(dds_path).read_bytes()
+        if len(data) < 128 or data[:4] != b'DDS ':
+            raise RuntimeError('The encoder did not produce a valid DDS header.')
+        if struct.unpack_from('<I', data, 4)[0] != 124:
+            raise RuntimeError('The DDS header size is invalid.')
+
+        fourcc = data[84:88]
+        dxgi_format = None
+        if fourcc == b'DX10':
+            if len(data) < 148:
+                raise RuntimeError('The DDS DX10 header is incomplete.')
+            dxgi_format = struct.unpack_from('<I', data, 128)[0]
+        elif fourcc == b'DXT5' and expected_format == 'BC3_UNORM':
+            dxgi_format = 77
+        else:
+            raise RuntimeError(f'Unexpected DDS pixel format marker: {fourcc!r}')
+
+        expected_codes = {
+            'BC3_UNORM': 77, 'BC3_UNORM_SRGB': 78,
+            'BC7_UNORM': 98, 'BC7_UNORM_SRGB': 99,
+        }
+        if dxgi_format != expected_codes.get(expected_format):
+            raise RuntimeError(
+                f'DDS format verification failed: expected {expected_format}, '
+                f'found DXGI format {dxgi_format}.')
+
+        mip_count = struct.unpack_from('<I', data, 28)[0] or 1
+        if not mipmaps_enabled and mip_count != 1:
+            raise RuntimeError(f'Expected one mip level, but the DDS contains {mip_count}.')
+
+        with tempfile.TemporaryDirectory(prefix='gamma_icon_dds_verify_') as temp_dir:
+            decoded_dir = Path(temp_dir)
+            result = subprocess.run(
+                [texconv, '-nologo', '-ft', 'png', '-y', '-o', str(decoded_dir), str(dds_path)],
+                capture_output=True, text=True, timeout=300, check=False)
+            decoded_path = decoded_dir / (Path(dds_path).stem + '.png')
+            if result.returncode != 0 or not decoded_path.is_file():
+                details = '\\n'.join(part for part in
+                                       (result.stdout.strip(), result.stderr.strip()) if part)
+                raise RuntimeError('DDS decode verification failed: ' +
+                                   (details or f'texconv exited with code {result.returncode}'))
+            with Image.open(decoded_path) as decoded_file:
+                decoded = decoded_file.convert('RGBA')
+
+        original = source_image.convert('RGBA')
+        if decoded.size != original.size:
+            raise RuntimeError(
+                f'DDS dimensions changed during export: {original.width}×{original.height} '
+                f'to {decoded.width}×{decoded.height}.')
+        stats = ImageStat.Stat(ImageChops.difference(original, decoded))
+        means = stats.mean
+        max_error = max(high for _low, high in stats.extrema)
+        return (f'Header verified: {expected_format}; {mip_count} mip level(s).\\n'
+                f'Round-trip mean absolute error — RGB: '
+                f'{sum(means[:3]) / 3:.3f}/255; alpha: {means[3]:.3f}/255; '
+                f'max channel error: {max_error:.0f}/255.')
+
     def _find_texconv(self):
         configured = str(self.settings.get('texconv_path', '') or '').strip()
         if configured and Path(configured).is_file():
@@ -2337,9 +2396,11 @@ class IconStudio:
                                             timeout=300, check=False)
                     generated = output_dir / 'icon_atlas.dds'
                     if result.returncode != 0 or not generated.is_file():
-                        details = '\\n'.join(part for part in
+                        details = '\n'.join(part for part in
                                                (result.stdout.strip(), result.stderr.strip()) if part)
                         raise RuntimeError(details or f'texconv exited with code {result.returncode}')
+                    verification = self._verify_dds_export(
+                        texconv, generated, self.image.copy(), dxgi_format, mipmaps_var.get())
                     shutil.copy2(generated, output)
             except subprocess.TimeoutExpired:
                 messagebox.showerror('DDS export timed out',
@@ -2357,9 +2418,10 @@ class IconStudio:
             dialog.destroy()
             self.status.configure(text=f'Exported {Path(output).name} — {dxgi_format}')
             messagebox.showinfo('DDS export complete',
-                                f'Created {output}\\nFormat: {dxgi_format}\\n'
-                                f'Quality: {quality_var.get()}\\n'
-                                f'Mipmaps: {"full chain" if mipmaps_var.get() else "disabled"}')
+                                f'Created {output}\nFormat: {dxgi_format}\n'
+                                f'Quality: {quality_var.get()}\n'
+                                f'Mipmaps: {"full chain" if mipmaps_var.get() else "disabled"}\n'
+                                f'{verification}')
 
         buttons = ttk.Frame(content)
         buttons.grid(row=6, column=0, columnspan=2, pady=(4, 0))
