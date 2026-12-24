@@ -1004,20 +1004,36 @@ class IconStudio:
         top = ttk.Frame(self.editor_page, padding=8)
         top.pack(fill='x')
 
-        # Keep related actions visually joined, with a fine divider between
-        # neighboring buttons instead of the old individually spaced layout.
+        # Use flat Tk buttons inside one shared group outline. ttk.Button keeps
+        # the platform theme's individual button chrome, which prevents a truly
+        # joined segmented-toolbar appearance.
         toolbar_style = ttk.Style(self.root)
-        toolbar_style.configure('EditorToolbar.TButton', padding=(8, 5))
+        toolbar_bg = toolbar_style.lookup('TButton', 'background') or toolbar_style.lookup('TFrame', 'background') or self.root.cget('background')
+        toolbar_fg = toolbar_style.lookup('TButton', 'foreground') or self.root.cget('foreground')
+        hover_bg = toolbar_style.lookup('TButton', 'background', state=('active',)) or toolbar_bg
+        pressed_bg = toolbar_style.lookup('TButton', 'background', state=('pressed',)) or hover_bg
+        separator_color = toolbar_style.lookup('TSeparator', 'background') or toolbar_style.lookup('TFrame', 'bordercolor') or '#B8B8B8'
 
         def add_toolbar_group(items):
-            group = ttk.Frame(top)
+            group = tk.Frame(
+                top, background=toolbar_bg, bd=0, highlightthickness=1,
+                highlightbackground=separator_color, highlightcolor=separator_color)
             group.pack(side='left', padx=(0, 8))
             for index, (label, command) in enumerate(items):
                 if index:
-                    ttk.Separator(group, orient='vertical').pack(
-                        side='left', fill='y', padx=2, pady=5)
-                ttk.Button(group, text=label, command=command,
-                           style='EditorToolbar.TButton').pack(side='left')
+                    tk.Frame(group, width=1, background=separator_color,
+                             bd=0).pack(side='left', fill='y', pady=5)
+                button = tk.Button(
+                    group, text=label, command=command,
+                    background=toolbar_bg, foreground=toolbar_fg,
+                    activebackground=hover_bg, activeforeground=toolbar_fg,
+                    relief='flat', overrelief='flat', bd=0,
+                    highlightthickness=1, highlightbackground=toolbar_bg,
+                    highlightcolor=separator_color,
+                    padx=9, pady=5, takefocus=True, cursor='arrow')
+                button.pack(side='left', fill='y')
+                button.bind('<Enter>', lambda _event, b=button: b.configure(background=hover_bg))
+                button.bind('<Leave>', lambda _event, b=button: b.configure(background=toolbar_bg))
 
         add_toolbar_group([
             ('Open texture...', self.open_texture_dialog),
