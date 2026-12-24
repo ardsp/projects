@@ -724,6 +724,50 @@ class IconStudio:
         self._center_dialog(dialog)
         dialog.grab_set()
 
+    def _load_settings(self):
+        try:
+            data = json.loads(self.settings_path.read_text(encoding='utf-8'))
+            return data if isinstance(data, dict) else {}
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def _save_settings(self):
+        data = {
+            'texture_directory': self.texture_dir.get().strip(),
+            'config_directory': self.config_dir.get().strip(),
+            'texconv_path': self.settings.get('texconv_path', ''),
+            'grid_color': self.settings.get('grid_color', '#1A1A1A'),
+            'background_color': self.settings.get('background_color', '#000000'),
+            'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
+            'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF'),
+            'theme_mode': self.settings.get('theme_mode', 'light'),
+            'theme_presets': self.settings.get('theme_presets', {}),
+            'open_texture_tabs': [
+                {
+                    'path': str(view['path']),
+                    'tile_size': view['settings']['tile_size'],
+                    'columns': view['settings']['columns'],
+                    'rows': view['settings']['rows'],
+                    'show_grid': view['settings']['show_grid'],
+                    'zoom': view['settings']['zoom'],
+                    'config_path': str(view['config_path']) if view.get('config_path') else None,
+                    'current_editor_config_path': str(view['current_editor_config_path']) if view.get('current_editor_config_path') else None,
+                    'entries': view.get('entries', {}),
+                    'entry_sources': {name: sorted(sources) for name, sources in view.get('entry_sources', {}).items()},
+                    'selected_name': view.get('selected_name'),
+                    'selection': list(view.get('selection', (0, 0, 1, 1))),
+                    'entry_fields': view.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}),
+                    'entries_modified': bool(view.get('entries_modified', False)),
+                }
+                for view in self.texture_views.values()
+            ],
+        }
+        try:
+            self.settings_path.write_text(json.dumps(data, indent=4) + '\n', encoding='utf-8')
+            self.settings = data
+        except OSError as exc:
+            messagebox.showerror('Could not save settings', str(exc))
+
     def _build_ui(self):
         style = ttk.Style(self.root)
         style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
