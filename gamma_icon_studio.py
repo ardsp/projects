@@ -1449,7 +1449,9 @@ class IconStudio:
         self.active_view['photo'] = None
         self.active_view['photo_zoom'] = None
         self.image = self.active_view['image']
+        self._refresh_entry_list()
         self.redraw()
+        self.show_entries_for_selection()
         self.status.configure(text=f'Cut {w}×{h} tile area — paste it into any compatible Editor tab')
 
     def paste_tiles(self):
