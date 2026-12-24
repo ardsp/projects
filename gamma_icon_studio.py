@@ -333,7 +333,7 @@ class IconStudio:
         self.settings.setdefault('background_color', '#000000')
         self.settings.setdefault('selected_entry_color', '#FFDF4D')
         self.settings.setdefault('selected_tile_color', '#36A8FF')
-        self.settings.setdefault('theme_mode', 'dark')
+        self.settings.setdefault('theme_mode', 'light')
         self.settings.setdefault('theme_presets', {})
         self.texture_dir = tk.StringVar(value=self.settings.get('texture_directory', ''))
         self.config_dir = tk.StringVar(value=self.settings.get('config_directory', ''))
@@ -486,8 +486,8 @@ class IconStudio:
             value = str(theme.get(key, self.settings.get(key, '#000000'))).strip()
             if re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
                 self.settings[key] = value.upper()
-        mode = str(theme.get('theme_mode', self.settings.get('theme_mode', 'dark'))).lower()
-        self.settings['theme_mode'] = mode if mode in ('dark', 'light') else 'dark'
+        mode = str(theme.get('theme_mode', self.settings.get('theme_mode', 'light'))).lower()
+        self.settings['theme_mode'] = mode if mode in ('dark', 'light') else 'light'
         for view in self.texture_views.values():
             for key in color_keys:
                 view['settings'][key] = self.settings[key]
@@ -503,7 +503,7 @@ class IconStudio:
         self._save_settings()
 
     def _apply_interface_mode(self):
-        mode = self.settings.get('theme_mode', 'dark')
+        mode = self.settings.get('theme_mode', 'light')
         style = ttk.Style(self.root)
         try:
             style.theme_use('clam')
@@ -529,6 +529,19 @@ class IconStudio:
         style.configure('Horizontal.TScrollbar', background=panel)
         style.configure('Vertical.TScrollbar', background=panel)
 
+        def style_native_widgets(widget):
+            if isinstance(widget, (tk.Listbox, tk.Text, tk.Entry, tk.Spinbox)):
+                try:
+                    widget.configure(background=field, foreground=fg,
+                                     insertbackground=fg, selectbackground=select,
+                                     selectforeground=fg)
+                except tk.TclError:
+                    pass
+            for child in widget.winfo_children():
+                style_native_widgets(child)
+
+        style_native_widgets(self.root)
+
     def open_theme_dialog(self):
         import colorsys
         from PIL import Image, ImageTk
@@ -543,7 +556,7 @@ class IconStudio:
         defaults = {'grid_color': '#1A1A1A', 'background_color': '#000000',
                     'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF'}
         draft = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
-        draft['theme_mode'] = self.settings.get('theme_mode', 'dark')
+        draft['theme_mode'] = self.settings.get('theme_mode', 'light')
         states, controls = {}, {}
 
         dialog = tk.Toplevel(self.root)
@@ -675,7 +688,7 @@ class IconStudio:
                                                            fill=draft[key], outline=draft[key])
                 controls[key]['strip'].coords(controls[key]['marker'], h * 255, 0, h * 255, 18)
             mode = preset.get('theme_mode', draft['theme_mode'])
-            draft['theme_mode'] = mode if mode in ('dark', 'light') else 'dark'
+            draft['theme_mode'] = mode if mode in ('dark', 'light') else 'light'
             mode_var.set(draft['theme_mode'])
 
         preset_list.bind('<<ListboxSelect>>', load_preset)
