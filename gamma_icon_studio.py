@@ -1037,9 +1037,11 @@ class IconStudio:
         view['image'] = image
         view['photo'] = None
         view['photo_zoom'] = None
-        view['history'] = []
-        view['history_index'] = 0
+        applied_history = view.get('history', [])[:view.get('history_index', 0)]
+        view['history'] = [item for item in applied_history if item.get('kind') != 'image']
+        view['history_index'] = len(view['history'])
         view['image_modified'] = False
+        self._refresh_history_dirty_state(view)
         if self.active_texture_path == key:
             self.image = image
             self.redraw()
@@ -1607,8 +1609,8 @@ class IconStudio:
                 if old_name in self.entry_sources:
                     self.entry_sources[name] = self.entry_sources.pop(old_name)
                 self._entries_modified = True
-                self._record_entry_change(self.active_view, before_state, 'rename entry')
                 self.selected_name = name
+                self._record_entry_change(self.active_view, before_state, 'rename entry')
                 self.section.set(name)
                 self._refresh_entry_list()
                 self.show_entries_for_selection()
@@ -1849,6 +1851,7 @@ class IconStudio:
         except (OSError, UnicodeError) as exc:
             messagebox.showerror('Import failed', f'{path}\n{exc}')
             return
+        entries_were_dirty = bool(view.get('entries_modified', False))
         old_path = view.get('config_path')
         if old_path:
             old_key = str(old_path.resolve())
@@ -1865,6 +1868,10 @@ class IconStudio:
             entry['texture'] = self._texture_with_extension(entry.get('texture', ''))
             self.entries[name] = entry
             self.entry_sources.setdefault(name, set()).add(source_key)
+        if not entries_were_dirty:
+            view['saved_entries_snapshot'] = copy.deepcopy(view.get('entries', {}))
+            view['base_entries_modified'] = False
+            view['entries_modified'] = False
         view['config_path'] = path
         view['current_editor_config_path'] = path
         self.editor_config_paths.add(source_key)
