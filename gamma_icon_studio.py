@@ -1,5 +1,6 @@
 import json
 import re
+from collections import OrderedDict
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
@@ -43,6 +44,9 @@ class IconStudio:
         self.editor_config_paths = set()
         self.config_documents = {}
         self.texture_views = {}
+        # Keep recently used decoded textures across tab closes/reopens.
+        self.texture_image_cache = OrderedDict()
+        self.texture_image_cache_limit = 8
         self.texture_tab_headers = {}
         self.config_tab_headers = {}
         self.active_texture_path = None
@@ -313,6 +317,20 @@ class IconStudio:
                     continue
                 self.config_file_list.insert('end', path.name)
 
+    def _get_cached_texture(self, path):
+        """Return a decoded texture, loading it only when it is not cached."""
+        key = str(Path(path).resolve()).casefold()
+        image = self.texture_image_cache.get(key)
+        if image is not None:
+            self.texture_image_cache.move_to_end(key)
+            return image, True
+        image = Image.open(path).convert('RGBA')
+        self.texture_image_cache[key] = image
+        self.texture_image_cache.move_to_end(key)
+        while len(self.texture_image_cache) > self.texture_image_cache_limit:
+            self.texture_image_cache.popitem(last=False)
+        return image, False
+
     def _texture_readable(self, path):
         if Image is None:
             return False
@@ -376,7 +394,7 @@ class IconStudio:
         loading.update()
 
         try:
-            img = Image.open(path).convert('RGBA')
+            img, was_cached = self._get_cached_texture(path)
         except Exception as exc:
             loading.destroy()
             messagebox.showerror('Could not open texture', f'{path}\n{exc}')
@@ -427,7 +445,7 @@ class IconStudio:
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
         self.texture_tabs.add(frame, text=path.name)
-        self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'frame': frame,
+        self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1),
                                    'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
                                    'settings': view_settings, 'zoom_label': zoom_label}
@@ -619,7 +637,14 @@ class IconStudio:
         except Exception as exc:
             messagebox.showerror('Could not reload texture', f"{view['path']}\\n{exc}")
             return
+        cache_key = str(view['path'].resolve()).casefold()
+        self.texture_image_cache[cache_key] = image
+        self.texture_image_cache.move_to_end(cache_key)
+        while len(self.texture_image_cache) > self.texture_image_cache_limit:
+            self.texture_image_cache.popitem(last=False)
         view['image'] = image
+        view['photo'] = None
+        view['photo_zoom'] = None
         if self.active_texture_path == key:
             self.image = image
             self.redraw()
@@ -699,9 +724,12 @@ class IconStudio:
         img = self.active_view['image']
         sw = max(1, int(img.width * self.zoom))
         sh = max(1, int(img.height * self.zoom))
-        resized = img.resize((sw, sh), Image.Resampling.NEAREST)
-        photo = ImageTk.PhotoImage(resized)
-        self.active_view['photo'] = photo
+        photo = self.active_view.get('photo')
+        if photo is None or self.active_view.get('photo_zoom') != self.zoom:
+            resized = img.resize((sw, sh), Image.Resampling.NEAREST)
+            photo = ImageTk.PhotoImage(resized)
+            self.active_view['photo'] = photo
+            self.active_view['photo_zoom'] = self.zoom
         self.photo = photo
         self.canvas.create_image(0, 0, image=photo, anchor='nw', tags='texture')
         tile = max(1, self.tile.get())
