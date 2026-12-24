@@ -723,7 +723,7 @@ class IconStudio:
         if not view:
             return
         current = view.get('config_path')
-        if current and current.resolve() != doc['path'].resolve():
+        if current:
             replace_current = messagebox.askyesno(
                 'Replace assigned config?',
                 f'{view["path"].name} already has {current.name} assigned.\n\n'
