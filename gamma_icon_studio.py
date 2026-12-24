@@ -52,6 +52,7 @@ if OPENGL_AVAILABLE:
             self._image, self._zoom = image, float(zoom)
             self._content_width = max(1, round(image.width * zoom))
             self._content_height = max(1, round(image.height * zoom))
+            self._image_width, self._image_height = self._content_width, self._content_height
             self._sx = self._sy = 0.0
             self._xcommand = self._ycommand = None
             self._scan = None
@@ -169,6 +170,12 @@ if OPENGL_AVAILABLE:
                             status.configure(text=f'OpenGL viewport error: {exc}')
 
         def _resized(self, _event=None):
+            # Recompute virtual dimensions as the viewport changes so the
+            # image remains centered when it is smaller than the new canvas.
+            self._content_width = max(max(1, self.winfo_width()), self._image_width)
+            self._content_height = max(max(1, self.winfo_height()), self._image_height)
+            self._sx = min(self._sx, self._max_x())
+            self._sy = min(self._sy, self._max_y())
             self._notify_scrollbars()
             self.request_render()
 
