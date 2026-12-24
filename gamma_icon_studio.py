@@ -29,9 +29,18 @@ def texture_key(value):
 
 
 def ltx_texture_value(value):
-    """The game-facing icons_texture value normally has no file extension."""
+    """Return a game-facing icons_texture path, defaulting bare atlas names to ui\\."""
     value = str(value or '').strip().replace('/', '\\')
-    return str(Path(value).with_suffix('')) if Path(value).suffix else value
+    if not value:
+        return value
+
+    # Path() on Windows treats backslashes as separators, but keeping this
+    # operation string-based also makes exports deterministic on other OSes.
+    directory, separator, filename = value.rpartition('\\')
+    filename = Path(filename if separator else value).stem
+    if separator:
+        return directory + '\\' + filename
+    return 'ui\\' + filename
 
 
 def blend_hex_colors(first, second):
