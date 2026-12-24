@@ -1821,6 +1821,8 @@ class IconStudio:
         else:
             canvas.delete('all')
             canvas.configure(scrollregion=(0, 0, 0, 0))
+            canvas.xview_moveto(0)
+            canvas.yview_moveto(0)
 
         view['image'] = image
         view['photo'] = None
