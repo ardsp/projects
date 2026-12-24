@@ -522,7 +522,8 @@ class IconStudio:
         defaults = {'grid_color': '#1A1A1A', 'background_color': '#000000',
                     'selected_entry_color': '#FFDF4D', 'selected_tile_color': '#36A8FF'}
         draft = {key: self.settings.get(key, defaults[key]) for key, _label in keys}
-        states, controls, image_refs = {}, {}, {}
+        states = {}
+        image_refs = {}
 
         dialog = tk.Toplevel(self.root)
         dialog.title('Theme')
@@ -533,139 +534,42 @@ class IconStudio:
         outer.pack(fill='both', expand=True)
         body = ttk.Frame(outer)
         body.pack(fill='both', expand=True)
-        color_panel = ttk.Frame(body)
-        color_panel.pack(side='left', fill='y', padx=(0, 12))
+
+        selector_panel = ttk.Frame(body)
+        selector_panel.pack(side='left', fill='y', padx=(0, 12))
+        property_panel = ttk.LabelFrame(selector_panel, text='Color property', padding=7)
+        property_panel.pack(fill='x', pady=(0, 8))
+        selected_key = tk.StringVar(value=keys[0][0])
+        property_buttons = {}
+        for key, label in keys:
+            button = ttk.Radiobutton(
+                property_panel, text=label, value=key, variable=selected_key,
+                command=lambda color_key=key: select_property(color_key))
+            button.pack(anchor='w', fill='x', pady=2)
+            property_buttons[key] = button
+
+        picker_panel = ttk.Frame(selector_panel)
+        picker_panel.pack(fill='x')
+        ttk.Label(picker_panel, text='Saturation and brightness').pack(anchor='w', pady=(0, 4))
+        picker_row = ttk.Frame(picker_panel)
+        picker_row.pack(anchor='w')
+        sv_canvas = tk.Canvas(picker_row, width=256, height=180, highlightthickness=1,
+                              highlightbackground='#777777', cursor='crosshair')
+        sv_canvas.pack(side='left')
+        hue_canvas = tk.Canvas(picker_row, width=18, height=180, highlightthickness=1,
+                               highlightbackground='#777777', cursor='hand2')
+        hue_canvas.pack(side='left', padx=(2, 0))
+        ttk.Label(picker_panel, text='Hue').pack(anchor='e', pady=(2, 0))
+
+        hex_row = ttk.Frame(selector_panel)
+        hex_row.pack(fill='x', pady=(10, 0))
+        ttk.Label(hex_row, text='Hex').pack(side='left', padx=(0, 6))
+        hex_var = tk.StringVar()
+        hex_entry = ttk.Entry(hex_row, textvariable=hex_var, width=10)
+        hex_entry.pack(side='left')
+
         preset_panel = ttk.Frame(body)
         preset_panel.pack(side='left', fill='y')
-
-        def slider_color(hue, position):
-            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
-            position = max(0.0, min(1.0, float(position)))
-            if position <= 0.5:
-                factor = position * 2.0
-                rgb = tuple(channel * factor for channel in pure)
-            else:
-                factor = (position - 0.5) * 2.0
-                rgb = tuple(channel + (1.0 - channel) * factor for channel in pure)
-            return '#%02X%02X%02X' % tuple(round(channel * 255) for channel in rgb)
-
-        def position_from_rgb(rgb, pure):
-            # Project the entered color onto the black -> pure hue -> white ramp.
-            if max(rgb) - min(rgb) < 1e-6:
-                return 1.0 if max(rgb) > 0.999 else 0.0
-            if all(rgb[i] <= pure[i] + 1e-6 for i in range(3)):
-                ratios = [rgb[i] / pure[i] for i in range(3) if pure[i] > 1e-6]
-                return max(0.0, min(0.5, (sum(ratios) / len(ratios)) * 0.5))
-            ratios = [(rgb[i] - pure[i]) / (1.0 - pure[i])
-                      for i in range(3) if pure[i] < 1.0 - 1e-6]
-            return max(0.5, min(1.0, 0.5 + 0.5 * (sum(ratios) / len(ratios))))
-
-        def refresh_color(color_key, update_app=True):
-            state, ctl = states[color_key], controls[color_key]
-            color = slider_color(state['hue'], state['position'])
-            draft[color_key] = color
-            ctl['hex'].set(color)
-            ctl['preview'].configure(background=color)
-            pure = colorsys.hsv_to_rgb(state['hue'], 1.0, 1.0)
-            pure_hex = '#%02X%02X%02X' % tuple(round(c * 255) for c in pure)
-            ctl['pure'].configure(background=pure_hex)
-            ctl['strip'].coords(ctl['marker'], state['hue'] * 255, 0,
-                                state['hue'] * 255, 18)
-            if update_app:
-                self._preview_theme_colors(draft)
-
-        def set_color_from_hex(color_key, raw_value):
-            rgb = tuple(int(raw_value[i:i + 2], 16) / 255 for i in (1, 3, 5))
-            hue, _saturation, _value = colorsys.rgb_to_hsv(*rgb)
-            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
-            position = position_from_rgb(rgb, pure)
-            states[color_key].update(hue=hue, position=position)
-            draft[color_key] = raw_value.upper()
-            ctl = controls[color_key]
-            ctl['hex'].set(raw_value.upper())
-            ctl['preview'].configure(background=raw_value.upper())
-            ctl['pure'].configure(background='#%02X%02X%02X' % tuple(round(c * 255) for c in pure))
-            ctl['brightness'].set(position)
-            ctl['strip'].coords(ctl['marker'], hue * 255, 0, hue * 255, 18)
-
-        for key, label in keys:
-            row = ttk.LabelFrame(color_panel, text=label, padding=7)
-            row.pack(fill='x', pady=3)
-            strip = tk.Canvas(row, width=256, height=18, highlightthickness=1,
-                              highlightbackground='#777777', cursor='hand2')
-            strip.pack(side='left', padx=(0, 5))
-            pure_button = tk.Canvas(row, width=26, height=26, highlightthickness=1,
-                                    highlightbackground='#777777', background='#FFFFFF',
-                                    cursor='hand2')
-            pure_button.pack(side='left', padx=(0, 5))
-            preview = tk.Canvas(row, width=26, height=26, highlightthickness=1,
-                                highlightbackground='#777777', background='#FFFFFF')
-            preview.pack(side='left', padx=(0, 8))
-            hex_var = tk.StringVar(value=draft[key])
-            hex_entry = ttk.Entry(row, textvariable=hex_var, width=10)
-            hex_entry.pack(side='left')
-            ttk.Label(row, text='Brightness').pack(side='left', padx=(9, 3))
-            brightness_var = tk.DoubleVar(value=0.5)
-            brightness = ttk.Scale(row, from_=0.0, to=1.0, variable=brightness_var, length=110)
-            brightness.pack(side='left', padx=3)
-
-            raw = draft[key].lstrip('#')
-            try:
-                rgb = tuple(int(raw[i:i + 2], 16) / 255 for i in (0, 2, 4))
-            except (ValueError, IndexError):
-                rgb = (1.0, 1.0, 1.0)
-            hue, _saturation, _value = colorsys.rgb_to_hsv(*rgb)
-            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
-            position = position_from_rgb(rgb, pure)
-            states[key] = {'hue': hue, 'position': position}
-
-            strip_image = Image.new('RGB', (256, 18))
-            pixels = strip_image.load()
-            for x_pos in range(256):
-                color = colorsys.hsv_to_rgb(x_pos / 255, 1.0, 1.0)
-                for y_pos in range(18):
-                    pixels[x_pos, y_pos] = tuple(round(c * 255) for c in color)
-            photo = ImageTk.PhotoImage(strip_image)
-            image_refs[key] = photo
-            strip.image = photo
-            strip.create_image(0, 0, image=photo, anchor='nw')
-            marker = strip.create_line(hue * 255, 0, hue * 255, 18, fill='white', width=3)
-            controls[key] = {'hex': hex_var, 'entry': hex_entry, 'preview': preview,
-                             'pure': pure_button, 'strip': strip, 'marker': marker,
-                             'brightness': brightness_var}
-
-            def choose_hue(event, color_key=key):
-                states[color_key]['hue'] = max(0.0, min(1.0, event.x / 255))
-                refresh_color(color_key)
-
-            def change_brightness(value, color_key=key):
-                states[color_key]['position'] = float(value)
-                refresh_color(color_key)
-
-            def choose_pure(_event=None, color_key=key):
-                states[color_key]['position'] = 0.5
-                controls[color_key]['brightness'].set(0.5)
-                refresh_color(color_key)
-
-            def parse_hex(_event=None, color_key=key):
-                raw_value = controls[color_key]['hex'].get().strip()
-                if not raw_value.startswith('#'):
-                    raw_value = '#' + raw_value
-                if not re.fullmatch(r'#[0-9A-Fa-f]{6}', raw_value):
-                    controls[color_key]['entry'].configure(foreground='#CC3333')
-                    return
-                controls[color_key]['entry'].configure(foreground='')
-                set_color_from_hex(color_key, raw_value)
-                self._preview_theme_colors(draft)
-
-            strip.bind('<Button-1>', choose_hue)
-            strip.bind('<B1-Motion>', choose_hue)
-            pure_button.bind('<Button-1>', choose_pure)
-            brightness.configure(command=change_brightness)
-            hex_entry.bind('<Return>', parse_hex)
-            hex_entry.bind('<FocusOut>', parse_hex)
-            set_color_from_hex(key, draft[key])
-
         preset_toolbar = ttk.Frame(preset_panel)
         preset_toolbar.pack(side='top', fill='x', pady=(0, 6))
         preset_list = tk.Listbox(preset_panel, width=22, height=14, exportselection=False)
@@ -673,22 +577,116 @@ class IconStudio:
         for name in sorted(self.settings.get('theme_presets', {}), key=str.casefold):
             preset_list.insert('end', name)
 
-        ttk.Button(preset_toolbar, text='Save', command=lambda: save_preset()).pack(side='left', padx=(0, 4))
-        ttk.Button(preset_toolbar, text='Load', command=lambda: load_preset()).pack(side='left', padx=4)
-        ttk.Button(preset_toolbar, text='Delete', command=lambda: delete_preset()).pack(side='left', padx=4)
+        def current_key():
+            return selected_key.get()
 
-        def load_preset(_event=None):
+        def color_from_state(state):
+            red, green, blue = colorsys.hsv_to_rgb(
+                state['hue'], state['saturation'], state['value'])
+            return '#%02X%02X%02X' % tuple(round(channel * 255) for channel in (red, green, blue))
+
+        def draw_hue_slider():
+            hue_image = Image.new('RGB', (18, 180))
+            pixels = hue_image.load()
+            for y_pos in range(180):
+                rgb = colorsys.hsv_to_rgb((179 - y_pos) / 180, 1.0, 1.0)
+                color = tuple(round(channel * 255) for channel in rgb)
+                for x_pos in range(18):
+                    pixels[x_pos, y_pos] = color
+            photo = ImageTk.PhotoImage(hue_image)
+            image_refs['hue'] = photo
+            hue_canvas.delete('all')
+            hue_canvas.create_image(0, 0, image=photo, anchor='nw')
+            hue_canvas.create_rectangle(0, 0, 18, 180, outline='#777777')
+
+        def draw_sv_box():
+            hue = states[current_key()]['hue']
+            pure = colorsys.hsv_to_rgb(hue, 1.0, 1.0)
+            sv_image = Image.new('RGB', (256, 180))
+            pixels = sv_image.load()
+            for y_pos in range(180):
+                value = 1.0 - y_pos / 179
+                for x_pos in range(256):
+                    saturation = x_pos / 255
+                    rgb = tuple((1.0 - saturation) + saturation * channel for channel in pure)
+                    pixels[x_pos, y_pos] = tuple(round(channel * value * 255) for channel in rgb)
+            photo = ImageTk.PhotoImage(sv_image)
+            image_refs['sv'] = photo
+            sv_canvas.delete('all')
+            sv_canvas.create_image(0, 0, image=photo, anchor='nw')
+            sv_canvas.create_rectangle(0, 0, 256, 180, outline='#777777')
+            state = states[current_key()]
+            marker_x = state['saturation'] * 255
+            marker_y = (1.0 - state['value']) * 179
+            sv_canvas.create_oval(marker_x - 5, marker_y - 5, marker_x + 5, marker_y + 5,
+                                  outline='black', width=2)
+            sv_canvas.create_oval(marker_x - 4, marker_y - 4, marker_x + 4, marker_y + 4,
+                                  outline='white', width=1)
+            hue_y = (1.0 - state['hue']) * 179
+            hue_canvas.delete('marker')
+            hue_canvas.create_line(0, hue_y, 18, hue_y, fill='white', width=3, tags='marker')
+            hue_canvas.create_line(0, hue_y, 18, hue_y, fill='black', width=1, tags='marker')
+
+        def update_selected_color(update_app=True):
+            key = current_key()
+            color = color_from_state(states[key])
+            draft[key] = color
+            hex_var.set(color)
+            draw_sv_box()
+            if update_app:
+                self._preview_theme_colors(draft)
+
+        def set_color_from_hex(color_key, value):
+            rgb = tuple(int(value[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+            hue, saturation, brightness = colorsys.rgb_to_hsv(*rgb)
+            old_hue = states.get(color_key, {}).get('hue', 0.0)
+            # Preserve the last useful hue when the selected color is neutral.
+            states[color_key] = {
+                'hue': hue if saturation > 1e-6 else old_hue,
+                'saturation': saturation,
+                'value': brightness,
+            }
+            draft[color_key] = value.upper()
+
+        def select_property(color_key):
+            hex_var.set(draft[color_key])
+            draw_sv_box()
+
+        def change_sv(event):
+            state = states[current_key()]
+            state['saturation'] = max(0.0, min(1.0, event.x / 255.0))
+            state['value'] = 1.0 - max(0.0, min(1.0, event.y / 179.0))
+            update_selected_color()
+
+        def change_hue(event):
+            states[current_key()]['hue'] = 1.0 - max(0.0, min(1.0, event.y / 179.0))
+            update_selected_color()
+
+        def parse_hex(_event=None):
+            value = hex_var.get().strip()
+            if not value.startswith('#'):
+                value = '#' + value
+            if not re.fullmatch(r'#[0-9A-Fa-f]{6}', value):
+                hex_entry.configure(foreground='#CC3333')
+                return
+            hex_entry.configure(foreground='')
+            set_color_from_hex(current_key(), value)
+            hex_var.set(value.upper())
+            draw_sv_box()
+            self._preview_theme_colors(draft)
+
+        def apply_preset(_event=None):
             selected = preset_list.curselection()
             if not selected:
-                messagebox.showinfo('No preset selected', 'Select a preset to load.', parent=dialog)
                 return
             name = preset_list.get(selected[0])
             preset = self.settings.get('theme_presets', {}).get(name, {})
             for key, _label in keys:
                 value = preset.get(key)
-                if not re.fullmatch(r'#[0-9A-Fa-f]{6}', str(value or '')):
-                    continue
-                set_color_from_hex(key, value)
+                if re.fullmatch(r'#[0-9A-Fa-f]{6}', str(value or '')):
+                    set_color_from_hex(key, value)
+            hex_var.set(draft[current_key()])
+            draw_sv_box()
             self._preview_theme_colors(draft)
 
         def delete_preset():
@@ -699,8 +697,7 @@ class IconStudio:
             name = preset_list.get(selected[0])
             if not messagebox.askyesno('Delete preset', f'Delete the preset "{name}"?', parent=dialog):
                 return
-            presets = self.settings.get('theme_presets', {})
-            presets.pop(name, None)
+            self.settings.get('theme_presets', {}).pop(name, None)
             self._save_settings()
             preset_list.delete(selected[0])
 
@@ -741,6 +738,24 @@ class IconStudio:
             name_entry.focus_set()
             name_dialog.bind('<Return>', lambda _event: save())
             name_dialog.bind('<Escape>', lambda _event: name_dialog.destroy())
+
+        ttk.Button(preset_toolbar, text='Save', command=save_preset).pack(side='left', padx=(0, 4))
+        ttk.Button(preset_toolbar, text='Delete', command=delete_preset).pack(side='left', padx=4)
+
+        for key, _label in keys:
+            rgb = tuple(int(draft[key][i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+            hue, saturation, brightness = colorsys.rgb_to_hsv(*rgb)
+            states[key] = {'hue': hue, 'saturation': saturation, 'value': brightness}
+
+        draw_hue_slider()
+        sv_canvas.bind('<Button-1>', change_sv)
+        sv_canvas.bind('<B1-Motion>', change_sv)
+        hue_canvas.bind('<Button-1>', change_hue)
+        hue_canvas.bind('<B1-Motion>', change_hue)
+        hex_entry.bind('<Return>', parse_hex)
+        hex_entry.bind('<FocusOut>', parse_hex)
+        preset_list.bind('<<ListboxSelect>>', apply_preset)
+        select_property(current_key())
 
         def close_theme():
             self._apply_theme(draft)
