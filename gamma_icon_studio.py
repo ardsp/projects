@@ -200,7 +200,9 @@ class IconStudio:
         body.add(left, weight=4)
         body.add(right, weight=2)
 
-        self.texture_tabs = ttk.Notebook(left)
+        self.texture_tab_bar = ttk.Frame(left)
+        self.texture_tab_bar.pack(fill='x')
+        self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
 
@@ -267,17 +269,20 @@ class IconStudio:
         ttk.Button(right, text='Remove entry', command=self.remove_entry).pack(fill='x', pady=(4, 0))
 
     def _build_data_page(self):
-        top = ttk.Frame(self.data_page, padding=8)
-        top.pack(fill='x')
-        ttk.Button(top, text='Default texture directory...', command=self.choose_texture_directory).pack(side='left')
-        ttk.Button(top, text='Default config directory...', command=self.choose_config_directory).pack(side='left', padx=5)
-
-        dirs = ttk.Frame(self.data_page, padding=(8, 0, 8, 8))
-        dirs.pack(fill='both', expand=True)
-        self.texture_dir_label = ttk.Label(dirs, text='Texture directory: not set')
-        self.texture_dir_label.pack(anchor='w', pady=(0, 3))
-        self.config_dir_label = ttk.Label(dirs, text='Config directory: not set')
-        self.config_dir_label.pack(anchor='w', pady=(0, 8))
+        dirs = ttk.Frame(self.data_page, padding=(8, 8, 8, 8))
+        dirs.pack(fill='x')
+        texture_row = ttk.Frame(dirs)
+        texture_row.pack(fill='x', pady=(0, 5))
+        ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
+        ttk.Entry(texture_row, textvariable=self.texture_dir).pack(side='left', fill='x', expand=True, padx=(0, 5))
+        ttk.Button(texture_row, text='...', width=4, command=self.choose_texture_directory).pack(side='left')
+        config_row = ttk.Frame(dirs)
+        config_row.pack(fill='x')
+        ttk.Label(config_row, text='Default config directory:', width=25).pack(side='left')
+        ttk.Entry(config_row, textvariable=self.config_dir).pack(side='left', fill='x', expand=True, padx=(0, 5))
+        ttk.Button(config_row, text='...', width=4, command=self.choose_config_directory).pack(side='left')
+        self.texture_dir.trace_add('write', self._on_directory_changed)
+        self.config_dir.trace_add('write', self._on_directory_changed)
 
         panes = ttk.Panedwindow(dirs, orient='horizontal')
         panes.pack(fill='both', expand=True)
@@ -320,8 +325,6 @@ class IconStudio:
         ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
 
     def _refresh_directory_lists(self):
-        self.texture_dir_label.configure(text=f'Texture directory: {self.texture_dir.get() or "not set"}')
-        self.config_dir_label.configure(text=f'Config directory: {self.config_dir.get() or "not set"}')
         self.texture_file_list.delete(0, 'end')
         self.config_file_list.delete(0, 'end')
         tdir = Path(self.texture_dir.get()) if self.texture_dir.get() else None
@@ -361,6 +364,10 @@ class IconStudio:
             return True
         except Exception:
             return False
+
+    def _on_directory_changed(self, *_):
+        self._save_settings()
+        self._refresh_directory_lists()
 
     def choose_texture_directory(self):
         path = filedialog.askdirectory(title='Choose default texture directory', initialdir=self.texture_dir.get() or None)
@@ -435,7 +442,6 @@ class IconStudio:
         tab_toolbar.pack(fill='x')
         ttk.Button(tab_toolbar, text='Import config...', command=lambda k=key: self.import_config_dialog(k)).pack(side='left')
         ttk.Button(tab_toolbar, text='Reload texture', command=lambda k=key: self.reload_texture_tab(k)).pack(side='left', padx=4)
-        ttk.Button(tab_toolbar, text='Close tab', command=lambda k=key: self.close_texture_tab(k)).pack(side='left')
         viewbar = ttk.Frame(frame, padding=(5, 2, 5, 5))
         viewbar.pack(fill='x')
         ttk.Label(viewbar, text='Tile size:').pack(side='left')
@@ -465,12 +471,14 @@ class IconStudio:
         canvas.bind('<B1-Motion>', self.on_drag)
         canvas.bind('<ButtonRelease-1>', self.on_release)
 
-        self.texture_tabs.add(frame, text=path.name)
+        self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
                                    'canvas': canvas, 'selection': (0, 0, 1, 1),
                                    'config_path': Path(saved['config_path']) if saved.get('config_path') else None,
                                    'settings': view_settings, 'zoom_label': zoom_label}
+        self._create_texture_tab_header(key, path.name, frame)
         self.texture_tabs.select(frame)
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
         self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}')
         if not getattr(self, '_restoring_tabs', False):
@@ -489,9 +497,22 @@ class IconStudio:
             if str(view['frame']) == selected:
                 self._activate_texture(key)
                 break
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+    def _create_texture_tab_header(self, key, title, frame):
+        header = tk.Frame(self.texture_tab_bar, bd=1, relief='solid', padx=2, pady=1)
+        controls = tk.Frame(header)
+        controls.pack(fill='x')
+        tk.Button(controls, text=title, command=lambda: self._select_file_tab(frame),
+                  relief='flat', bd=0, padx=7, pady=3, cursor='hand2').pack(side='left')
+        tk.Button(controls, text='×', command=lambda k=key: self.close_texture_tab(k),
+                  relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
+                  activebackground='#ffd6d6', activeforeground='#8b0000').pack(side='left')
+        header.pack(side='left', padx=(0, 4), pady=2)
+        self.texture_tab_headers[key] = {'frame': frame, 'header': header}
+
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
-                                import_command=None):
-        """Create a custom file tab with its own controls and optional config import."""
+                                action_commands=None):
+        """Create a custom config tab with title, close control, and file actions."""
         header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=2)
         controls = tk.Frame(header)
         controls.pack(fill='x')
@@ -501,28 +522,20 @@ class IconStudio:
             activebackground='#dceeff', activeforeground='#102a43'
         )
         select_button.pack(side='left')
-        tk.Frame(controls, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
-        reload_button = tk.Button(
-            controls, text='↻', command=reload_command,
-            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
-            activebackground='#cce8ff', activeforeground='#102a43'
-        )
-        reload_button.pack(side='left')
-        tk.Frame(controls, width=1, height=18, bg='#9a9a9a').pack(side='left', padx=2)
         close_button = tk.Button(
             controls, text='×', command=close_command,
-            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+            relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
             activebackground='#ffd6d6', activeforeground='#8b0000'
         )
         close_button.pack(side='left')
-        if import_command:
+        if action_commands:
             ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
-            import_button = tk.Button(
-                header, text='Import config...', command=import_command,
-                relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
-                activebackground='#dceeff', activeforeground='#102a43'
-            )
-            import_button.pack(fill='x', pady=(2, 0))
+            action_bar = tk.Frame(header)
+            action_bar.pack(fill='x')
+            for label, callback in action_commands:
+                tk.Button(action_bar, text=label, command=callback,
+                          relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+                          activebackground='#dceeff', activeforeground='#102a43').pack(side='left')
         header.pack(side='left', padx=(0, 4), pady=2)
         registry[key] = {'frame': frame, 'header': header}
 
@@ -613,6 +626,9 @@ class IconStudio:
         self.current_editor_config_path = None
         self.tile_match_list.delete(0, 'end')
         self.tile_matches = []
+        for item in self.texture_tab_headers.values():
+            item['header'].destroy()
+        self.texture_tab_headers.clear()
         self._save_settings()
         self.status.configure(text='Closed all texture tabs')
 
@@ -629,6 +645,7 @@ class IconStudio:
         if header:
             header['header'].destroy()
         del self.texture_views[key]
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         if self.active_texture_path == key:
             self.active_texture_path = None
             self.active_view = None
@@ -686,6 +703,36 @@ class IconStudio:
             self.status.configure(text=f'Reloaded {view["path"].name} — {image.width}×{image.height}')
         else:
             self.status.configure(text=f'Reloaded {view["path"].name}')
+
+    def assign_config_to_editor_tab(self, doc):
+        open_views = list(self.texture_views.items())
+        if not open_views:
+            messagebox.showinfo('No Editor tabs open', 'Open a texture in the Editor before assigning a config file.')
+            return
+        menu = tk.Menu(self.root, tearoff=False)
+        for key, view in open_views:
+            menu.add_command(label=view['path'].name,
+                             command=lambda k=key, d=doc: self._assign_config_to_editor_view(d, k))
+        try:
+            menu.tk_popup(self.root.winfo_pointerx(), self.root.winfo_pointery())
+        finally:
+            menu.grab_release()
+
+    def _assign_config_to_editor_view(self, doc, texture_key_value):
+        view = self.texture_views.get(texture_key_value)
+        if not view:
+            return
+        current = view.get('config_path')
+        if current and current.resolve() != doc['path'].resolve():
+            replace_current = messagebox.askyesno(
+                'Replace assigned config?',
+                f'{view["path"].name} already has {current.name} assigned.\n\n'
+                f'Replace it with {doc["path"].name}?'
+            )
+            if not replace_current:
+                return
+        self.import_config_paths(doc['path'], texture_key_value)
+        self.status.configure(text=f'Assigned {doc["path"].name} to {view["path"].name}')
 
     def close_config_tab(self, doc):
         self.config_tabs.forget(doc['frame'])
@@ -1308,7 +1355,12 @@ class IconStudio:
         self._create_file_tab_header(self.config_tab_bar, self.config_tab_headers,
                                      key, path.name, frame,
                                      lambda d=self.config_documents[key]: self.reload_config_tab(d),
-                                     lambda d=self.config_documents[key]: self.close_config_tab(d))
+                                     lambda d=self.config_documents[key]: self.close_config_tab(d),
+                                     action_commands=[
+                                         ('Assign to editor tab...', lambda d=self.config_documents[key]: self.assign_config_to_editor_tab(d)),
+                                         ('Reload config', lambda d=self.config_documents[key]: self.reload_config_tab(d)),
+                                         ('Close tab', lambda d=self.config_documents[key]: self.close_config_tab(d)),
+                                     ])
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
 
