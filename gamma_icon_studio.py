@@ -2251,7 +2251,7 @@ class IconStudio:
                 capture_output=True, text=True, timeout=300, check=False)
             decoded_path = decoded_dir / (Path(dds_path).stem + '.png')
             if result.returncode != 0 or not decoded_path.is_file():
-                details = '\\n'.join(part for part in
+                details = '\n'.join(part for part in
                                        (result.stdout.strip(), result.stderr.strip()) if part)
                 raise RuntimeError('DDS decode verification failed: ' +
                                    (details or f'texconv exited with code {result.returncode}'))
@@ -2266,7 +2266,7 @@ class IconStudio:
         stats = ImageStat.Stat(ImageChops.difference(original, decoded))
         means = stats.mean
         max_error = max(high for _low, high in stats.extrema)
-        return (f'Header verified: {expected_format}; {mip_count} mip level(s).\\n'
+        return (f'Header verified: {expected_format}; {mip_count} mip level(s).\n'
                 f'Round-trip mean absolute error — RGB: '
                 f'{sum(means[:3]) / 3:.3f}/255; alpha: {means[3]:.3f}/255; '
                 f'max channel error: {max_error:.0f}/255.')
