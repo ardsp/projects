@@ -551,8 +551,8 @@ class IconStudio:
             return True
         return messagebox.askyesno(
             title,
-            'Configured entries have unsaved changes, including original coordinate changes.\\n\\n'
-            'Proceed and discard those changes?'
+            'Configured entries have unsaved changes, including modified coordinates.\\n\\n'
+            'Do you want to continue closing the tabs?'
         )
 
     def close_all_texture_tabs(self):
@@ -984,7 +984,6 @@ class IconStudio:
             self.config_file.set(path.name)
         self._refresh_entry_list()
         self.show_entries_for_selection()
-        self._entries_modified = False
         self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
 
 
@@ -1021,6 +1020,7 @@ class IconStudio:
         except OSError as exc:
             messagebox.showerror('Export failed', str(exc))
             return
+        self._entries_modified = False
         self.status.configure(text=f'Exported {len(self.entries)} entries into {len(created)} config files')
         messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
 
@@ -1104,7 +1104,6 @@ class IconStudio:
                 self.entry_sources.setdefault(name, set()).add(key)
             self.current_editor_config_path = path.resolve()
             self.config_file.set(path.name)
-            self._entries_modified = False
             self._refresh_entry_list()
             self.show_entries_for_selection()
         self.status.configure(text=f'Saved {path.name}' + (' and refreshed Editor data' if refresh_editor else ''))
