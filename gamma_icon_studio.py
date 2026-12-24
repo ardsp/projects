@@ -652,7 +652,7 @@ class IconStudio:
         path = Path(path).resolve()
         key = str(path).casefold()
         if key in self.texture_views:
-        return
+            return
         frame = ttk.Frame(self.texture_tabs)
         saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
         tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
