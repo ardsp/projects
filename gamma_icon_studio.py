@@ -189,10 +189,11 @@ if OPENGL_AVAILABLE:
             _GL.glBindTexture(_GL.GL_TEXTURE_2D, texture)
             _GL.glColor4f(1.0, 1.0, 1.0, alpha)
             _GL.glBegin(_GL.GL_QUADS)
-            _GL.glTexCoord2f(0, 1); _GL.glVertex2f(x1, y1)
-            _GL.glTexCoord2f(1, 1); _GL.glVertex2f(x2, y1)
-            _GL.glTexCoord2f(1, 0); _GL.glVertex2f(x2, y2)
-            _GL.glTexCoord2f(0, 0); _GL.glVertex2f(x1, y2)
+            # Pillow rows are top-down; map v=0 to the top edge.
+            _GL.glTexCoord2f(0, 0); _GL.glVertex2f(x1, y1)
+            _GL.glTexCoord2f(1, 0); _GL.glVertex2f(x2, y1)
+            _GL.glTexCoord2f(1, 1); _GL.glVertex2f(x2, y2)
+            _GL.glTexCoord2f(0, 1); _GL.glVertex2f(x1, y2)
             _GL.glEnd()
 
         def _outline(self, rect, color, line_width=3):
