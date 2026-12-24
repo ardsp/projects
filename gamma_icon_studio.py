@@ -260,7 +260,7 @@ class IconStudio:
             cell = ttk.Frame(entry_coords)
             cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
             ttk.Label(cell, text=label).pack(anchor='w')
-            ttk.Spinbox(cell, from_=0, to=99999, width=5, textvariable=var, command=self.update_entry).pack(anchor='w')
+            ttk.Spinbox(cell, from_=0, to=99999, width=5, textvariable=var).pack(anchor='w')
         ttk.Button(right, text='Update entry', command=self.update_entry).pack(fill='x', pady=(2, 4))
         ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
         ttk.Button(right, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
