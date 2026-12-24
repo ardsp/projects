@@ -331,6 +331,10 @@ class IconStudio:
 
         self.settings_path = Path(__file__).resolve().with_name('settings.json')
         self.settings = self._load_settings()
+        if self.settings.get('grid_color') == '#1A1A1A':
+            self.settings['grid_color'] = '#9D9D9D'
+        if self.settings.get('background_color') == '#000000':
+            self.settings['background_color'] = '#F2F2F2'
         self.settings.setdefault('grid_color', '#9D9D9D')
         self.settings.setdefault('background_color', '#F2F2F2')
         self.settings.setdefault('selected_entry_color', '#FFDF4D')
@@ -601,7 +605,7 @@ class IconStudio:
         hex_var = tk.StringVar()
         hex_entry = ttk.Entry(hex_row, textvariable=hex_var, width=10)
         hex_entry.pack(side='left', anchor='w')
-        opacity_var = tk.DoubleVar(value=draft['icon_opacity'])
+        opacity_var = tk.DoubleVar(value=100 - draft['icon_opacity'])
         opacity_scale = ttk.Scale(hex_row, from_=0, to=100, variable=opacity_var,
                                   command=lambda value: change_opacity(value))
         opacity_scale.pack(side='left', padx=(8, 0), fill='x', expand=True)
@@ -707,7 +711,7 @@ class IconStudio:
 
         def change_opacity(value):
             if current_key() == 'icon_color':
-                draft['icon_opacity'] = max(0, min(100, round(float(value))))
+                draft['icon_opacity'] = 100 - max(0, min(100, round(float(value))))
                 self._preview_theme_colors(draft)
 
         def change_sv(event):
@@ -744,7 +748,7 @@ class IconStudio:
                 if re.fullmatch(r'#[0-9A-Fa-f]{6}', str(value or '')):
                     set_color_from_hex(key, value)
             draft['icon_opacity'] = max(0, min(100, int(preset.get('icon_opacity', 0))))
-            opacity_var.set(draft['icon_opacity'])
+            opacity_var.set(100 - draft['icon_opacity'])
             hex_var.set(draft[current_key()])
             draw_sv_box()
             self._preview_theme_colors(draft)
@@ -898,8 +902,8 @@ class IconStudio:
             'texture_directory': self.texture_dir.get().strip(),
             'config_directory': self.config_dir.get().strip(),
             'texconv_path': self.settings.get('texconv_path', ''),
-            'grid_color': self.settings.get('grid_color', '#1A1A1A'),
-            'background_color': self.settings.get('background_color', '#000000'),
+            'grid_color': self.settings.get('grid_color', '#9D9D9D'),
+            'background_color': self.settings.get('background_color', '#F2F2F2'),
             'selected_entry_color': self.settings.get('selected_entry_color', '#FFDF4D'),
             'selected_tile_color': self.settings.get('selected_tile_color', '#36A8FF'),
             'icon_color': self.settings.get('icon_color', '#FFFFFF'),
@@ -1933,8 +1937,8 @@ class IconStudio:
         self.grid_cols.set(settings['columns'])
         self.grid_rows.set(settings['rows'])
         self.grid_visible.set(settings['show_grid'])
-        settings['grid_color'] = self.settings.get('grid_color', '#1A1A1A')
-        settings['background_color'] = self.settings.get('background_color', '#000000')
+        settings['grid_color'] = self.settings.get('grid_color', '#9D9D9D')
+        settings['background_color'] = self.settings.get('background_color', '#F2F2F2')
         settings['selected_entry_color'] = self.settings.get('selected_entry_color', '#FFDF4D')
         settings['selected_tile_color'] = self.settings.get('selected_tile_color', '#36A8FF')
         settings['icon_color'] = self.settings.get('icon_color', '#FFFFFF')
