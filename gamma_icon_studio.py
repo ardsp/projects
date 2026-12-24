@@ -1013,64 +1013,90 @@ class IconStudio:
         pressed_bg = toolbar_style.lookup('TButton', 'background', state=('pressed',)) or hover_bg
         separator_color = '#929292'
 
-        # Draw the familiar two-overlapping-pages Copy symbol as a crisp,
-        # grid-free image instead of relying on a font glyph.
+        # PhotoImage pixel colors must be concrete RGB values. ttk themes on
+        # Windows can return symbolic system colors such as SystemButtonFace,
+        # which Tk widgets accept but PhotoImage.put() does not.
         copy_icon = tk.PhotoImage(master=self.root, width=24, height=24)
-        copy_icon.put(toolbar_bg, to=(0, 0, 24, 24))
-        def draw_icon_line(x1, y1, x2, y2, color):
+        red, green, blue = self.root.winfo_rgb(toolbar_fg)
+        copy_icon_fg = '#%02X%02X%02X' % (red >> 8, green >> 8, blue >> 8)
+
+        # Draw a simple two-overlapping-pages outline. Unpainted PhotoImage
+        # pixels remain transparent, so this works with light and dark themes.
+        def draw_icon_line(x1, y1, x2, y2):
             for x in range(x1, x2 + 1):
                 for y in range(y1, y2 + 1):
-                    copy_icon.put(color, (x, y))
+                    copy_icon.put(copy_icon_fg, (x, y))
+
         for x in range(5, 17):
-            draw_icon_line(x, 3, x, 3, toolbar_fg)
-            draw_icon_line(x, 17, x, 17, toolbar_fg)
+            draw_icon_line(x, 3, x, 3)
+            draw_icon_line(x, 17, x, 17)
         for y in range(3, 18):
-            draw_icon_line(5, y, 5, y, toolbar_fg)
-            draw_icon_line(16, y, 16, y, toolbar_fg)
+            draw_icon_line(5, y, 5, y)
+            draw_icon_line(16, y, 16, y)
         for x in range(9, 20):
-            draw_icon_line(x, 7, x, 7, toolbar_fg)
-            draw_icon_line(x, 21, x, 21, toolbar_fg)
+            draw_icon_line(x, 7, x, 7)
+            draw_icon_line(x, 21, x, 21)
         for y in range(7, 22):
-            draw_icon_line(9, y, 9, y, toolbar_fg)
-            draw_icon_line(19, y, 19, y, toolbar_fg)
+            draw_icon_line(9, y, 9, y)
+            draw_icon_line(19, y, 19, y)
 
         def attach_toolbar_tooltip(widget, message):
             state = {'after_id': None, 'window': None}
+
             def hide_tooltip(_event=None):
-                if state['after_id'] is not None:
+                after_id = state['after_id']
+                state['after_id'] = None
+                if after_id is not None:
                     try:
-                        widget.after_cancel(state['after_id'])
+                        widget.after_cancel(after_id)
                     except tk.TclError:
                         pass
-                    state['after_id'] = None
-                if state['window'] is not None:
+                window = state['window']
+                state['window'] = None
+                if window is not None:
                     try:
-                        state['window'].destroy()
+                        window.destroy()
                     except tk.TclError:
                         pass
-                    state['window'] = None
+
             def show_tooltip():
                 state['after_id'] = None
-                if not widget.winfo_exists() or not widget.winfo_viewable():
-                    return
-                window = tk.Toplevel(widget)
-                window.wm_overrideredirect(True)
-                window.attributes('-topmost', True)
-                label = tk.Label(
-                    window, text=message, background='#ffffe1',
-                    foreground='#000000', relief='solid', borderwidth=1,
-                    padx=5, pady=2, font=('Segoe UI', 9))
-                label.pack()
-                x = widget.winfo_rootx() + widget.winfo_width() // 2
-                y = widget.winfo_rooty() + widget.winfo_height() + 5
-                window.wm_geometry(f'+{x}+{y}')
-                state['window'] = window
-            state['after_id'] = None
-            widget.bind('<Enter>', lambda event, w=widget: (
-                w.configure(background=hover_bg),
-                state.update(after_id=w.after(1000, show_tooltip))))
-            widget.bind('<Leave>', lambda event, w=widget: (
-                w.configure(background=toolbar_bg), hide_tooltip()))
+                try:
+                    if not widget.winfo_exists() or not widget.winfo_viewable():
+                        return
+                    window = tk.Toplevel(widget)
+                    window.wm_overrideredirect(True)
+                    label = tk.Label(
+                        window, text=message, background='#ffffe1',
+                        foreground='#000000', relief='solid', borderwidth=1,
+                        padx=5, pady=2, font=('Segoe UI', 9))
+                    label.pack()
+                    x = widget.winfo_rootx() + widget.winfo_width() // 2
+                    y = widget.winfo_rooty() + widget.winfo_height() + 5
+                    window.wm_geometry(f'+{x}+{y}')
+                    state['window'] = window
+                except tk.TclError:
+                    # The button or its parent may have been closed while
+                    # the delayed callback was waiting.
+                    state['window'] = None
+
+            def on_enter(_event):
+                widget.configure(background=hover_bg)
+                if state['after_id'] is None and state['window'] is None:
+                    try:
+                        state['after_id'] = widget.after(1000, show_tooltip)
+                    except tk.TclError:
+                        state['after_id'] = None
+
+            def on_leave(_event):
+                try:
+                    widget.configure(background=toolbar_bg)
+                except tk.TclError:
+                    pass
+                hide_tooltip()
+
+            widget.bind('<Enter>', on_enter)
+            widget.bind('<Leave>', on_leave)
             widget.bind('<ButtonPress>', hide_tooltip)
 
         def add_toolbar_group(items):
