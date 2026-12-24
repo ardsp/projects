@@ -1104,9 +1104,12 @@ class IconStudio:
             widget.bind('<Leave>', on_leave)
             widget.bind('<ButtonPress>', hide_tooltip)
 
-        def add_toolbar_group(items):
+        def add_toolbar_group(items, framed=True):
+            # Text-action groups retain their outline and separators. Icon-only
+            # groups are deliberately borderless so only the symbols remain.
             group = tk.Frame(
-                top, background=toolbar_bg, bd=0, highlightthickness=1,
+                top, background=toolbar_bg, bd=0,
+                highlightthickness=1 if framed else 0,
                 highlightbackground=separator_color, highlightcolor=separator_color)
             group.pack(side='left', padx=(0, 8))
             for index, item in enumerate(items):
@@ -1131,7 +1134,7 @@ class IconStudio:
                 button.grid(row=0, column=column, sticky='nsew')
                 button._toolbar_icon = copy_icon if label == '__copy_icon__' else None
                 attach_toolbar_tooltip(button, tooltip)
-                if index < len(items) - 1:
+                if framed and index < len(items) - 1:
                     separator = tk.Frame(
                         group, width=1, background=separator_color, bd=0,
                         highlightthickness=0)
@@ -1150,11 +1153,11 @@ class IconStudio:
             ('✂', self.cut_selected_tiles, ('Segoe UI Symbol', 13), 3, 'Cut selected tiles'),
             ('📋', self.paste_tiles, ('Segoe UI Emoji', 11), 3, 'Paste tiles'),
             ('＋', self.begin_move_tiles, ('Segoe UI Symbol', 19), 3, 'Move selected tiles'),
-        ])
+        ], framed=False)
         add_toolbar_group([
             ('↶', self.undo, ('Segoe UI Symbol', 16), 3, 'Undo'),
             ('↷', self.redo, ('Segoe UI Symbol', 16), 3, 'Redo'),
-        ])
+        ], framed=False)
 
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=4)
