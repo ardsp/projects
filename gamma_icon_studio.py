@@ -569,11 +569,11 @@ class IconStudio:
         self._save_active_view_settings()
         edited = [view['path'].name for view in self.texture_views.values() if view.get('settings_dirty')]
         if edited:
-            names = '\\n'.join(f'• {name}' for name in edited)
+            names = '\n'.join(f'• {name}' for name in edited)
             if not messagebox.askyesno(
                 'Close all tabs?',
-                'These texture tabs have unsaved setting changes:\\n\\n'
-                f'{names}\\n\\nClose all tabs and discard those changes?'
+                'These texture tabs have unsaved setting changes:\n\n'
+                f'{names}\n\nClose all tabs and discard those changes?'
             ):
                 return
         for key in list(self.texture_views):
