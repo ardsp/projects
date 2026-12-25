@@ -1397,11 +1397,11 @@ class IconStudio:
         ttk.Label(settings_frame, text='Entry settings',
                   font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
         ttk.Label(settings_frame, text='Name').pack(anchor='w')
-        ttk.Entry(settings_frame, textvariable=self.section, width=20).pack(
+        ttk.Entry(settings_frame, textvariable=self.section, width=18).pack(
             anchor='w', fill='x', pady=(2, 6))
         ttk.Button(
             settings_frame,
-            text='Transfer selected coordinates',
+            text='Transfer selected\\ncoordinates',
             command=self.match_selected_entry_to_grid
         ).pack(fill='x', pady=(2, 4))
         ttk.Button(settings_frame, text='Create new entry',
