@@ -374,6 +374,9 @@ class IconStudio:
         self.active_view = None
         self._selected_name_store = None
         self._tile_matches_store = []
+        self._shared_tile_matches_store = []
+        self.track_entry = tk.BooleanVar(value=False)
+        self._syncing_entry_lists = False
         self.drag_start = None
         self.tile_clipboard = None
         self.move_preview = None
@@ -1357,31 +1360,46 @@ class IconStudio:
         lists_frame = ttk.Frame(right)
         lists_frame.pack(fill='both', expand=True, pady=(4, 4))
         lists_frame.rowconfigure(0, weight=1)
-        lists_frame.columnconfigure(0, weight=1)
-        lists_frame.columnconfigure(1, weight=1)
-
-        matches_frame = ttk.LabelFrame(lists_frame, text='Entries using selected tiles', padding=5)
-        matches_frame.grid(row=0, column=1, sticky='nsew', padx=(4, 0))
-        match_frame = ttk.Frame(matches_frame)
-        match_frame.pack(fill='both', expand=True)
-        self.tile_match_list = tk.Listbox(match_frame, height=10, activestyle='dotbox')
-        match_scroll = ttk.Scrollbar(match_frame, orient='vertical', command=self.tile_match_list.yview)
-        self.tile_match_list.configure(yscrollcommand=match_scroll.set)
-        self.tile_match_list.pack(side='left', fill='both', expand=True)
-        match_scroll.pack(side='right', fill='y')
-        self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
+        for column in range(3):
+            lists_frame.columnconfigure(column, weight=1)
 
         configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
         configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
         entry_frame = ttk.Frame(configured_frame)
         entry_frame.pack(fill='both', expand=True)
         self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
-                                     selectbackground='#ffdf4d', selectforeground='#202020')
+                                     selectbackground='#ffdf4d', selectforeground='#202020',
+                                     exportselection=False)
         entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
         self.entry_list.configure(yscrollcommand=entry_scroll.set)
         self.entry_list.pack(side='left', fill='both', expand=True)
         entry_scroll.pack(side='right', fill='y')
         self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
+
+        shared_frame = ttk.LabelFrame(lists_frame, text='Entries sharing tiles with this entry', padding=5)
+        shared_frame.grid(row=0, column=1, sticky='nsew', padx=4)
+        shared_list_frame = ttk.Frame(shared_frame)
+        shared_list_frame.pack(fill='both', expand=True)
+        self.shared_tile_list = tk.Listbox(shared_list_frame, height=10, activestyle='dotbox',
+                                           exportselection=False)
+        shared_scroll = ttk.Scrollbar(shared_list_frame, orient='vertical',
+                                      command=self.shared_tile_list.yview)
+        self.shared_tile_list.configure(yscrollcommand=shared_scroll.set)
+        self.shared_tile_list.pack(side='left', fill='both', expand=True)
+        shared_scroll.pack(side='right', fill='y')
+        self.shared_tile_list.bind('<<ListboxSelect>>', self.on_shared_tile_entry_select)
+
+        matches_frame = ttk.LabelFrame(lists_frame, text='Entries using selected tiles', padding=5)
+        matches_frame.grid(row=0, column=2, sticky='nsew', padx=(4, 0))
+        match_frame = ttk.Frame(matches_frame)
+        match_frame.pack(fill='both', expand=True)
+        self.tile_match_list = tk.Listbox(match_frame, height=10, activestyle='dotbox',
+                                           exportselection=False)
+        match_scroll = ttk.Scrollbar(match_frame, orient='vertical', command=self.tile_match_list.yview)
+        self.tile_match_list.configure(yscrollcommand=match_scroll.set)
+        self.tile_match_list.pack(side='left', fill='both', expand=True)
+        match_scroll.pack(side='right', fill='y')
+        self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
     def _build_data_page(self):
         dirs = ttk.Frame(self.data_page, padding=(8, 8, 8, 8))
@@ -2531,6 +2549,7 @@ class IconStudio:
         self.config_documents.pop(key, None)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
+        self._refresh_document_entry_lists(doc)
         if not getattr(self, '_restoring_tabs', False):
             self._save_settings()
         self._set_status(f'Closed {doc["path"].name}')
@@ -3598,6 +3617,7 @@ class IconStudio:
                 self.tile_match_list.insert('end', f'[{name}]  ({ex},{ey}) {ew}×{eh}')
         count = len(self.tile_matches)
         self._set_status(f'{count} matching entr{"y" if count == 1 else "ies"} for selected tile area ({x},{y}) {w}×{h}')
+        self._refresh_all_document_entry_lists()
 
     def on_tile_entry_select(self, event=None):
         selection = self.tile_match_list.curselection()
@@ -3643,6 +3663,9 @@ class IconStudio:
         except (ValueError, tk.TclError, ZeroDivisionError):
             pass
 
+        self._refresh_shared_tile_list(name)
+        self._sync_data_document_selection(name)
+        self._track_editor_entry(name)
         self.update_selection_rect()
 
     def _texture_with_extension(self, value):
@@ -3859,6 +3882,32 @@ class IconStudio:
         self._record_entry_change(self.active_view, before_state, 'remove entry')
         self._set_status(f'Removed [{name}]')
 
+    def _entry_rectangles_overlap(self, first, second):
+        try:
+            ax, ay = int(first.get('x', 0)), int(first.get('y', 0))
+            aw, ah = max(1, int(first.get('w', 1))), max(1, int(first.get('h', 1)))
+            bx, by = int(second.get('x', 0)), int(second.get('y', 0))
+            bw, bh = max(1, int(second.get('w', 1))), max(1, int(second.get('h', 1)))
+        except (TypeError, ValueError):
+            return False
+        return ax < bx + bw and ax + aw > bx and ay < by + bh and ay + ah > by
+
+    def _refresh_shared_tile_list(self, selected_name=None):
+        if not hasattr(self, 'shared_tile_list'):
+            return
+        self.shared_tile_matches = []
+        self.shared_tile_list.delete(0, 'end')
+        selected = self.entries.get(selected_name) if selected_name else None
+        if not selected:
+            return
+        for name, entry in sorted(self.entries.items()):
+            if name == selected_name or not self._entry_rectangles_overlap(selected, entry):
+                continue
+            self.shared_tile_matches.append(name)
+            x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+            w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+            self.shared_tile_list.insert('end', f'[{name}]  ({x},{y}) {w}×{h}')
+
     def _refresh_entry_list(self):
         # Rebuilding a Tk Listbox resets its viewport to the top. Preserve the
         # first visible entry so deletions and other refreshes do not jump.
@@ -3887,6 +3936,8 @@ class IconStudio:
         if self.selected_name in self.entries:
             index = names.index(self.selected_name)
             self.entry_list.selection_set(index)
+        self._refresh_shared_tile_list(self.selected_name)
+        self._refresh_all_document_entry_lists()
 
     def on_entry_select(self, event=None):
         selection = self.entry_list.curselection()
@@ -3912,7 +3963,23 @@ class IconStudio:
         self.entry_y.set(entry['y'])
         self.entry_w.set(entry.get('w', 1))
         self.entry_h.set(entry.get('h', 1))
+        self._refresh_shared_tile_list(name)
+        self._sync_data_document_selection(name)
+        self._track_editor_entry(name)
         self.update_selection_rect()
+
+    def on_shared_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selection = self.shared_tile_list.curselection()
+        if not selection:
+            return
+        name = self.shared_tile_matches[selection[0]]
+        names = sorted(self.entries)
+        if name in names:
+            self.entry_list.selection_clear(0, 'end')
+            self.entry_list.selection_set(names.index(name))
+            self.on_entry_select()
 
     def _show_diagnostic_results(self, title, issues, line_navigator=None):
         dialog = self._diagnostic_window
@@ -4378,6 +4445,7 @@ class IconStudio:
             self.config_file.set(path.name)
         self._refresh_entry_list()
         self.show_entries_for_selection()
+        self._refresh_all_document_entry_lists()
         self._set_status(f'Imported {len(parsed)} entries from {path.name}')
         return True
 
@@ -4747,8 +4815,12 @@ class IconStudio:
         search_entry = ttk.Entry(search_bar, textvariable=search_var, width=34)
         search_entry.pack(side='left', padx=(0, 5))
 
-        text_frame = ttk.Frame(frame)
-        text_frame.pack(fill='both', expand=True)
+        body = ttk.Panedwindow(frame, orient='horizontal')
+        body.pack(fill='both', expand=True, padx=4, pady=(0, 4))
+        text_frame = ttk.Frame(body)
+        body.add(text_frame, weight=4)
+        entry_lists_panel = ttk.Frame(body, padding=(4, 0, 0, 0))
+        body.add(entry_lists_panel, weight=2)
         line_numbers = tk.Text(
             text_frame, width=5, padx=5, pady=6, wrap='none',
             font=('Consolas', 10), takefocus=0, state='disabled',
@@ -4815,8 +4887,11 @@ class IconStudio:
             'syntax_colors': syntax_colors, 'highlight_after': None,
             'line_numbers': line_numbers, 'refresh_line_numbers': refresh_line_numbers,
             'search_matches': [], 'search_index': -1,
+            'selected_entry_name': None, 'entry_line_map': {},
         }
         self.config_documents[key] = doc
+        self._build_document_entry_lists(doc, entry_lists_panel)
+        self._refresh_document_entry_lists(doc)
 
         def highlight_syntax(_event=None, d=doc):
             widget = d['editor']
@@ -4927,6 +5002,7 @@ class IconStudio:
                    command=lambda: search_var.set('')).pack(side='left')
         ttk.Button(search_bar, text='Check', command=lambda d=doc: self.check_config_document(d)).pack(side='left', padx=(6, 0))
         ttk.Button(search_bar, text='Close all tabs', command=self.close_all_config_tabs).pack(side='left', padx=(6, 0))
+        ttk.Checkbutton(search_bar, text='Track entry', variable=self.track_entry).pack(side='left', padx=(6, 0))
         search_var.trace_add('write', lambda *_args: refresh_search())
         search_entry.bind('<Return>', lambda _event: move_search(1))
         search_entry.bind('<Shift-Return>', lambda _event: move_search(-1))
