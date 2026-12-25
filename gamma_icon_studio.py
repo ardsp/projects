@@ -3465,27 +3465,10 @@ class IconStudio:
             'cut': True,
             'entries': copy.deepcopy(contained),
         }
-        for item in contained:
-            self.entries.pop(item['name'], None)
-            self.entry_sources.pop(item['name'], None)
-        if self.selected_name and self.selected_name not in self.entries:
-            self.selected_name = None
-            self.section.set('')
+        # Keep configured entry definitions at their original coordinates.
+        # The cut removes pixels, not the config assignment: Check entries must
+        # be able to report that the now-empty atlas region is still referenced.
         self.active_view['image'].paste((0, 0, 0, 0), bounds)
-        # A previously partial entry may now have had its remaining pixels cut
-        # away by this operation. Remove its definition once its whole atlas
-        # rectangle is transparent.
-        removed_names = {item['name'] for item in contained}
-        for item in partial:
-            name = item['name']
-            current_entry = self.entries.get(name)
-            if current_entry and self._entry_region_is_transparent(self.active_view, current_entry, tile):
-                self.entries.pop(name, None)
-                self.entry_sources.pop(name, None)
-                removed_names.add(name)
-        if self.selected_name in removed_names:
-            self.selected_name = None
-            self.section.set('')
         after = self.active_view['image'].crop(bounds).copy()
         entries_after = self._entry_state_snapshot(self.active_view)
         self._push_history(self.active_view, {'kind': 'image_entries', 'label': 'cut tiles',
@@ -4507,25 +4490,15 @@ class IconStudio:
             self.entry_list.selection_set(names.index(name))
             self.on_entry_select()
 
-    def _show_diagnostic_results(self, title, issues, line_navigator=None,
-                                 typewriter_message=None):
-        """Render diagnostic results; show success text immediately and reliably."""
+    def _show_diagnostic_results(self, title, issues, line_navigator=None):
+        """Render diagnostic results in the persistent Editor workspace list."""
         if not hasattr(self, 'diagnostic_list'):
             return
-        pending = getattr(self, '_diagnostic_typing_after', None)
-        if pending is not None:
-            try:
-                self.root.after_cancel(pending)
-            except tk.TclError:
-                pass
-            self._diagnostic_typing_after = None
         self.diagnostic_list.delete(0, 'end')
         self._diagnostic_issues = list(issues)
         self._diagnostic_line_navigator = line_navigator
         for issue in issues:
             self.diagnostic_list.insert('end', issue.get('message', str(issue)))
-        if typewriter_message:
-            self.diagnostic_list.insert('end', typewriter_message)
         if line_navigator:
             self.main_tabs.select(self.editor_page)
         self.diagnostic_list.selection_clear(0, 'end')
@@ -4829,8 +4802,7 @@ class IconStudio:
                 issues.append({'message': message})
 
         self._show_diagnostic_results(
-            f'Editor check — {view["path"].name}', issues,
-            typewriter_message='No errors found.' if not issues else None)
+            f'Editor check — {view["path"].name}', issues)
         self._set_status(f'Entry check complete — {len(issues)} empty assignment(s) found')
 
     def parse_config_text(self, text):
