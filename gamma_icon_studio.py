@@ -3662,9 +3662,10 @@ class IconStudio:
         known_properties = required | {'inv_grid_width', 'inv_grid_height'}
         texture_root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
 
-        # Clear stale pixel diagnostics before checking the current document.
-        editor.tag_configure('empty_tile', foreground='#D00000',
+        # Clear all diagnostics from the previous check before applying fresh results.
+        editor.tag_configure('error_line', foreground='#D00000',
                              font=('Consolas', 10, 'bold'))
+        editor.tag_remove('error_line', '1.0', 'end')
         editor.tag_remove('empty_tile', '1.0', 'end')
 
         for line_no, line in enumerate(lines, 1):
@@ -3877,6 +3878,17 @@ class IconStudio:
                     continue
 
         issues.sort(key=lambda item: (item.get('line') or 0, item['message']))
+
+        # Highlight every line implicated by the current check. The tag is
+        # cleared at the start of the next check, so corrected lines return
+        # to their ordinary syntax-highlighted appearance.
+        error_lines = sorted({
+            item.get('line') for item in issues
+            if isinstance(item.get('line'), int) and 1 <= item['line'] <= len(lines)
+        })
+        for line_no in error_lines:
+            editor.tag_add('error_line', f'{line_no}.0', f'{line_no}.end')
+        editor.tag_raise('error_line')
 
         def navigate(line_no):
             editor.mark_set('insert', f'{line_no}.0')
@@ -4361,8 +4373,8 @@ class IconStudio:
             borderwidth=0, highlightthickness=0
         )
         editor = tk.Text(
-            text_frame, wrap='none', undo=True, font=('Consolas', 10, 'bold'),
-            foreground='#ff0000', padx=8, pady=6, tabs=('4c',)
+            text_frame, wrap='none', undo=True, font=('Consolas', 10),
+            foreground='#000000', padx=8, pady=6, tabs=('4c',)
         )
         def refresh_line_numbers(_event=None):
             try:
