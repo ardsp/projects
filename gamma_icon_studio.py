@@ -2115,7 +2115,7 @@ class IconStudio:
         if not self.texture_tabs.tabs():
             self.active_texture_path = None
             self.active_view = None
-                self.current_editor_config_path = None
+            self.current_editor_config_path = None
             self.config_file.set('')
             self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
             self._update_texture_tab_actions()
