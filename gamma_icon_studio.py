@@ -900,19 +900,27 @@ class IconStudio:
         self._save_settings()
 
     def _on_application_close(self):
+        config_dirty_docs = [doc for doc in self.config_documents.values()
+                             if doc['editor'].edit_modified()]
+        if config_dirty_docs:
+            answer = messagebox.askyesnocancel(
+                'Unsaved config edits',
+                f'{len(config_dirty_docs)} config tab(s) have unsaved text changes. Save them before exiting?\n\n'
+                'Yes = Save, No = Discard, Cancel = Stay in the application.')
+            if answer is None:
+                return
+            if answer:
+                for doc in config_dirty_docs:
+                    self.config_tabs.select(doc['frame'])
+                    self.save_active_config()
+                    if doc['editor'].edit_modified():
+                        return
         editor_dirty = any(view.get('entries_modified', False) or view.get('image_modified', False)
                            for view in self.texture_views.values())
-        config_dirty = any(doc['editor'].edit_modified() for doc in self.config_documents.values())
-        if editor_dirty or config_dirty:
-            changes = []
-            if editor_dirty:
-                changes.append('unsaved texture or configured-entry changes')
-            if config_dirty:
-                changes.append('unsaved config text edits')
-            if not messagebox.askyesno(
-                    'Exit GAMMA Icon Studio?',
-                    'There are ' + ' and '.join(changes) + '.\n\nExit and discard these changes?'):
-                return
+        if editor_dirty and not messagebox.askyesno(
+                'Exit GAMMA Icon Studio?',
+                'One or more Editor tabs have unsaved texture or configured-entry changes. Exit and discard them?'):
+            return
         if self._zoom_save_after_id is not None:
             try:
                 self.root.after_cancel(self._zoom_save_after_id)
