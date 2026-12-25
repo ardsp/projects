@@ -4801,7 +4801,26 @@ class IconStudio:
 
         tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
         issues = []
-        for name, entry in sorted(view.get('entries', {}).items()):
+
+        # Imported config entries are stored in the shared entry registry
+        # (self.entries / self.entry_sources). The per-view "entries" snapshot
+        # is used for workspace history and may not contain a newly assigned
+        # config yet. Check the entries actually sourced from this texture's
+        # assigned config instead of silently checking an empty/stale snapshot.
+        config_path = view.get('config_path')
+        config_key = str(config_path.resolve()) if config_path else None
+        if config_key:
+            assigned_entries = {
+                name: entry for name, entry in self.entries.items()
+                if config_key in {
+                    str(Path(source).resolve())
+                    for source in self.entry_sources.get(name, set())
+                }
+            }
+        else:
+            assigned_entries = view.get('entries', {})
+
+        for name, entry in sorted(assigned_entries.items()):
             try:
                 empty = self._entry_region_is_transparent(view, entry, tile_size)
             except (KeyError, TypeError, ValueError, OSError):
