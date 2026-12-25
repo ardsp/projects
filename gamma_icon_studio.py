@@ -3672,7 +3672,7 @@ class IconStudio:
                 continue
 
             if stripped.startswith(('!', '@')):
-                header = stripped[1:]
+                header = stripped[1:].strip()
                 if not (header.startswith('[') and header.endswith(']') and
                         header.count('[') == 1 and header.count(']') == 1):
                     issues.append({'line': line_no, 'message': f'Line {line_no}: malformed entry section header; expected ![name] or @[name].',
@@ -3692,6 +3692,15 @@ class IconStudio:
                 section_entries.setdefault(current_section, {})
                 continue
 
+            if stripped.startswith('[') and stripped.endswith(']') and stripped.count('[') == 1 and stripped.count(']') == 1:
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: section header is missing its ! or @ prefix; expected ![name] or @[name].',
+                    'kind': 'header_missing_prefix'
+                })
+                current_section = None
+                continue
+
             if '=' not in line:
                 if current_section:
                     issues.append({'line': line_no, 'message': f'Line {line_no}: expected a key = value assignment.'})
@@ -3703,11 +3712,15 @@ class IconStudio:
             key = key.strip().casefold()
             value = value.split(';', 1)[0].strip()
             if key not in known_properties:
-                suggestion = difflib.get_close_matches(key, sorted(known_properties), n=1, cutoff=0.72)
-                if suggestion:
+                suggestions = difflib.get_close_matches(
+                    key, sorted(known_properties), n=len(known_properties), cutoff=0.55
+                )
+                if suggestions:
+                    choices = ', '.join(f'"{item}"' for item in suggestions)
                     issues.append({
                         'line': line_no,
-                        'message': f'Line {line_no}: possible misspelled property "{key}" in [{current_section}]; did you mean "{suggestion[0]}"?'
+                        'message': f'Line {line_no}: unknown property "{key}" in [{current_section}]; possible matches: {choices}.',
+                        'kind': 'property_typo'
                     })
                 continue
 
@@ -3740,13 +3753,37 @@ class IconStudio:
                 if not normalized.casefold().startswith('ui' + chr(92)):
                     issues.append({'line': line_no, 'message': f'Line {line_no}: icons_texture should start with ui{chr(92)} (currently {value}).'})
                 if texture_root and texture_root.is_dir():
-                    relative = Path(value.replace(chr(92), '/'))
-                    candidate = texture_root / relative
-                    candidates = [candidate] if candidate.suffix else [
-                        candidate.with_suffix(ext) for ext in sorted(TEXTURE_EXTENSIONS)
-                    ]
+                    # LTX stores extensionless game paths such as
+                    # ui\\gamma_rich_base_000, which resolve to
+                    # gamedata/textures/ui/gamma_rich_base_000.dds.
+                    # The configured root may be gamedata/textures OR its
+                    # ui subdirectory, so try both layouts without duplicating ui.
+                    relative_text = value.replace('/', chr(92)).lstrip(chr(92))
+                    relative = Path(relative_text.replace(chr(92), '/'))
+                    path_variants = [relative]
+                    parts = relative.parts
+                    if parts and parts[0].casefold() == 'ui':
+                        path_variants.append(Path(*parts[1:]))
+                    else:
+                        path_variants.append(Path('ui') / relative)
+                    candidates = []
+                    for variant in path_variants:
+                        candidate = texture_root / variant
+                        if candidate.suffix:
+                            candidates.append(candidate)
+                        else:
+                            candidates.extend(candidate.with_suffix(ext)
+                                              for ext in sorted(TEXTURE_EXTENSIONS))
+                    # Also support a configured root that already points at ui.
+                    if texture_root.name.casefold() == 'ui' and parts and parts[0].casefold() == 'ui':
+                        candidate = texture_root / Path(*parts[1:])
+                        if candidate.suffix:
+                            candidates.append(candidate)
+                        else:
+                            candidates.extend(candidate.with_suffix(ext)
+                                              for ext in sorted(TEXTURE_EXTENSIONS))
                     if not any(item.is_file() for item in candidates):
-                        issues.append({'line': line_no, 'message': f'Line {line_no}: texture {value} was not found under the default texture directory.'})
+                        issues.append({'line': line_no, 'message': f'Line {line_no}: texture {value} was not found. Checked extensionless texture paths under {texture_root} (including .dds and other supported formats).'})
 
         for name, first_line in section_lines.items():
             keys = section_keys.get(name, {})
@@ -3852,18 +3889,29 @@ class IconStudio:
                 stripped = line.strip()
                 if not stripped.startswith(('!', '@')):
                     continue
+                prefix_char = stripped[0]
                 body = stripped[1:].strip()
-                if body.startswith('[') and body.endswith(']') and body.count('[') == 1 and body.count(']') == 1:
+                if (body.startswith('[') and body.endswith(']') and
+                        body.count('[') == 1 and body.count(']') == 1):
+                    # Normalize whitespace between the marker and bracket:
+                    # "! [name]" is malformed but fully recoverable.
+                    if stripped[1:] != body:
+                        leading = line[:len(line) - len(line.lstrip())]
+                        suffix = line[len(line.rstrip()):]
+                        current_lines[index] = f'{leading}{prefix_char}{body}{suffix}'
+                        repaired += 1
                     continue
-                # Recover the section name from common bracket omissions or
-                # mismatched brackets; do not guess when no name is present.
+                # Recover common missing/mismatched bracket forms such as
+                # "!name]", "![name", and "! name". Never guess an empty name.
                 name = body.strip('[]').strip()
                 if not name or any(char in name for char in '[]='):
                     continue
-                prefix = line[:len(line) - len(line.lstrip())]
+                leading = line[:len(line) - len(line.lstrip())]
                 suffix = line[len(line.rstrip()):]
-                current_lines[index] = f'{prefix}{stripped[0]}[{name}]{suffix}'
+                current_lines[index] = f'{leading}{prefix_char}[{name}]{suffix}'
                 repaired += 1
+            # A bare [name] is also a recoverable malformed header. Its
+            # marker cannot be inferred safely, so do not silently choose ! or @.
             if repaired:
                 editor.delete('1.0', 'end')
                 editor.insert('1.0', '\n'.join(current_lines))
