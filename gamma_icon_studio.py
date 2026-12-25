@@ -1379,7 +1379,8 @@ class IconStudio:
                               pady=(5, 3))
 
         entry_actions = ttk.Frame(editor_workspace)
-        entry_actions.grid(row=2, column=0, columnspan=2, sticky='ew')
+        entry_actions.grid(row=2, column=0, columnspan=2, sticky='ew',
+                           pady=(7, 0))
         entry_actions.columnconfigure(0, weight=0)
         entry_actions.columnconfigure(1, weight=1)
         entry_actions.columnconfigure(2, weight=3)
