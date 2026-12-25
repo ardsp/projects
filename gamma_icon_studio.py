@@ -1136,7 +1136,30 @@ class IconStudio:
         self.file_menu.add_command(
             label='Export both config files...', command=self.export_configs)
         self.file_menu_button.configure(menu=self.file_menu)
-        self.file_menu_button.pack(side='left', anchor='nw', pady=2)
+
+        # A slim vertical command bar sits immediately to the left of File.
+        # Use the same native ttk button treatment as the log expand/retract control.
+        self.left_command_bar = ttk.Frame(navigation)
+        self.left_command_bar.pack(side='left', fill='y', anchor='nw', padx=(0, 4))
+        self.file_menu_button.pack(fill='x', pady=(2, 4))
+        self.sidebar_icon_buttons = []
+        sidebar_actions = (
+            ('clipboard-copy.png', self.copy_selected_tiles, 'Copy selected tiles'),
+            ('clipboard-paste.png', self.paste_tiles, 'Paste tiles'),
+            ('scissors-line-dashed.png', self.cut_selected_tiles, 'Cut selected tiles'),
+            ('move.png', self.begin_move_tiles, 'Move selected tiles'),
+            ('undo.png', self.undo, 'Undo'),
+            ('redo.png', self.redo, 'Redo'),
+        )
+        for icon_name, command, tooltip in sidebar_actions:
+            icon = self._load_ui_icon(icon_name, 18)
+            button = ttk.Button(
+                self.left_command_bar, image=icon, text='' if icon else tooltip[:1],
+                command=command, width=3, takefocus=False)
+            button.pack(fill='x', pady=1)
+            button._toolbar_icon = icon
+            button._tooltip_text = tooltip
+            self.sidebar_icon_buttons.append(button)
 
         self.main_tabs = ttk.Notebook(navigation)
         self.main_tabs.pack(side='left', fill='both', expand=True)
@@ -1152,125 +1175,6 @@ class IconStudio:
     def _build_editor_page(self):
         top = ttk.Frame(self.editor_page, padding=8)
         top.pack(fill='x')
-
-        # Build each toolbar group as a real grid of button cells. Dedicated
-        # one-pixel grid columns provide visible separators without text glyphs.
-        toolbar_style = ttk.Style(self.root)
-        toolbar_bg = toolbar_style.lookup('TButton', 'background') or toolbar_style.lookup('TFrame', 'background') or self.root.cget('background')
-        toolbar_fg = toolbar_style.lookup('TButton', 'foreground') or self.root.cget('foreground')
-        hover_bg = toolbar_style.lookup('TButton', 'background', state=('active',)) or toolbar_bg
-        pressed_bg = toolbar_style.lookup('TButton', 'background', state=('pressed',)) or hover_bg
-        separator_color = '#929292'
-
-        def attach_toolbar_tooltip(widget, message):
-            state = {'after_id': None, 'window': None}
-
-            def hide_tooltip(_event=None):
-                after_id = state['after_id']
-                state['after_id'] = None
-                if after_id is not None:
-                    try:
-                        widget.after_cancel(after_id)
-                    except tk.TclError:
-                        pass
-                window = state['window']
-                state['window'] = None
-                if window is not None:
-                    try:
-                        window.destroy()
-                    except tk.TclError:
-                        pass
-
-            def show_tooltip():
-                state['after_id'] = None
-                try:
-                    if not widget.winfo_exists() or not widget.winfo_viewable():
-                        return
-                    window = tk.Toplevel(widget)
-                    window.wm_overrideredirect(True)
-                    label = tk.Label(
-                        window, text=message, background='#ffffe1',
-                        foreground='#000000', relief='solid', borderwidth=1,
-                        padx=5, pady=2, font=('Segoe UI', 9))
-                    label.pack()
-                    x = widget.winfo_rootx() + widget.winfo_width() // 2
-                    y = widget.winfo_rooty() + widget.winfo_height() + 5
-                    window.wm_geometry(f'+{x}+{y}')
-                    state['window'] = window
-                except tk.TclError:
-                    # The button or its parent may have been closed while
-                    # the delayed callback was waiting.
-                    state['window'] = None
-
-            def on_enter(_event):
-                widget.configure(background=hover_bg)
-                if state['after_id'] is None and state['window'] is None:
-                    try:
-                        state['after_id'] = widget.after(1000, show_tooltip)
-                    except tk.TclError:
-                        state['after_id'] = None
-
-            def on_leave(_event):
-                try:
-                    widget.configure(background=toolbar_bg)
-                except tk.TclError:
-                    pass
-                hide_tooltip()
-
-            widget.bind('<Enter>', on_enter)
-            widget.bind('<Leave>', on_leave)
-            widget.bind('<ButtonPress>', hide_tooltip)
-
-        def add_toolbar_group(items, framed=True):
-            # Text-action groups retain their outline and separators. Icon-only
-            # groups are deliberately borderless so only the symbols remain.
-            group = tk.Frame(
-                top, background=toolbar_bg, bd=0,
-                highlightthickness=1 if framed else 0,
-                highlightbackground=separator_color, highlightcolor=separator_color)
-            group.pack(side='left', padx=(0, 8))
-            for index, item in enumerate(items):
-                label, command = item[:2]
-                icon_font = item[2] if len(item) > 2 else ('Segoe UI', 9)
-                icon_width = item[3] if len(item) > 3 else None
-                tooltip = item[4] if len(item) > 4 else label
-                icon_filename = item[5] if len(item) > 5 else None
-                custom_icon = self._load_ui_icon(icon_filename, 20) if icon_filename else None
-                column = index * 2
-                options = dict(
-                    command=command, background=toolbar_bg, foreground=toolbar_fg,
-                    activebackground=pressed_bg, activeforeground=toolbar_fg,
-                    relief='flat', overrelief='flat', bd=0,
-                    highlightthickness=0, font=icon_font,
-                    width=icon_width if icon_width is not None else 0,
-                    padx=9 if icon_width is None else 5, pady=5,
-                    takefocus=True, cursor='arrow')
-                if custom_icon is not None:
-                    options.update(image=custom_icon, width=0, padx=6, compound='center')
-                else:
-                    options['text'] = label
-                button = tk.Button(group, **options)
-                button.grid(row=0, column=column, sticky='nsew')
-                button._toolbar_icon = custom_icon
-                attach_toolbar_tooltip(button, tooltip)
-                if framed and index < len(items) - 1:
-                    separator = tk.Frame(
-                        group, width=1, background=separator_color, bd=0,
-                        highlightthickness=0)
-                    separator.grid(row=0, column=column + 1, sticky='ns')
-                    separator.grid_propagate(False)
-            group.grid_rowconfigure(0, weight=1)
-
-        add_toolbar_group([
-            ('Copy', self.copy_selected_tiles, ('Segoe UI', 9), 0, 'Copy selected tiles', 'clipboard-copy.png'),
-            ('Cut', self.cut_selected_tiles, ('Segoe UI', 9), 0, 'Cut selected tiles', 'scissors-line-dashed.png'),
-            ('Paste', self.paste_tiles, ('Segoe UI', 9), 0, 'Paste tiles', 'clipboard-paste.png'),
-            ('Move', self.begin_move_tiles, ('Segoe UI', 9), 0, 'Move selected tiles', 'move.png'),
-        ], framed=False)
-        add_toolbar_group([
-            ('Undo', self.undo, ('Segoe UI', 9), 0, 'Undo', 'undo.png'),
-            ('Redo', self.redo, ('Segoe UI', 9), 0, 'Redo', 'redo.png'),
-        ], framed=False)
 
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=4)
