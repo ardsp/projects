@@ -3672,7 +3672,7 @@ class IconStudio:
                 continue
 
             if stripped.startswith(('!', '@')):
-                header = stripped[1:].strip()
+                header = stripped[1:]
                 if not (header.startswith('[') and header.endswith(']') and
                         header.count('[') == 1 and header.count(']') == 1):
                     issues.append({'line': line_no, 'message': f'Line {line_no}: malformed entry section header; expected ![name] or @[name].',
