@@ -2307,10 +2307,18 @@ class IconStudio:
         self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
     def close_config_tab(self, doc):
-        if doc['editor'].edit_modified() and not messagebox.askyesno(
-                'Discard unsaved config edits?',
-                f'{doc["path"].name} has unsaved text changes. Close this tab and discard them?'):
-            return
+        if doc['editor'].edit_modified():
+            answer = messagebox.askyesnocancel(
+                'Unsaved config edits',
+                f'{doc["path"].name} has unsaved text changes. Save before closing?\\n\\n'
+                'Yes = Save, No = Discard, Cancel = Keep the tab open.')
+            if answer is None:
+                return
+            if answer:
+                self.config_tabs.select(doc['frame'])
+                self.save_active_config()
+                if doc['editor'].edit_modified():
+                    return
         self.config_tabs.forget(doc['frame'])
         key = str(doc['path'].resolve()).casefold()
         header = self.config_tab_headers.pop(key, None)
@@ -2324,9 +2332,17 @@ class IconStudio:
     def reload_config_tab(self, doc):
         editor = doc['editor']
         if editor.edit_modified():
-            if not messagebox.askyesno('Discard unsaved changes?',
-                    f'Reload {doc["path"].name} from disk and discard unsaved changes?'):
+            answer = messagebox.askyesnocancel(
+                'Unsaved config edits',
+                f'{doc["path"].name} has unsaved text changes. Save before reloading?\\n\\n'
+                'Yes = Save, No = Discard, Cancel = Keep the current contents.')
+            if answer is None:
                 return False
+            if answer:
+                self.config_tabs.select(doc['frame'])
+                self.save_active_config()
+                if editor.edit_modified():
+                    return False
         try:
             content = doc['path'].read_text(encoding='utf-8-sig')
         except (OSError, UnicodeError) as exc:
@@ -2340,7 +2356,7 @@ class IconStudio:
         self._set_status(f'Reloaded {doc["path"].name}')
         return True
 
-    def _activate_texture(self, key):
+    def _activate_texture(self, key):    def _activate_texture(self, key):
         if self.active_view:
             self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
             self.active_view['entry_fields'] = {'name': self.section.get(), 'x': self.entry_x.get(),
