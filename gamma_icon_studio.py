@@ -4490,7 +4490,7 @@ class IconStudio:
         pending = getattr(self, '_diagnostic_typing_after', None)
         if pending is not None:
             try:
-                self.after_cancel(pending)
+                self.diagnostic_list.after_cancel(pending)
             except tk.TclError:
                 pass
             self._diagnostic_typing_after = None
@@ -4503,7 +4503,7 @@ class IconStudio:
             self.diagnostic_list.insert('end', '')
             self._diagnostic_typewriter_text = typewriter_message
             self._diagnostic_typewriter_index = 0
-            self._diagnostic_typing_after = self.after(
+            self._diagnostic_typing_after = self.diagnostic_list.after(
                 28, self._type_diagnostic_message)
         if line_navigator:
             self.main_tabs.select(self.editor_page)
