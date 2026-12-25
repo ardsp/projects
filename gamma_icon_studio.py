@@ -2228,6 +2228,11 @@ class IconStudio:
                     self.texture_tabs.forget(tab_id)
                 except tk.TclError:
                     pass
+        for item in list(self.texture_tab_headers.values()):
+            try:
+                item['header'].destroy()
+            except tk.TclError:
+                pass
         self.texture_tab_headers.clear()
         self.texture_views.clear()
         self._refresh_config_assignment_labels()
@@ -2277,6 +2282,11 @@ class IconStudio:
             if header:
                 self.texture_tab_headers[key] = header
             return
+        if header:
+            try:
+                header['header'].destroy()
+            except tk.TclError:
+                pass
         if self.active_texture_path == key and view:
             self._save_active_view_settings()
         self._forget_tab_frame(self.texture_tabs, target_frame)
@@ -2499,6 +2509,7 @@ class IconStudio:
         self._set_tab_action_label(self.texture_tab_headers, texture_key_value, 0, 'Reassign config...')
         doc_key = str(doc['path'].resolve()).casefold()
         self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
+        self._update_config_tab_actions()
         self._save_settings()
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
         return True
@@ -2561,6 +2572,7 @@ class IconStudio:
         self.config_documents.pop(key, None)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
+        self._update_config_tab_actions()
         if not getattr(self, '_restoring_tabs', False):
             self._save_settings()
         self._set_status(f'Closed {doc["path"].name}')
