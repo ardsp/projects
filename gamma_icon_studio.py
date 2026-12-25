@@ -1034,7 +1034,7 @@ class IconStudio:
         self.log_toggle.pack(side='left', padx=4, pady=1)
         self.log_body = ttk.Frame(self.log_frame)
         self.log_text = tk.Text(
-            self.log_body, height=7, wrap='word', state='disabled',
+            self.log_body, height=10, wrap='word', state='disabled',
             font=('Consolas', 9), padx=6, pady=4)
         self.log_scroll = ttk.Scrollbar(
             self.log_body, orient='vertical', command=self.log_text.yview)
