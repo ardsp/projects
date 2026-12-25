@@ -1332,33 +1332,37 @@ class IconStudio:
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
 
-        right.columnconfigure(0, weight=4)
-        right.columnconfigure(1, weight=2)
-        right.rowconfigure(0, weight=1)
+        right.columnconfigure(0, weight=3, uniform='editor_diagnostics')
+        right.columnconfigure(1, weight=3, uniform='editor_diagnostics')
+        right.rowconfigure(2, weight=1)
+
+        # File information spans the full workspace, ending at the diagnostics
+        # column's right edge without overlapping its controls below.
+        definition_frame = ttk.Frame(right)
+        definition_frame.grid(row=0, column=0, columnspan=2, sticky='ew', pady=(0, 6))
+        definition_frame.columnconfigure(0, weight=1)
+        ttk.Label(definition_frame, text='Icon definition',
+                  font=('Segoe UI', 12, 'bold')).grid(
+            row=0, column=0, sticky='w', pady=(0, 5))
+        ttk.Label(definition_frame, text='Texture file').grid(
+            row=1, column=0, sticky='w')
+        ttk.Entry(definition_frame, textvariable=self.texture, state='disabled',
+                  width=50).grid(row=2, column=0, sticky='ew', pady=(2, 4))
+        ttk.Label(definition_frame, text='Config file').grid(
+            row=3, column=0, sticky='w')
+        ttk.Entry(definition_frame, textvariable=self.config_file, state='disabled',
+                  width=50).grid(row=4, column=0, sticky='ew', pady=(2, 5))
+        ttk.Separator(definition_frame).grid(
+            row=5, column=0, sticky='ew', pady=2)
 
         editor_workspace = ttk.Frame(right)
-        editor_workspace.grid(row=0, column=0, sticky='nsew', padx=(0, 6))
+        editor_workspace.grid(row=1, column=0, sticky='nsew', padx=(0, 6))
         editor_workspace.columnconfigure(0, weight=1)
-        editor_workspace.rowconfigure(7, weight=1)
-
-        ttk.Label(editor_workspace, text='Icon definition',
-                  font=('Segoe UI', 12, 'bold')).grid(
-            row=0, column=0, sticky='w', pady=(0, 8))
-        ttk.Label(editor_workspace, text='Texture file').grid(
-            row=1, column=0, sticky='w')
-        ttk.Entry(editor_workspace, textvariable=self.texture, state='disabled',
-                  width=50).grid(row=2, column=0, sticky='ew', pady=(2, 4))
-        ttk.Label(editor_workspace, text='Config file').grid(
-            row=3, column=0, sticky='w')
-        ttk.Entry(editor_workspace, textvariable=self.config_file, state='disabled',
-                  width=50).grid(row=4, column=0, sticky='ew', pady=(2, 6))
-        ttk.Separator(editor_workspace).grid(
-            row=5, column=0, sticky='ew', pady=4)
 
         controls_frame = ttk.Frame(editor_workspace)
-        controls_frame.grid(row=6, column=0, sticky='ew', pady=(2, 4))
+        controls_frame.grid(row=0, column=0, sticky='ew', pady=(2, 4))
         controls_frame.columnconfigure(0, weight=1)
-        controls_frame.columnconfigure(1, weight=1)
+        controls_frame.columnconfigure(1, weight=0)
 
         coordinate_column = ttk.Frame(controls_frame)
         coordinate_column.grid(row=0, column=0, sticky='nw', padx=(0, 5))
@@ -1389,15 +1393,15 @@ class IconStudio:
                       anchor='center').pack(anchor='w')
 
         settings_frame = ttk.Frame(controls_frame)
-        settings_frame.grid(row=0, column=1, sticky='new')
+        settings_frame.grid(row=0, column=1, sticky='nw')
         ttk.Label(settings_frame, text='Entry settings',
                   font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
         ttk.Label(settings_frame, text='Name').pack(anchor='w')
-        ttk.Entry(settings_frame, textvariable=self.section, width=28).pack(
+        ttk.Entry(settings_frame, textvariable=self.section, width=20).pack(
             anchor='w', fill='x', pady=(2, 6))
         ttk.Button(
             settings_frame,
-            text='Match icon grid coordinates\\nto selected grid coordinates',
+            text='Transfer selected coordinates',
             command=self.match_selected_entry_to_grid
         ).pack(fill='x', pady=(2, 4))
         ttk.Button(settings_frame, text='Create new entry',
@@ -1407,8 +1411,37 @@ class IconStudio:
         ttk.Button(settings_frame, text='Remove entry',
                    command=self.remove_entry).pack(fill='x', pady=(3, 0))
 
-        lists_frame = ttk.Frame(editor_workspace)
-        lists_frame.grid(row=7, column=0, sticky='nsew', pady=(4, 4))
+        diagnostics_frame = ttk.Frame(right, padding=0)
+        diagnostics_frame.grid(row=1, column=1, sticky='nsew')
+        diagnostics_frame.columnconfigure(0, weight=1)
+        self.check_entries_button = ttk.Button(
+            diagnostics_frame, text='Check entries', command=self.check_editor_entries)
+        self.check_entries_button.grid(row=0, column=0, sticky='ew', pady=(0, 5))
+        self.diagnostic_title = ttk.Label(
+            diagnostics_frame, text='No check performed', wraplength=260)
+        self.diagnostic_title.grid(row=1, column=0, sticky='new', pady=(0, 3))
+        self.diagnostic_count = ttk.Label(
+            diagnostics_frame, text='Run Check entries to inspect the current atlas.',
+            wraplength=260)
+        self.diagnostic_count.grid(row=2, column=0, sticky='new', pady=(0, 5))
+        diagnostic_list_frame = ttk.Frame(diagnostics_frame)
+        diagnostic_list_frame.grid(row=3, column=0, sticky='nsew')
+        self.diagnostic_list = tk.Listbox(
+            diagnostic_list_frame, activestyle='dotbox', exportselection=False,
+            height=5)
+        diagnostic_scroll = ttk.Scrollbar(
+            diagnostic_list_frame, orient='vertical',
+            command=self.diagnostic_list.yview)
+        self.diagnostic_list.configure(yscrollcommand=diagnostic_scroll.set)
+        self.diagnostic_list.pack(side='left', fill='both', expand=True)
+        diagnostic_scroll.pack(side='right', fill='y')
+        self.diagnostic_list.bind('<ButtonRelease-1>', self._navigate_diagnostic_issue)
+        self.diagnostic_list.bind('<Return>', self._navigate_diagnostic_issue)
+        self._diagnostic_issues = []
+        self._diagnostic_line_navigator = None
+
+        lists_frame = ttk.Frame(right)
+        lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew', pady=(4, 4))
         lists_frame.rowconfigure(0, weight=1)
         for column in range(3):
             lists_frame.columnconfigure(column, weight=1, uniform='entry_lists')
@@ -1453,36 +1486,6 @@ class IconStudio:
         self.tile_match_list.pack(side='left', fill='both', expand=True)
         match_scroll.pack(side='right', fill='y')
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
-
-        diagnostics_frame = ttk.Frame(right, padding=0)
-        diagnostics_frame.grid(row=0, column=1, sticky='nsew')
-        diagnostics_frame.columnconfigure(0, weight=1)
-        self.check_entries_button = ttk.Button(
-            diagnostics_frame, text='Check entries', command=self.check_editor_entries)
-        self.check_entries_button.grid(row=0, column=0, sticky='ew', pady=(0, 5))
-        self.diagnostic_title = ttk.Label(
-            diagnostics_frame, text='No check performed', wraplength=180)
-        self.diagnostic_title.grid(row=1, column=0, sticky='new', pady=(0, 3))
-        self.diagnostic_count = ttk.Label(
-            diagnostics_frame, text='Run Check entries to inspect the current atlas.',
-            wraplength=180)
-        self.diagnostic_count.grid(row=2, column=0, sticky='new', pady=(0, 5))
-        diagnostic_list_frame = ttk.Frame(diagnostics_frame)
-        diagnostic_list_frame.grid(row=3, column=0, sticky='nsew')
-        diagnostics_frame.rowconfigure(3, weight=1)
-        self.diagnostic_list = tk.Listbox(
-            diagnostic_list_frame, activestyle='dotbox', exportselection=False,
-            height=12)
-        diagnostic_scroll = ttk.Scrollbar(
-            diagnostic_list_frame, orient='vertical',
-            command=self.diagnostic_list.yview)
-        self.diagnostic_list.configure(yscrollcommand=diagnostic_scroll.set)
-        self.diagnostic_list.pack(side='left', fill='both', expand=True)
-        diagnostic_scroll.pack(side='right', fill='y')
-        self.diagnostic_list.bind('<ButtonRelease-1>', self._navigate_diagnostic_issue)
-        self.diagnostic_list.bind('<Return>', self._navigate_diagnostic_issue)
-        self._diagnostic_issues = []
-        self._diagnostic_line_navigator = None
 
 
     def _build_data_page(self):
