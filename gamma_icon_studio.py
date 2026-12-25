@@ -2305,6 +2305,10 @@ class IconStudio:
         self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
     def close_config_tab(self, doc):
+        if doc['editor'].edit_modified() and not messagebox.askyesno(
+                'Discard unsaved config edits?',
+                f'{doc["path"].name} has unsaved text changes. Close this tab and discard them?'):
+            return
         self.config_tabs.forget(doc['frame'])
         key = str(doc['path'].resolve()).casefold()
         header = self.config_tab_headers.pop(key, None)
@@ -2320,18 +2324,19 @@ class IconStudio:
         if editor.edit_modified():
             if not messagebox.askyesno('Discard unsaved changes?',
                     f'Reload {doc["path"].name} from disk and discard unsaved changes?'):
-                return
+                return False
         try:
             content = doc['path'].read_text(encoding='utf-8-sig')
         except (OSError, UnicodeError) as exc:
             messagebox.showerror('Could not reload config', f"{doc['path']}\\n{exc}")
-            return
+            return False
         editor.delete('1.0', 'end')
         editor.insert('1.0', content)
         editor.edit_modified(False)
         if doc.get('highlight_syntax'):
             doc['highlight_syntax']()
         self._set_status(f'Reloaded {doc["path"].name}')
+        return True
 
     def _activate_texture(self, key):
         if self.active_view:
