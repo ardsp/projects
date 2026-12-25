@@ -3601,11 +3601,12 @@ class IconStudio:
         self.entry_h.set(entry.get('h', 1))
         self.update_selection_rect()
 
-    def _show_diagnostic_results(self, title, issues, line_navigator=None):
+    def _show_diagnostic_results(self, title, issues, line_navigator=None,
+                                 repair_callback=None, repair_label='Fix errors'):
         dialog = tk.Toplevel(self.root)
         dialog.title(title)
         dialog.transient(self.root)
-        dialog.geometry('720x380')
+        dialog.geometry('760x420')
         content = ttk.Frame(dialog, padding=10)
         content.pack(fill='both', expand=True)
 
@@ -3614,8 +3615,10 @@ class IconStudio:
                       font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 8))
         else:
             ttk.Label(content, text=f'Found {len(issues)} potential issue(s):').pack(anchor='w', pady=(0, 6))
-            listing = tk.Listbox(content, activestyle='dotbox')
-            scrollbar = ttk.Scrollbar(content, orient='vertical', command=listing.yview)
+            listing_frame = ttk.Frame(content)
+            listing_frame.pack(fill='both', expand=True)
+            listing = tk.Listbox(listing_frame, activestyle='dotbox')
+            scrollbar = ttk.Scrollbar(listing_frame, orient='vertical', command=listing.yview)
             listing.configure(yscrollcommand=scrollbar.set)
             listing.pack(side='left', fill='both', expand=True)
             scrollbar.pack(side='right', fill='y')
@@ -3633,11 +3636,17 @@ class IconStudio:
                         dialog.destroy()
                 listing.bind('<Double-Button-1>', open_issue)
                 ttk.Label(content, text='Double-click an issue to jump to its line.').pack(
-                    side='bottom', anchor='w', pady=(6, 0))
+                    anchor='w', pady=(6, 0))
 
-        ttk.Button(content, text='Close', command=dialog.destroy).pack(
-            side='bottom', pady=(8, 0))
+        buttons = ttk.Frame(content)
+        buttons.pack(side='bottom', fill='x', pady=(8, 0))
+        if repair_callback:
+            ttk.Button(buttons, text=repair_label, command=lambda: (
+                dialog.destroy(), repair_callback()
+            )).pack(side='left')
+        ttk.Button(buttons, text='Close', command=dialog.destroy).pack(side='right')
         self._center_dialog(dialog)
+
 
     def check_config_document(self, doc):
         editor = doc['editor']
@@ -3646,10 +3655,16 @@ class IconStudio:
         current_section = None
         section_lines = {}
         section_keys = {}
+        section_entries = {}
         required = {'icons_texture', 'inv_grid_x', 'inv_grid_y'}
-        numeric = {'inv_grid_x', 'inv_grid_y', 'inv_grid_width', 'inv_grid_height'}
-        known_properties = required | numeric
+        numeric = required | {'inv_grid_width', 'inv_grid_height'}
+        known_properties = required | {'inv_grid_width', 'inv_grid_height'}
         texture_root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
+
+        # Clear stale pixel diagnostics before checking the current document.
+        editor.tag_configure('empty_tile', foreground='#D00000',
+                             font=('Consolas', 10, 'bold'))
+        editor.tag_remove('empty_tile', '1.0', 'end')
 
         for line_no, line in enumerate(lines, 1):
             stripped = line.strip()
@@ -3658,19 +3673,23 @@ class IconStudio:
 
             if stripped.startswith(('!', '@')):
                 header = stripped[1:]
-                if not (header.startswith('[') and header.endswith(']') and header.count('[') == 1 and header.count(']') == 1):
-                    issues.append({'line': line_no, 'message': f'Line {line_no}: malformed entry section header.'})
+                if not (header.startswith('[') and header.endswith(']') and
+                        header.count('[') == 1 and header.count(']') == 1):
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: malformed entry section header; expected ![name] or @[name].',
+                                   'kind': 'header'})
                     current_section = None
                     continue
                 current_section = header[1:-1].strip()
                 if not current_section:
-                    issues.append({'line': line_no, 'message': f'Line {line_no}: empty entry name.'})
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: empty entry name.',
+                                   'kind': 'header'})
                     continue
                 if current_section in section_lines:
                     issues.append({'line': line_no, 'message': f'Line {line_no}: duplicate section [{current_section}] (first defined on line {section_lines[current_section]}).'})
                 else:
                     section_lines[current_section] = line_no
                 section_keys.setdefault(current_section, {})
+                section_entries.setdefault(current_section, {})
                 continue
 
             if '=' not in line:
@@ -3700,6 +3719,7 @@ class IconStudio:
                 })
             else:
                 section_keys[current_section][key] = line_no
+            section_entries[current_section][key] = value
 
             if not value:
                 issues.append({'line': line_no, 'message': f'Line {line_no}: {key} has an empty value.'})
@@ -3733,14 +3753,86 @@ class IconStudio:
             for key in sorted(required - keys.keys()):
                 issues.append({'line': first_line, 'message': f'Line {first_line}: [{name}] is missing required {key}.'})
 
-        issues.sort(key=lambda item: (item.get('line', 0), item['message']))
+        # If this config is assigned to one or more Editor atlases, run the
+        # same alpha/pixel-region test used by the Editor's Check entries tool.
+        assigned_views = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == doc['path'].resolve()
+        ]
+        for _view_key, view in assigned_views:
+            tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
+            for name, entry in section_entries.items():
+                try:
+                    if not all(k in entry for k in ('inv_grid_x', 'inv_grid_y')):
+                        continue
+                    pixel_entry = {
+                        'x': int(entry['inv_grid_x']), 'y': int(entry['inv_grid_y']),
+                        'w': int(entry.get('inv_grid_width', 1) or 1),
+                        'h': int(entry.get('inv_grid_height', 1) or 1),
+                    }
+                    if self._entry_region_is_transparent(view, pixel_entry, tile_size):
+                        line_no = section_lines.get(name)
+                        if line_no:
+                            editor.tag_add('empty_tile', f'{line_no}.0', f'{line_no}.end')
+                        issues.append({
+                            'line': section_lines.get(name),
+                            'message': f'Line {section_lines.get(name)}: [{name}] — assigned atlas region contains no visible pixels in {view["path"].name}.',
+                            'kind': 'empty_tile'
+                        })
+                except (KeyError, TypeError, ValueError, OSError):
+                    continue
+
+        issues.sort(key=lambda item: (item.get('line') or 0, item['message']))
 
         def navigate(line_no):
             editor.mark_set('insert', f'{line_no}.0')
             editor.see(f'{line_no}.0')
             editor.focus_set()
 
-        self._show_diagnostic_results(f'Config check — {doc["path"].name}', issues, navigate)
+        def repair_headers():
+            current_lines = editor.get('1.0', 'end-1c').splitlines()
+            repaired = 0
+            for index, line in enumerate(current_lines):
+                stripped = line.strip()
+                if not stripped.startswith(('!', '@')):
+                    continue
+                body = stripped[1:].strip()
+                if body.startswith('[') and body.endswith(']') and body.count('[') == 1 and body.count(']') == 1:
+                    continue
+                # Recover the section name from common bracket omissions or
+                # mismatched brackets; do not guess when no name is present.
+                name = body.strip('[]').strip()
+                if not name or any(char in name for char in '[]='):
+                    continue
+                prefix = line[:len(line) - len(line.lstrip())]
+                suffix = line[len(line.rstrip()):]
+                current_lines[index] = f'{prefix}{stripped[0]}[{name}]{suffix}'
+                repaired += 1
+            if repaired:
+                editor.delete('1.0', 'end')
+                editor.insert('1.0', '\\n'.join(current_lines))
+                editor.edit_modified(True)
+                doc['highlight_syntax']()
+                messagebox.showwarning(
+                    'Headers corrected — verify atlas tiles',
+                    f'Corrected {repaired} malformed header(s).\\n\\n'
+                    'Please verify the corresponding tiles and coordinates yourself. '
+                    'The repair only fixes header syntax; it cannot determine whether '
+                    'each entry points to the intended icon.'
+                )
+                self.check_config_document(doc)
+            else:
+                messagebox.showinfo(
+                    'No safe automatic fixes',
+                    'No malformed header could be corrected safely. Please edit the listed lines manually.'
+                )
+
+        self._show_diagnostic_results(
+            f'Config check — {doc["path"].name}', issues, navigate,
+            repair_callback=repair_headers,
+            repair_label='Fix header syntax'
+        )
+
 
     def check_editor_entries(self):
         view = self.active_view
