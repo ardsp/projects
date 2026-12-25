@@ -1,4 +1,5 @@
 import copy
+import difflib
 import json
 import re
 import shutil
@@ -3647,6 +3648,7 @@ class IconStudio:
         section_keys = {}
         required = {'icons_texture', 'inv_grid_x', 'inv_grid_y'}
         numeric = {'inv_grid_x', 'inv_grid_y', 'inv_grid_width', 'inv_grid_height'}
+        known_properties = required | numeric
         texture_root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
 
         for line_no, line in enumerate(lines, 1):
@@ -3681,11 +3683,23 @@ class IconStudio:
             key, value = line.split('=', 1)
             key = key.strip().casefold()
             value = value.split(';', 1)[0].strip()
-            if key not in required | numeric:
+            if key not in known_properties:
+                suggestion = difflib.get_close_matches(key, sorted(known_properties), n=1, cutoff=0.72)
+                if suggestion:
+                    issues.append({
+                        'line': line_no,
+                        'message': f'Line {line_no}: possible misspelled property "{key}" in [{current_section}]; did you mean "{suggestion[0]}"?'
+                    })
                 continue
-            if key in section_keys[current_section]:
-                issues.append({'line': line_no, 'message': f'Line {line_no}: duplicate {key} assignment in [{current_section}].'})
-            section_keys[current_section][key] = line_no
+
+            first_line = section_keys[current_section].get(key)
+            if first_line is not None:
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: duplicate {key} property in [{current_section}] (first assigned on line {first_line}).'
+                })
+            else:
+                section_keys[current_section][key] = line_no
 
             if not value:
                 issues.append({'line': line_no, 'message': f'Line {line_no}: {key} has an empty value.'})
