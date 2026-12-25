@@ -1336,6 +1336,15 @@ class IconStudio:
         self.texture_dir.trace_add('write', self._on_directory_changed)
         self.config_dir.trace_add('write', self._on_directory_changed)
 
+        ttk.Label(dirs, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(
+            anchor='w', pady=(8, 0))
+        ttk.Label(dirs, text='Texture file').pack(anchor='w')
+        ttk.Entry(dirs, textvariable=self.texture, state='disabled').pack(
+            fill='x', pady=(2, 6))
+        ttk.Label(dirs, text='Config file').pack(anchor='w')
+        ttk.Entry(dirs, textvariable=self.config_file, state='disabled').pack(
+            fill='x', pady=(2, 8))
+
         panes = ttk.Panedwindow(dirs, orient='horizontal')
         panes.pack(fill='both', expand=True)
         tex_panel = ttk.Frame(panes, padding=5)
@@ -1877,7 +1886,7 @@ class IconStudio:
                                      action_commands=[
                                          ('Assign config...', lambda k=key: self.import_config_dialog(k)),
                                          ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
-                                         ('Reload config...', lambda k=key: self.reload_assigned_config(k)),
+                                         ('Reload config', lambda k=key: self.reload_assigned_config(k)),
                                      ])
         if view.get('config_path'):
             self._set_tab_action_label(self.texture_tab_headers, key, 0, 'Reassign config...')
@@ -1921,7 +1930,7 @@ class IconStudio:
             relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
             activebackground='#ffd6d6', activeforeground='#8b0000'
         )
-        close_button.pack(side='right', anchor='ne')
+        close_button.pack(side='left', anchor='nw')
         if action_commands:
             ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
             action_bar = tk.Frame(header)
