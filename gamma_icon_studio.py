@@ -1272,14 +1272,32 @@ class IconStudio:
         body.add(left, weight=4)
         body.add(right, weight=2)
 
-        self.texture_tab_canvas = tk.Canvas(left, height=68, highlightthickness=0, bd=0)
+        self.texture_tab_canvas = tk.Canvas(left, height=34, highlightthickness=0, bd=0)
         self.texture_tab_canvas.pack(fill='x')
         self.texture_tab_bar = ttk.Frame(self.texture_tab_canvas)
         self.texture_tab_window = self.texture_tab_canvas.create_window((0, 0), window=self.texture_tab_bar, anchor='nw')
+        self.texture_tab_bar.bind('<Configure>', self._update_texture_tab_scrollregion)
+
+        # Shared actions stay centered below the tab strip and above its scrollbar.
+        self.texture_tab_actions = ttk.Frame(left)
+        self.texture_tab_actions.pack(fill='x', pady=(1, 2))
+        self.assign_config_button = ttk.Button(
+            self.texture_tab_actions, text='Assign config...',
+            command=self._assign_config_to_selected_texture)
+        self.reload_texture_button = ttk.Button(
+            self.texture_tab_actions, text='Reload texture',
+            command=self._reload_selected_texture)
+        self.reload_config_button = ttk.Button(
+            self.texture_tab_actions, text='Reload config',
+            command=self._reload_selected_config)
+        for button in (self.assign_config_button, self.reload_texture_button,
+                       self.reload_config_button):
+            button.pack(side='left', padx=3)
+        self.texture_tab_actions.pack_configure(anchor='center')
+
         self.texture_tab_scroll = ttk.Scrollbar(left, orient='horizontal', command=self.texture_tab_canvas.xview)
         self.texture_tab_scroll.pack(fill='x')
         self.texture_tab_canvas.configure(xscrollcommand=self.texture_tab_scroll.set)
-        self.texture_tab_bar.bind('<Configure>', self._update_texture_tab_scrollregion)
         self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
@@ -1945,17 +1963,11 @@ class IconStudio:
         self._create_file_tab_header(self.texture_tab_bar, self.texture_tab_headers,
                                      key, path.name, frame,
                                      lambda k=key: self.reload_texture_tab(k),
-                                     lambda k=key, f=frame: self.close_texture_tab(k, f),
-                                     action_commands=[
-                                         ('Assign config...', lambda k=key: self.import_config_dialog(k)),
-                                         ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
-                                         ('Reload config', lambda k=key: self.reload_assigned_config(k)),
-                                     ])
-        if view.get('config_path'):
-            self._set_tab_action_label(self.texture_tab_headers, key, 0, 'Reassign config...')
+                                     lambda k=key, f=frame: self.close_texture_tab(k, f))
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
+        self._update_texture_tab_actions()
         self._set_status(f'Loaded {path.name} — {img.width}×{img.height}' +
                               (' — OpenGL GPU' if getattr(canvas, 'is_opengl_view', False) else
                                ' — Tk Canvas renderer'))
@@ -2017,6 +2029,42 @@ class IconStudio:
             buttons = item.get('action_buttons', [])
             if index < len(buttons):
                 buttons[index].configure(text=label)
+
+    def _update_texture_tab_actions(self):
+        key = self._selected_texture_key()
+        view = self.texture_views.get(key) if key else None
+        if not view:
+            self.assign_config_button.configure(text='Assign config...', state='disabled')
+            self.reload_texture_button.configure(state='disabled')
+            self.reload_config_button.configure(state='disabled')
+            return
+        assigned = bool(view.get('config_path'))
+        self.assign_config_button.configure(
+            text='Reassign config...' if assigned else 'Assign config...', state='normal')
+        self.reload_texture_button.configure(state='normal')
+        self.reload_config_button.configure(state='normal' if assigned else 'disabled')
+
+    def _selected_texture_key(self):
+        selected = self.texture_tabs.select()
+        if not selected:
+            return None
+        return next((key for key, view in self.texture_views.items()
+                     if str(view['frame']) == selected), None)
+
+    def _assign_config_to_selected_texture(self):
+        key = self._selected_texture_key()
+        if key:
+            self.import_config_dialog(key)
+
+    def _reload_selected_texture(self):
+        key = self._selected_texture_key()
+        if key:
+            self.reload_texture_tab(key)
+
+    def _reload_selected_config(self):
+        key = self._selected_texture_key()
+        if key:
+            self.reload_assigned_config(key)
 
     def _update_texture_tab_scrollregion(self, event=None):
         self._update_tab_scrollregion(self.texture_tab_canvas, self.texture_tab_headers)
@@ -2237,6 +2285,7 @@ class IconStudio:
         else:
             self._reset_editor_after_all_tabs_closed()
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+        self._update_texture_tab_actions()
         self._update_texture_tab_scrollregion()
         self._save_settings()
         self._set_status('Closed texture tab')
@@ -4351,6 +4400,8 @@ class IconStudio:
             except (OSError, UnicodeError) as exc:
                 messagebox.showerror('Could not reload config', f'{path}\n{exc}')
                 return
+            # Restore the matching Data-tab document when its tab was closed.
+            self.open_config_document(path, content=content)
         if self.import_config_paths(path, texture_key_value, content=content):
             self._set_status(f'Reloaded config {path.name} for {view["path"].name}')
 
