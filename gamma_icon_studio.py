@@ -4127,13 +4127,10 @@ class IconStudio:
                             widget.tag_add('section', f'{line_no}.0', f'{line_no}.end')
                             continue
 
-                        assignment = re.match(
-                            r'^\\s*([A-Za-z_][\\w.-]*)\\s*=.*$',
-                            line
-                        )
-                        if not assignment:
+                        if '=' not in line:
                             continue
-                        tag = assignment_tags.get(assignment.group(1).casefold())
+                        key = line.split('=', 1)[0].strip().casefold()
+                        tag = assignment_tags.get(key)
                         if tag:
                             widget.tag_add(tag, f'{line_no}.0', f'{line_no}.end')
                 except tk.TclError:
