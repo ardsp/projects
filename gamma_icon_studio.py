@@ -3927,9 +3927,13 @@ class IconStudio:
         )
         doc['entry_list_widgets'] = {}
         doc['entry_list_names'] = {}
-        for title, kind in definitions:
+        for column in range(len(definitions)):
+            parent.columnconfigure(column, weight=1, uniform='entry_lists')
+        parent.rowconfigure(0, weight=1)
+        for column, (title, kind) in enumerate(definitions):
             group = ttk.LabelFrame(parent, text=title, padding=4)
-            group.pack(fill='both', expand=True, pady=(0, 4))
+            group.grid(row=0, column=column, sticky='nsew',
+                       padx=(0 if column == 0 else 4, 0 if column == len(definitions) - 1 else 4))
             holder = ttk.Frame(group)
             holder.pack(fill='both', expand=True)
             list_options = {'height': 5, 'activestyle': 'dotbox', 'exportselection': False}
