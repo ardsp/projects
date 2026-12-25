@@ -375,6 +375,7 @@ class IconStudio:
         self._selected_name_store = None
         self._tile_matches_store = []
         self._shared_tile_matches_store = []
+        self.shared_tile_matches = []
         self.track_entry = tk.BooleanVar(value=False)
         self._syncing_entry_lists = False
         self.drag_start = None
@@ -2531,6 +2532,13 @@ class IconStudio:
         self._set_status('Closed all config tabs')
 
     def close_config_tab(self, doc):
+        pending_refresh = doc.get('entry_refresh_after')
+        if pending_refresh is not None:
+            try:
+                doc['editor'].after_cancel(pending_refresh)
+            except tk.TclError:
+                pass
+            doc['entry_refresh_after'] = None
         if doc['editor'].edit_modified():
             answer = messagebox.askyesnocancel(
                 'Unsaved config edits',
@@ -3955,13 +3963,13 @@ class IconStudio:
             return
         try:
             entries = self._document_entry_data(doc)
-            selected_name = doc.get('selected_entry_name')
-            if selected_name not in entries:
-                selected_name = self.selected_name if self.selected_name in entries else None
-                doc['selected_entry_name'] = selected_name
-
             active_path = self.active_view.get('config_path') if self.active_view else None
             same_workspace = bool(active_path and active_path.resolve() == doc['path'].resolve())
+            selected_name = doc.get('selected_entry_name')
+            if selected_name not in entries:
+                selected_name = self.selected_name if same_workspace and self.selected_name in entries else None
+                doc['selected_entry_name'] = selected_name
+
             if same_workspace:
                 area = {'x': self.x.get(), 'y': self.y.get(),
                         'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
@@ -4002,6 +4010,24 @@ class IconStudio:
     def _refresh_all_document_entry_lists(self):
         for doc in list(getattr(self, 'config_documents', {}).values()):
             self._refresh_document_entry_lists(doc)
+
+    def _schedule_document_entry_refresh(self, doc):
+        if not doc or 'entry_list_widgets' not in doc:
+            return
+        pending = doc.get('entry_refresh_after')
+        if pending is not None:
+            try:
+                doc['editor'].after_cancel(pending)
+            except tk.TclError:
+                pass
+        try:
+            doc['entry_refresh_after'] = doc['editor'].after(
+                120, lambda d=doc: (
+                    d.update(entry_refresh_after=None),
+                    self._refresh_document_entry_lists(d)
+                ))
+        except tk.TclError:
+            doc['entry_refresh_after'] = None
 
     def _focus_config_entry(self, doc, name):
         if not self.track_entry.get() or not doc:
@@ -5074,6 +5100,7 @@ class IconStudio:
             'line_numbers': line_numbers, 'refresh_line_numbers': refresh_line_numbers,
             'search_matches': [], 'search_index': -1,
             'selected_entry_name': None, 'entry_line_map': {},
+            'entry_refresh_after': None,
         }
         self.config_documents[key] = doc
         self._build_document_entry_lists(doc, entry_lists_panel)
@@ -5198,14 +5225,14 @@ class IconStudio:
         )
         editor.bind('<KeyRelease>', highlight_syntax, add='+')
         editor.bind('<KeyRelease>', refresh_line_numbers, add='+')
-        editor.bind('<KeyRelease>', lambda _event, d=doc: self._refresh_document_entry_lists(d), add='+')
+        editor.bind('<KeyRelease>', lambda _event, d=doc: self._schedule_document_entry_refresh(d), add='+')
         editor.bind(
             '<<Paste>>', lambda _event: editor.after_idle(
-                lambda: (highlight_syntax(), refresh_line_numbers(), self._refresh_document_entry_lists(doc))), add='+'
+                lambda: (highlight_syntax(), refresh_line_numbers(), self._schedule_document_entry_refresh(doc))), add='+'
         )
         editor.bind(
             '<<Cut>>', lambda _event: editor.after_idle(
-                lambda: (highlight_syntax(), refresh_line_numbers(), self._refresh_document_entry_lists(doc))), add='+'
+                lambda: (highlight_syntax(), refresh_line_numbers(), self._schedule_document_entry_refresh(doc))), add='+'
         )
         editor.bind(
             '<Control-f>',
