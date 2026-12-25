@@ -3452,6 +3452,14 @@ class IconStudio:
                     'unchanged, but some referenced pixels will be removed. This may indicate that you '
                     'missed tiles. Proceed anyway?'):
                 return
+        # Cutting must preserve transparency even when the source atlas was RGB.
+        # Otherwise Pillow discards the transparent fill and the checker sees
+        # the cleared area as opaque black pixels.
+        if self.active_view['image'].mode != 'RGBA':
+            self.active_view['image'] = self.active_view['image'].convert('RGBA')
+            self.image = self.active_view['image']
+            if getattr(self.active_view.get('canvas'), 'is_opengl_view', False):
+                self.active_view['canvas'].set_image(self.active_view['image'])
         before = self.active_view['image'].crop(bounds).copy()
         entries_before = self._entry_state_snapshot(self.active_view)
         self.tile_clipboard = {
@@ -4497,8 +4505,11 @@ class IconStudio:
         self.diagnostic_list.delete(0, 'end')
         self._diagnostic_issues = list(issues)
         self._diagnostic_line_navigator = line_navigator
-        for issue in issues:
-            self.diagnostic_list.insert('end', issue.get('message', str(issue)))
+        if issues:
+            for issue in issues:
+                self.diagnostic_list.insert('end', issue.get('message', str(issue)))
+        else:
+            self.diagnostic_list.insert('end', 'No errors found.')
         if line_navigator:
             self.main_tabs.select(self.editor_page)
         self.diagnostic_list.selection_clear(0, 'end')
