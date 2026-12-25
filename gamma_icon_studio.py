@@ -363,7 +363,6 @@ class IconStudio:
         self._entry_sources_store = {}
         self.editor_config_paths = set()
         self.config_documents = {}
-        self._diagnostic_window = None
         self.texture_views = {}
         # Keep recently used decoded textures across tab closes/reopens.
         self.texture_image_cache = OrderedDict()
@@ -1466,7 +1465,7 @@ class IconStudio:
         self.diagnostic_list.configure(yscrollcommand=diagnostic_scroll.set)
         self.diagnostic_list.pack(side='left', fill='both', expand=True)
         diagnostic_scroll.pack(side='right', fill='y')
-        self.diagnostic_list.bind('<Double-Button-1>', self._navigate_diagnostic_issue)
+        self.diagnostic_list.bind('<ButtonRelease-1>', self._navigate_diagnostic_issue)
         self.diagnostic_list.bind('<Return>', self._navigate_diagnostic_issue)
         self._diagnostic_issues = []
         self._diagnostic_line_navigator = None
@@ -4627,6 +4626,7 @@ class IconStudio:
         editor.tag_raise('error_line')
 
         def navigate(line_no):
+            self.main_tabs.select(self.data_page)
             editor.mark_set('insert', f'{line_no}.0')
             editor.see(f'{line_no}.0')
             editor.focus_set()
