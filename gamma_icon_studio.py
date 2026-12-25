@@ -1280,9 +1280,9 @@ class IconStudio:
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='Texture file').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.texture, state='disabled').pack(fill='x', pady=(2, 8))
+        ttk.Entry(right, textvariable=self.texture, state='disabled', width=100).pack(fill='x', pady=(2, 8))
         ttk.Label(right, text='Config file').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.config_file, state='disabled').pack(fill='x', pady=(2, 8))
+        ttk.Entry(right, textvariable=self.config_file, state='disabled', width=100).pack(fill='x', pady=(2, 8))
         ttk.Separator(right).pack(fill='x', pady=5)
         ttk.Label(right, text='Selected grid coordinates').pack(anchor='w', pady=(3, 5))
         coords = ttk.Frame(right)
@@ -1326,7 +1326,7 @@ class IconStudio:
 
         ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
         ttk.Label(right, text='Name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.section).pack(fill='x', pady=(2, 6))
+        ttk.Entry(right, textvariable=self.section, width=100).pack(fill='x', pady=(2, 6))
         ttk.Button(
             right,
             text='Match icon grid coordinates\nto selected grid coordinates',
@@ -1342,7 +1342,7 @@ class IconStudio:
         texture_row = ttk.Frame(dirs)
         texture_row.pack(fill='x', pady=(0, 5))
         ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
-        self.texture_dir_entry = ttk.Entry(texture_row, textvariable=self.texture_dir, width=50,
+        self.texture_dir_entry = ttk.Entry(texture_row, textvariable=self.texture_dir, width=100,
                                             state='disabled')
         self.texture_dir_entry.pack(side='left', padx=(0, 5))
         self.texture_dir_lock_button = ttk.Button(
@@ -1353,7 +1353,7 @@ class IconStudio:
         config_row = ttk.Frame(dirs)
         config_row.pack(fill='x')
         ttk.Label(config_row, text='Default config directory:', width=25).pack(side='left')
-        self.config_dir_entry = ttk.Entry(config_row, textvariable=self.config_dir, width=50,
+        self.config_dir_entry = ttk.Entry(config_row, textvariable=self.config_dir, width=100,
                                            state='disabled')
         self.config_dir_entry.pack(side='left', padx=(0, 5))
         self.config_dir_lock_button = ttk.Button(
@@ -1372,10 +1372,10 @@ class IconStudio:
         ttk.Label(dirs, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(
             anchor='w', pady=(8, 0))
         ttk.Label(dirs, text='Texture file').pack(anchor='w')
-        ttk.Entry(dirs, textvariable=self.texture, state='disabled').pack(
+        ttk.Entry(dirs, textvariable=self.texture, state='disabled', width=100).pack(
             fill='x', pady=(2, 6))
         ttk.Label(dirs, text='Config file').pack(anchor='w')
-        ttk.Entry(dirs, textvariable=self.config_file, state='disabled').pack(
+        ttk.Entry(dirs, textvariable=self.config_file, state='disabled', width=100).pack(
             fill='x', pady=(2, 8))
 
         panes = ttk.Panedwindow(dirs, orient='horizontal')
