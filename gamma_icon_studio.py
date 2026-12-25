@@ -1196,10 +1196,16 @@ class IconStudio:
         style = ttk.Style(self.root)
         style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
         style.layout('Hidden.TNotebook.Tab', [])
+        style.layout('MainHidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
         navigation = ttk.Frame(self.root)
         navigation.pack(fill='both', expand=True, padx=8, pady=8)
+
+        # A dedicated tab strip keeps File, Editor, and Data aligned together.
+        # The native notebook tabs are hidden below and driven by these controls.
+        self.main_tab_bar = ttk.Frame(navigation)
+        self.main_tab_bar.pack(fill='x', side='top')
         self.file_menu_button = ttk.Menubutton(
-            navigation, text='File ▾', style='TNotebook.Tab', direction='below')
+            self.main_tab_bar, text='File ▾', style='TNotebook.Tab', direction='below')
         self.file_menu_button._tooltip_text = 'Open textures and export files'
         self.file_menu = tk.Menu(self.file_menu_button, tearoff=False)
         self.file_menu.add_command(label='Open texture...', command=self.open_texture_dialog)
@@ -1212,11 +1218,7 @@ class IconStudio:
             label='Export both config files...', command=self.export_configs)
         self.file_menu_button.configure(menu=self.file_menu)
 
-        # A slim vertical command bar sits immediately to the left of File.
-        # Use the same native ttk button treatment as the log expand/retract control.
-        self.left_command_bar = ttk.Frame(navigation)
-        self.left_command_bar.pack(side='left', fill='y', anchor='nw', padx=(0, 4))
-        self.file_menu_button.pack(side='left', fill='y', anchor='n', padx=(0, 4), pady=(2, 0))
+        self.file_menu_button.pack(side='left', padx=(0, 3), pady=(1, 0))
         self.sidebar_icon_buttons = []
         sidebar_actions = (
             ('clipboard-copy.png', self.copy_selected_tiles, 'Copy selected tiles'),
@@ -1228,33 +1230,77 @@ class IconStudio:
         )
         for icon_name, command, tooltip in sidebar_actions:
             icon = self._load_ui_icon(icon_name, 18)
+            # The command buttons are created now but parented into the Editor
+            # workspace below, so they are absent from the Data tab.
             button = ttk.Button(
-                self.left_command_bar, image=icon, text='' if icon else tooltip[:1],
+                self.main_tab_bar, image=icon, text='' if icon else tooltip[:1],
                 command=command, width=3, takefocus=False)
-            button.pack(fill='x', pady=1)
+            button.pack_forget()
             button._toolbar_icon = icon
             button._tooltip_text = tooltip
             self.sidebar_icon_buttons.append(button)
 
-        self.main_tabs = ttk.Notebook(navigation)
-        self.main_tabs.pack(side='left', fill='both', expand=True)
-
+        self.main_tabs = ttk.Notebook(navigation, style='MainHidden.TNotebook')
+        self.main_tabs.pack(fill='both', expand=True)
         self.editor_page = ttk.Frame(self.main_tabs)
         self.data_page = ttk.Frame(self.main_tabs)
         self.main_tabs.add(self.editor_page, text='Editor')
         self.main_tabs.add(self.data_page, text='Data')
 
+        self.editor_tab_button = ttk.Button(
+            self.main_tab_bar, text='Editor', style='TNotebook.Tab',
+            command=lambda: self._select_main_tab(self.editor_page))
+        self.data_tab_button = ttk.Button(
+            self.main_tab_bar, text='Data', style='TNotebook.Tab',
+            command=lambda: self._select_main_tab(self.data_page))
+        self.editor_tab_button.pack(side='left', padx=(0, 2), pady=(1, 0))
+        self.data_tab_button.pack(side='left', padx=(0, 2), pady=(1, 0))
+        self.editor_tab_button._tooltip_text = 'Editor workspace'
+        self.data_tab_button._tooltip_text = 'Data and config files'
+        self.main_tabs.bind('<<NotebookTabChanged>>', self._on_main_tab_changed)
+
         self._build_editor_page()
         self._build_data_page()
+        for button, action, tooltip in zip(
+                self.sidebar_icon_buttons,
+                (self.copy_selected_tiles, self.paste_tiles, self.cut_selected_tiles,
+                 self.begin_move_tiles, self.undo, self.redo),
+                ('Copy selected tiles', 'Paste tiles', 'Cut selected tiles',
+                 'Move selected tiles', 'Undo', 'Redo')):
+            button.configure(command=action)
+            button._tooltip_text = tooltip
+            button.master = self.editor_command_bar
+            button.pack(in_=self.editor_command_bar, fill='x', pady=1)
+        self._on_main_tab_changed()
+
+    def _select_main_tab(self, page):
+        self.main_tabs.select(page)
+        self._on_main_tab_changed()
+
+    def _on_main_tab_changed(self, _event=None):
+        selected = self.main_tabs.select()
+        for button, page in ((self.editor_tab_button, self.editor_page),
+                             (self.data_tab_button, self.data_page)):
+            if selected == str(page):
+                button.state(['pressed'])
+            else:
+                button.state(['!pressed'])
 
     def _build_editor_page(self):
-        top = ttk.Frame(self.editor_page, padding=8)
+        editor_layout = ttk.Frame(self.editor_page)
+        editor_layout.pack(fill='both', expand=True)
+        self.editor_command_bar = ttk.Frame(editor_layout)
+        self.editor_command_bar.pack(side='left', fill='y', padx=(0, 4), pady=4)
+        top_and_body = ttk.Frame(editor_layout)
+        top_and_body.pack(side='left', fill='both', expand=True)
+
+        top = ttk.Frame(top_and_body, padding=8)
         top.pack(fill='x')
 
         self.file_label = ttk.Label(top, text='No texture loaded')
         self.file_label.pack(side='left', padx=4)
 
-        body = ttk.Panedwindow(self.editor_page, orient='horizontal')
+        body = ttk.Panedwindow(top_and_body, orient='horizontal')
         body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
         left = ttk.Frame(body, padding=5)
         right = ttk.Frame(body, padding=8, width=500)
