@@ -3938,7 +3938,7 @@ class IconStudio:
                        padx=(0 if column == 0 else 4, 0 if column == len(definitions) - 1 else 4))
             holder = ttk.Frame(group)
             holder.pack(fill='both', expand=True)
-            list_options = {'height': 5, 'activestyle': 'dotbox', 'exportselection': False}
+            list_options = {'height': 10, 'activestyle': 'dotbox', 'exportselection': False}
             if kind == 'configured':
                 list_options.update(selectbackground='#ffdf4d', selectforeground='#202020')
             listing = tk.Listbox(holder, **list_options)
