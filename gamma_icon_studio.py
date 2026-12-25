@@ -4482,19 +4482,51 @@ class IconStudio:
             self.entry_list.selection_set(names.index(name))
             self.on_entry_select()
 
-    def _show_diagnostic_results(self, title, issues, line_navigator=None):
+    def _show_diagnostic_results(self, title, issues, line_navigator=None,
+                                 typewriter_message=None):
         """Render diagnostics in the persistent Editor workspace list."""
         if not hasattr(self, 'diagnostic_list'):
             return
+        pending = getattr(self, '_diagnostic_typing_after', None)
+        if pending is not None:
+            try:
+                self.after_cancel(pending)
+            except tk.TclError:
+                pass
+            self._diagnostic_typing_after = None
         self.diagnostic_list.delete(0, 'end')
         self._diagnostic_issues = list(issues)
         self._diagnostic_line_navigator = line_navigator
         for issue in issues:
             self.diagnostic_list.insert('end', issue.get('message', str(issue)))
+        if typewriter_message:
+            self.diagnostic_list.insert('end', '')
+            self._diagnostic_typewriter_text = typewriter_message
+            self._diagnostic_typewriter_index = 0
+            self._diagnostic_typing_after = self.after(
+                28, self._type_diagnostic_message)
         if line_navigator:
             self.main_tabs.select(self.editor_page)
         self.diagnostic_list.selection_clear(0, 'end')
         self.diagnostic_list.yview_moveto(0)
+
+    def _type_diagnostic_message(self):
+        """Reveal the success message one character at a time."""
+        self._diagnostic_typing_after = None
+        if not hasattr(self, 'diagnostic_list'):
+            return
+        message = getattr(self, '_diagnostic_typewriter_text', '')
+        index = getattr(self, '_diagnostic_typewriter_index', 0)
+        if index >= len(message):
+            return
+        index += 1
+        self._diagnostic_typewriter_index = index
+        self.diagnostic_list.delete(0, 'end')
+        self.diagnostic_list.insert('end', message[:index])
+        self.diagnostic_list.yview_moveto(0)
+        if index < len(message):
+            self._diagnostic_typing_after = self.after(
+                28, self._type_diagnostic_message)
 
     def _navigate_diagnostic_issue(self, event=None):
         selection = self.diagnostic_list.curselection()
@@ -4793,7 +4825,9 @@ class IconStudio:
                     entry.get('w', 1), entry.get('h', 1))
                 issues.append({'message': message})
 
-        self._show_diagnostic_results(f'Editor check — {view["path"].name}', issues)
+        self._show_diagnostic_results(
+            f'Editor check — {view["path"].name}', issues,
+            typewriter_message='No errors found.' if not issues else None)
         self._set_status(f'Entry check complete — {len(issues)} empty assignment(s) found')
 
     def parse_config_text(self, text):
