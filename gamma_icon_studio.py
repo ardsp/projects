@@ -332,8 +332,10 @@ class IconStudio:
     def __init__(self, root):
         self.root = root
         root.title(APP_TITLE)
-        root.geometry('1320x860')
-        root.minsize(1000, 680)
+        # A 100-character entry needs substantially more horizontal space than
+        # the original window provided. Start wide enough to display the fields.
+        root.geometry('1800x860')
+        root.minsize(1500, 680)
 
         # In a PyInstaller one-file build, keep settings beside the executable
         # rather than inside the temporary extraction directory.
@@ -1262,9 +1264,11 @@ class IconStudio:
         body = ttk.Panedwindow(self.editor_page, orient='horizontal')
         body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
         left = ttk.Frame(body, padding=5)
-        right = ttk.Frame(body, padding=8, width=500)
+        # Keep enough room for the 100-character file-path fields. The
+        # Panedwindow still allows the user to resize the two work areas.
+        right = ttk.Frame(body, padding=8, width=900)
         body.add(left, weight=4)
-        body.add(right, weight=2)
+        body.add(right, weight=0)
 
         self.texture_tab_canvas = tk.Canvas(left, height=68, highlightthickness=0, bd=0)
         self.texture_tab_canvas.pack(fill='x')
