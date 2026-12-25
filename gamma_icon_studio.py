@@ -1982,6 +1982,7 @@ class IconStudio:
             self.file_label.configure(text='No texture loaded')
             self.current_editor_config_path = None
             self.config_file.set('')
+            self._update_texture_tab_actions()
             return
         selected = self.texture_tabs.select()
         for key, view in self.texture_views.items():
