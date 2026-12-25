@@ -3910,8 +3910,6 @@ class IconStudio:
                 suffix = line[len(line.rstrip()):]
                 current_lines[index] = f'{leading}{prefix_char}[{name}]{suffix}'
                 repaired += 1
-            # A bare [name] is also a recoverable malformed header. Its
-            # marker cannot be inferred safely, so do not silently choose ! or @.
             if repaired:
                 editor.delete('1.0', 'end')
                 editor.insert('1.0', '\n'.join(current_lines))
