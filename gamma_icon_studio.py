@@ -2532,13 +2532,6 @@ class IconStudio:
         self._set_status('Closed all config tabs')
 
     def close_config_tab(self, doc):
-        pending_refresh = doc.get('entry_refresh_after')
-        if pending_refresh is not None:
-            try:
-                doc['editor'].after_cancel(pending_refresh)
-            except tk.TclError:
-                pass
-            doc['entry_refresh_after'] = None
         if doc['editor'].edit_modified():
             answer = messagebox.askyesnocancel(
                 'Unsaved config edits',
@@ -2551,6 +2544,13 @@ class IconStudio:
                 self.save_active_config()
                 if doc['editor'].edit_modified():
                     return
+        pending_refresh = doc.get('entry_refresh_after')
+        if pending_refresh is not None:
+            try:
+                doc['editor'].after_cancel(pending_refresh)
+            except tk.TclError:
+                pass
+            doc['entry_refresh_after'] = None
         self.config_tabs.forget(doc['frame'])
         key = str(doc['path'].resolve()).casefold()
         header = self.config_tab_headers.pop(key, None)
@@ -3932,10 +3932,10 @@ class IconStudio:
             group.pack(fill='both', expand=True, pady=(0, 4))
             holder = ttk.Frame(group)
             holder.pack(fill='both', expand=True)
-            listing = tk.Listbox(
-                holder, height=5, activestyle='dotbox',
-                selectbackground='#ffdf4d', selectforeground='#202020',
-                exportselection=False)
+            list_options = {'height': 5, 'activestyle': 'dotbox', 'exportselection': False}
+            if kind == 'configured':
+                list_options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **list_options)
             scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
             listing.configure(yscrollcommand=scrollbar.set)
             listing.pack(side='left', fill='both', expand=True)
@@ -4102,6 +4102,10 @@ class IconStudio:
         self.entry_list.selection_clear(0, 'end')
         self.entry_list.selection_set(names.index(name))
         self.entry_list.activate(names.index(name))
+        if name in self.tile_matches:
+            match_index = self.tile_matches.index(name)
+            self.tile_match_list.selection_clear(0, 'end')
+            self.tile_match_list.selection_set(match_index)
         self._refresh_shared_tile_list(name)
         self.update_selection_rect()
 
