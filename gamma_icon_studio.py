@@ -1094,8 +1094,24 @@ class IconStudio:
         style = ttk.Style(self.root)
         style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
         style.layout('Hidden.TNotebook.Tab', [])
-        self.main_tabs = ttk.Notebook(self.root)
-        self.main_tabs.pack(fill='both', expand=True, padx=8, pady=8)
+        navigation = ttk.Frame(self.root)
+        navigation.pack(fill='both', expand=True, padx=8, pady=8)
+        self.file_menu_button = ttk.Menubutton(
+            navigation, text='File', style='TNotebook.Tab', direction='below')
+        self.file_menu = tk.Menu(self.file_menu_button, tearoff=False)
+        self.file_menu.add_command(label='Open texture...', command=self.open_texture_dialog)
+        self.file_menu.add_command(
+            label='Open texture and assign config file...',
+            command=self.open_texture_and_assign_config)
+        self.file_menu.add_separator()
+        self.file_menu.add_command(label='Export texture...', command=self.export_dds_dialog)
+        self.file_menu.add_command(
+            label='Export both config files...', command=self.export_configs)
+        self.file_menu_button.configure(menu=self.file_menu)
+        self.file_menu_button.pack(side='left', anchor='nw', pady=2)
+
+        self.main_tabs = ttk.Notebook(navigation)
+        self.main_tabs.pack(side='left', fill='both', expand=True)
 
         self.editor_page = ttk.Frame(self.main_tabs)
         self.data_page = ttk.Frame(self.main_tabs)
@@ -1248,16 +1264,6 @@ class IconStudio:
             group.grid_rowconfigure(0, weight=1)
 
         add_toolbar_group([
-            ('Open texture...', self.open_texture_dialog, None, None, 'Open a texture'),
-            ('Close all tabs', self.close_all_texture_tabs, None, None, 'Close all texture tabs'),
-            ('Export both config files...', self.export_configs, None, None, 'Export both configuration files'),
-            ('Export DDS...', self.export_dds_dialog, None, None, 'Export texture as DDS'),
-        ])
-        add_toolbar_group([
-            ('Check entries', self.check_editor_entries, None, None,
-             'Check assigned entries for empty or transparent tiles'),
-        ])
-        add_toolbar_group([
             ('__copy_icon__', self.copy_selected_tiles, ('Segoe UI', 9), 0, 'Copy selected tiles'),
             ('✂', self.cut_selected_tiles, ('Segoe UI Symbol', 13), 3, 'Cut selected tiles'),
             ('📋', self.paste_tiles, ('Segoe UI Emoji', 11), 3, 'Paste tiles'),
@@ -1298,8 +1304,11 @@ class IconStudio:
         self.reload_config_button = ttk.Button(
             self.texture_tab_action_group, text='Reload config',
             command=self._reload_selected_config)
+        self.close_all_files_button = ttk.Button(
+            self.texture_tab_action_group, text='Close all files',
+            command=self.close_all_files)
         for button in (self.assign_config_button, self.reload_texture_button,
-                       self.reload_config_button):
+                       self.reload_config_button, self.close_all_files_button):
             button.pack(side='left', padx=3)
 
         self.texture_tab_scroll = ttk.Scrollbar(
@@ -1932,6 +1941,33 @@ class IconStudio:
             filetypes=[('Textures', '*.dds *.png *.tga *.bmp *.jpg *.jpeg *.webp'), ('All files', '*.*')])
         if path:
             self.open_texture(Path(path))
+
+    def open_texture_and_assign_config(self):
+        if Image is None:
+            messagebox.showerror('Missing dependency', 'Pillow is required. Install it with: pip install Pillow')
+            return
+        path = filedialog.askopenfilename(
+            title='Open texture and assign config file',
+            initialdir=self.texture_dir.get() or None,
+            filetypes=[('Textures', '*.dds *.png *.tga *.bmp *.jpg *.jpeg *.webp'),
+                       ('All files', '*.*')])
+        if not path:
+            return
+        texture_path = Path(path).resolve()
+        self.open_texture(texture_path)
+        texture_key = str(texture_path).casefold()
+        if texture_key in self.texture_views:
+            # Reuse the existing assignment workflow: it validates replacement,
+            # protects unsaved entries, and opens the config in the Data tab.
+            self.import_config_dialog(texture_key)
+
+    def close_all_files(self):
+        self.close_all_texture_tabs()
+        # A cancelled texture-close prompt leaves tabs open; do not proceed to
+        # close Data documents in that case.
+        if self.texture_tabs.tabs():
+            return
+        self.close_all_config_tabs()
 
     def open_texture(self, path):
         if Image is None:
@@ -4306,51 +4342,31 @@ class IconStudio:
             self.on_entry_select()
 
     def _show_diagnostic_results(self, title, issues, line_navigator=None):
-        dialog = self._diagnostic_window
-        if dialog is None or not dialog.winfo_exists():
-            dialog = tk.Toplevel(self.root)
-            self._diagnostic_window = dialog
-            dialog.transient(self.root)
-            dialog.geometry('760x420')
-            dialog.protocol('WM_DELETE_WINDOW', lambda d=dialog: (
-                setattr(self, '_diagnostic_window', None), d.destroy()
-            ))
-        dialog.title(title)
-        for child in dialog.winfo_children():
-            child.destroy()
-        content = ttk.Frame(dialog, padding=10)
-        content.pack(fill='both', expand=True)
-        if not issues:
-            ttk.Label(content, text='No problems found.',
-                      font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 8))
-        else:
-            ttk.Label(content, text=f'Found {len(issues)} potential issue(s):').pack(anchor='w', pady=(0, 6))
-            listing_frame = ttk.Frame(content)
-            listing_frame.pack(fill='both', expand=True)
-            listing = tk.Listbox(listing_frame, activestyle='dotbox', exportselection=False)
-            scrollbar = ttk.Scrollbar(listing_frame, orient='vertical', command=listing.yview)
-            listing.configure(yscrollcommand=scrollbar.set)
-            listing.pack(side='left', fill='both', expand=True)
-            scrollbar.pack(side='right', fill='y')
-            for issue in issues:
-                listing.insert('end', issue['message'])
-            if line_navigator:
-                def open_issue(_event=None):
-                    selection = listing.curselection()
-                    if not selection:
-                        return
-                    line_no = issues[selection[0]].get('line')
-                    if line_no:
-                        line_navigator(line_no)
-                listing.bind('<ButtonRelease-1>', open_issue)
-                listing.bind('<Return>', open_issue)
-                ttk.Label(content, text='Click an issue to jump to its line in the editor.').pack(anchor='w', pady=(6, 0))
-        buttons = ttk.Frame(content)
-        buttons.pack(side='bottom', fill='x', pady=(8, 0))
-        ttk.Button(buttons, text='Close', command=dialog.destroy).pack(side='right')
-        dialog.deiconify()
-        dialog.lift()
-        self._center_dialog(dialog)
+        """Render diagnostics in the persistent Editor workspace list."""
+        if not hasattr(self, 'diagnostic_list'):
+            return
+        self.diagnostic_title.configure(text=title)
+        self.diagnostic_count.configure(
+            text='No problems found.' if not issues
+            else f'Found {len(issues)} potential issue(s).')
+        self.diagnostic_list.delete(0, 'end')
+        self._diagnostic_issues = list(issues)
+        self._diagnostic_line_navigator = line_navigator
+        for issue in issues:
+            self.diagnostic_list.insert('end', issue.get('message', str(issue)))
+        if line_navigator:
+            self.main_tabs.select(self.editor_page)
+        self.diagnostic_list.selection_clear(0, 'end')
+        self.diagnostic_list.yview_moveto(0)
+
+    def _navigate_diagnostic_issue(self, event=None):
+        selection = self.diagnostic_list.curselection()
+        if not selection or not self._diagnostic_line_navigator:
+            return
+        issue = self._diagnostic_issues[selection[0]]
+        line_no = issue.get('line')
+        if line_no:
+            self._diagnostic_line_navigator(line_no)
 
     def check_config_document(self, doc):
         editor = doc['editor']
@@ -5326,7 +5342,6 @@ class IconStudio:
         ttk.Button(search_bar, text='×', width=3,
                    command=lambda: search_var.set('')).pack(side='left')
         ttk.Button(search_bar, text='Check', command=lambda d=doc: self.check_config_document(d)).pack(side='left', padx=(6, 0))
-        ttk.Button(search_bar, text='Close all tabs', command=self.close_all_config_tabs).pack(side='left', padx=(6, 0))
         ttk.Checkbutton(search_bar, text='Track entry', variable=self.track_entry).pack(side='left', padx=(6, 0))
         search_var.trace_add('write', lambda *_args: refresh_search())
         search_entry.bind('<Return>', lambda _event: move_search(1))
