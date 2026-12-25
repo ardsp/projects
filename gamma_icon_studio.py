@@ -1718,7 +1718,7 @@ class IconStudio:
                     state['staged'].append((path, content))
             except Exception as exc:
                 cancel_batch()
-                messagebox.showerror('Could not open file', f'{path}\\n{exc}')
+                messagebox.showerror('Could not open file', f'{path}\n{exc}')
                 return
             state['index'] += 1
             detail.configure(text=f'{state["index"]} / {len(unique_paths)}')
@@ -1761,7 +1761,7 @@ class IconStudio:
         try:
             img, _was_cached = self._get_cached_texture(path)
         except Exception as exc:
-            messagebox.showerror('Could not open texture', f'{path}\\n{exc}')
+            messagebox.showerror('Could not open texture', f'{path}\n{exc}')
             return
         self._create_texture_view(path, img)
 
@@ -2318,7 +2318,7 @@ class IconStudio:
         if doc['editor'].edit_modified():
             answer = messagebox.askyesnocancel(
                 'Unsaved config edits',
-                f'{doc["path"].name} has unsaved text changes. Save before closing?\\n\\n'
+                f'{doc["path"].name} has unsaved text changes. Save before closing?\n\n'
                 'Yes = Save, No = Discard, Cancel = Keep the tab open.')
             if answer is None:
                 return
@@ -2342,7 +2342,7 @@ class IconStudio:
         if editor.edit_modified():
             answer = messagebox.askyesnocancel(
                 'Unsaved config edits',
-                f'{doc["path"].name} has unsaved text changes. Save before reloading?\\n\\n'
+                f'{doc["path"].name} has unsaved text changes. Save before reloading?\n\n'
                 'Yes = Save, No = Discard, Cancel = Keep the current contents.')
             if answer is None:
                 return False
@@ -2354,7 +2354,7 @@ class IconStudio:
         try:
             content = doc['path'].read_text(encoding='utf-8-sig')
         except (OSError, UnicodeError) as exc:
-            messagebox.showerror('Could not reload config', f"{doc['path']}\\n{exc}")
+            messagebox.showerror('Could not reload config', f"{doc['path']}\n{exc}")
             return False
         editor.delete('1.0', 'end')
         editor.insert('1.0', content)
@@ -4132,7 +4132,7 @@ class IconStudio:
             try:
                 text = path.read_text(encoding='utf-8-sig')
             except (OSError, UnicodeError) as exc:
-                messagebox.showerror('Import failed', f'{path}\\n{exc}')
+                messagebox.showerror('Import failed', f'{path}\n{exc}')
                 return False
         else:
             text = content
@@ -4188,7 +4188,7 @@ class IconStudio:
         path = view['config_path'].resolve()
         if view.get('entries_modified', False) and not messagebox.askyesno(
                 'Replace unsaved entry changes?',
-                f'{view["path"].name} has unsaved configured-entry changes.\\n\\n'
+                f'{view["path"].name} has unsaved configured-entry changes.\n\n'
                 'Reloading its assigned config will replace those entry changes. Continue?'):
             return
         doc = self.config_documents.get(str(path).casefold())
@@ -4200,7 +4200,7 @@ class IconStudio:
             try:
                 content = path.read_text(encoding='utf-8-sig')
             except (OSError, UnicodeError) as exc:
-                messagebox.showerror('Could not reload config', f'{path}\\n{exc}')
+                messagebox.showerror('Could not reload config', f'{path}\n{exc}')
                 return
         if self.import_config_paths(path, texture_key_value, content=content):
             self._set_status(f'Reloaded config {path.name} for {view["path"].name}')
@@ -4533,7 +4533,7 @@ class IconStudio:
             try:
                 content = path.read_text(encoding='utf-8-sig')
             except (OSError, UnicodeError) as exc:
-                messagebox.showerror('Could not open config', f'{path}\\n{exc}')
+                messagebox.showerror('Could not open config', f'{path}\n{exc}')
                 return
 
         frame = ttk.Frame(self.config_tabs)
