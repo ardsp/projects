@@ -1031,6 +1031,31 @@ class IconStudio:
         except OSError as exc:
             messagebox.showerror('Could not save settings', str(exc))
 
+    def _load_ui_icon(self, filename, size=20):
+        """Load a local PNG icon and retain its Tk image reference."""
+        if not hasattr(self, '_ui_icon_images'):
+            self._ui_icon_images = {}
+        if filename in self._ui_icon_images:
+            return self._ui_icon_images[filename]
+        icon_path = Path(r'E:\STALKER GAMMA\_tools\CairoSVG\_myicons') / filename
+        try:
+            if Image is not None and ImageTk is not None:
+                with Image.open(icon_path) as source:
+                    rendered = source.convert('RGBA')
+                    rendered.thumbnail((size, size), Image.Resampling.LANCZOS)
+                    icon = ImageTk.PhotoImage(rendered, master=self.root)
+            else:
+                icon = tk.PhotoImage(master=self.root, file=str(icon_path))
+                largest = max(icon.width(), icon.height())
+                if largest > size:
+                    factor = max(1, (largest + size - 1) // size)
+                    icon = icon.subsample(factor, factor)
+            self._ui_icon_images[filename] = icon
+            return icon
+        except (OSError, tk.TclError) as exc:
+            self._append_log(f'Could not load icon {filename}: {exc}')
+            return None
+
     def _append_log(self, message):
         """Append a timestamped application event to the collapsible log."""
         text = str(message).strip()
@@ -1053,10 +1078,12 @@ class IconStudio:
         self.log_expanded = not self.log_expanded
         if self.log_expanded:
             self.log_body.pack(fill='both', expand=False, padx=4, pady=(0, 4))
-            self.log_toggle.configure(text='⌄')
+            icon = self._load_ui_icon('chevrons-down.png', 18)
+            self.log_toggle.configure(image=icon, text='' if icon else '⌄')
         else:
             self.log_body.pack_forget()
-            self.log_toggle.configure(text='⌃')
+            icon = self._load_ui_icon('chevrons-up.png', 18)
+            self.log_toggle.configure(image=icon, text='' if icon else '⌃')
 
     def _build_ui(self):
         # Reserve a dedicated footer row before the expanding notebook. Packing
@@ -1074,8 +1101,10 @@ class IconStudio:
         self.log_frame = ttk.Frame(self.footer)
         self.log_header = ttk.Frame(self.log_frame)
         self.log_header.pack(fill='x')
+        initial_log_icon = self._load_ui_icon('chevrons-up.png', 18)
         self.log_toggle = ttk.Button(
-            self.log_header, text='⌃', width=3, command=self._toggle_log,
+            self.log_header, text='' if initial_log_icon else '⌃',
+            image=initial_log_icon, width=3, command=self._toggle_log,
             takefocus=False)
         self.log_toggle.pack(side='left', padx=4, pady=1)
         self.log_body = ttk.Frame(self.log_frame)
@@ -1132,38 +1161,6 @@ class IconStudio:
         hover_bg = toolbar_style.lookup('TButton', 'background', state=('active',)) or toolbar_bg
         pressed_bg = toolbar_style.lookup('TButton', 'background', state=('pressed',)) or hover_bg
         separator_color = '#929292'
-
-        # PhotoImage pixel colors must be concrete RGB values. ttk themes on
-        # Windows can return symbolic system colors such as SystemButtonFace,
-        # which Tk widgets accept but PhotoImage.put() does not.
-        copy_icon = tk.PhotoImage(master=self.root, width=24, height=24)
-        try:
-            red, green, blue = self.root.winfo_rgb(toolbar_fg)
-            copy_icon_fg = '#%02X%02X%02X' % (red >> 8, green >> 8, blue >> 8)
-        except tk.TclError:
-            # Some Windows themes expose symbolic system colors rather than
-            # RGB color names. Keep the icon drawable if that lookup fails.
-            copy_icon_fg = '#202020'
-
-        # Draw a simple two-overlapping-pages outline. Unpainted PhotoImage
-        # pixels remain transparent, so this works with light and dark themes.
-        def draw_icon_line(x1, y1, x2, y2):
-            for x in range(x1, x2 + 1):
-                for y in range(y1, y2 + 1):
-                    copy_icon.put(copy_icon_fg, (x, y))
-
-        for x in range(5, 17):
-            draw_icon_line(x, 3, x, 3)
-            draw_icon_line(x, 17, x, 17)
-        for y in range(3, 18):
-            draw_icon_line(5, y, 5, y)
-            draw_icon_line(16, y, 16, y)
-        for x in range(9, 20):
-            draw_icon_line(x, 7, x, 7)
-            draw_icon_line(x, 21, x, 21)
-        for y in range(7, 22):
-            draw_icon_line(9, y, 9, y)
-            draw_icon_line(19, y, 19, y)
 
         def attach_toolbar_tooltip(widget, message):
             state = {'after_id': None, 'window': None}
@@ -1237,6 +1234,8 @@ class IconStudio:
                 icon_font = item[2] if len(item) > 2 else ('Segoe UI', 9)
                 icon_width = item[3] if len(item) > 3 else None
                 tooltip = item[4] if len(item) > 4 else label
+                icon_filename = item[5] if len(item) > 5 else None
+                custom_icon = self._load_ui_icon(icon_filename, 20) if icon_filename else None
                 column = index * 2
                 options = dict(
                     command=command, background=toolbar_bg, foreground=toolbar_fg,
@@ -1246,13 +1245,13 @@ class IconStudio:
                     width=icon_width if icon_width is not None else 0,
                     padx=9 if icon_width is None else 5, pady=5,
                     takefocus=True, cursor='arrow')
-                if label == '__copy_icon__':
-                    options.update(image=copy_icon, width=0, padx=5, compound='center')
+                if custom_icon is not None:
+                    options.update(image=custom_icon, width=0, padx=6, compound='center')
                 else:
                     options['text'] = label
                 button = tk.Button(group, **options)
                 button.grid(row=0, column=column, sticky='nsew')
-                button._toolbar_icon = copy_icon if label == '__copy_icon__' else None
+                button._toolbar_icon = custom_icon
                 attach_toolbar_tooltip(button, tooltip)
                 if framed and index < len(items) - 1:
                     separator = tk.Frame(
@@ -1263,14 +1262,14 @@ class IconStudio:
             group.grid_rowconfigure(0, weight=1)
 
         add_toolbar_group([
-            ('__copy_icon__', self.copy_selected_tiles, ('Segoe UI', 9), 0, 'Copy selected tiles'),
-            ('✂', self.cut_selected_tiles, ('Segoe UI Symbol', 13), 3, 'Cut selected tiles'),
-            ('📋', self.paste_tiles, ('Segoe UI Emoji', 11), 3, 'Paste tiles'),
-            ('＋', self.begin_move_tiles, ('Segoe UI Symbol', 19), 3, 'Move selected tiles'),
+            ('Copy', self.copy_selected_tiles, ('Segoe UI', 9), 0, 'Copy selected tiles', 'clipboard-copy.png'),
+            ('Cut', self.cut_selected_tiles, ('Segoe UI', 9), 0, 'Cut selected tiles', 'scissors-line-dashed.png'),
+            ('Paste', self.paste_tiles, ('Segoe UI', 9), 0, 'Paste tiles', 'clipboard-paste.png'),
+            ('Move', self.begin_move_tiles, ('Segoe UI', 9), 0, 'Move selected tiles', 'move.png'),
         ], framed=False)
         add_toolbar_group([
-            ('↶', self.undo, ('Segoe UI Symbol', 16), 3, 'Undo'),
-            ('↷', self.redo, ('Segoe UI Symbol', 16), 3, 'Redo'),
+            ('Undo', self.undo, ('Segoe UI', 9), 0, 'Undo', 'undo.png'),
+            ('Redo', self.redo, ('Segoe UI', 9), 0, 'Redo', 'redo.png'),
         ], framed=False)
 
         self.file_label = ttk.Label(top, text='No texture loaded')
