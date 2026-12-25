@@ -2242,6 +2242,8 @@ class IconStudio:
         self.current_editor_config_path = None
         self.tile_match_list.delete(0, 'end')
         self.entry_list.delete(0, 'end')
+        self.shared_tile_list.delete(0, 'end')
+        self.shared_tile_matches = []
         self.entry_x.set(0)
         self.entry_y.set(0)
         self.entry_w.set(1)
@@ -2549,7 +2551,6 @@ class IconStudio:
         self.config_documents.pop(key, None)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
-        self._refresh_document_entry_lists(doc)
         if not getattr(self, '_restoring_tabs', False):
             self._save_settings()
         self._set_status(f'Closed {doc["path"].name}')
@@ -2578,6 +2579,7 @@ class IconStudio:
         editor.edit_modified(False)
         if doc.get('highlight_syntax'):
             doc['highlight_syntax']()
+        self._refresh_document_entry_lists(doc)
         self._set_status(f'Reloaded {doc["path"].name}')
         return True
 
