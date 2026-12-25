@@ -2386,7 +2386,7 @@ class IconStudio:
         self._set_status(f'Reloaded {doc["path"].name}')
         return True
 
-    def _activate_texture(self, key):    def _activate_texture(self, key):
+    def _activate_texture(self, key):
         if self.active_view:
             self.active_view['selection'] = (self.x.get(), self.y.get(), self.w.get(), self.h.get())
             self.active_view['entry_fields'] = {'name': self.section.get(), 'x': self.entry_x.get(),
