@@ -4361,8 +4361,8 @@ class IconStudio:
             borderwidth=0, highlightthickness=0
         )
         editor = tk.Text(
-            text_frame, wrap='none', undo=True, font=('Consolas', 10),
-            padx=8, pady=6, tabs=('4c',)
+            text_frame, wrap='none', undo=True, font=('Consolas', 10, 'bold'),
+            foreground='#ff0000', padx=8, pady=6, tabs=('4c',)
         )
         def refresh_line_numbers(_event=None):
             try:
@@ -4398,6 +4398,7 @@ class IconStudio:
         refresh_line_numbers()
 
         syntax_colors = {
+            'comment': '#918B6B',
             'section': '#6b6b6b',
             'icons_texture': '#52a5ff',
             'inv_grid_xy': '#00cc58',
@@ -4435,7 +4436,7 @@ class IconStudio:
                 try:
                     if not widget.winfo_exists():
                         return
-                    for tag in ('section', 'icons_texture', 'inv_grid_xy', 'inv_grid_wh'):
+                    for tag in ('comment', 'section', 'icons_texture', 'inv_grid_xy', 'inv_grid_wh'):
                         widget.tag_remove(tag, '1.0', 'end')
 
                     line_count = int(widget.index('end-1c').split('.')[0])
@@ -4450,6 +4451,10 @@ class IconStudio:
                         line = widget.get(f'{line_no}.0', f'{line_no}.end')
                         stripped = line.lstrip()
                         if not stripped:
+                            continue
+
+                        if stripped.startswith(';'):
+                            widget.tag_add('comment', f'{line_no}.0', f'{line_no}.end')
                             continue
 
                         if stripped.startswith(('!', '@')):
