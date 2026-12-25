@@ -1303,6 +1303,24 @@ class IconStudio:
         self.texture_tab_selector._toolbar_icon = tab_icon
         self.texture_tab_selector._tooltip_text = 'Select an open texture tab'
         self.texture_tab_selector.pack(side='right', padx=(4, 0))
+
+        # Clip the visible tab headers to the space left of the selector.
+        # Additional tabs remain available through the chevron menu.
+        self.texture_tab_canvas = tk.Canvas(
+            texture_tab_bar, height=30, highlightthickness=0, bd=0)
+        self.texture_tab_canvas.pack(side='left', fill='x', expand=True)
+        self.texture_tab_header_bar = ttk.Frame(self.texture_tab_canvas)
+        self.texture_tab_canvas.create_window(
+            (0, 0), window=self.texture_tab_header_bar, anchor='nw')
+        self.texture_tab_header_bar.bind(
+            '<Configure>',
+            lambda _event: self._update_tab_scrollregion(
+                self.texture_tab_canvas, self.texture_tab_headers))
+        self.texture_tab_canvas.bind(
+            '<Configure>',
+            lambda _event: self._update_tab_scrollregion(
+                self.texture_tab_canvas, self.texture_tab_headers))
+
         self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
@@ -2114,7 +2132,7 @@ class IconStudio:
                 yscrollcommand=lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
         canvas.bind('<Configure>', lambda _event, v=view: self._schedule_viewport_render(v))
         self._create_file_tab_header(
-            self.texture_tab_selector.master, self.texture_tab_headers, key, path.name, frame,
+            self.texture_tab_header_bar, self.texture_tab_headers, key, path.name, frame,
             lambda k=key: self.reload_texture_tab(k),
             lambda k=key: self.close_texture_tab(k))
         self.texture_tabs.select(frame)
