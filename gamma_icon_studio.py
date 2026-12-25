@@ -1096,7 +1096,7 @@ class IconStudio:
         navigation = ttk.Frame(self.root)
         navigation.pack(fill='both', expand=True, padx=8, pady=8)
         self.file_menu_button = ttk.Menubutton(
-            navigation, text='File', style='TNotebook.Tab', direction='below')
+            navigation, text='File ▾', style='TNotebook.Tab', direction='below')
         self.file_menu = tk.Menu(self.file_menu_button, tearoff=False)
         self.file_menu.add_command(label='Open texture...', command=self.open_texture_dialog)
         self.file_menu.add_command(
