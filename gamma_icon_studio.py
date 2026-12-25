@@ -1335,12 +1335,11 @@ class IconStudio:
         editor_workspace.columnconfigure(0, weight=1)
 
         controls_frame = ttk.Frame(editor_workspace)
-        controls_frame.grid(row=0, column=0, sticky='ew', pady=(2, 4))
-        controls_frame.columnconfigure(0, weight=0)
-        controls_frame.columnconfigure(1, weight=1)
+        controls_frame.grid(row=0, column=0, sticky='nsew', pady=(2, 4))
+        controls_frame.columnconfigure(0, weight=1)
 
         coordinate_column = ttk.Frame(controls_frame)
-        coordinate_column.grid(row=0, column=0, sticky='nw', padx=(0, 5))
+        coordinate_column.grid(row=0, column=0, sticky='nw')
         ttk.Label(coordinate_column, text='Selected grid coordinates').pack(
             anchor='w', pady=(0, 5))
         coords = ttk.Frame(coordinate_column)
@@ -1367,8 +1366,8 @@ class IconStudio:
             ttk.Label(cell, textvariable=var, width=4, relief='sunken',
                       anchor='center').pack(anchor='w')
 
-        settings_frame = ttk.Frame(coordinate_column)
-        settings_frame.pack(anchor='w', fill='x', pady=(9, 0))
+        settings_frame = ttk.Frame(editor_workspace)
+        settings_frame.grid(row=1, column=0, sticky='ew', pady=(5, 0))
         ttk.Label(settings_frame, text='Entry settings',
                   font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
         entry_actions = ttk.Frame(settings_frame)
@@ -1387,8 +1386,8 @@ class IconStudio:
         ttk.Button(entry_actions, text='Remove entry',
                    command=self.remove_entry).pack(side='left')
 
-        diagnostics_frame = ttk.Frame(controls_frame, padding=0)
-        diagnostics_frame.grid(row=0, column=1, sticky='nsew', padx=(8, 0))
+        diagnostics_frame = ttk.Frame(right, padding=0)
+        diagnostics_frame.grid(row=1, column=1, sticky='nsew', padx=(8, 0))
         diagnostics_frame.columnconfigure(0, weight=1)
         diagnostics_frame.rowconfigure(1, weight=1)
         self.check_entries_button = ttk.Button(
