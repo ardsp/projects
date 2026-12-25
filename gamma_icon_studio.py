@@ -900,11 +900,19 @@ class IconStudio:
         self._save_settings()
 
     def _on_application_close(self):
-        if any(view.get('entries_modified', False) or view.get('image_modified', False)
-               for view in self.texture_views.values()) and not messagebox.askyesno(
-                'Exit GAMMA Icon Studio?',
-                'One or more Editor tabs have unsaved texture or configured-entry changes. Exit anyway?'):
-            return
+        editor_dirty = any(view.get('entries_modified', False) or view.get('image_modified', False)
+                           for view in self.texture_views.values())
+        config_dirty = any(doc['editor'].edit_modified() for doc in self.config_documents.values())
+        if editor_dirty or config_dirty:
+            changes = []
+            if editor_dirty:
+                changes.append('unsaved texture or configured-entry changes')
+            if config_dirty:
+                changes.append('unsaved config text edits')
+            if not messagebox.askyesno(
+                    'Exit GAMMA Icon Studio?',
+                    'There are ' + ' and '.join(changes) + '.\n\nExit and discard these changes?'):
+                return
         if self._zoom_save_after_id is not None:
             try:
                 self.root.after_cancel(self._zoom_save_after_id)
@@ -1859,8 +1867,9 @@ class IconStudio:
                                      lambda k=key: self.reload_texture_tab(k),
                                      lambda k=key, f=frame: self.close_texture_tab(k, f),
                                      action_commands=[
-                                         ('Import config...', lambda k=key: self.import_config_dialog(k)),
+                                         ('Assign config...', lambda k=key: self.import_config_dialog(k)),
                                          ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
+                                         ('Reload config...', lambda k=key: self.reload_assigned_config(k)),
                                      ])
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
@@ -1907,12 +1916,24 @@ class IconStudio:
             ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
             action_bar = tk.Frame(header)
             action_bar.pack(fill='x')
+            action_buttons = []
             for label, callback in action_commands:
-                tk.Button(action_bar, text=label, command=callback,
-                          relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
-                          activebackground='#dceeff', activeforeground='#102a43').pack(side='left')
+                button = tk.Button(action_bar, text=label, command=callback,
+                                   relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
+                                   activebackground='#dceeff', activeforeground='#102a43')
+                button.pack(side='left')
+                action_buttons.append(button)
+        else:
+            action_buttons = []
         header.pack(side='left', padx=(0, 4), pady=2)
-        registry[key] = {'frame': frame, 'header': header}
+        registry[key] = {'frame': frame, 'header': header, 'action_buttons': action_buttons}
+
+    def _set_tab_action_label(self, registry, key, index, label):
+        item = registry.get(key)
+        if item:
+            buttons = item.get('action_buttons', [])
+            if index < len(buttons):
+                buttons[index].configure(text=label)
 
     def _update_texture_tab_scrollregion(self, event=None):
         self._update_tab_scrollregion(self.texture_tab_canvas, self.texture_tab_headers)
