@@ -3627,7 +3627,9 @@ class IconStudio:
                 self.tile_match_list.insert('end', f'[{name}]  ({ex},{ey}) {ew}×{eh}')
         count = len(self.tile_matches)
         self._set_status(f'{count} matching entr{"y" if count == 1 else "ies"} for selected tile area ({x},{y}) {w}×{h}')
-        self._refresh_all_document_entry_lists()
+        # Only the active config document depends on the live Editor tile area.
+        # Other open documents retain their own selected-entry-based results.
+        self._refresh_active_document_entry_lists()
 
     def on_tile_entry_select(self, event=None):
         selection = self.tile_match_list.curselection()
@@ -4013,6 +4015,16 @@ class IconStudio:
 
     def _refresh_all_document_entry_lists(self):
         for doc in list(getattr(self, 'config_documents', {}).values()):
+            self._refresh_document_entry_lists(doc)
+
+    def _refresh_active_document_entry_lists(self):
+        if not self.active_view:
+            return
+        path = self.active_view.get('config_path')
+        if not path:
+            return
+        doc = self.config_documents.get(str(path.resolve()).casefold())
+        if doc:
             self._refresh_document_entry_lists(doc)
 
     def _schedule_document_entry_refresh(self, doc):
@@ -5036,9 +5048,9 @@ class IconStudio:
         body = ttk.Panedwindow(frame, orient='horizontal')
         body.pack(fill='both', expand=True, padx=4, pady=(0, 4))
         text_frame = ttk.Frame(body)
-        body.add(text_frame, weight=4)
+        body.add(text_frame, weight=3)
         entry_lists_panel = ttk.Frame(body, padding=(4, 0, 0, 0))
-        body.add(entry_lists_panel, weight=2)
+        body.add(entry_lists_panel, weight=3)
         line_numbers = tk.Text(
             text_frame, width=5, padx=5, pady=6, wrap='none',
             font=('Consolas', 10), takefocus=0, state='disabled',
