@@ -1317,7 +1317,7 @@ class IconStudio:
         editor_workspace = ttk.Frame(right)
         editor_workspace.grid(row=0, column=0, sticky='nsew', padx=(0, 6))
         editor_workspace.columnconfigure(0, weight=1)
-        editor_workspace.rowconfigure(3, weight=1)
+        editor_workspace.rowconfigure(7, weight=1)
 
         ttk.Label(editor_workspace, text='Icon definition',
                   font=('Segoe UI', 12, 'bold')).grid(
@@ -1432,9 +1432,8 @@ class IconStudio:
         match_scroll.pack(side='right', fill='y')
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
-        diagnostics_frame = ttk.LabelFrame(right, text='Entry diagnostics', padding=5)
+        diagnostics_frame = ttk.Frame(right, padding=0)
         diagnostics_frame.grid(row=0, column=1, sticky='nsew')
-        diagnostics_frame.rowconfigure(1, weight=1)
         diagnostics_frame.columnconfigure(0, weight=1)
         self.check_entries_button = ttk.Button(
             diagnostics_frame, text='Check entries', command=self.check_editor_entries)
