@@ -1291,16 +1291,18 @@ class IconStudio:
         body.add(left, weight=4)
         body.add(right, weight=2)
 
-        # A compact selector replaces the horizontal strip of individual tabs.
+        # Keep the normal texture tabs and their close buttons in a dedicated
+        # strip. The chevron dropdown is a separate control at the far right.
+        texture_tab_bar = ttk.Frame(left)
+        texture_tab_bar.pack(fill='x', pady=(0, 3))
+        self.texture_tab_menu = tk.Menu(texture_tab_bar, tearoff=False)
         tab_icon = self._load_ui_icon('chevrons-right.png', 18)
-        self.texture_tab_menu = tk.Menu(left, tearoff=False)
         self.texture_tab_selector = ttk.Menubutton(
-            left, text='Select texture tab', image=tab_icon,
-            compound='right', direction='below')
+            texture_tab_bar, text='', image=tab_icon, direction='below')
         self.texture_tab_selector._toolbar_icon = tab_icon
         self.texture_tab_selector._tooltip_text = 'Select an open texture tab'
         self.texture_tab_selector.configure(menu=self.texture_tab_menu)
-        self.texture_tab_selector.pack(anchor='w', pady=(0, 3))
+        self.texture_tab_selector.pack(side='right', padx=(4, 0))
         self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
@@ -2098,7 +2100,7 @@ class IconStudio:
                 yscrollcommand=lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
         canvas.bind('<Configure>', lambda _event, v=view: self._schedule_viewport_render(v))
         self._create_file_tab_header(
-            self.texture_tab_selector, self.texture_tab_headers, key, path.name, frame,
+            self.texture_tab_selector.master, self.texture_tab_headers, key, path.name, frame,
             lambda k=key: self.reload_texture_tab(k),
             lambda k=key: self.close_texture_tab(k))
         self.texture_tabs.select(frame)
@@ -2136,13 +2138,15 @@ class IconStudio:
             header, text=title, style='TNotebook.Tab',
             command=lambda: self._select_file_tab(frame))
         select_button.pack(side='left', fill='y')
+        close_icon = self._load_ui_icon('x.png', 14) if registry is self.texture_tab_headers else None
         close_button = ttk.Button(
-            header, text='×', width=2, style='Toolbutton', command=close_command)
+            header, text='' if close_icon else '×', image=close_icon,
+            width=2, style='Toolbutton', command=close_command, takefocus=False)
+        close_button._toolbar_icon = close_icon
         close_button.pack(side='left', fill='y')
         select_button._tooltip_text = f'Select {title}'
         close_button._tooltip_text = f'Close {title}'
-        if registry is not self.texture_tab_headers:
-            header.pack(side='left', padx=(0, 2), pady=1)
+        header.pack(side='left', padx=(0, 2), pady=1)
         registry[key] = {
             'frame': frame, 'header': header,
             'select_button': select_button, 'close_button': close_button,
