@@ -3204,15 +3204,15 @@ class IconStudio:
         if self.selected_name in self.entries:
             entry=self.entries[self.selected_name]
             ex,ey=max(0,int(entry.get('x',0))),max(0,int(entry.get('y',0)))
-                ew,eh=max(1,int(entry.get('w',1))),max(1,int(entry.get('h',1)))
-                a,b=ex*tile*self.zoom,ey*tile*self.zoom
-                c=min((ex+ew)*tile,image.width)*self.zoom
-                d=min((ey+eh)*tile,image.height)*self.zoom
-                ov['entry']=(a,b,c,d)
-                if abs(y1-b)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y1,min(x2,c),y1))
-                if abs(y2-d)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y2,min(x2,c),y2))
-                if abs(x1-a)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x1,max(y1,b),x1,min(y2,d)))
-                if abs(x2-c)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x2,max(y1,b),x2,min(y2,d)))
+            ew,eh=max(1,int(entry.get('w',1))),max(1,int(entry.get('h',1)))
+            a,b=ex*tile*self.zoom,ey*tile*self.zoom
+            c=min((ex+ew)*tile,image.width)*self.zoom
+            d=min((ey+eh)*tile,image.height)*self.zoom
+            ov['entry']=(a,b,c,d)
+            if abs(y1-b)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y1,min(x2,c),y1))
+            if abs(y2-d)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y2,min(x2,c),y2))
+            if abs(x1-a)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x1,max(y1,b),x1,min(y2,d)))
+            if abs(x2-c)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x2,max(y1,b),x2,min(y2,d)))
         self.active_view['selection_overlay']=ov
 
     def update_selection_rect(self):
