@@ -1968,7 +1968,6 @@ class IconStudio:
     
         self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
-                                   'action_buttons': action_buttons,
                                    'canvas': canvas,
                                    'tile_photo_cache': OrderedDict(), 'visible_tile_items': {},
                                    'grid_vertical_items': [], 'grid_horizontal_items': [],
@@ -2020,12 +2019,15 @@ class IconStudio:
             self.file_label.configure(text='No texture loaded')
             self.current_editor_config_path = None
             self.config_file.set('')
+            self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+            self._update_texture_tab_actions()
             return
         selected = self.texture_tabs.select()
         for key, view in self.texture_views.items():
             if str(view['frame']) == selected:
                 self._activate_texture(key)
                 break
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._update_texture_tab_actions()
 
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
