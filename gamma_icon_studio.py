@@ -1871,6 +1871,8 @@ class IconStudio:
                                          ('Reload texture', lambda k=key: self.reload_texture_tab(k)),
                                          ('Reload config...', lambda k=key: self.reload_assigned_config(k)),
                                      ])
+        if view.get('config_path'):
+            self._set_tab_action_label(self.texture_tab_headers, key, 0, 'Reassign config...')
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
@@ -4729,10 +4731,12 @@ class IconStudio:
             lambda d=doc: self.reload_config_tab(d),
             lambda d=doc: self.close_config_tab(d),
             action_commands=[
-                ('Assign to editor tab...', lambda d=doc: self.assign_config_to_editor_tab(d)),
+                ('Assign texture...', lambda d=doc: self.assign_config_to_editor_tab(d)),
                 ('Reload config', lambda d=doc: self.reload_config_tab(d)),
             ],
         )
+        if self._views_assigned_to_config(path):
+            self._set_tab_action_label(self.config_tab_headers, key, 0, 'Reassign texture...')
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
