@@ -2082,6 +2082,10 @@ class IconStudio:
                                    'saved_entries_snapshot': copy.deepcopy(saved.get('entries', {})),
                                    'entry_fields': dict(saved.get('entry_fields', {'name': '', 'x': 0, 'y': 0, 'w': 1, 'h': 1}))}
         view = self.texture_views[key]
+        view['assign_config_button'] = self.assign_config_button
+        view['reload_texture_button'] = self.reload_texture_button
+        view['reload_config_button'] = self.reload_config_button
+        view['close_all_files_button'] = self.close_all_files_button
         view['status_widget'] = self.status
         if getattr(canvas, 'is_opengl_view', False):
             canvas.set_view(view)
@@ -2182,10 +2186,6 @@ class IconStudio:
         key = self._selected_texture_key()
         view = self.texture_views.get(key) if key else None
         if not view:
-            self.assign_config_button.configure(text='Assign config...', state='disabled')
-            self.reload_texture_button.configure(state='disabled')
-            self.reload_config_button.configure(state='disabled')
-            self.close_all_files_button.configure(state='disabled')
             return
         assigned = bool(view.get('config_path'))
         self.assign_config_button.configure(
@@ -2739,6 +2739,10 @@ class IconStudio:
             self._save_active_view_settings()
         self.active_texture_path = key
         self.active_view = self.texture_views[key]
+        self.assign_config_button = self.active_view['assign_config_button']
+        self.reload_texture_button = self.active_view['reload_texture_button']
+        self.reload_config_button = self.active_view['reload_config_button']
+        self.close_all_files_button = self.active_view['close_all_files_button']
         self.drag_start = None
         self.image = self.active_view['image']
         self.canvas = self.active_view['canvas']
