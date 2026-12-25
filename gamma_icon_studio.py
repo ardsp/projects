@@ -3707,7 +3707,28 @@ class IconStudio:
                 if current_section:
                     # Catch recognized properties written without an equals sign,
                     # including bare keys and lines such as "inv_grid_y  0".
-                    malformed = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\\b(?:\\s+(.*))?            key = key.strip().casefold()
+                    malformed = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\\b(?:\\s+(.*))?$', stripped)
+                    if malformed and malformed.group(1).casefold() in known_properties:
+                        malformed_key = malformed.group(1).casefold()
+                        section_keys[current_section].setdefault(malformed_key, line_no)
+                        detail = (
+                            f'{malformed_key} is missing its "=" assignment operator'
+                            if malformed.group(2)
+                            else f'{malformed_key} has no value or "=" assignment operator'
+                        )
+                        issues.append({
+                            'line': line_no,
+                            'message': f'Line {line_no}: {detail}; expected {malformed_key} = value.',
+                            'kind': 'malformed_assignment'
+                        })
+                    else:
+                        issues.append({'line': line_no, 'message': f'Line {line_no}: expected a key = value assignment.'})
+                continue
+            if not current_section:
+                continue
+
+            key, value = line.split('=', 1)
+            key = key.strip().casefold()
             value = value.split(';', 1)[0].strip()
             if key not in known_properties:
                 suggestions = difflib.get_close_matches(
