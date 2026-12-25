@@ -332,10 +332,8 @@ class IconStudio:
     def __init__(self, root):
         self.root = root
         root.title(APP_TITLE)
-        # A 100-character entry needs substantially more horizontal space than
-        # the original window provided. Start wide enough to display the fields.
-        root.geometry('1800x860')
-        root.minsize(1500, 680)
+        root.geometry('1320x860')
+        root.minsize(1000, 680)
 
         # In a PyInstaller one-file build, keep settings beside the executable
         # rather than inside the temporary extraction directory.
@@ -1264,11 +1262,9 @@ class IconStudio:
         body = ttk.Panedwindow(self.editor_page, orient='horizontal')
         body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
         left = ttk.Frame(body, padding=5)
-        # Keep enough room for the 100-character file-path fields. The
-        # Panedwindow still allows the user to resize the two work areas.
-        right = ttk.Frame(body, padding=8, width=900)
+        right = ttk.Frame(body, padding=8, width=500)
         body.add(left, weight=4)
-        body.add(right, weight=0)
+        body.add(right, weight=2)
 
         self.texture_tab_canvas = tk.Canvas(left, height=68, highlightthickness=0, bd=0)
         self.texture_tab_canvas.pack(fill='x')
@@ -1284,9 +1280,9 @@ class IconStudio:
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='Texture file').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.texture, state='disabled', width=100).pack(fill='x', pady=(2, 8))
+        ttk.Entry(right, textvariable=self.texture, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
         ttk.Label(right, text='Config file').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.config_file, state='disabled', width=100).pack(fill='x', pady=(2, 8))
+        ttk.Entry(right, textvariable=self.config_file, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
         ttk.Separator(right).pack(fill='x', pady=5)
         ttk.Label(right, text='Selected grid coordinates').pack(anchor='w', pady=(3, 5))
         coords = ttk.Frame(right)
@@ -1330,7 +1326,7 @@ class IconStudio:
 
         ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
         ttk.Label(right, text='Name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.section, width=100).pack(fill='x', pady=(2, 6))
+        ttk.Entry(right, textvariable=self.section, width=100).pack(anchor='w', pady=(2, 6))
         ttk.Button(
             right,
             text='Match icon grid coordinates\nto selected grid coordinates',
@@ -1377,10 +1373,10 @@ class IconStudio:
             anchor='w', pady=(8, 0))
         ttk.Label(dirs, text='Texture file').pack(anchor='w')
         ttk.Entry(dirs, textvariable=self.texture, state='disabled', width=100).pack(
-            fill='x', pady=(2, 6))
+            anchor='w', pady=(2, 6))
         ttk.Label(dirs, text='Config file').pack(anchor='w')
         ttk.Entry(dirs, textvariable=self.config_file, state='disabled', width=100).pack(
-            fill='x', pady=(2, 8))
+            anchor='w', pady=(2, 8))
 
         panes = ttk.Panedwindow(dirs, orient='horizontal')
         panes.pack(fill='both', expand=True)
