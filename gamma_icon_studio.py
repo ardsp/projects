@@ -22,12 +22,6 @@ TEXTURE_EXTENSIONS = {'.dds', '.png', '.tga', '.bmp', '.jpg', '.jpeg', '.webp'}
 CONFIG_EXTENSIONS = {'.ltx', '.ini', '.cfg', '.xml', '.txt', '.script'}
 
 
-def texture_key(value):
-    """Compare an LTX texture reference with a texture filename."""
-    value = str(value or '').strip().replace(chr(92), '/')
-    return Path(value.rsplit('/', 1)[-1]).stem.casefold()
-
-
 def ltx_texture_value(value):
     """Return a game-facing icons_texture path, defaulting bare atlas names to ui\\."""
     value = str(value or '').strip().replace('/', '\\')
@@ -2738,11 +2732,8 @@ class IconStudio:
         return True
 
     def _entries_in_tile_region(self, view, x, y, w, h):
-        stem = view['path'].stem
         contained, partial = [], []
         for name, entry in view.get('entries', {}).items():
-            if texture_key(entry.get('texture', '')) != texture_key(stem):
-                continue
             ex, ey = int(entry.get('x', 0)), int(entry.get('y', 0))
             ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
             if ex < x + w and x < ex + ew and ey < y + h and y < ey + eh:
@@ -3212,8 +3203,7 @@ class IconStudio:
         ov={'selection':(x1,y1,x2,y2),'entry':None,'overlaps':[]}
         if self.selected_name in self.entries:
             entry=self.entries[self.selected_name]
-            if texture_key(entry.get('texture')) == texture_key(self.image_path.name):
-                ex,ey=max(0,int(entry.get('x',0))),max(0,int(entry.get('y',0)))
+            ex,ey=max(0,int(entry.get('x',0))),max(0,int(entry.get('y',0)))
                 ew,eh=max(1,int(entry.get('w',1))),max(1,int(entry.get('h',1)))
                 a,b=ex*tile*self.zoom,ey*tile*self.zoom
                 c=min((ex+ew)*tile,image.width)*self.zoom
@@ -3244,8 +3234,7 @@ class IconStudio:
         self.canvas.delete('selected-entry')
         if self.selected_name in self.entries:
             entry = self.entries[self.selected_name]
-            if texture_key(entry.get('texture')) == texture_key(self.image_path.name):
-                ex, ey = max(0, int(entry.get('x', 0))), max(0, int(entry.get('y', 0)))
+            ex, ey = max(0, int(entry.get('x', 0))), max(0, int(entry.get('y', 0)))
                 ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
                 ex1, ey1 = ex * tile * self.zoom, ey * tile * self.zoom
                 ex2 = min((ex + ew) * tile, self.image.width) * self.zoom
@@ -3285,12 +3274,9 @@ class IconStudio:
         self.tile_match_list.delete(0, 'end')
         if not self.active_view:
             return
-        texture = self.image_path.name
         x, y = self.x.get(), self.y.get()
         w, h = max(1, self.w.get()), max(1, self.h.get())
         for name, entry in sorted(self.entries.items()):
-            if texture_key(entry.get('texture')) != texture_key(texture):
-                continue
             ex, ey = int(entry.get('x', 0)), int(entry.get('y', 0))
             ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
             # List entries whose icon rectangle intersects any selected tile.
@@ -3749,11 +3735,8 @@ class IconStudio:
             return
 
         tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
-        stem = view['path'].stem
         issues = []
         for name, entry in sorted(view.get('entries', {}).items()):
-            if texture_key(entry.get('texture', '')) != texture_key(stem):
-                continue
             try:
                 empty = self._entry_region_is_transparent(view, entry, tile_size)
             except (KeyError, TypeError, ValueError, OSError):
