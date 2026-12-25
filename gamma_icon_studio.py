@@ -2248,6 +2248,8 @@ class IconStudio:
         self._entries_modified_store = False
         self.image = self.photo = self.canvas = self.image_path = None
         self._reset_editor_after_all_tabs_closed()
+        self._update_texture_tab_actions()
+        self._update_config_tab_actions()
         self._save_settings()
         self._set_status('Closed all texture tabs')
 
@@ -2326,6 +2328,7 @@ class IconStudio:
             self._reset_editor_after_all_tabs_closed()
         self._update_texture_tab_actions()
         self._update_texture_tab_scrollregion()
+        self._update_config_tab_actions()
         self._save_settings()
         self._set_status('Closed texture tab')
 
