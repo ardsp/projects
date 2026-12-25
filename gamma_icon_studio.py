@@ -2256,37 +2256,54 @@ class IconStudio:
         self._save_settings()
 
     def assign_config_to_editor_tab(self, doc):
-        open_views = list(self.texture_views.items())
-        if not open_views:
-            messagebox.showinfo('No Editor tabs open', 'Open a texture in the Editor before assigning a config file.')
+        assigned = self._views_assigned_to_config(doc['path'])
+        if assigned and not messagebox.askyesno(
+                'Reassign texture?',
+                f'{doc["path"].name} is already assigned to {len(assigned)} Editor tab(s).\n\n'
+                'Choose another texture to assign this config to?'):
             return
-        menu = tk.Menu(self.root, tearoff=False)
-        for key, view in open_views:
-            menu.add_command(label=view['path'].name,
-                             command=lambda k=key, d=doc: self._assign_config_to_editor_view(d, k))
-        try:
-            menu.tk_popup(self.root.winfo_pointerx(), self.root.winfo_pointery())
-        finally:
-            menu.grab_release()
+        path = filedialog.askopenfilename(
+            title=f'Assign texture to {doc["path"].name}',
+            initialdir=self.texture_dir.get() or None,
+            filetypes=[('Textures', '*.dds *.png *.tga *.bmp *.jpg *.jpeg *.webp'),
+                       ('All files', '*.*')])
+        if not path:
+            return
+        self.open_texture(Path(path))
+        texture_key_value = str(Path(path).resolve()).casefold()
+        if texture_key_value in self.texture_views:
+            self._assign_config_to_editor_view(doc, texture_key_value)
+
+    def _views_assigned_to_config(self, path):
+        target = Path(path).resolve()
+        return [(key, view) for key, view in self.texture_views.items()
+                if view.get('config_path') and view['config_path'].resolve() == target]
 
     def _assign_config_to_editor_view(self, doc, texture_key_value):
         view = self.texture_views.get(texture_key_value)
         if not view:
             return
         current = view.get('config_path')
-        if current:
-            replace_current = messagebox.askyesno(
-                'Replace assigned config?',
-                f'{view["path"].name} already has {current.name} assigned.\n\n'
-                f'Replace it with {doc["path"].name}?'
-            )
-            if not replace_current:
+        if current and current.resolve() != doc['path'].resolve():
+            if not messagebox.askyesno(
+                    'Replace assigned config?',
+                    f'{view["path"].name} already has {current.name} assigned.\n\n'
+                    f'Replace it with {doc["path"].name}?'):
                 return
+        if view.get('entries_modified', False) and not messagebox.askyesno(
+                'Replace unsaved entry changes?',
+                f'{view["path"].name} has unsaved configured-entry changes.\n\n'
+                'Assigning this config will replace those entry changes. Continue?'):
+            return
         self.texture_tabs.select(view['frame'])
         self.on_texture_tab_changed()
-        self.import_config_paths(doc['path'], texture_key_value)
+        content = doc['editor'].get('1.0', 'end-1c')
+        if not self.import_config_paths(doc['path'], texture_key_value, content=content):
+            return
+        self._set_tab_action_label(self.texture_tab_headers, texture_key_value, 0, 'Reassign config...')
+        doc_key = str(doc['path'].resolve()).casefold()
+        self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
-
     def close_config_tab(self, doc):
         self.config_tabs.forget(doc['frame'])
         key = str(doc['path'].resolve()).casefold()
