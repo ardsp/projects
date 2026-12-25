@@ -1281,9 +1281,8 @@ class IconStudio:
         ttk.Entry(right, textvariable=self.section).pack(fill='x', pady=(2, 6))
         ttk.Button(
             right,
-            text='Match icon grid coordinates to selected grid coordinates',
-            command=self.match_selected_entry_to_grid,
-            wraplength=260
+            text='Match icon grid coordinates\nto selected grid coordinates',
+            command=self.match_selected_entry_to_grid
         ).pack(fill='x', pady=(2, 4))
         ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
         ttk.Button(right, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
