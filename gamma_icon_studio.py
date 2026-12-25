@@ -3908,6 +3908,1385 @@ class IconStudio:
             w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
             self.shared_tile_list.insert('end', f'[{name}]  ({x},{y}) {w}×{h}')
 
+    def _build_document_entry_lists(self, doc, parent):
+        """Create the three entry browsers beside a Data-tab config editor."""
+        definitions = (
+            ('Configured entries', 'configured'),
+            ('Entries sharing tiles with this entry', 'shared'),
+            ('Entries using selected tiles', 'tiles'),
+        )
+        doc['entry_list_widgets'] = {}
+        doc['entry_list_names'] = {}
+        for title, kind in definitions:
+            group = ttk.LabelFrame(parent, text=title, padding=4)
+            group.pack(fill='both', expand=True, pady=(0, 4))
+            holder = ttk.Frame(group)
+            holder.pack(fill='both', expand=True)
+            listing = tk.Listbox(
+                holder, height=5, activestyle='dotbox',
+                selectbackground='#ffdf4d', selectforeground='#202020',
+                exportselection=False)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>',
+                         lambda _event, d=doc, k=kind: self.on_data_entry_list_select(d, k))
+            doc['entry_list_widgets'][kind] = listing
+            doc['entry_list_names'][kind] = []
+
+    def _document_entry_data(self, doc):
+        content = doc['editor'].get('1.0', 'end-1c')
+        parsed = self.parse_config_text(content)
+        line_map = {}
+        for line_no, line in enumerate(content.splitlines(), 1):
+            match = re.match(r'^\\s*[@!]\\[([^\\]]+)\\]\\s*        # Rebuilding a Tk Listbox resets its viewport to the top. Preserve the
+        # first visible entry so deletions and other refreshes do not jump.
+        old_top = None
+        old_top_index = 0
+        if self.entry_list.size():
+            try:
+                old_top_index = self.entry_list.nearest(0)
+                old_top = self.entry_list.get(old_top_index)
+            except tk.TclError:
+                pass
+
+        self.entry_list.delete(0, 'end')
+        names = sorted(self.entries)
+        for name in names:
+            self.entry_list.insert('end', name)
+
+        if old_top in names:
+            self.entry_list.yview(names.index(old_top))
+        elif names:
+            # If the former top entry was deleted, keep the same approximate
+            # list position, clamped to the new final item.
+            old_index = max(0, min(self.entry_list.size() - 1, old_top_index))
+            self.entry_list.yview(old_index)
+
+        if self.selected_name in self.entries:
+            index = names.index(self.selected_name)
+            self.entry_list.selection_set(index)
+        self._refresh_shared_tile_list(self.selected_name)
+        self._refresh_all_document_entry_lists()
+
+    def on_entry_select(self, event=None):
+        selection = self.entry_list.curselection()
+        if not selection:
+            return
+        name = self.entry_list.get(selection[0])
+        entry = self.entries[name]
+        self.selected_name = name
+        self.section.set(name)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        sources = self.entry_sources.get(name, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            self.active_view['current_editor_config_path'] = self.current_editor_config_path
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.active_view['current_editor_config_path'] = self.current_editor_config_path
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
+        self.entry_x.set(entry['x'])
+        self.entry_y.set(entry['y'])
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        self._refresh_shared_tile_list(name)
+        self._sync_data_document_selection(name)
+        self._track_editor_entry(name)
+        self.update_selection_rect()
+
+    def on_shared_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selection = self.shared_tile_list.curselection()
+        if not selection:
+            return
+        name = self.shared_tile_matches[selection[0]]
+        names = sorted(self.entries)
+        if name in names:
+            self.entry_list.selection_clear(0, 'end')
+            self.entry_list.selection_set(names.index(name))
+            self.on_entry_select()
+
+    def _show_diagnostic_results(self, title, issues, line_navigator=None):
+        dialog = self._diagnostic_window
+        if dialog is None or not dialog.winfo_exists():
+            dialog = tk.Toplevel(self.root)
+            self._diagnostic_window = dialog
+            dialog.transient(self.root)
+            dialog.geometry('760x420')
+            dialog.protocol('WM_DELETE_WINDOW', lambda d=dialog: (
+                setattr(self, '_diagnostic_window', None), d.destroy()
+            ))
+        dialog.title(title)
+        for child in dialog.winfo_children():
+            child.destroy()
+        content = ttk.Frame(dialog, padding=10)
+        content.pack(fill='both', expand=True)
+        if not issues:
+            ttk.Label(content, text='No problems found.',
+                      font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 8))
+        else:
+            ttk.Label(content, text=f'Found {len(issues)} potential issue(s):').pack(anchor='w', pady=(0, 6))
+            listing_frame = ttk.Frame(content)
+            listing_frame.pack(fill='both', expand=True)
+            listing = tk.Listbox(listing_frame, activestyle='dotbox', exportselection=False)
+            scrollbar = ttk.Scrollbar(listing_frame, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            for issue in issues:
+                listing.insert('end', issue['message'])
+            if line_navigator:
+                def open_issue(_event=None):
+                    selection = listing.curselection()
+                    if not selection:
+                        return
+                    line_no = issues[selection[0]].get('line')
+                    if line_no:
+                        line_navigator(line_no)
+                listing.bind('<ButtonRelease-1>', open_issue)
+                listing.bind('<Return>', open_issue)
+                ttk.Label(content, text='Click an issue to jump to its line in the editor.').pack(anchor='w', pady=(6, 0))
+        buttons = ttk.Frame(content)
+        buttons.pack(side='bottom', fill='x', pady=(8, 0))
+        ttk.Button(buttons, text='Close', command=dialog.destroy).pack(side='right')
+        dialog.deiconify()
+        dialog.lift()
+        self._center_dialog(dialog)
+
+    def check_config_document(self, doc):
+        editor = doc['editor']
+        lines = editor.get('1.0', 'end-1c').splitlines()
+        issues = []
+        current_section = None
+        section_lines = {}
+        section_keys = {}
+        section_entries = {}
+        required = {'icons_texture', 'inv_grid_x', 'inv_grid_y'}
+        numeric = {'inv_grid_x', 'inv_grid_y', 'inv_grid_width', 'inv_grid_height'}
+        known_properties = required | {'inv_grid_width', 'inv_grid_height'}
+        texture_root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
+
+        # Clear all diagnostics from the previous check before applying fresh results.
+        editor.tag_configure('error_line', foreground='#D00000',
+                             font=('Consolas', 10, 'bold'))
+        editor.tag_remove('error_line', '1.0', 'end')
+        editor.tag_remove('empty_tile', '1.0', 'end')
+
+        for line_no, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if not stripped or stripped.startswith((';', '#')):
+                continue
+
+            if stripped.startswith(('!', '@')):
+                header = stripped[1:]
+                if not (header.startswith('[') and header.endswith(']') and
+                        header.count('[') == 1 and header.count(']') == 1):
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: malformed entry section header; expected ![name] or @[name].',
+                                   'kind': 'header'})
+                    current_section = None
+                    continue
+                current_section = header[1:-1].strip()
+                if not current_section:
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: empty entry name.',
+                                   'kind': 'header'})
+                    continue
+                if current_section in section_lines:
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: duplicate section [{current_section}] (first defined on line {section_lines[current_section]}).'})
+                else:
+                    section_lines[current_section] = line_no
+                section_keys.setdefault(current_section, {})
+                section_entries.setdefault(current_section, {})
+                continue
+
+            if stripped.startswith('[') and stripped.endswith(']') and stripped.count('[') == 1 and stripped.count(']') == 1:
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: section header is missing its ! or @ prefix; expected ![name] or @[name].',
+                    'kind': 'header_missing_prefix'
+                })
+                current_section = None
+                continue
+
+            if '=' not in line:
+                if current_section:
+                    # Catch recognized properties written without an equals sign,
+                    # including bare keys and lines such as "inv_grid_y  0".
+                    malformed_parts = stripped.split(None, 1)
+                    malformed_key = malformed_parts[0].casefold() if malformed_parts else ''
+                    if malformed_key in known_properties:
+                        section_keys[current_section].setdefault(malformed_key, line_no)
+                        detail = (
+                            f'{malformed_key} is missing its "=" assignment operator'
+                            if len(malformed_parts) > 1
+                            else f'{malformed_key} has no value or "=" assignment operator'
+                        )
+                        issues.append({
+                            'line': line_no,
+                            'message': f'Line {line_no}: {detail}; expected {malformed_key} = value.',
+                            'kind': 'malformed_assignment'
+                        })
+                    else:
+                        issues.append({'line': line_no, 'message': f'Line {line_no}: expected a key = value assignment.'})
+                continue
+            if not current_section:
+                continue
+
+            key, value = line.split('=', 1)
+            key = key.strip().casefold()
+            value = value.split(';', 1)[0].strip()
+            if key not in known_properties:
+                suggestions = difflib.get_close_matches(
+                    key, sorted(known_properties), n=len(known_properties), cutoff=0.55
+                )
+                if suggestions:
+                    choices = ', '.join(f'"{item}"' for item in suggestions)
+                    issues.append({
+                        'line': line_no,
+                        'message': f'Line {line_no}: unknown property "{key}" in [{current_section}]; possible matches: {choices}.',
+                        'kind': 'property_typo'
+                    })
+                continue
+
+            first_line = section_keys[current_section].get(key)
+            if first_line is not None:
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: duplicate {key} property in [{current_section}] (first assigned on line {first_line}).'
+                })
+            else:
+                section_keys[current_section][key] = line_no
+            section_entries[current_section][key] = value
+
+            if not value:
+                issues.append({'line': line_no, 'message': f'Line {line_no}: {key} has an empty value.'})
+                continue
+
+            if key in numeric:
+                try:
+                    number = int(value)
+                    if key in ('inv_grid_width', 'inv_grid_height') and number <= 0:
+                        raise ValueError
+                    if key in ('inv_grid_x', 'inv_grid_y') and number < 0:
+                        raise ValueError
+                except ValueError:
+                    rule = 'positive' if key in ('inv_grid_width', 'inv_grid_height') else 'non-negative'
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: {key} must be a {rule} integer.'})
+            elif key == 'icons_texture':
+                normalized = value.replace('/', chr(92))
+                if not normalized.casefold().startswith('ui' + chr(92)):
+                    issues.append({'line': line_no, 'message': f'Line {line_no}: icons_texture should start with ui{chr(92)} (currently {value}).'})
+                if texture_root and texture_root.is_dir():
+                    # LTX stores extensionless game paths such as
+                    # ui\\gamma_rich_base_000, which resolve to
+                    # gamedata/textures/ui/gamma_rich_base_000.dds.
+                    # The configured root may be gamedata/textures OR its
+                    # ui subdirectory, so try both layouts without duplicating ui.
+                    relative_text = value.replace('/', chr(92)).lstrip(chr(92))
+                    relative = Path(relative_text.replace(chr(92), '/'))
+                    path_variants = [relative]
+                    parts = relative.parts
+                    if parts and parts[0].casefold() == 'ui':
+                        path_variants.append(Path(*parts[1:]))
+                    else:
+                        path_variants.append(Path('ui') / relative)
+                    candidates = []
+                    for variant in path_variants:
+                        candidate = texture_root / variant
+                        if candidate.suffix:
+                            candidates.append(candidate)
+                        else:
+                            candidates.extend(candidate.with_suffix(ext)
+                                              for ext in sorted(TEXTURE_EXTENSIONS))
+                    # Also support a configured root that already points at ui.
+                    if texture_root.name.casefold() == 'ui' and parts and parts[0].casefold() == 'ui':
+                        candidate = texture_root / Path(*parts[1:])
+                        if candidate.suffix:
+                            candidates.append(candidate)
+                        else:
+                            candidates.extend(candidate.with_suffix(ext)
+                                              for ext in sorted(TEXTURE_EXTENSIONS))
+                    if not any(item.is_file() for item in candidates):
+                        issues.append({'line': line_no, 'message': f'Line {line_no}: texture {value} was not found. Checked extensionless texture paths under {texture_root} (including .dds and other supported formats).'})
+
+        for name, first_line in section_lines.items():
+            keys = section_keys.get(name, {})
+            for key in sorted(required - keys.keys()):
+                issues.append({'line': first_line, 'message': f'Line {first_line}: [{name}] is missing required {key}.'})
+
+        # Compare tile footprints across entries. Reusing an identical
+        # multi-tile footprint is valid; a partial overlap usually means one
+        # entry is referencing only part of a composite icon.
+        footprints = []
+        for name, values in section_entries.items():
+            try:
+                if not all(k in values for k in ('inv_grid_x', 'inv_grid_y')):
+                    continue
+                x = int(values['inv_grid_x'])
+                y = int(values['inv_grid_y'])
+                w = int(values.get('inv_grid_width', 1) or 1)
+                h = int(values.get('inv_grid_height', 1) or 1)
+                if x < 0 or y < 0 or w <= 0 or h <= 0:
+                    continue
+                footprints.append((name, x, y, w, h))
+            except (TypeError, ValueError):
+                continue
+
+        reported_partial_pairs = set()
+        for index, first in enumerate(footprints):
+            first_name, ax, ay, aw, ah = first
+            for second in footprints[index + 1:]:
+                second_name, bx, by, bw, bh = second
+                if (ax, ay, aw, ah) == (bx, by, bw, bh):
+                    continue
+                overlaps = (ax < bx + bw and bx < ax + aw and
+                            ay < by + bh and by < ay + ah)
+                if not overlaps:
+                    continue
+                pair = tuple(sorted((first_name, second_name)))
+                if pair in reported_partial_pairs:
+                    continue
+                reported_partial_pairs.add(pair)
+                first_line = section_lines.get(first_name)
+                second_line = section_lines.get(second_name)
+                issues.append({
+                    'line': first_line,
+                    'message': (
+                        f'Line {first_line}: [{first_name}] shares only part of its '
+                        f'tile area with [{second_name}]. Their tile footprints overlap '
+                        'but are not identical; verify that both entries should use '
+                        'the same complete multi-tile icon.'
+                    ),
+                    'kind': 'partial_tile_overlap'
+                })
+                issues.append({
+                    'line': second_line,
+                    'message': (
+                        f'Line {second_line}: [{second_name}] shares only part of its '
+                        f'tile area with [{first_name}]. Their tile footprints overlap '
+                        'but are not identical; verify that both entries should use '
+                        'the same complete multi-tile icon.'
+                    ),
+                    'kind': 'partial_tile_overlap'
+                })
+
+        # If this config is assigned to one or more Editor atlases, run the
+        # same alpha/pixel-region test used by the Editor's Check entries tool.
+        assigned_views = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == doc['path'].resolve()
+        ]
+        for _view_key, view in assigned_views:
+            tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
+            for name, entry in section_entries.items():
+                try:
+                    if not all(k in entry for k in ('inv_grid_x', 'inv_grid_y')):
+                        continue
+                    pixel_entry = {
+                        'x': int(entry['inv_grid_x']), 'y': int(entry['inv_grid_y']),
+                        'w': int(entry.get('inv_grid_width', 1) or 1),
+                        'h': int(entry.get('inv_grid_height', 1) or 1),
+                    }
+                    if self._entry_region_is_transparent(view, pixel_entry, tile_size):
+                        line_no = section_lines.get(name)
+                        if line_no:
+                            editor.tag_add('empty_tile', f'{line_no}.0', f'{line_no}.end')
+                        issues.append({
+                            'line': section_lines.get(name),
+                            'message': f'Line {section_lines.get(name)}: [{name}] — assigned atlas region contains no visible pixels in {view["path"].name}.',
+                            'kind': 'empty_tile'
+                        })
+                except (KeyError, TypeError, ValueError, OSError):
+                    continue
+
+        issues.sort(key=lambda item: (item.get('line') or 0, item['message']))
+
+        # Highlight every line implicated by the current check. The tag is
+        # cleared at the start of the next check, so corrected lines return
+        # to their ordinary syntax-highlighted appearance.
+        error_lines = sorted({
+            item.get('line') for item in issues
+            if isinstance(item.get('line'), int) and 1 <= item['line'] <= len(lines)
+        })
+        for line_no in error_lines:
+            editor.tag_add('error_line', f'{line_no}.0', f'{line_no}.end')
+        editor.tag_raise('error_line')
+
+        def navigate(line_no):
+            editor.mark_set('insert', f'{line_no}.0')
+            editor.see(f'{line_no}.0')
+            editor.focus_set()
+
+        self._show_diagnostic_results(
+            f'Config check — {doc["path"].name}', issues, navigate
+        )
+
+
+    def check_editor_entries(self):
+        view = self.active_view
+        if not view:
+            messagebox.showinfo('No texture open', 'Open a texture in the Editor before checking entries.')
+            return
+
+        tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
+        issues = []
+        for name, entry in sorted(view.get('entries', {}).items()):
+            try:
+                empty = self._entry_region_is_transparent(view, entry, tile_size)
+            except (KeyError, TypeError, ValueError, OSError):
+                empty = True
+            if empty:
+                message = '[%s] — assigned area contains no visible pixels (X=%s, Y=%s, W=%s, H=%s).' % (
+                    name, entry.get('x', 0), entry.get('y', 0),
+                    entry.get('w', 1), entry.get('h', 1))
+                issues.append({'message': message})
+
+        self._show_diagnostic_results(f'Editor check — {view["path"].name}', issues)
+        self._set_status(f'Entry check complete — {len(issues)} empty assignment(s) found')
+
+    def parse_config_text(self, text):
+        parsed = {}
+        current = None
+        data = {}
+        def commit():
+            if current and data:
+                item = dict(data)
+                item.setdefault('w', 1)
+                item.setdefault('h', 1)
+                parsed[current] = item
+        for line in text.splitlines():
+            match = re.match(r'^\s*[@!]\[([^\]]+)\]\s*$', line)
+            if match:
+                commit()
+                current = match.group(1).strip()
+                data = {}
+                continue
+            if current and '=' in line and not line.lstrip().startswith((';', '#')):
+                key, value = line.split('=', 1)
+                key = key.strip().lower()
+                value = value.split(';', 1)[0].strip()
+                if key == 'icons_texture':
+                    data['texture'] = value
+                elif key == 'inv_grid_x':
+                    try: data['x'] = int(value)
+                    except ValueError: pass
+                elif key == 'inv_grid_y':
+                    try: data['y'] = int(value)
+                    except ValueError: pass
+                elif key == 'inv_grid_width':
+                    try: data['w'] = int(value)
+                    except ValueError: pass
+                elif key == 'inv_grid_height':
+                    try: data['h'] = int(value)
+                    except ValueError: pass
+        commit()
+        return parsed
+
+    def import_config_dialog(self, texture_key_value):
+        view = self.texture_views.get(texture_key_value)
+        if not view:
+            return
+        self.texture_tabs.select(view['frame'])
+        self.on_texture_tab_changed()
+        current = view.get('config_path')
+        title = ('Reassign config for ' if current else 'Assign config to ') + view['path'].name
+        path = filedialog.askopenfilename(title=title,
+            initialdir=self.config_dir.get() or None,
+            filetypes=[('Config files', '*.ltx *.ini *.cfg *.xml *.txt *.script'), ('All files', '*.*')])
+        if not path:
+            return
+        path = Path(path).resolve()
+        if current and current.resolve() != path:
+            if not messagebox.askyesno('Replace assigned config?',
+                    f'{view["path"].name} currently uses {current.name}.\n\nAssign {path.name} instead?'):
+                return
+        if view.get('entries_modified', False) and not messagebox.askyesno(
+                'Replace unsaved entry changes?',
+                f'{view["path"].name} has unsaved configured-entry changes.\n\n'
+                'Assigning this config will replace those entry changes. Continue?'):
+            return
+        try:
+            content = path.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError) as exc:
+            messagebox.showerror('Import failed', f'{path}\n{exc}')
+            return
+        self.open_config_document(path, content=content)
+        doc = self.config_documents.get(str(path).casefold())
+        if doc:
+            self._assign_config_to_editor_view(
+                doc, texture_key_value, destination_page=self.data_page,
+                confirm_replacement=False, confirm_entries=False)
+
+    def import_config_paths(self, path, texture_key_value, content=None):
+        view = self.texture_views.get(texture_key_value)
+        if not view:
+            return False
+        path = Path(path).resolve()
+        if content is None:
+            try:
+                text = path.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError) as exc:
+                messagebox.showerror('Import failed', f'{path}\n{exc}')
+                return False
+        else:
+            text = content
+        entries_were_dirty = bool(view.get('entries_modified', False))
+        entries_before_import = self._entry_state_snapshot(view)
+        old_path = view.get('config_path')
+        if old_path:
+            old_key = str(old_path.resolve())
+            for name in list(self.entries):
+                sources = self.entry_sources.get(name, set())
+                if old_key in sources:
+                    sources.discard(old_key)
+                    if not sources:
+                        self.entry_sources.pop(name, None)
+                        self.entries.pop(name, None)
+        parsed = self.parse_config_text(text)
+        source_key = str(path)
+        for name, entry in parsed.items():
+            entry['texture'] = self._texture_with_extension(entry.get('texture', ''))
+            self.entries[name] = entry
+            self.entry_sources.setdefault(name, set()).add(source_key)
+        if not entries_were_dirty:
+            view['saved_entries_snapshot'] = copy.deepcopy(view.get('entries', {}))
+            view['base_entries_modified'] = False
+            view['entries_modified'] = False
+            applied_history = view.get('history', [])[:view.get('history_index', 0)]
+            view['history'] = [item for item in applied_history if item.get('kind') == 'image']
+            view['history_index'] = len(view['history'])
+        else:
+            self._push_history(view, {'kind': 'entries', 'label': 'import config',
+                                      'before': entries_before_import,
+                                      'after': self._entry_state_snapshot(view)})
+        view['config_path'] = path
+        view['current_editor_config_path'] = path
+        self.editor_config_paths.add(source_key)
+        # Persist assignments immediately during normal use, but do not truncate
+        # the saved tab list while restoring several workspaces at startup.
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
+        if self.active_texture_path == texture_key_value:
+            self.current_editor_config_path = path
+            self.config_file.set(path.name)
+        self._refresh_entry_list()
+        self.show_entries_for_selection()
+        self._refresh_all_document_entry_lists()
+        self._set_status(f'Imported {len(parsed)} entries from {path.name}')
+        return True
+
+    def reload_assigned_config(self, texture_key_value):
+        view = self.texture_views.get(texture_key_value)
+        if not view or not view.get('config_path'):
+            messagebox.showinfo('No config assigned', 'Assign a config to this texture before reloading it.')
+            return
+        path = view['config_path'].resolve()
+        if view.get('entries_modified', False) and not messagebox.askyesno(
+                'Replace unsaved entry changes?',
+                f'{view["path"].name} has unsaved configured-entry changes.\n\n'
+                'Reloading its assigned config will replace those entry changes. Continue?'):
+            return
+        doc = self.config_documents.get(str(path).casefold())
+        if doc:
+            if not self.reload_config_tab(doc):
+                return
+            content = doc['editor'].get('1.0', 'end-1c')
+        else:
+            try:
+                content = path.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError) as exc:
+                messagebox.showerror('Could not reload config', f'{path}\n{exc}')
+                return
+            # Restore the matching Data-tab document when its tab was closed.
+            self.open_config_document(path, content=content)
+        if self.import_config_paths(path, texture_key_value, content=content):
+            self._set_status(f'Reloaded config {path.name} for {view["path"].name}')
+
+
+    def _verify_dds_export(self, texconv, dds_path, source_image, expected_format, mipmaps_enabled):
+        data = Path(dds_path).read_bytes()
+        if len(data) < 128 or data[:4] != b'DDS ':
+            raise RuntimeError('The encoder did not produce a valid DDS header.')
+        if struct.unpack_from('<I', data, 4)[0] != 124:
+            raise RuntimeError('The DDS header size is invalid.')
+
+        fourcc = data[84:88]
+        dxgi_format = None
+        if fourcc == b'DX10':
+            if len(data) < 148:
+                raise RuntimeError('The DDS DX10 header is incomplete.')
+            dxgi_format = struct.unpack_from('<I', data, 128)[0]
+        elif fourcc == b'DXT5' and expected_format == 'BC3_UNORM':
+            dxgi_format = 77
+        elif not any(fourcc) and expected_format == 'B8G8R8A8_UNORM':
+            # Legacy uncompressed BGRA8 DDS files have no FourCC. Validate
+            # their RGB bit depth and channel masks instead.
+            pixel_flags = struct.unpack_from('<I', data, 80)[0]
+            rgb_bit_count = struct.unpack_from('<I', data, 88)[0]
+            masks = struct.unpack_from('<4I', data, 92)
+            expected_masks = (0x00FF0000, 0x0000FF00, 0x000000FF, 0xFF000000)
+            if (pixel_flags & 0x40) and rgb_bit_count == 32 and masks == expected_masks:
+                dxgi_format = 87
+            else:
+                raise RuntimeError(
+                    'The DDS has a zero FourCC marker, but its legacy pixel-format '
+                    'fields are not a recognized 32-bit BGRA8 layout.')
+        else:
+            raise RuntimeError(f'Unexpected DDS pixel format marker: {fourcc!r}')
+
+        expected_codes = {
+            'BC3_UNORM': 77, 'BC3_UNORM_SRGB': 78,
+            'BC7_UNORM': 98, 'BC7_UNORM_SRGB': 99,
+            'R8G8B8A8_UNORM': 28, 'R8G8B8A8_UNORM_SRGB': 29,
+            'B8G8R8A8_UNORM': 87,
+        }
+        if dxgi_format != expected_codes.get(expected_format):
+            raise RuntimeError(
+                f'DDS format verification failed: expected {expected_format}, '
+                f'found DXGI format {dxgi_format}.')
+
+        mip_count = struct.unpack_from('<I', data, 28)[0] or 1
+        if not mipmaps_enabled and mip_count != 1:
+            raise RuntimeError(f'Expected one mip level, but the DDS contains {mip_count}.')
+
+        with tempfile.TemporaryDirectory(prefix='gamma_icon_dds_verify_') as temp_dir:
+            decoded_dir = Path(temp_dir)
+            result = subprocess.run(
+                [texconv, '-nologo', '-ft', 'png', '-y', '-o', str(decoded_dir), str(dds_path)],
+                capture_output=True, text=True, timeout=300, check=False)
+            decoded_path = decoded_dir / (Path(dds_path).stem + '.png')
+            if result.returncode != 0 or not decoded_path.is_file():
+                details = '\n'.join(part for part in
+                                       (result.stdout.strip(), result.stderr.strip()) if part)
+                raise RuntimeError('DDS decode verification failed: ' +
+                                   (details or f'texconv exited with code {result.returncode}'))
+            with Image.open(decoded_path) as decoded_file:
+                decoded = decoded_file.convert('RGBA')
+
+        original = source_image.convert('RGBA')
+        if decoded.size != original.size:
+            raise RuntimeError(
+                f'DDS dimensions changed during export: {original.width}×{original.height} '
+                f'to {decoded.width}×{decoded.height}.')
+        stats = ImageStat.Stat(ImageChops.difference(original, decoded))
+        means = stats.mean
+        max_error = max(high for _low, high in stats.extrema)
+        return (f'Header verified: {expected_format}; {mip_count} mip level(s).\n'
+                f'Round-trip mean absolute error — RGB: '
+                f'{sum(means[:3]) / 3:.3f}/255; alpha: {means[3]:.3f}/255; '
+                f'max channel error: {max_error:.0f}/255.')
+
+    def _find_texconv(self):
+        # PyInstaller extracts bundled binaries into its private runtime folder.
+        # Prefer this copy so packaged builds never prompt for an external texconv.
+        if getattr(sys, 'frozen', False):
+            bundled = Path(getattr(sys, '_MEIPASS', Path(sys.executable).resolve().parent)) / 'texconv.exe'
+            if bundled.is_file():
+                return str(bundled)
+
+        configured = str(self.settings.get('texconv_path', '') or '').strip()
+        if configured and Path(configured).is_file():
+            return configured
+        discovered = shutil.which('texconv')
+        if discovered:
+            return discovered
+        selected = filedialog.askopenfilename(
+            title='Locate DirectXTex texconv.exe',
+            filetypes=[('texconv executable', 'texconv.exe'), ('Executable files', '*.exe'), ('All files', '*.*')])
+        if not selected:
+            return None
+        self.settings['texconv_path'] = selected
+        self._save_settings()
+        return selected
+
+    def export_dds_dialog(self):
+        if not self.active_view or self.image is None:
+            messagebox.showinfo('No texture loaded', 'Open a texture in the Editor before exporting DDS.')
+            return
+
+        dialog = tk.Toplevel(self.root)
+        dialog.title('Export DDS')
+        dialog.transient(self.root)
+        dialog.resizable(False, False)
+        dialog.grab_set()
+        content = ttk.Frame(dialog, padding=14)
+        content.pack(fill='both', expand=True)
+
+        ttk.Label(content, text=f'Export current edited texture: {self.image_path.name}',
+                  font=('Segoe UI', 10, 'bold')).grid(row=0, column=0, columnspan=2, sticky='w', pady=(0, 12))
+
+        format_var = tk.StringVar(value='BC7')
+        quality_var = tk.StringVar(value='Fine / Maximum')
+        color_var = tk.StringVar(value='Linear')
+        mipmaps_var = tk.BooleanVar(value=False)
+
+        ttk.Label(content, text='DDS format').grid(row=1, column=0, sticky='w', padx=(0, 16), pady=4)
+        format_box = ttk.Combobox(content, textvariable=format_var,
+                                  values=('Recommended (Anomaly)', 'BC3', 'BC7', 'RGBA8 (uncompressed)'),
+                                  state='readonly', width=24)
+        format_box.grid(row=1, column=1, sticky='ew', pady=4)
+
+        ttk.Label(content, text='Quality').grid(row=2, column=0, sticky='w', padx=(0, 16), pady=4)
+        quality_box = ttk.Combobox(content, textvariable=quality_var,
+                                   values=('Quick', 'Standard', 'Fine / Maximum'),
+                                   state='readonly', width=24)
+        quality_box.grid(row=2, column=1, sticky='ew', pady=4)
+
+        ttk.Label(content, text='Color space').grid(row=3, column=0, sticky='w', padx=(0, 16), pady=4)
+        color_box = ttk.Combobox(content, textvariable=color_var,
+                                 values=('Linear', 'sRGB'), state='readonly', width=24)
+        color_box.grid(row=3, column=1, sticky='ew', pady=4)
+
+        mipmaps_check = ttk.Checkbutton(content, text='Generate full mipmap chain',
+                                        variable=mipmaps_var)
+        mipmaps_check.grid(row=4, column=0, columnspan=2, sticky='w', pady=(8, 4))
+
+        explanation = ttk.Label(
+            content,
+            text=('Recommended (Anomaly) exports 32-bit BGRA8 / ARGB8 (DXGI B8G8R8A8_UNORM), '
+                  'the compatibility-oriented format documented for Anomaly inventory atlases. '
+                  'It uses linear color and no mipmaps. BC7 Fine / Maximum uses DirectXTex’s '
+                  'maximum mode search; it is not the same encoder as Intel Texture Works Fine. '
+                  'Linear/sRGB changes color interpretation, not compression quality. '
+                  'BC3 has a fixed quality path; RGBA8 is uncompressed. Mipmaps are off by default '
+                  'to avoid blending neighboring atlas icons.'),
+            wraplength=390, justify='left')
+        explanation.grid(row=5, column=0, columnspan=2, sticky='w', pady=(6, 12))
+
+        def update_quality_state(_event=None):
+            recommended = format_var.get() == 'Recommended (Anomaly)'
+            if format_var.get() in ('BC3', 'RGBA8 (uncompressed)', 'Recommended (Anomaly)'):
+                quality_var.set('Standard')
+                quality_box.configure(state='disabled')
+            else:
+                quality_box.configure(state='readonly')
+                if quality_var.get() == 'Standard':
+                    quality_var.set('Fine / Maximum')
+            color_box.configure(state='disabled' if recommended else 'readonly')
+            mipmaps_check.configure(state='disabled' if recommended else 'normal')
+            if recommended:
+                color_var.set('Linear')
+                mipmaps_var.set(False)
+
+        format_box.bind('<<ComboboxSelected>>', update_quality_state)
+        update_quality_state()
+
+        def export():
+            output = filedialog.asksaveasfilename(
+                parent=dialog, title='Save DDS texture',
+                initialdir=str(self.image_path.parent),
+                initialfile=f'{self.image_path.stem}.dds',
+                defaultextension='.dds',
+                filetypes=[('DDS texture', '*.dds')])
+            if not output:
+                return
+            texconv = self._find_texconv()
+            if not texconv:
+                return
+
+            selected_format = format_var.get()
+            recommended = selected_format == 'Recommended (Anomaly)'
+            color_suffix = '_SRGB' if color_var.get() == 'sRGB' and not recommended else ''
+            if recommended:
+                dxgi_format = 'B8G8R8A8_UNORM'
+            else:
+                format_base = 'R8G8B8A8' if selected_format == 'RGBA8 (uncompressed)' else selected_format
+                dxgi_format = f'{format_base}_UNORM{color_suffix}'
+            args = [texconv, '-nologo', '-f', dxgi_format,
+                    '-m', '1' if recommended or not mipmaps_var.get() else '0', '-y']
+            if color_var.get() == 'sRGB' and not recommended:
+                args.append('-srgb')
+            if selected_format == 'BC7':
+                quality_flag = {'Quick': 'q', 'Standard': None,
+                                 'Fine / Maximum': 'x'}.get(quality_var.get())
+                if quality_flag:
+                    args.extend(['-bc', quality_flag])
+
+            progress = tk.Toplevel(dialog)
+            progress.title('Exporting DDS')
+            progress.transient(dialog)
+            progress.resizable(False, False)
+            is_uncompressed = selected_format in ('Recommended (Anomaly)', 'RGBA8 (uncompressed)')
+            progress_message = 'Writing uncompressed DDS...' if is_uncompressed else 'Compressing texture...'
+            ttk.Label(progress, text=progress_message, padding=(22, 14)).pack()
+            progress.update_idletasks()
+            px = self.root.winfo_rootx() + (self.root.winfo_width() - progress.winfo_reqwidth()) // 2
+            py = self.root.winfo_rooty() + (self.root.winfo_height() - progress.winfo_reqheight()) // 2
+            progress.geometry(f'+{px}+{py}')
+            progress.update()
+
+            try:
+                with tempfile.TemporaryDirectory(prefix='gamma_icon_dds_') as temp_dir:
+                    temp_root = Path(temp_dir)
+                    input_path = temp_root / 'icon_atlas.png'
+                    output_dir = temp_root / 'output'
+                    output_dir.mkdir()
+                    self.image.convert('RGBA').save(input_path, format='PNG')
+                    command = args + ['-o', str(output_dir), str(input_path)]
+                    result = subprocess.run(command, capture_output=True, text=True,
+                                            timeout=300, check=False)
+                    generated = output_dir / 'icon_atlas.dds'
+                    if result.returncode != 0 or not generated.is_file():
+                        details = '\n'.join(part for part in
+                                               (result.stdout.strip(), result.stderr.strip()) if part)
+                        raise RuntimeError(details or f'texconv exited with code {result.returncode}')
+                    verification = self._verify_dds_export(
+                        texconv, generated, self.image.copy(), dxgi_format, mipmaps_var.get())
+                    shutil.copy2(generated, output)
+            except subprocess.TimeoutExpired:
+                messagebox.showerror('DDS export timed out',
+                                     'Texture compression exceeded five minutes.', parent=dialog)
+                return
+            except (OSError, RuntimeError) as exc:
+                messagebox.showerror('DDS export failed', str(exc), parent=dialog)
+                return
+            finally:
+                try:
+                    progress.destroy()
+                except tk.TclError:
+                    pass
+
+            dialog.destroy()
+            self._set_status(f'Exported {Path(output).name} — {dxgi_format}')
+            messagebox.showinfo('DDS export complete',
+                                f'Created {output}\nFormat: {dxgi_format}\n'
+                                f'Quality: {"Recommended" if recommended else quality_var.get()}\n'
+                                f'Color space: {"Linear (fixed)" if recommended else color_var.get()}\n'
+                                f'Mipmaps: {"disabled (fixed)" if recommended else ("full chain" if mipmaps_var.get() else "disabled")}\n'
+                                f'{verification}')
+
+        buttons = ttk.Frame(content)
+        buttons.grid(row=6, column=0, columnspan=2, pady=(4, 0))
+        ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=5)
+        ttk.Button(buttons, text='Export', command=export).pack(side='left', padx=5)
+        content.columnconfigure(1, weight=1)
+        dialog.bind('<Escape>', lambda _event: dialog.destroy())
+        dialog.bind('<Return>', lambda _event: export())
+        self._center_dialog(dialog)
+
+    def _texture_export_stem(self, texture_name):
+        return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
+
+    def export_configs(self):
+        if not self.entries:
+            messagebox.showwarning('Nothing to export', 'Add or import at least one entry first.')
+            return
+        folder = filedialog.askdirectory(title='Choose output folder', initialdir=self.config_dir.get() or None)
+        if not folder:
+            return
+        output = Path(folder)
+        groups = {}
+        for name, entry in self.entries.items():
+            groups.setdefault(self._texture_export_stem(entry['texture']), []).append((name, entry))
+        created = []
+        try:
+            for stem, items in sorted(groups.items()):
+                override, system = [], []
+                for name, entry in sorted(items):
+                    texture_ref = ltx_texture_value(entry['texture'])
+                    override.extend([f'@[{name}]', f'icons_texture = {texture_ref}',
+                        f'inv_grid_x = {entry["x"]}', f'inv_grid_y = {entry["y"]}',
+                        f'inv_grid_width = {entry["w"]}', f'inv_grid_height = {entry["h"]}', ''])
+                    system.extend([f'![{name}]', f'icons_texture = {texture_ref}',
+                        f'inv_grid_x = {entry["x"]}', f'inv_grid_y = {entry["y"]}', ''])
+                p1 = output / f'mod_icon_override__{stem}.ltx'
+                p2 = output / f'mod_system__{stem}.ltx'
+                p1.write_text('\n'.join(override), encoding='utf-8')
+                p2.write_text('\n'.join(system), encoding='utf-8')
+                created.extend([p1, p2])
+        except OSError as exc:
+            messagebox.showerror('Export failed', str(exc))
+            return
+        self._entries_modified = False
+        if self.active_view:
+            self.active_view['base_entries_modified'] = False
+            self.active_view['saved_entries_snapshot'] = copy.deepcopy(self.active_view.get('entries', {}))
+            self._refresh_history_dirty_state(self.active_view)
+        self._save_settings()
+        self._set_status(f'Exported {len(self.entries)} entries into {len(created)} config files')
+        messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
+
+    def open_selected_config(self, event=None):
+        selection = list(self.config_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.config_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.config_file_list.selection_clear(0, 'end')
+                self.config_file_list.selection_set(clicked)
+                selection = [clicked]
+        if not selection:
+            return 'break'
+        paths = [Path(self.config_dir.get()) / self.config_file_list.get(index) for index in selection]
+        self._start_file_batch('config', paths)
+        return 'break'
+
+    def open_config_document(self, path, content=None):
+        path = Path(path).resolve()
+        key = str(path).casefold()
+        if key in self.config_documents:
+            self.config_tabs.select(self.config_documents[key]['frame'])
+            return
+        if content is None:
+            try:
+                content = path.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError) as exc:
+                messagebox.showerror('Could not open config', f'{path}\n{exc}')
+                return
+
+        frame = ttk.Frame(self.config_tabs)
+        search_bar = ttk.Frame(frame)
+        search_bar.pack(fill='x', padx=6, pady=(6, 3))
+        ttk.Label(search_bar, text='Find:').pack(side='left', padx=(0, 5))
+        search_var = tk.StringVar()
+        search_entry = ttk.Entry(search_bar, textvariable=search_var, width=34)
+        search_entry.pack(side='left', padx=(0, 5))
+
+        body = ttk.Panedwindow(frame, orient='horizontal')
+        body.pack(fill='both', expand=True, padx=4, pady=(0, 4))
+        text_frame = ttk.Frame(body)
+        body.add(text_frame, weight=4)
+        entry_lists_panel = ttk.Frame(body, padding=(4, 0, 0, 0))
+        body.add(entry_lists_panel, weight=2)
+        line_numbers = tk.Text(
+            text_frame, width=5, padx=5, pady=6, wrap='none',
+            font=('Consolas', 10), takefocus=0, state='disabled',
+            background='#eeeeee', foreground='#777777',
+            borderwidth=0, highlightthickness=0
+        )
+        editor = tk.Text(
+            text_frame, wrap='none', undo=True, font=('Consolas', 10),
+            foreground='#000000', padx=8, pady=6, tabs=('4c',)
+        )
+        def refresh_line_numbers(_event=None):
+            try:
+                if not editor.winfo_exists() or not line_numbers.winfo_exists():
+                    return
+                count = int(editor.index('end-1c').split('.')[0])
+                width = max(4, len(str(count)) + 1)
+                line_numbers.configure(width=width, state='normal')
+                line_numbers.delete('1.0', 'end')
+                line_numbers.insert('1.0', '\n'.join(str(number) for number in range(1, count + 1)))
+                line_numbers.configure(state='disabled')
+                first, _last = editor.yview()
+                line_numbers.yview_moveto(first)
+            except tk.TclError:
+                pass
+        def sync_editor_scroll(first, last):
+            yscroll.set(first, last)
+            try:
+                line_numbers.yview_moveto(first)
+            except tk.TclError:
+                pass
+        yscroll = ttk.Scrollbar(text_frame, orient='vertical', command=editor.yview)
+        xscroll = ttk.Scrollbar(text_frame, orient='horizontal', command=editor.xview)
+        editor.configure(yscrollcommand=sync_editor_scroll, xscrollcommand=xscroll.set)
+        line_numbers.grid(row=0, column=0, sticky='ns')
+        editor.grid(row=0, column=1, sticky='nsew')
+        yscroll.grid(row=0, column=2, sticky='ns')
+        xscroll.grid(row=1, column=1, sticky='ew')
+        text_frame.rowconfigure(0, weight=1)
+        text_frame.columnconfigure(1, weight=1)
+        editor.insert('1.0', content)
+        editor.edit_modified(False)
+        refresh_line_numbers()
+
+        syntax_colors = {
+            'comment': '#918B6B',
+            'section': '#6b6b6b',
+            'icons_texture': '#52a5ff',
+            'inv_grid_xy': '#00cc58',
+            'inv_grid_wh': '#cc618f',
+            'search': '#665c00',
+            'current_search': '#a65e00',
+        }
+        for tag, color in syntax_colors.items():
+            if tag in ('search', 'current_search'):
+                editor.tag_configure(tag, background=color, foreground='#ffffff')
+            else:
+                editor.tag_configure(tag, foreground=color)
+        editor.tag_raise('search')
+        editor.tag_raise('current_search')
+
+        doc = {
+            'path': path, 'frame': frame, 'editor': editor,
+            'search_var': search_var, 'search_entry': search_entry,
+            'syntax_colors': syntax_colors, 'highlight_after': None,
+            'line_numbers': line_numbers, 'refresh_line_numbers': refresh_line_numbers,
+            'search_matches': [], 'search_index': -1,
+            'selected_entry_name': None, 'entry_line_map': {},
+        }
+        self.config_documents[key] = doc
+        self._build_document_entry_lists(doc, entry_lists_panel)
+        self._refresh_document_entry_lists(doc)
+
+        def highlight_syntax(_event=None, d=doc):
+            widget = d['editor']
+            if d.get('highlight_after') is not None:
+                try:
+                    widget.after_cancel(d['highlight_after'])
+                except tk.TclError:
+                    pass
+
+            def apply():
+                d['highlight_after'] = None
+                try:
+                    if not widget.winfo_exists():
+                        return
+                    for tag in ('comment', 'section', 'icons_texture', 'inv_grid_xy', 'inv_grid_wh'):
+                        widget.tag_remove(tag, '1.0', 'end')
+
+                    line_count = int(widget.index('end-1c').split('.')[0])
+                    assignment_tags = {
+                        'icons_texture': 'icons_texture',
+                        'inv_grid_x': 'inv_grid_xy',
+                        'inv_grid_y': 'inv_grid_xy',
+                        'inv_grid_width': 'inv_grid_wh',
+                        'inv_grid_height': 'inv_grid_wh',
+                    }
+                    for line_no in range(1, line_count + 1):
+                        line = widget.get(f'{line_no}.0', f'{line_no}.end')
+                        stripped = line.lstrip()
+                        if not stripped:
+                            continue
+
+                        if stripped.startswith(';'):
+                            widget.tag_add('comment', f'{line_no}.0', f'{line_no}.end')
+                            continue
+
+                        if stripped.startswith(('!', '@')):
+                            widget.tag_add('section', f'{line_no}.0', f'{line_no}.end')
+                            continue
+
+                        if '=' not in line:
+                            continue
+                        key = line.split('=', 1)[0].strip().casefold()
+                        tag = assignment_tags.get(key)
+                        if tag:
+                            widget.tag_add(tag, f'{line_no}.0', f'{line_no}.end')
+                except tk.TclError:
+                    return
+
+            try:
+                d['highlight_after'] = widget.after(90, apply)
+            except tk.TclError:
+                d['highlight_after'] = None
+
+        def refresh_search(d=doc):
+            widget = d['editor']
+            try:
+                widget.tag_remove('search', '1.0', 'end')
+                widget.tag_remove('current_search', '1.0', 'end')
+                term = d['search_var'].get()
+                d['search_matches'] = []
+                d['search_index'] = -1
+                if not term:
+                    return
+                pos = '1.0'
+                while True:
+                    found = widget.search(term, pos, stopindex='end', nocase=True)
+                    if not found:
+                        break
+                    end = f'{found}+{len(term)}c'
+                    d['search_matches'].append((found, end))
+                    widget.tag_add('search', found, end)
+                    pos = end
+            except tk.TclError:
+                return
+
+        def move_search(step, d=doc):
+            term = d['search_var'].get()
+            if not term:
+                d['search_entry'].focus_set()
+                return
+            refresh_search(d)
+            matches = d['search_matches']
+            if not matches:
+                self._set_status(f'No matches for “{term}”')
+                return
+            index = d['search_index']
+            index = ((0 if step > 0 else len(matches) - 1) if index < 0
+                     else (index + step) % len(matches))
+            d['search_index'] = index
+            for tag in ('search', 'current_search'):
+                d['editor'].tag_remove(tag, '1.0', 'end')
+            for i, (match_start, match_end) in enumerate(matches):
+                d['editor'].tag_add(
+                    'current_search' if i == index else 'search',
+                    match_start, match_end
+                )
+            match_start, match_end = matches[index]
+            d['editor'].see(match_start)
+            d['editor'].mark_set('insert', match_end)
+            d['editor'].focus_set()
+            self._set_status(f'Match {index + 1} of {len(matches)}')
+
+        ttk.Button(search_bar, text='↑', width=3,
+                   command=lambda: move_search(-1)).pack(side='left', padx=(0, 3))
+        ttk.Button(search_bar, text='↓', width=3,
+                   command=lambda: move_search(1)).pack(side='left', padx=(0, 5))
+        ttk.Button(search_bar, text='×', width=3,
+                   command=lambda: search_var.set('')).pack(side='left')
+        ttk.Button(search_bar, text='Check', command=lambda d=doc: self.check_config_document(d)).pack(side='left', padx=(6, 0))
+        ttk.Button(search_bar, text='Close all tabs', command=self.close_all_config_tabs).pack(side='left', padx=(6, 0))
+        ttk.Checkbutton(search_bar, text='Track entry', variable=self.track_entry).pack(side='left', padx=(6, 0))
+        search_var.trace_add('write', lambda *_args: refresh_search())
+        search_entry.bind('<Return>', lambda _event: move_search(1))
+        search_entry.bind('<Shift-Return>', lambda _event: move_search(-1))
+        search_entry.bind(
+            '<Escape>',
+            lambda _event: (search_var.set(''), editor.focus_set(), 'break')[-1]
+        )
+        editor.bind('<KeyRelease>', highlight_syntax, add='+')
+        editor.bind('<KeyRelease>', refresh_line_numbers, add='+')
+        editor.bind('<KeyRelease>', lambda _event, d=doc: self._refresh_document_entry_lists(d), add='+')
+        editor.bind(
+            '<<Paste>>', lambda _event: editor.after_idle(
+                lambda: (highlight_syntax(), refresh_line_numbers(), self._refresh_document_entry_lists(doc))), add='+'
+        )
+        editor.bind(
+            '<<Cut>>', lambda _event: editor.after_idle(
+                lambda: (highlight_syntax(), refresh_line_numbers(), self._refresh_document_entry_lists(doc))), add='+'
+        )
+        editor.bind(
+            '<Control-f>',
+            lambda _event: (search_entry.focus_set(), search_entry.select_range(0, 'end'), 'break')[-1]
+        )
+        editor.bind(
+            '<Control-F>',
+            lambda _event: (search_entry.focus_set(), search_entry.select_range(0, 'end'), 'break')[-1]
+        )
+        doc['highlight_syntax'] = highlight_syntax
+        highlight_syntax()
+
+        self.config_tabs.add(frame, text='')
+        self._create_file_tab_header(
+            self.config_tab_bar, self.config_tab_headers, key, path.name, frame,
+            lambda d=doc: self.reload_config_tab(d),
+            lambda d=doc: self.close_config_tab(d),
+            action_commands=[
+                ('Assign texture...', lambda d=doc: self.assign_config_to_editor_tab(d)),
+                ('Reload config', lambda d=doc: self.reload_config_tab(d)),
+            ],
+        )
+        if self._views_assigned_to_config(path):
+            self._set_tab_action_label(self.config_tab_headers, key, 0, 'Reassign texture...')
+        self.config_tabs.select(frame)
+        self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
+        self._update_config_tab_scrollregion()
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
+
+    def save_active_config(self):
+        selected = self.config_tabs.select()
+        if not selected:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        doc = next(
+            (item for item in self.config_documents.values()
+             if str(item['frame']) == selected),
+            None,
+        )
+        if not doc:
+            return
+        path = doc['path'].resolve()
+        assigned = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == path
+        ]
+        if assigned:
+            answer = messagebox.askyesno(
+                'Update Editor data?',
+                f'This config is assigned to {len(assigned)} Editor tab(s). Save and update those workspaces?'
+            )
+            if not answer:
+                return
+        content = doc['editor'].get('1.0', 'end-1c')
+        try:
+            path.write_text(content, encoding='utf-8')
+            doc['editor'].edit_modified(False)
+        except OSError as exc:
+            messagebox.showerror('Save failed', str(exc))
+            return
+        if assigned:
+            previous_key = self.active_texture_path
+            for view_key, view in assigned:
+                self.texture_tabs.select(view['frame'])
+                self.on_texture_tab_changed()
+                self.import_config_paths(path, view_key)
+            if previous_key in self.texture_views:
+                self.texture_tabs.select(self.texture_views[previous_key]['frame'])
+                self.on_texture_tab_changed()
+        self._set_status(
+            f'Saved {path.name}' +
+            (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else '')
+        )
+        messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+, line)
+            if match:
+                line_map[match.group(1).strip()] = line_no
+        doc['entry_line_map'] = line_map
+        return parsed
+
+    def _refresh_document_entry_lists(self, doc):
+        if not doc or 'entry_list_widgets' not in doc:
+            return
+        try:
+            entries = self._document_entry_data(doc)
+            selected_name = doc.get('selected_entry_name')
+            if selected_name not in entries:
+                selected_name = self.selected_name if self.selected_name in entries else None
+                doc['selected_entry_name'] = selected_name
+
+            active_path = (self.active_view.get('config_path')
+                           if self.active_view else None)
+            same_workspace = bool(
+                active_path and active_path.resolve() == doc['path'].resolve())
+            if same_workspace:
+                area = {'x': self.x.get(), 'y': self.y.get(),
+                        'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+            elif selected_name and selected_name in entries:
+                area = entries[selected_name]
+            else:
+                area = None
+
+            shared_names = [
+                name for name, entry in sorted(entries.items())
+                if selected_name and name != selected_name
+                and self._entry_rectangles_overlap(entries[selected_name], entry)
+            ]
+            tile_names = [
+                name for name, entry in sorted(entries.items())
+                if area and self._entry_rectangles_overlap(area, entry)
+            ]
+
+            values = {
+                'configured': sorted(entries),
+                'shared': shared_names,
+                'tiles': tile_names,
+            }
+            self._syncing_entry_lists = True
+            try:
+                for kind, names in values.items():
+                    listing = doc['entry_list_widgets'][kind]
+                    listing.delete(0, 'end')
+                    doc['entry_list_names'][kind] = names
+                    for name in names:
+                        entry = entries[name]
+                        x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+                        w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+                        label = name if kind == 'configured' else f'[{name}]  ({x},{y}) {w}×{h}'
+                        listing.insert('end', label)
+                    if selected_name in names:
+                        listing.selection_set(names.index(selected_name))
+            finally:
+                self._syncing_entry_lists = False
+        except (tk.TclError, ValueError, TypeError):
+            return
+
+    def _refresh_all_document_entry_lists(self):
+        for doc in list(getattr(self, 'config_documents', {}).values()):
+            self._refresh_document_entry_lists(doc)
+
+    def _focus_config_entry(self, doc, name):
+        if not self.track_entry.get() or not doc:
+            return
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if not line_no:
+            self._document_entry_data(doc)
+            line_no = doc.get('entry_line_map', {}).get(name)
+        if not line_no:
+            return
+        self.main_tabs.select(self.data_page)
+        self.config_tabs.select(doc['frame'])
+        editor = doc['editor']
+        editor.see(f'{line_no}.0')
+        editor.mark_set('insert', f'{line_no}.0')
+        editor.focus_set()
+
+    def _track_editor_entry(self, name):
+        if not self.track_entry.get() or not name:
+            return
+        sources = sorted(self.entry_sources.get(name, set()))
+        preferred = self.current_editor_config_path
+        if preferred:
+            preferred_key = str(Path(preferred).resolve()).casefold()
+            sources.sort(key=lambda item: str(Path(item).resolve()).casefold() != preferred_key)
+        for source in sources:
+            path = Path(source).resolve()
+            key = str(path).casefold()
+            doc = self.config_documents.get(key)
+            if doc is None and path.is_file():
+                self.open_config_document(path)
+                doc = self.config_documents.get(key)
+            if doc:
+                self._focus_config_entry(doc, name)
+                return
+
+    def _sync_data_document_selection(self, name):
+        if not name or not self.active_view:
+            return
+        path = self.active_view.get('config_path')
+        if not path:
+            return
+        doc = self.config_documents.get(str(path.resolve()).casefold())
+        if not doc:
+            return
+        doc['selected_entry_name'] = name
+        self._refresh_document_entry_lists(doc)
+
+    def _select_editor_entry_from_document(self, name, entry, doc):
+        path = self.active_view.get('config_path') if self.active_view else None
+        if not path or path.resolve() != doc['path'].resolve() or name not in self.entries:
+            return
+        self.selected_name = name
+        self.section.set(name)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        self.current_editor_config_path = doc['path']
+        self.active_view['current_editor_config_path'] = doc['path']
+        self.config_file.set(doc['path'].name)
+        self.entry_x.set(entry.get('x', 0))
+        self.entry_y.set(entry.get('y', 0))
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        names = sorted(self.entries)
+        if name in names:
+            self.entry_list.selection_clear(0, 'end')
+            self.entry_list.selection_set(names.index(name))
+            self.entry_list.activate(names.index(name))
+        self._refresh_shared_tile_list(name)
+        self.update_selection_rect()
+
+    def on_data_entry_list_select(self, doc, kind):
+        if self._syncing_entry_lists:
+            return
+        listing = doc.get('entry_list_widgets', {}).get(kind)
+        selection = listing.curselection() if listing else ()
+        if not selection:
+            return
+        names = doc.get('entry_list_names', {}).get(kind, [])
+        if selection[0] >= len(names):
+            return
+        name = names[selection[0]]
+        entries = self._document_entry_data(doc)
+        entry = entries.get(name)
+        if not entry:
+            return
+        doc['selected_entry_name'] = name
+        self._refresh_document_entry_lists(doc)
+        self._select_editor_entry_from_document(name, entry, doc)
+        if self.track_entry.get():
+            self._focus_config_entry(doc, name)
+
     def _refresh_entry_list(self):
         # Rebuilding a Tk Listbox resets its viewport to the top. Preserve the
         # first visible entry so deletions and other refreshes do not jump.
