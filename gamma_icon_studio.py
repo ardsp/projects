@@ -1281,19 +1281,20 @@ class IconStudio:
         # Shared actions stay centered below the tab strip and above its scrollbar.
         self.texture_tab_actions = ttk.Frame(left)
         self.texture_tab_actions.pack(fill='x', pady=(1, 2))
+        self.texture_tab_action_group = ttk.Frame(self.texture_tab_actions)
+        self.texture_tab_action_group.pack(anchor='center')
         self.assign_config_button = ttk.Button(
-            self.texture_tab_actions, text='Assign config...',
+            self.texture_tab_action_group, text='Assign config...',
             command=self._assign_config_to_selected_texture)
         self.reload_texture_button = ttk.Button(
-            self.texture_tab_actions, text='Reload texture',
+            self.texture_tab_action_group, text='Reload texture',
             command=self._reload_selected_texture)
         self.reload_config_button = ttk.Button(
-            self.texture_tab_actions, text='Reload config',
+            self.texture_tab_action_group, text='Reload config',
             command=self._reload_selected_config)
         for button in (self.assign_config_button, self.reload_texture_button,
                        self.reload_config_button):
             button.pack(side='left', padx=3)
-        self.texture_tab_actions.pack_configure(anchor='center')
 
         self.texture_tab_scroll = ttk.Scrollbar(left, orient='horizontal', command=self.texture_tab_canvas.xview)
         self.texture_tab_scroll.pack(fill='x')
@@ -1988,6 +1989,7 @@ class IconStudio:
                 self._activate_texture(key)
                 break
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+        self._update_texture_tab_actions()
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
                                 action_commands=None):
         """Create a custom file tab with a top-right close control and file actions."""
