@@ -1952,18 +1952,19 @@ class IconStudio:
         header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=2)
         controls = tk.Frame(header)
         controls.pack(fill='x')
+        controls.columnconfigure(0, weight=1)
         select_button = tk.Button(
             controls, text=title, command=lambda: self._select_file_tab(frame),
             relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
             activebackground='#dceeff', activeforeground='#102a43'
         )
-        select_button.pack(side='left', anchor='nw')
+        select_button.grid(row=0, column=0, sticky='w')
         close_button = tk.Button(
             controls, text='×', command=close_command,
             relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
             activebackground='#ffd6d6', activeforeground='#8b0000'
         )
-        close_button.pack(side='left', anchor='nw')
+        close_button.grid(row=0, column=1, sticky='e')
         if action_commands:
             ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
             action_bar = tk.Frame(header)
@@ -2362,11 +2363,19 @@ class IconStudio:
                 'Assigning this config will replace those entry changes. Continue?'):
             return
         previous_assignments = self._views_assigned_to_config(doc['path'])
-        self.texture_tabs.select(view['frame'])
-        self.on_texture_tab_changed()
+        previous_texture_tab = self.texture_tabs.select()
         content = doc['editor'].get('1.0', 'end-1c')
-        if not self.import_config_paths(doc['path'], texture_key_value, content=content):
-            return
+        try:
+            self.texture_tabs.select(view['frame'])
+            self.on_texture_tab_changed()
+            if not self.import_config_paths(doc['path'], texture_key_value, content=content):
+                return
+        finally:
+            # Assigning a config may need the target workspace active internally,
+            # but it must not steal the user's current Editor-tab focus.
+            if previous_texture_tab and previous_texture_tab in self.texture_tabs.tabs():
+                self.texture_tabs.select(previous_texture_tab)
+                self.on_texture_tab_changed()
         # A config has one matching texture. Detach any previous texture only
         # after the new assignment succeeds, preserving its already-loaded entries.
         for previous_key, previous_view in previous_assignments:
@@ -2387,8 +2396,6 @@ class IconStudio:
         self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
         self._save_settings()
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
-        if destination_page is not None:
-            self.main_tabs.select(destination_page)
         return True
     def close_config_tab(self, doc):
         if doc['editor'].edit_modified():
