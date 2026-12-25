@@ -4267,7 +4267,6 @@ if __name__ == '__main__':
                         for match in re.finditer(r'(?<![\w.])-?\d+(?:\.\d+)?', value_text):
                             a, b = value_start + match.start(), value_start + match.end()
                             widget.tag_add('number', f'{line_no}.{a}', f'{line_no}.{b}')
-                refresh_search(d)
             d['highlight_after'] = widget.after(90, apply)
 
         def refresh_search(d=doc):
@@ -4288,11 +4287,6 @@ if __name__ == '__main__':
                 d['search_matches'].append((found, end))
                 widget.tag_add('search', found, end)
                 pos = end
-            if d['search_matches']:
-                d['search_index'] = 0
-                found, end = d['search_matches'][0]
-                widget.tag_add('current_search', found, end)
-                widget.see(found)
 
         def move_search(step, d=doc):
             term = d['search_var'].get()
@@ -4305,7 +4299,8 @@ if __name__ == '__main__':
                 self.status.configure(text=f'No matches for “{term}”')
                 return
             index = d['search_index']
-            index = (index + step) % len(matches)
+            index = ((0 if step > 0 else len(matches) - 1) if index < 0
+                     else (index + step) % len(matches))
             d['search_index'] = index
             for tag in ('search', 'current_search'):
                 d['editor'].tag_remove(tag, '1.0', 'end')
@@ -4332,6 +4327,7 @@ if __name__ == '__main__':
         editor.bind('<<Cut>>', lambda _event: editor.after_idle(highlight_syntax), add='+')
         editor.bind('<Control-f>', lambda _event: (search_entry.focus_set(), search_entry.select_range(0, 'end'), 'break')[-1])
         editor.bind('<Control-F>', lambda _event: (search_entry.focus_set(), search_entry.select_range(0, 'end'), 'break')[-1])
+        doc['highlight_syntax'] = highlight_syntax
         highlight_syntax()
 
         self.config_tabs.add(frame, text='')
