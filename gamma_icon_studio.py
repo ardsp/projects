@@ -2290,18 +2290,19 @@ class IconStudio:
         return [(key, view) for key, view in self.texture_views.items()
                 if view.get('config_path') and view['config_path'].resolve() == target]
 
-    def _assign_config_to_editor_view(self, doc, texture_key_value, destination_page=None):
+    def _assign_config_to_editor_view(self, doc, texture_key_value, destination_page=None,
+                                      confirm_replacement=True, confirm_entries=True):
         view = self.texture_views.get(texture_key_value)
         if not view:
             return
         current = view.get('config_path')
-        if current and current.resolve() != doc['path'].resolve():
+        if confirm_replacement and current and current.resolve() != doc['path'].resolve():
             if not messagebox.askyesno(
                     'Replace assigned config?',
                     f'{view["path"].name} already has {current.name} assigned.\n\n'
                     f'Replace it with {doc["path"].name}?'):
                 return
-        if view.get('entries_modified', False) and not messagebox.askyesno(
+        if confirm_entries and view.get('entries_modified', False) and not messagebox.askyesno(
                 'Replace unsaved entry changes?',
                 f'{view["path"].name} has unsaved configured-entry changes.\n\n'
                 'Assigning this config will replace those entry changes. Continue?'):
@@ -2335,7 +2336,6 @@ class IconStudio:
         if destination_page is not None:
             self.main_tabs.select(destination_page)
         return True
-
     def close_config_tab(self, doc):
         if doc['editor'].edit_modified():
             answer = messagebox.askyesnocancel(
@@ -4145,7 +4145,8 @@ class IconStudio:
         doc = self.config_documents.get(str(path).casefold())
         if doc:
             self._assign_config_to_editor_view(
-                doc, texture_key_value, destination_page=self.data_page)
+                doc, texture_key_value, destination_page=self.data_page,
+                confirm_replacement=False, confirm_entries=False)
 
     def import_config_paths(self, path, texture_key_value, content=None):
         view = self.texture_views.get(texture_key_value)
