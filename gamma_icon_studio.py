@@ -2247,6 +2247,8 @@ class IconStudio:
         editor.delete('1.0', 'end')
         editor.insert('1.0', content)
         editor.edit_modified(False)
+        if doc.get('highlight_syntax'):
+            doc['highlight_syntax']()
         self.status.configure(text=f'Reloaded {doc["path"].name}')
 
     def _activate_texture(self, key):
