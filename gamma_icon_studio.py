@@ -1332,7 +1332,8 @@ class IconStudio:
 
         editor_workspace = ttk.Frame(right)
         editor_workspace.grid(row=1, column=0, columnspan=2, sticky='nsew', pady=(2, 4))
-        editor_workspace.columnconfigure(0, weight=1)
+        editor_workspace.columnconfigure(0, weight=3, uniform='editor_diagnostics')
+        editor_workspace.columnconfigure(1, weight=3, uniform='editor_diagnostics')
         editor_workspace.rowconfigure(0, weight=0)
         editor_workspace.rowconfigure(1, weight=0)
         editor_workspace.rowconfigure(2, weight=0)
