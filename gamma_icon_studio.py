@@ -3753,6 +3753,62 @@ class IconStudio:
             for key in sorted(required - keys.keys()):
                 issues.append({'line': first_line, 'message': f'Line {first_line}: [{name}] is missing required {key}.'})
 
+        # Compare tile footprints across entries. Reusing an identical
+        # multi-tile footprint is valid; a partial overlap usually means one
+        # entry is referencing only part of a composite icon.
+        footprints = []
+        for name, values in section_entries.items():
+            try:
+                if not all(k in values for k in ('inv_grid_x', 'inv_grid_y')):
+                    continue
+                x = int(values['inv_grid_x'])
+                y = int(values['inv_grid_y'])
+                w = int(values.get('inv_grid_width', 1) or 1)
+                h = int(values.get('inv_grid_height', 1) or 1)
+                if x < 0 or y < 0 or w <= 0 or h <= 0:
+                    continue
+                footprints.append((name, x, y, w, h))
+            except (TypeError, ValueError):
+                continue
+
+        reported_partial_pairs = set()
+        for index, first in enumerate(footprints):
+            first_name, ax, ay, aw, ah = first
+            for second in footprints[index + 1:]:
+                second_name, bx, by, bw, bh = second
+                if (ax, ay, aw, ah) == (bx, by, bw, bh):
+                    continue
+                overlaps = (ax < bx + bw and bx < ax + aw and
+                            ay < by + bh and by < ay + ah)
+                if not overlaps:
+                    continue
+                pair = tuple(sorted((first_name, second_name)))
+                if pair in reported_partial_pairs:
+                    continue
+                reported_partial_pairs.add(pair)
+                first_line = section_lines.get(first_name)
+                second_line = section_lines.get(second_name)
+                issues.append({
+                    'line': first_line,
+                    'message': (
+                        f'Line {first_line}: [{first_name}] shares only part of its '
+                        f'tile area with [{second_name}]. Their tile footprints overlap '
+                        'but are not identical; verify that both entries should use '
+                        'the same complete multi-tile icon.'
+                    ),
+                    'kind': 'partial_tile_overlap'
+                })
+                issues.append({
+                    'line': second_line,
+                    'message': (
+                        f'Line {second_line}: [{second_name}] shares only part of its '
+                        f'tile area with [{first_name}]. Their tile footprints overlap '
+                        'but are not identical; verify that both entries should use '
+                        'the same complete multi-tile icon.'
+                    ),
+                    'kind': 'partial_tile_overlap'
+                })
+
         # If this config is assigned to one or more Editor atlases, run the
         # same alpha/pixel-region test used by the Editor's Check entries tool.
         assigned_views = [
