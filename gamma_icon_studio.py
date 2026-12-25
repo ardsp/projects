@@ -376,7 +376,7 @@ class IconStudio:
         self._tile_matches_store = []
         self._shared_tile_matches_store = []
         self.shared_tile_matches = []
-        self.track_entry = tk.BooleanVar(value=False)
+        self.track_entry = tk.BooleanVar(value=bool(self.settings.get('track_entry', False)))
         self._syncing_entry_lists = False
         self.drag_start = None
         self.tile_clipboard = None
@@ -411,6 +411,7 @@ class IconStudio:
         self._build_ui()
         for variable in (self.tile, self.grid_cols, self.grid_rows, self.grid_visible):
             variable.trace_add('write', self._on_view_settings_changed)
+        self.track_entry.trace_add('write', lambda *_args: self._save_settings())
         self.root.protocol('WM_DELETE_WINDOW', self._on_application_close)
         self.root.bind_all('<Control-c>', self._shortcut_copy_tiles, add='+')
         self.root.bind_all('<Control-C>', self._shortcut_copy_tiles, add='+')
@@ -1000,6 +1001,7 @@ class IconStudio:
             'icon_opacity': self.settings.get('icon_opacity', 0),
             'icon_color_opacity': self.settings.get('icon_color_opacity', 0),
             'theme_presets': self.settings.get('theme_presets', {}),
+            'track_entry': bool(self.track_entry.get()),
             'open_config_tabs': [
                 str(doc['path'].resolve())
                 for doc in self.config_documents.values()
