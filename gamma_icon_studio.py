@@ -1219,26 +1219,6 @@ class IconStudio:
         self.file_menu_button.configure(menu=self.file_menu)
 
         self.file_menu_button.pack(side='left', padx=(0, 3), pady=(1, 0))
-        self.sidebar_icon_buttons = []
-        sidebar_actions = (
-            ('clipboard-copy.png', self.copy_selected_tiles, 'Copy selected tiles'),
-            ('clipboard-paste.png', self.paste_tiles, 'Paste tiles'),
-            ('scissors-line-dashed.png', self.cut_selected_tiles, 'Cut selected tiles'),
-            ('move.png', self.begin_move_tiles, 'Move selected tiles'),
-            ('undo.png', self.undo, 'Undo'),
-            ('redo.png', self.redo, 'Redo'),
-        )
-        for icon_name, command, tooltip in sidebar_actions:
-            icon = self._load_ui_icon(icon_name, 18)
-            # The command buttons are created now but parented into the Editor
-            # workspace below, so they are absent from the Data tab.
-            button = ttk.Button(
-                self.main_tab_bar, image=icon, text='' if icon else tooltip[:1],
-                command=command, width=3, takefocus=False)
-            button.pack_forget()
-            button._toolbar_icon = icon
-            button._tooltip_text = tooltip
-            self.sidebar_icon_buttons.append(button)
 
         self.main_tabs = ttk.Notebook(navigation, style='MainHidden.TNotebook')
         self.main_tabs.pack(fill='both', expand=True)
@@ -1261,16 +1241,6 @@ class IconStudio:
 
         self._build_editor_page()
         self._build_data_page()
-        for button, action, tooltip in zip(
-                self.sidebar_icon_buttons,
-                (self.copy_selected_tiles, self.paste_tiles, self.cut_selected_tiles,
-                 self.begin_move_tiles, self.undo, self.redo),
-                ('Copy selected tiles', 'Paste tiles', 'Cut selected tiles',
-                 'Move selected tiles', 'Undo', 'Redo')):
-            button.configure(command=action)
-            button._tooltip_text = tooltip
-            button.master = self.editor_command_bar
-            button.pack(in_=self.editor_command_bar, fill='x', pady=1)
         self._on_main_tab_changed()
 
     def _select_main_tab(self, page):
@@ -1291,6 +1261,25 @@ class IconStudio:
         editor_layout.pack(fill='both', expand=True)
         self.editor_command_bar = ttk.Frame(editor_layout)
         self.editor_command_bar.pack(side='left', fill='y', padx=(0, 4), pady=4)
+        self.sidebar_icon_buttons = []
+        sidebar_actions = (
+            ('clipboard-copy.png', self.copy_selected_tiles, 'Copy selected tiles'),
+            ('clipboard-paste.png', self.paste_tiles, 'Paste tiles'),
+            ('scissors-line-dashed.png', self.cut_selected_tiles, 'Cut selected tiles'),
+            ('move.png', self.begin_move_tiles, 'Move selected tiles'),
+            ('undo.png', self.undo, 'Undo'),
+            ('redo.png', self.redo, 'Redo'),
+        )
+        for icon_name, command, tooltip in sidebar_actions:
+            icon = self._load_ui_icon(icon_name, 18)
+            button = ttk.Button(
+                self.editor_command_bar, image=icon, text='' if icon else tooltip[:1],
+                command=command, width=3, takefocus=False)
+            button.pack(fill='x', pady=1)
+            button._toolbar_icon = icon
+            button._tooltip_text = tooltip
+            self.sidebar_icon_buttons.append(button)
+
         top_and_body = ttk.Frame(editor_layout)
         top_and_body.pack(side='left', fill='both', expand=True)
 
