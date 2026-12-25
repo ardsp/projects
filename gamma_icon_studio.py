@@ -1028,11 +1028,10 @@ class IconStudio:
         self.log_frame = ttk.Frame(self.root)
         self.log_header = ttk.Frame(self.log_frame)
         self.log_header.pack(fill='x')
-        ttk.Label(self.log_header, text='Log').pack(side='left', padx=(6, 4), pady=2)
         self.log_toggle = ttk.Button(
             self.log_header, text='⌃', width=3, command=self._toggle_log,
             takefocus=False)
-        self.log_toggle.pack(side='right', padx=4, pady=1)
+        self.log_toggle.pack(side='left', padx=4, pady=1)
         self.log_body = ttk.Frame(self.log_frame)
         self.log_text = tk.Text(
             self.log_body, height=7, wrap='word', state='disabled',
