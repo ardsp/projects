@@ -1252,9 +1252,9 @@ class IconStudio:
         for button, page in ((self.editor_tab_button, self.editor_page),
                              (self.data_tab_button, self.data_page)):
             if selected == str(page):
-                button.state(['pressed'])
+                button.state(['selected'])
             else:
-                button.state(['!pressed'])
+                button.state(['!selected'])
 
     def _build_editor_page(self):
         editor_layout = ttk.Frame(self.editor_page)
