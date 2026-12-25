@@ -2007,12 +2007,37 @@ class IconStudio:
         if key in self.texture_views:
             self.texture_tabs.select(self.texture_views[key]['frame'])
             return
+
+        loading = None
         try:
+            # Build the dialog while withdrawn so Windows never paints an empty
+            # white Toplevel before its label and final geometry are ready.
+            loading = tk.Toplevel(self.root)
+            loading.withdraw()
+            loading.title('Loading')
+            loading.transient(self.root)
+            loading.resizable(False, False)
+            ttk.Label(loading, text='Loading texture...', padding=(22, 14)).pack()
+            self.root.update_idletasks()
+            loading.update_idletasks()
+            width = loading.winfo_reqwidth()
+            height = loading.winfo_reqheight()
+            x = self.root.winfo_rootx() + (self.root.winfo_width() - width) // 2
+            y = self.root.winfo_rooty() + (self.root.winfo_height() - height) // 2
+            loading.geometry(f'{width}x{height}+{x}+{y}')
+            loading.deiconify()
+            loading.update_idletasks()
+            loading.update()
             img, _was_cached = self._get_cached_texture(path)
+            self._create_texture_view(path, img)
         except Exception as exc:
             messagebox.showerror('Could not open texture', f'{path}\n{exc}')
-            return
-        self._create_texture_view(path, img)
+        finally:
+            if loading is not None:
+                try:
+                    loading.destroy()
+                except tk.TclError:
+                    pass
 
     def _create_texture_view(self, path, img):
         global OPENGL_AVAILABLE
@@ -4484,7 +4509,7 @@ class IconStudio:
 
     def _show_diagnostic_results(self, title, issues, line_navigator=None,
                                  typewriter_message=None):
-        """Render diagnostics in the persistent Editor workspace list."""
+        """Render diagnostic results; show success text immediately and reliably."""
         if not hasattr(self, 'diagnostic_list'):
             return
         pending = getattr(self, '_diagnostic_typing_after', None)
@@ -4500,38 +4525,11 @@ class IconStudio:
         for issue in issues:
             self.diagnostic_list.insert('end', issue.get('message', str(issue)))
         if typewriter_message:
-            self.diagnostic_list.insert('end', '')
-            self._diagnostic_typewriter_text = typewriter_message
-            self._diagnostic_typewriter_index = 0
-            self._diagnostic_typing_after = self.root.after(
-                28, self._type_diagnostic_message)
+            self.diagnostic_list.insert('end', typewriter_message)
         if line_navigator:
             self.main_tabs.select(self.editor_page)
         self.diagnostic_list.selection_clear(0, 'end')
         self.diagnostic_list.yview_moveto(0)
-
-    def _type_diagnostic_message(self):
-        """Reveal the success message one character at a time."""
-        self._diagnostic_typing_after = None
-        if not hasattr(self, 'diagnostic_list'):
-            return
-        message = getattr(self, '_diagnostic_typewriter_text', '')
-        index = getattr(self, '_diagnostic_typewriter_index', 0)
-        if index >= len(message):
-            return
-        index += 1
-        self._diagnostic_typewriter_index = index
-        # Update only the dedicated success row; never clear diagnostic results.
-        last_index = self.diagnostic_list.size() - 1
-        if last_index < 0:
-            self.diagnostic_list.insert('end', message[:index])
-        else:
-            self.diagnostic_list.delete(last_index)
-            self.diagnostic_list.insert(last_index, message[:index])
-        self.diagnostic_list.yview_moveto('end')
-        if index < len(message):
-            self._diagnostic_typing_after = self.root.after(
-                28, self._type_diagnostic_message)
 
     def _navigate_diagnostic_issue(self, event=None):
         selection = self.diagnostic_list.curselection()
