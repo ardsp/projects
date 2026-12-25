@@ -3810,12 +3810,12 @@ class IconStudio:
                 repaired += 1
             if repaired:
                 editor.delete('1.0', 'end')
-                editor.insert('1.0', '\\n'.join(current_lines))
+                editor.insert('1.0', '\n'.join(current_lines))
                 editor.edit_modified(True)
                 doc['highlight_syntax']()
                 messagebox.showwarning(
                     'Headers corrected — verify atlas tiles',
-                    f'Corrected {repaired} malformed header(s).\\n\\n'
+                    f'Corrected {repaired} malformed header(s).\n\n'
                     'Please verify the corresponding tiles and coordinates yourself. '
                     'The repair only fixes header syntax; it cannot determine whether '
                     'each entry points to the intended icon.'
