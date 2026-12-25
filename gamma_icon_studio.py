@@ -2079,6 +2079,7 @@ class IconStudio:
                 pass
         self.texture_tab_headers.clear()
         self.texture_views.clear()
+        self._refresh_config_assignment_labels()
         self.active_texture_path = None
         self.active_view = None
         self._entries_store = {}
@@ -2133,6 +2134,11 @@ class IconStudio:
                 pass
         if view:
             self.texture_views.pop(key, None)
+            if view.get('config_path'):
+                config_key = str(view['config_path'].resolve()).casefold()
+                if not self._views_assigned_to_config(view['config_path']):
+                    self._set_tab_action_label(
+                        self.config_tab_headers, config_key, 0, 'Assign texture...')
         if self.active_texture_path == key:
             self.active_texture_path = None
             self.active_view = None
@@ -2289,6 +2295,12 @@ class IconStudio:
         target = Path(path).resolve()
         return [(key, view) for key, view in self.texture_views.items()
                 if view.get('config_path') and view['config_path'].resolve() == target]
+
+    def _refresh_config_assignment_labels(self):
+        for key, doc in self.config_documents.items():
+            label = ('Reassign texture...' if self._views_assigned_to_config(doc['path'])
+                     else 'Assign texture...')
+            self._set_tab_action_label(self.config_tab_headers, key, 0, label)
 
     def _assign_config_to_editor_view(self, doc, texture_key_value, destination_page=None,
                                       confirm_replacement=True, confirm_entries=True):
