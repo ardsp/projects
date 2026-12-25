@@ -1297,11 +1297,11 @@ class IconStudio:
         texture_tab_bar.pack(fill='x', pady=(0, 3))
         self.texture_tab_menu = tk.Menu(texture_tab_bar, tearoff=False)
         tab_icon = self._load_ui_icon('chevrons-right.png', 18)
-        self.texture_tab_selector = ttk.Menubutton(
-            texture_tab_bar, text='', image=tab_icon, direction='below')
+        self.texture_tab_selector = ttk.Button(
+            texture_tab_bar, text='', image=tab_icon,
+            command=self._show_texture_tab_menu, takefocus=False)
         self.texture_tab_selector._toolbar_icon = tab_icon
         self.texture_tab_selector._tooltip_text = 'Select an open texture tab'
-        self.texture_tab_selector.configure(menu=self.texture_tab_menu)
         self.texture_tab_selector.pack(side='right', padx=(4, 0))
         self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
@@ -1336,8 +1336,8 @@ class IconStudio:
 
         controls_frame = ttk.Frame(editor_workspace)
         controls_frame.grid(row=0, column=0, sticky='ew', pady=(2, 4))
-        controls_frame.columnconfigure(0, weight=1)
-        controls_frame.columnconfigure(1, weight=0)
+        controls_frame.columnconfigure(0, weight=0)
+        controls_frame.columnconfigure(1, weight=1)
 
         coordinate_column = ttk.Frame(controls_frame)
         coordinate_column.grid(row=0, column=0, sticky='nw', padx=(0, 5))
@@ -1367,40 +1367,35 @@ class IconStudio:
             ttk.Label(cell, textvariable=var, width=4, relief='sunken',
                       anchor='center').pack(anchor='w')
 
-        settings_frame = ttk.Frame(controls_frame)
-        settings_frame.grid(row=0, column=1, sticky='nw')
+        settings_frame = ttk.Frame(coordinate_column)
+        settings_frame.pack(anchor='w', fill='x', pady=(9, 0))
         ttk.Label(settings_frame, text='Entry settings',
                   font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
-        ttk.Label(settings_frame, text='Name').pack(anchor='w')
-        ttk.Entry(settings_frame, textvariable=self.section, width=18).pack(
-            anchor='w', fill='x', pady=(2, 6))
+        entry_actions = ttk.Frame(settings_frame)
+        entry_actions.pack(anchor='w', fill='x')
+        ttk.Label(entry_actions, text='Name').pack(side='left', padx=(0, 4))
+        ttk.Entry(entry_actions, textvariable=self.section, width=18).pack(
+            side='left', padx=(0, 6))
         ttk.Button(
-            settings_frame,
-            text='Transfer selected\ncoordinates',
+            entry_actions, text='Transfer selected coordinates',
             command=self.match_selected_entry_to_grid
-        ).pack(fill='x', pady=(2, 4))
-        ttk.Button(settings_frame, text='Create new entry',
-                   command=self.create_entry).pack(fill='x', pady=3)
-        ttk.Button(settings_frame, text='Rename entry',
-                   command=self.rename_selected_entry).pack(fill='x', pady=3)
-        ttk.Button(settings_frame, text='Remove entry',
-                   command=self.remove_entry).pack(fill='x', pady=(3, 0))
+        ).pack(side='left', padx=(0, 4))
+        ttk.Button(entry_actions, text='New Entry',
+                   command=self.create_entry).pack(side='left', padx=(0, 4))
+        ttk.Button(entry_actions, text='Rename entry',
+                   command=self.rename_selected_entry).pack(side='left', padx=(0, 4))
+        ttk.Button(entry_actions, text='Remove entry',
+                   command=self.remove_entry).pack(side='left')
 
-        diagnostics_frame = ttk.Frame(right, padding=0)
-        diagnostics_frame.grid(row=1, column=1, sticky='nsew')
+        diagnostics_frame = ttk.Frame(controls_frame, padding=0)
+        diagnostics_frame.grid(row=0, column=1, sticky='nsew', padx=(8, 0))
         diagnostics_frame.columnconfigure(0, weight=1)
+        diagnostics_frame.rowconfigure(1, weight=1)
         self.check_entries_button = ttk.Button(
             diagnostics_frame, text='Check entries', command=self.check_editor_entries)
         self.check_entries_button.grid(row=0, column=0, sticky='ew', pady=(0, 5))
-        self.diagnostic_title = ttk.Label(
-            diagnostics_frame, text='No check performed', wraplength=260)
-        self.diagnostic_title.grid(row=1, column=0, sticky='new', pady=(0, 3))
-        self.diagnostic_count = ttk.Label(
-            diagnostics_frame, text='Run Check entries to inspect the current atlas.',
-            wraplength=260)
-        self.diagnostic_count.grid(row=2, column=0, sticky='new', pady=(0, 5))
         diagnostic_list_frame = ttk.Frame(diagnostics_frame)
-        diagnostic_list_frame.grid(row=3, column=0, sticky='nsew')
+        diagnostic_list_frame.grid(row=1, column=0, sticky='nsew')
         self.diagnostic_list = tk.Listbox(
             diagnostic_list_frame, activestyle='dotbox', exportselection=False,
             height=5)
@@ -2174,8 +2169,20 @@ class IconStudio:
             self.texture_tab_menu.add_command(
                 label=label,
                 command=lambda frame=view['frame']: self._select_texture_from_menu(frame))
-        self.texture_tab_selector.configure(
-            text=active_name or ('Select texture tab' if self.texture_views else 'No textures open'))
+        self.texture_tab_selector._tooltip_text = (
+            f'Select texture tab (current: {active_name})'
+            if active_name else 'Select an open texture tab')
+
+    def _show_texture_tab_menu(self):
+        """Open the texture selector menu directly beneath the chevron button."""
+        if not self.texture_views:
+            return
+        try:
+            x = self.texture_tab_selector.winfo_rootx()
+            y = self.texture_tab_selector.winfo_rooty() + self.texture_tab_selector.winfo_height()
+            self.texture_tab_menu.tk_popup(x, y)
+        finally:
+            self.texture_tab_menu.grab_release()
 
     def _select_texture_from_menu(self, frame):
         try:
@@ -4376,10 +4383,6 @@ class IconStudio:
         """Render diagnostics in the persistent Editor workspace list."""
         if not hasattr(self, 'diagnostic_list'):
             return
-        self.diagnostic_title.configure(text=title)
-        self.diagnostic_count.configure(
-            text='No problems found.' if not issues
-            else f'Found {len(issues)} potential issue(s).')
         self.diagnostic_list.delete(0, 'end')
         self._diagnostic_issues = list(issues)
         self._diagnostic_line_navigator = line_navigator
