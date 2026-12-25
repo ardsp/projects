@@ -6,6 +6,7 @@ import shutil
 import subprocess
 import sys
 import struct
+import time
 import tempfile
 from collections import OrderedDict
 import tkinter as tk
@@ -976,6 +977,33 @@ class IconStudio:
         except OSError as exc:
             messagebox.showerror('Could not save settings', str(exc))
 
+    def _append_log(self, message):
+        """Append a timestamped application event to the collapsible log."""
+        text = str(message).strip()
+        if not text or not hasattr(self, 'log_text'):
+            return
+        try:
+            self.log_text.configure(state='normal')
+            self.log_text.insert('end', f'[{time.strftime("%H:%M:%S")}] {text}\n')
+            self.log_text.see('end')
+            self.log_text.configure(state='disabled')
+        except tk.TclError:
+            pass
+
+    def _set_status(self, message):
+        """Update the status bar and retain the same event in the log."""
+        self.status.configure(text=message)
+        self._append_log(message)
+
+    def _toggle_log(self):
+        self.log_expanded = not self.log_expanded
+        if self.log_expanded:
+            self.log_body.pack(fill='both', expand=False, padx=4, pady=(0, 4))
+            self.log_toggle.configure(text='⌄')
+        else:
+            self.log_body.pack_forget()
+            self.log_toggle.configure(text='⌃')
+
     def _build_ui(self):
         style = ttk.Style(self.root)
         style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
@@ -995,6 +1023,27 @@ class IconStudio:
                        'Ready — Tk Canvas fallback; install PyOpenGL for GPU rendering')
         self.status = ttk.Label(self.root, text=status_text, relief='sunken', anchor='w', padding=4)
         self.status.pack(fill='x', side='bottom')
+
+        self.log_expanded = False
+        self.log_frame = ttk.Frame(self.root)
+        self.log_header = ttk.Frame(self.log_frame)
+        self.log_header.pack(fill='x')
+        ttk.Label(self.log_header, text='Log').pack(side='left', padx=(6, 4), pady=2)
+        self.log_toggle = ttk.Button(
+            self.log_header, text='⌃', width=3, command=self._toggle_log,
+            takefocus=False)
+        self.log_toggle.pack(side='right', padx=4, pady=1)
+        self.log_body = ttk.Frame(self.log_frame)
+        self.log_text = tk.Text(
+            self.log_body, height=7, wrap='word', state='disabled',
+            font=('Consolas', 9), padx=6, pady=4)
+        self.log_scroll = ttk.Scrollbar(
+            self.log_body, orient='vertical', command=self.log_text.yview)
+        self.log_text.configure(yscrollcommand=self.log_scroll.set)
+        self.log_text.pack(side='left', fill='both', expand=True)
+        self.log_scroll.pack(side='right', fill='y')
+        self.log_frame.pack(fill='x', side='bottom')
+        self._append_log(status_text)
 
     def _build_editor_page(self):
         top = ttk.Frame(self.editor_page, padding=8)
@@ -1230,15 +1279,12 @@ class IconStudio:
         ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
         ttk.Label(right, text='Name').pack(anchor='w')
         ttk.Entry(right, textvariable=self.section).pack(fill='x', pady=(2, 6))
-        ttk.Label(right, text='Grid coordinates').pack(anchor='w', pady=(2, 5))
-        entry_coords = ttk.Frame(right)
-        entry_coords.pack(fill='x', pady=(0, 5))
-        for label, var, col in [('X', self.entry_x, 0), ('Y', self.entry_y, 1), ('Width', self.entry_w, 2), ('Height', self.entry_h, 3)]:
-            cell = ttk.Frame(entry_coords)
-            cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
-            ttk.Label(cell, text=label).pack(anchor='w')
-            ttk.Spinbox(cell, from_=0, to=99999, width=5, textvariable=var).pack(anchor='w')
-        ttk.Button(right, text='Update entry', command=self.update_entry).pack(fill='x', pady=(2, 4))
+        ttk.Button(
+            right,
+            text='Match icon grid coordinates to selected grid coordinates',
+            command=self.match_selected_entry_to_grid,
+            wraplength=260
+        ).pack(fill='x', pady=(2, 4))
         ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
         ttk.Button(right, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
         ttk.Button(right, text='Remove entry', command=self.remove_entry).pack(fill='x', pady=(4, 0))
@@ -1594,7 +1640,7 @@ class IconStudio:
                 dialog.destroy()
             except tk.TclError:
                 pass
-            self.status.configure(text='File loading cancelled; no new tabs were opened')
+            self._set_status('File loading cancelled; no new tabs were opened')
 
         button.configure(command=cancel_batch)
         self.root.update_idletasks()
@@ -1635,7 +1681,7 @@ class IconStudio:
                 messagebox.showerror('Could not finish loading files', str(exc))
                 return
             dialog.destroy()
-            self.status.configure(text=f'Loaded {len(state["staged"])} { "texture(s)" if kind == "texture" else "config(s)" }')
+            self._set_status(f'Loaded {len(state["staged"])} { "texture(s)" if kind == "texture" else "config(s)" }')
 
         def load_next():
             state['after_id'] = None
@@ -1752,7 +1798,7 @@ class IconStudio:
                 canvas = tk.Canvas(canvas_frame, background=view_settings['background_color'],
                                    highlightthickness=0, cursor='crosshair')
                 if hasattr(self, 'status'):
-                    self.status.configure(text=f'OpenGL initialization failed; using Tk Canvas: {exc}')
+                    self._set_status(f'OpenGL initialization failed; using Tk Canvas: {exc}')
         else:
             canvas = tk.Canvas(canvas_frame, background=view_settings['background_color'],
                                highlightthickness=0, cursor='crosshair')
@@ -1821,7 +1867,7 @@ class IconStudio:
         self.texture_tabs.select(frame)
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._activate_texture(key)
-        self.status.configure(text=f'Loaded {path.name} — {img.width}×{img.height}' +
+        self._set_status(f'Loaded {path.name} — {img.width}×{img.height}' +
                               (' — OpenGL GPU' if getattr(canvas, 'is_opengl_view', False) else
                                ' — Tk Canvas renderer'))
         if not getattr(self, '_restoring_tabs', False):
@@ -2014,7 +2060,7 @@ class IconStudio:
         self.image = self.photo = self.canvas = self.image_path = None
         self._reset_editor_after_all_tabs_closed()
         self._save_settings()
-        self.status.configure(text='Closed all texture tabs')
+        self._set_status('Closed all texture tabs')
 
     def _reset_editor_after_all_tabs_closed(self):
         self.file_label.configure(text='No texture loaded')
@@ -2085,7 +2131,7 @@ class IconStudio:
         self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
         self._update_texture_tab_scrollregion()
         self._save_settings()
-        self.status.configure(text='Closed texture tab')
+        self._set_status('Closed texture tab')
 
     def reload_texture_tab(self, key):
         view = self.texture_views.get(key)
@@ -2185,9 +2231,9 @@ class IconStudio:
             self.redraw()
             self.update_selection_rect()
             self.show_entries_for_selection()
-            self.status.configure(text=f'Reloaded {view["path"].name} — {image.width}×{image.height}')
+            self._set_status(f'Reloaded {view["path"].name} — {image.width}×{image.height}')
         else:
-            self.status.configure(text=f'Reloaded {view["path"].name}')
+            self._set_status(f'Reloaded {view["path"].name}')
         self._save_settings()
 
     def assign_config_to_editor_tab(self, doc):
@@ -2220,7 +2266,7 @@ class IconStudio:
         self.texture_tabs.select(view['frame'])
         self.on_texture_tab_changed()
         self.import_config_paths(doc['path'], texture_key_value)
-        self.status.configure(text=f'Assigned {doc["path"].name} to {view["path"].name}')
+        self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
 
     def close_config_tab(self, doc):
         self.config_tabs.forget(doc['frame'])
@@ -2231,7 +2277,7 @@ class IconStudio:
         self.config_documents.pop(key, None)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
-        self.status.configure(text=f'Closed {doc["path"].name}')
+        self._set_status(f'Closed {doc["path"].name}')
 
     def reload_config_tab(self, doc):
         editor = doc['editor']
@@ -2249,7 +2295,7 @@ class IconStudio:
         editor.edit_modified(False)
         if doc.get('highlight_syntax'):
             doc['highlight_syntax']()
-        self.status.configure(text=f'Reloaded {doc["path"].name}')
+        self._set_status(f'Reloaded {doc["path"].name}')
 
     def _activate_texture(self, key):
         if self.active_view:
@@ -2718,7 +2764,7 @@ class IconStudio:
         self._apply_history_record(view, record, False)
         view['history_index'] = index
         self._refresh_history_dirty_state(view)
-        self.status.configure(text=f'Undid {record.get("label", "edit")}')
+        self._set_status(f'Undid {record.get("label", "edit")}')
         return True
 
     def redo(self):
@@ -2730,7 +2776,7 @@ class IconStudio:
         self._apply_history_record(view, record, True)
         view['history_index'] = index + 1
         self._refresh_history_dirty_state(view)
-        self.status.configure(text=f'Redid {record.get("label", "edit")}')
+        self._set_status(f'Redid {record.get("label", "edit")}')
         return True
 
     def _entries_in_tile_region(self, view, x, y, w, h):
@@ -2797,7 +2843,7 @@ class IconStudio:
             'cut': False,
             'entries': copy.deepcopy(self._entries_in_tile_region(self.active_view, x, y, w, h)[0]),
         }
-        self.status.configure(text=f'Copied {w}×{h} tile area — available in any Editor tab')
+        self._set_status(f'Copied {w}×{h} tile area — available in any Editor tab')
 
     def _entry_region_is_transparent(self, view, entry, tile_size):
         left = max(0, int(entry.get('x', 0)) * tile_size)
@@ -2876,7 +2922,7 @@ class IconStudio:
         self._refresh_entry_list()
         self.redraw()
         self.show_entries_for_selection()
-        self.status.configure(text=f'Cut {w}×{h} tile area — paste it into any compatible Editor tab')
+        self._set_status(f'Cut {w}×{h} tile area — paste it into any compatible Editor tab')
 
     def paste_tiles(self):
         if not self.active_view or not self.tile_clipboard:
@@ -2917,7 +2963,7 @@ class IconStudio:
             'destination_y': y,
         }
         self._update_move_preview()
-        self.status.configure(text='Paste preview: position the tiles, then click to place. Press Esc to cancel.')
+        self._set_status('Paste preview: position the tiles, then click to place. Press Esc to cancel.')
 
     def _commit_paste_preview(self, clip):
         tile = clip['tile_size']
@@ -2965,7 +3011,7 @@ class IconStudio:
         self._refresh_entry_list()
         self.show_entries_for_selection()
         self.redraw()
-        self.status.configure(text=f'Pasted {clip["width_tiles"]}×{clip["height_tiles"]} tile area into {self.image_path.name}')
+        self._set_status(f'Pasted {clip["width_tiles"]}×{clip["height_tiles"]} tile area into {self.image_path.name}')
         if self.tile_clipboard and self.tile_clipboard.get('cut'):
             self.tile_clipboard['cut'] = False
 
@@ -2999,7 +3045,7 @@ class IconStudio:
             'entries': copy.deepcopy(contained), 'destination_x': x, 'destination_y': y,
         }
         self._update_move_preview()
-        self.status.configure(text='Move preview: position the tiles, then click to place. Press Esc to cancel.')
+        self._set_status('Move preview: position the tiles, then click to place. Press Esc to cancel.')
 
     def cancel_move_preview(self):
         if self.canvas:
@@ -3077,7 +3123,7 @@ class IconStudio:
         if (sx, sy) == (dx, dy):
             self.cancel_move_preview()
             self.redraw()
-            self.status.configure(text='Move cancelled — destination is unchanged')
+            self._set_status('Move cancelled — destination is unchanged')
             return
         source = (sx * tile, sy * tile,
                   sx * tile + clip['image'].width, sy * tile + clip['image'].height)
@@ -3146,7 +3192,7 @@ class IconStudio:
         self._refresh_entry_list()
         self.show_entries_for_selection()
         self.redraw()
-        self.status.configure(text=f'Moved {clip["width_tiles"]}×{clip["height_tiles"]} tile area')
+        self._set_status(f'Moved {clip["width_tiles"]}×{clip["height_tiles"]} tile area')
 
     def on_press(self, event):
         if not self.active_view or event.widget != self.canvas:
@@ -3286,7 +3332,7 @@ class IconStudio:
                 self.tile_matches.append(name)
                 self.tile_match_list.insert('end', f'[{name}]  ({ex},{ey}) {ew}×{eh}')
         count = len(self.tile_matches)
-        self.status.configure(text=f'{count} matching entr{"y" if count == 1 else "ies"} for selected tile area ({x},{y}) {w}×{h}')
+        self._set_status(f'{count} matching entr{"y" if count == 1 else "ies"} for selected tile area ({x},{y}) {w}×{h}')
 
     def on_tile_entry_select(self, event=None):
         selection = self.tile_match_list.curselection()
@@ -3407,7 +3453,7 @@ class IconStudio:
                 self.section.set(name)
                 self._refresh_entry_list()
                 self.show_entries_for_selection()
-                self.status.configure(text=f'Renamed [{old_name}] to [{name}]')
+                self._set_status(f'Renamed [{old_name}] to [{name}]')
             dialog.destroy()
 
         ttk.Button(buttons, text='Save', command=save_name).pack(side='left', padx=6)
@@ -3430,49 +3476,50 @@ class IconStudio:
         return {'texture': texture_name, 'x': max(0, self.x.get()), 'y': max(0, self.y.get()),
                 'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
 
-    def update_entry(self):
-        old_name = self.selected_name
-        if not old_name or old_name not in self.entries:
-            messagebox.showinfo('No entry selected', 'Select an existing configured entry to update.')
-            return
-
-        name = self.section.get().strip()
-        if not name:
-            messagebox.showwarning('Entry name required', 'Enter an entry name.')
-            return
-        if any(char in name for char in '[]\\r\\n') or name.startswith(('@', '!')):
-            messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.')
-            return
-        if name != old_name and name in self.entries:
-            messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists.')
+    def match_selected_entry_to_grid(self):
+        name = self.selected_name
+        if not name or name not in self.entries:
+            messagebox.showinfo(
+                'No entry selected',
+                'Select an existing configured entry before matching its grid coordinates.')
             return
 
         try:
-            updated = {
-                'texture': self.entries[old_name].get('texture', ''),
-                'x': max(0, int(self.entry_x.get())),
-                'y': max(0, int(self.entry_y.get())),
-                'w': max(1, int(self.entry_w.get())),
-                'h': max(1, int(self.entry_h.get())),
+            matched = {
+                'x': max(0, int(self.x.get())),
+                'y': max(0, int(self.y.get())),
+                'w': max(1, int(self.w.get())),
+                'h': max(1, int(self.h.get())),
             }
         except (tk.TclError, TypeError, ValueError):
-            messagebox.showwarning('Invalid grid coordinates', 'Enter valid numeric grid coordinates.')
+            messagebox.showwarning(
+                'Invalid grid coordinates',
+                'Select a valid grid area before matching the entry.')
+            return
+
+        current = self.entries[name]
+        if all(current.get(key, 1 if key in ('w', 'h') else 0) == value
+               for key, value in matched.items()):
+            self._set_status(f'[{name}] already matches the selected grid coordinates')
             return
 
         before_state = self._entry_state_snapshot(self.active_view)
-        if name != old_name:
-            self.entries[name] = self.entries.pop(old_name)
-            if old_name in self.entry_sources:
-                self.entry_sources[name] = self.entry_sources.pop(old_name)
+        updated = dict(current)
+        updated.update(matched)
         self.entries[name] = updated
-        self.selected_name = name
-        self.section.set(name)
+        self.entry_x.set(matched['x'])
+        self.entry_y.set(matched['y'])
+        self.entry_w.set(matched['w'])
+        self.entry_h.set(matched['h'])
         self._entries_modified = True
-        self._record_entry_change(self.active_view, before_state, 'update entry')
+        self._record_entry_change(
+            self.active_view, before_state, 'match icon grid coordinates')
         self._refresh_entry_list()
         self.update_selection_rect()
         self.show_entries_for_selection()
-        self.status.configure(text=f'Updated [{name}]')
+        self._set_status(
+            f'Matched [{name}] to selected grid coordinates '
+            f'({matched["x"]}, {matched["y"]}) {matched["w"]}×{matched["h"]}')
 
     def create_entry(self):
         dialog = tk.Toplevel(self.root)
@@ -3498,7 +3545,7 @@ class IconStudio:
                 messagebox.showwarning('Invalid entry name', 'Enter the section name without brackets or @/! prefix.', parent=dialog)
                 return
             if name in self.entries:
-                messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists. Use Update entry instead.', parent=dialog)
+                messagebox.showwarning('Entry already exists', f'An entry named [{name}] already exists.', parent=dialog)
                 return
             new_entry = self._entry_from_current_selection()
             if new_entry is None:
@@ -3516,7 +3563,7 @@ class IconStudio:
             self._refresh_entry_list()
             self.update_selection_rect()
             self.show_entries_for_selection()
-            self.status.configure(text=f'Created [{name}]')
+            self._set_status(f'Created [{name}]')
             dialog.destroy()
 
         ttk.Button(buttons, text='Cancel', command=dialog.destroy).pack(side='left', padx=6)
@@ -3545,7 +3592,7 @@ class IconStudio:
         self.update_selection_rect()
         self.show_entries_for_selection()
         self._record_entry_change(self.active_view, before_state, 'remove entry')
-        self.status.configure(text=f'Removed [{name}]')
+        self._set_status(f'Removed [{name}]')
 
     def _refresh_entry_list(self):
         # Rebuilding a Tk Listbox resets its viewport to the top. Preserve the
@@ -3937,7 +3984,7 @@ class IconStudio:
                 issues.append({'message': message})
 
         self._show_diagnostic_results(f'Editor check — {view["path"].name}', issues)
-        self.status.configure(text=f'Entry check complete — {len(issues)} empty assignment(s) found')
+        self._set_status(f'Entry check complete — {len(issues)} empty assignment(s) found')
 
     def parse_config_text(self, text):
         parsed = {}
@@ -4040,7 +4087,7 @@ class IconStudio:
             self.config_file.set(path.name)
         self._refresh_entry_list()
         self.show_entries_for_selection()
-        self.status.configure(text=f'Imported {len(parsed)} entries from {path.name}')
+        self._set_status(f'Imported {len(parsed)} entries from {path.name}')
 
 
     def _verify_dds_export(self, texconv, dds_path, source_image, expected_format, mipmaps_enabled):
@@ -4287,7 +4334,7 @@ class IconStudio:
                     pass
 
             dialog.destroy()
-            self.status.configure(text=f'Exported {Path(output).name} — {dxgi_format}')
+            self._set_status(f'Exported {Path(output).name} — {dxgi_format}')
             messagebox.showinfo('DDS export complete',
                                 f'Created {output}\nFormat: {dxgi_format}\n'
                                 f'Quality: {"Recommended" if recommended else quality_var.get()}\n'
@@ -4343,7 +4390,7 @@ class IconStudio:
             self.active_view['saved_entries_snapshot'] = copy.deepcopy(self.active_view.get('entries', {}))
             self._refresh_history_dirty_state(self.active_view)
         self._save_settings()
-        self.status.configure(text=f'Exported {len(self.entries)} entries into {len(created)} config files')
+        self._set_status(f'Exported {len(self.entries)} entries into {len(created)} config files')
         messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
 
     def open_selected_config(self, event=None):
@@ -4534,7 +4581,7 @@ class IconStudio:
             refresh_search(d)
             matches = d['search_matches']
             if not matches:
-                self.status.configure(text=f'No matches for “{term}”')
+                self._set_status(f'No matches for “{term}”')
                 return
             index = d['search_index']
             index = ((0 if step > 0 else len(matches) - 1) if index < 0
@@ -4551,7 +4598,7 @@ class IconStudio:
             d['editor'].see(match_start)
             d['editor'].mark_set('insert', match_end)
             d['editor'].focus_set()
-            self.status.configure(text=f'Match {index + 1} of {len(matches)}')
+            self._set_status(f'Match {index + 1} of {len(matches)}')
 
         ttk.Button(search_bar, text='↑', width=3,
                    command=lambda: move_search(-1)).pack(side='left', padx=(0, 3))
@@ -4640,9 +4687,9 @@ class IconStudio:
             if previous_key in self.texture_views:
                 self.texture_tabs.select(self.texture_views[previous_key]['frame'])
                 self.on_texture_tab_changed()
-        self.status.configure(
-            text=f'Saved {path.name}' +
-                 (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else '')
+        self._set_status(
+            f'Saved {path.name}' +
+            (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else '')
         )
         messagebox.showinfo('Saved', f'Saved {path.name}.')
 
