@@ -1068,13 +1068,18 @@ class IconStudio:
         self._build_editor_page()
         self._build_data_page()
 
+        # Keep the collapsible activity log and status bar in one footer so
+        # the log's chevron remains visible above the status bar at all sizes.
+        self.footer = ttk.Frame(self.root)
+        self.footer.pack(fill='x', side='bottom')
+
         status_text = ('Ready — OpenGL GPU viewport' if OPENGL_AVAILABLE else
                        'Ready — Tk Canvas fallback; install PyOpenGL for GPU rendering')
-        self.status = ttk.Label(self.root, text=status_text, relief='sunken', anchor='w', padding=4)
+        self.status = ttk.Label(self.footer, text=status_text, relief='sunken', anchor='w', padding=4)
         self.status.pack(fill='x', side='bottom')
 
         self.log_expanded = False
-        self.log_frame = ttk.Frame(self.root)
+        self.log_frame = ttk.Frame(self.footer)
         self.log_header = ttk.Frame(self.log_frame)
         self.log_header.pack(fill='x')
         self.log_toggle = ttk.Button(
@@ -1090,7 +1095,7 @@ class IconStudio:
         self.log_text.configure(yscrollcommand=self.log_scroll.set)
         self.log_text.pack(side='left', fill='both', expand=True)
         self.log_scroll.pack(side='right', fill='y')
-        self.log_frame.pack(fill='x', side='bottom')
+        self.log_frame.pack(fill='x', side='top')
         self._append_log(status_text)
 
     def _build_editor_page(self):
@@ -1336,7 +1341,7 @@ class IconStudio:
         lists_frame.columnconfigure(1, weight=1)
 
         matches_frame = ttk.LabelFrame(lists_frame, text='Entries using selected tiles', padding=5)
-        matches_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
+        matches_frame.grid(row=0, column=1, sticky='nsew', padx=(4, 0))
         match_frame = ttk.Frame(matches_frame)
         match_frame.pack(fill='both', expand=True)
         self.tile_match_list = tk.Listbox(match_frame, height=10, activestyle='dotbox')
@@ -1347,7 +1352,7 @@ class IconStudio:
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
         configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
-        configured_frame.grid(row=0, column=1, sticky='nsew', padx=(4, 0))
+        configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
         entry_frame = ttk.Frame(configured_frame)
         entry_frame.pack(fill='both', expand=True)
         self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
@@ -2419,6 +2424,37 @@ class IconStudio:
         self._save_settings()
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
         return True
+    def close_all_config_tabs(self):
+        """Close every open Data-tab config document, honoring unsaved edits."""
+        documents = list(self.config_documents.values())
+        if not documents:
+            return
+
+        modified = [doc for doc in documents if doc['editor'].edit_modified()]
+        if modified:
+            answer = messagebox.askyesnocancel(
+                'Close all config tabs?',
+                f'{len(modified)} config tab(s) have unsaved text changes.\\n\\n'
+                'Yes = Save all, No = Discard all, Cancel = Keep all tabs open.')
+            if answer is None:
+                return
+            if answer:
+                for doc in modified:
+                    self.config_tabs.select(doc['frame'])
+                    self.save_active_config()
+                    if doc['editor'].edit_modified():
+                        return
+            else:
+                for doc in modified:
+                    doc['editor'].edit_modified(False)
+
+        # All unsaved changes have now been saved or explicitly discarded.
+        for doc in documents:
+            if doc['path'].resolve().as_posix().casefold() in self.config_documents:
+                self.close_config_tab(doc)
+
+        self._set_status('Closed all config tabs')
+
     def close_config_tab(self, doc):
         if doc['editor'].edit_modified():
             answer = messagebox.askyesnocancel(
@@ -4833,6 +4869,7 @@ class IconStudio:
         ttk.Button(search_bar, text='×', width=3,
                    command=lambda: search_var.set('')).pack(side='left')
         ttk.Button(search_bar, text='Check', command=lambda d=doc: self.check_config_document(d)).pack(side='left', padx=(6, 0))
+        ttk.Button(search_bar, text='Close all tabs', command=self.close_all_config_tabs).pack(side='left', padx=(6, 0))
         search_var.trace_add('write', lambda *_args: refresh_search())
         search_entry.bind('<Return>', lambda _event: move_search(1))
         search_entry.bind('<Shift-Return>', lambda _event: move_search(-1))
