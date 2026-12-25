@@ -4097,16 +4097,19 @@ class IconStudio:
         doc = self.config_documents.get(str(path).casefold())
         if doc:
             self._assign_config_to_editor_view(doc, texture_key_value)
-    def import_config_paths(self, path, texture_key_value):
+    def import_config_paths(self, path, texture_key_value, content=None):
         view = self.texture_views.get(texture_key_value)
         if not view:
-            return
+            return False
         path = Path(path).resolve()
-        try:
-            text = path.read_text(encoding='utf-8-sig')
-        except (OSError, UnicodeError) as exc:
-            messagebox.showerror('Import failed', f'{path}\n{exc}')
-            return
+        if content is None:
+            try:
+                text = path.read_text(encoding='utf-8-sig')
+            except (OSError, UnicodeError) as exc:
+                messagebox.showerror('Import failed', f'{path}\\n{exc}')
+                return False
+        else:
+            text = content
         entries_were_dirty = bool(view.get('entries_modified', False))
         entries_before_import = self._entry_state_snapshot(view)
         old_path = view.get('config_path')
