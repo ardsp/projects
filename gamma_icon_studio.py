@@ -2434,7 +2434,7 @@ class IconStudio:
         if modified:
             answer = messagebox.askyesnocancel(
                 'Close all config tabs?',
-                f'{len(modified)} config tab(s) have unsaved text changes.\\n\\n'
+                f'{len(modified)} config tab(s) have unsaved text changes.\n\n'
                 'Yes = Save all, No = Discard all, Cancel = Keep all tabs open.')
             if answer is None:
                 return
@@ -2450,7 +2450,7 @@ class IconStudio:
 
         # All unsaved changes have now been saved or explicitly discarded.
         for doc in documents:
-            if doc['path'].resolve().as_posix().casefold() in self.config_documents:
+            if str(doc['path'].resolve()).casefold() in self.config_documents:
                 self.close_config_tab(doc)
 
         self._set_status('Closed all config tabs')
