@@ -1278,12 +1278,37 @@ class IconStudio:
         body.add(left, weight=4)
         body.add(right, weight=2)
 
-        # Native ttk tabs match the main Editor/Data navigation. Each notebook
-        # page is still an independent texture workspace.
-        self.texture_tabs = ttk.Notebook(left)
+        # Scrollable workspace tabs styled like the native ttk notebook tabs.
+        self.texture_tab_canvas = tk.Canvas(left, height=34, highlightthickness=0, bd=0)
+        self.texture_tab_canvas.pack(fill='x')
+        self.texture_tab_bar = ttk.Frame(self.texture_tab_canvas)
+        self.texture_tab_canvas.create_window((0, 0), window=self.texture_tab_bar, anchor='nw')
+        self.texture_tab_bar.bind('<Configure>', self._update_texture_tab_scrollregion)
+
+        self.texture_tab_actions = ttk.Frame(left)
+        self.texture_tab_actions.pack(fill='x', pady=(1, 2))
+        self.texture_tab_action_group = ttk.Frame(self.texture_tab_actions)
+        self.texture_tab_action_group.pack(anchor='center')
+        self.assign_config_button = ttk.Button(
+            self.texture_tab_action_group, text='Assign config...',
+            command=self._assign_config_to_selected_texture)
+        self.reload_texture_button = ttk.Button(
+            self.texture_tab_action_group, text='Reload texture',
+            command=self._reload_selected_texture)
+        self.reload_config_button = ttk.Button(
+            self.texture_tab_action_group, text='Reload config',
+            command=self._reload_selected_config)
+        for button in (self.assign_config_button, self.reload_texture_button,
+                       self.reload_config_button):
+            button.pack(side='left', padx=3)
+
+        self.texture_tab_scroll = ttk.Scrollbar(
+            left, orient='horizontal', command=self.texture_tab_canvas.xview)
+        self.texture_tab_scroll.pack(fill='x')
+        self.texture_tab_canvas.configure(xscrollcommand=self.texture_tab_scroll.set)
+        self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
-        self.texture_tabs.bind('<ButtonPress-1>', self._on_texture_tab_mouse_press, add='+')
 
         ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
         ttk.Label(right, text='Texture file').pack(anchor='w')
@@ -1457,21 +1482,34 @@ class IconStudio:
 
         editor_frame = ttk.LabelFrame(self.data_page, text='Config file editor', padding=6)
         editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
-        self.config_tab_canvas = tk.Canvas(editor_frame, height=68, highlightthickness=0, bd=0)
+        self.config_tab_canvas = tk.Canvas(editor_frame, height=34, highlightthickness=0, bd=0)
         self.config_tab_canvas.pack(fill='x')
         self.config_tab_bar = ttk.Frame(self.config_tab_canvas)
-        self.config_tab_window = self.config_tab_canvas.create_window((0, 0), window=self.config_tab_bar, anchor='nw')
-        self.config_tab_scroll = ttk.Scrollbar(editor_frame, orient='horizontal', command=self.config_tab_canvas.xview)
+        self.config_tab_canvas.create_window((0, 0), window=self.config_tab_bar, anchor='nw')
+        self.config_tab_bar.bind('<Configure>', self._update_config_tab_scrollregion)
+
+        self.config_tab_actions = ttk.Frame(editor_frame)
+        self.config_tab_actions.pack(fill='x', pady=(1, 2))
+        self.config_tab_action_group = ttk.Frame(self.config_tab_actions)
+        self.config_tab_action_group.pack(anchor='center')
+        self.assign_texture_button = ttk.Button(
+            self.config_tab_action_group, text='Assign texture...',
+            command=self._assign_texture_to_selected_config)
+        self.reload_config_button = ttk.Button(
+            self.config_tab_action_group, text='Reload config',
+            command=self._reload_selected_config_document)
+        self.assign_texture_button.pack(side='left', padx=3)
+        self.reload_config_button.pack(side='left', padx=3)
+
+        self.config_tab_scroll = ttk.Scrollbar(
+            editor_frame, orient='horizontal', command=self.config_tab_canvas.xview)
         self.config_tab_scroll.pack(fill='x')
         self.config_tab_canvas.configure(xscrollcommand=self.config_tab_scroll.set)
-        self.config_tab_bar.bind('<Configure>', self._update_config_tab_scrollregion)
         self.config_tabs = ttk.Notebook(editor_frame, style='Hidden.TNotebook')
         self.config_tabs.bind('<<NotebookTabChanged>>', self._on_config_tab_changed)
         savebar = ttk.Frame(editor_frame)
         savebar.pack(fill='x', pady=(6, 0))
         ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
-        # Pack the fixed-height action bar before the expanding notebook so it
-        # cannot be pushed outside the visible Data-tab editor area.
         self.config_tabs.pack(fill='both', expand=True)
 
     def _refresh_directory_lists(self):
@@ -1862,20 +1900,6 @@ class IconStudio:
         frame = ttk.Frame(self.texture_tabs)
         saved = getattr(self, '_restoring_tab_settings', {}).get(key, {})
 
-        action_bar = ttk.Frame(frame, padding=(5, 2, 5, 2))
-        action_bar.pack(fill='x')
-        action_group = ttk.Frame(action_bar)
-        action_group.pack(anchor='center')
-        action_buttons = {
-            'assign': ttk.Button(action_group, text='Assign config...',
-                                 command=self._assign_config_to_selected_texture),
-            'reload_texture': ttk.Button(action_group, text='Reload texture',
-                                         command=self._reload_selected_texture),
-            'reload_config': ttk.Button(action_group, text='Reload config',
-                                        command=self._reload_selected_config),
-        }
-        for button in action_buttons.values():
-            button.pack(side='left', padx=3)
         tile_size = self._valid_int(saved.get('tile_size'), 50, 1, 512)
         cols = self._valid_int(saved.get('columns'), max(1, img.width // tile_size), 1, 200)
         rows = self._valid_int(saved.get('rows'), max(1, img.height // tile_size), 1, 200)
@@ -1942,8 +1966,7 @@ class IconStudio:
         canvas.bind('<B2-Motion>', self.on_canvas_pan_motion)
         canvas.bind('<ButtonRelease-2>', self.on_canvas_pan_end)
     
-        self.texture_tabs.add(frame, text=f'{path.name}  ×')
-        self.texture_tab_headers[key] = {'frame': frame}
+        self.texture_tabs.add(frame, text='')
         self.texture_views[key] = {'path': path, 'image': img, 'photo': None, 'photo_zoom': None, 'frame': frame,
                                    'action_buttons': action_buttons,
                                    'canvas': canvas,
@@ -1975,7 +1998,13 @@ class IconStudio:
                 xscrollcommand=lambda *args, c=sx, v=view: self._on_canvas_xscroll(v, c, *args),
                 yscrollcommand=lambda *args, c=sy, v=view: self._on_canvas_yscroll(v, c, *args))
         canvas.bind('<Configure>', lambda _event, v=view: self._schedule_viewport_render(v))
+        self._create_file_tab_header(
+            self.texture_tab_bar, self.texture_tab_headers, key, path.name, frame,
+            lambda k=key: self.reload_texture_tab(k),
+            lambda k=key: self.close_texture_tab(k))
         self.texture_tabs.select(frame)
+        self._sync_file_tab_headers(self.texture_tabs, self.texture_tab_headers)
+        self._update_texture_tab_scrollregion()
         self._activate_texture(key)
         self._update_texture_tab_actions()
         self._set_status(f'Loaded {path.name} — {img.width}×{img.height}' +
@@ -1999,55 +2028,23 @@ class IconStudio:
                 break
         self._update_texture_tab_actions()
 
-    def _on_texture_tab_mouse_press(self, event):
-        """Close a texture tab when its trailing × area is clicked."""
-        try:
-            for index, tab_id in enumerate(self.texture_tabs.tabs()):
-                x, y, width, height = self.texture_tabs.bbox(tab_id)
-                if y <= event.y <= y + height and x <= event.x <= x + width:
-                    if event.x >= x + width - 22:
-                        key = self.texture_views_by_tab_index(index)
-                        if key:
-                            self.close_texture_tab(key)
-                            return 'break'
-                    break
-        except (tk.TclError, TypeError, ValueError):
-            pass
-
     def _create_file_tab_header(self, parent, registry, key, title, frame, reload_command, close_command,
                                 action_commands=None):
-        """Create a custom file tab with a top-right close control and file actions."""
-        header = tk.Frame(parent, bd=1, relief='solid', padx=2, pady=2)
-        controls = tk.Frame(header)
-        controls.pack(fill='x')
-        controls.columnconfigure(0, weight=1)
-        select_button = tk.Button(
-            controls, text=title, command=lambda: self._select_file_tab(frame),
-            relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
-            activebackground='#dceeff', activeforeground='#102a43'
-        )
-        select_button.grid(row=0, column=0, sticky='w')
-        close_button = tk.Button(
-            controls, text='×', command=close_command,
-            relief='flat', bd=0, padx=5, pady=3, cursor='hand2',
-            activebackground='#ffd6d6', activeforeground='#8b0000'
-        )
-        close_button.grid(row=0, column=1, sticky='e')
-        if action_commands:
-            ttk.Separator(header, orient='horizontal').pack(fill='x', pady=(2, 1))
-            action_bar = tk.Frame(header)
-            action_bar.pack(fill='x')
-            action_buttons = []
-            for label, callback in action_commands:
-                button = tk.Button(action_bar, text=label, command=callback,
-                                   relief='flat', bd=0, padx=7, pady=3, cursor='hand2',
-                                   activebackground='#dceeff', activeforeground='#102a43')
-                button.pack(side='left')
-                action_buttons.append(button)
-        else:
-            action_buttons = []
-        header.pack(side='left', padx=(0, 4), pady=2)
-        registry[key] = {'frame': frame, 'header': header, 'action_buttons': action_buttons}
+        """Create a compact tab with native ttk notebook-tab styling."""
+        header = ttk.Frame(parent)
+        select_button = ttk.Button(
+            header, text=title, style='TNotebook.Tab',
+            command=lambda: self._select_file_tab(frame))
+        select_button.pack(side='left', fill='y')
+        close_button = ttk.Button(
+            header, text='×', width=2, style='Toolbutton', command=close_command)
+        close_button.pack(side='left', fill='y')
+        header.pack(side='left', padx=(0, 2), pady=1)
+        registry[key] = {
+            'frame': frame, 'header': header,
+            'select_button': select_button, 'close_button': close_button,
+            'action_buttons': [],
+        }
 
     def _set_tab_action_label(self, registry, key, index, label):
         item = registry.get(key)
@@ -2060,13 +2057,15 @@ class IconStudio:
         key = self._selected_texture_key()
         view = self.texture_views.get(key) if key else None
         if not view:
+            self.assign_config_button.configure(text='Assign config...', state='disabled')
+            self.reload_texture_button.configure(state='disabled')
+            self.reload_config_button.configure(state='disabled')
             return
-        buttons = view.get('action_buttons', {})
         assigned = bool(view.get('config_path'))
-        buttons['assign'].configure(
+        self.assign_config_button.configure(
             text='Reassign config...' if assigned else 'Assign config...', state='normal')
-        buttons['reload_texture'].configure(state='normal')
-        buttons['reload_config'].configure(state='normal' if assigned else 'disabled')
+        self.reload_texture_button.configure(state='normal')
+        self.reload_config_button.configure(state='normal' if assigned else 'disabled')
 
     def _selected_texture_key(self):
         selected = self.texture_tabs.select()
@@ -2091,8 +2090,7 @@ class IconStudio:
             self.reload_assigned_config(key)
 
     def _update_texture_tab_scrollregion(self, event=None):
-        # Native ttk.Notebook manages its own tab layout and overflow.
-        return
+        self._update_tab_scrollregion(self.texture_tab_canvas, self.texture_tab_headers)
 
     def _update_config_tab_scrollregion(self, event=None):
         self._update_tab_scrollregion(self.config_tab_canvas, self.config_tab_headers)
@@ -2129,26 +2127,38 @@ class IconStudio:
         selected = notebook.select()
         for item in registry.values():
             active = str(item['frame']) == selected
-            item['header'].configure(
-                bg='#d8eafa' if active else self.root.cget('bg'),
-                highlightthickness=1 if active else 0,
-                highlightbackground='#4b86b4'
-            )
-            for child in item['header'].winfo_children():
-                if isinstance(child, tk.Frame):
-                    child.configure(bg='#d8eafa' if active else self.root.cget('bg'))
-                    buttons = child.winfo_children()
-                else:
-                    buttons = [child]
-                for widget in buttons:
-                    if isinstance(widget, tk.Button):
-                        widget.configure(
-                            bg='#d8eafa' if active else self.root.cget('bg'),
-                            activebackground='#cce8ff'
-                        )
+            item['select_button'].configure(state='disabled' if active else 'normal')
 
     def _on_config_tab_changed(self, event=None):
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
+        self._update_config_tab_actions()
+
+    def _assign_texture_to_selected_config(self):
+        selected = self.config_tabs.select()
+        doc = next((item for item in self.config_documents.values()
+                    if str(item['frame']) == selected), None)
+        if doc:
+            self.assign_config_to_editor_tab(doc)
+
+    def _reload_selected_config_document(self):
+        selected = self.config_tabs.select()
+        doc = next((item for item in self.config_documents.values()
+                    if str(item['frame']) == selected), None)
+        if doc:
+            self.reload_config_tab(doc)
+
+    def _update_config_tab_actions(self):
+        selected = self.config_tabs.select()
+        doc = next((item for item in self.config_documents.values()
+                    if str(item['frame']) == selected), None)
+        if not doc:
+            self.assign_texture_button.configure(text='Assign texture...', state='disabled')
+            self.reload_config_button.configure(state='disabled')
+            return
+        assigned = bool(self._views_assigned_to_config(doc['path']))
+        self.assign_texture_button.configure(
+            text='Reassign texture...' if assigned else 'Assign texture...', state='normal')
+        self.reload_config_button.configure(state='normal')
 
     def texture_views_by_tab_index(self, index):
         try:
@@ -5273,17 +5283,11 @@ class IconStudio:
         self._create_file_tab_header(
             self.config_tab_bar, self.config_tab_headers, key, path.name, frame,
             lambda d=doc: self.reload_config_tab(d),
-            lambda d=doc: self.close_config_tab(d),
-            action_commands=[
-                ('Assign texture...', lambda d=doc: self.assign_config_to_editor_tab(d)),
-                ('Reload config', lambda d=doc: self.reload_config_tab(d)),
-            ],
-        )
-        if self._views_assigned_to_config(path):
-            self._set_tab_action_label(self.config_tab_headers, key, 0, 'Reassign texture...')
+            lambda d=doc: self.close_config_tab(d))
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
+        self._update_config_tab_actions()
         if not getattr(self, '_restoring_tabs', False):
             self._save_settings()
 
