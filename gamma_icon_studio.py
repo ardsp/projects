@@ -1054,28 +1054,15 @@ class IconStudio:
             self.log_toggle.configure(text='⌃')
 
     def _build_ui(self):
-        style = ttk.Style(self.root)
-        style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
-        style.layout('Hidden.TNotebook.Tab', [])
-        self.main_tabs = ttk.Notebook(self.root)
-        self.main_tabs.pack(fill='both', expand=True, padx=8, pady=8)
-
-        self.editor_page = ttk.Frame(self.main_tabs)
-        self.data_page = ttk.Frame(self.main_tabs)
-        self.main_tabs.add(self.editor_page, text='Editor')
-        self.main_tabs.add(self.data_page, text='Data')
-
-        self._build_editor_page()
-        self._build_data_page()
-
-        # Keep the collapsible activity log and status bar in one footer so
-        # the log's chevron remains visible above the status bar at all sizes.
+        # Reserve a dedicated footer row before the expanding notebook. Packing
+        # the expanding notebook first can consume the footer's space on Tk.
         self.footer = ttk.Frame(self.root)
         self.footer.pack(fill='x', side='bottom')
 
         status_text = ('Ready — OpenGL GPU viewport' if OPENGL_AVAILABLE else
                        'Ready — Tk Canvas fallback; install PyOpenGL for GPU rendering')
-        self.status = ttk.Label(self.footer, text=status_text, relief='sunken', anchor='w', padding=4)
+        self.status = ttk.Label(
+            self.footer, text=status_text, relief='sunken', anchor='w', padding=4)
         self.status.pack(fill='x', side='bottom')
 
         self.log_expanded = False
@@ -1097,6 +1084,20 @@ class IconStudio:
         self.log_scroll.pack(side='right', fill='y')
         self.log_frame.pack(fill='x', side='top')
         self._append_log(status_text)
+
+        style = ttk.Style(self.root)
+        style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
+        style.layout('Hidden.TNotebook.Tab', [])
+        self.main_tabs = ttk.Notebook(self.root)
+        self.main_tabs.pack(fill='both', expand=True, padx=8, pady=8)
+
+        self.editor_page = ttk.Frame(self.main_tabs)
+        self.data_page = ttk.Frame(self.main_tabs)
+        self.main_tabs.add(self.editor_page, text='Editor')
+        self.main_tabs.add(self.data_page, text='Data')
+
+        self._build_editor_page()
+        self._build_data_page()
 
     def _build_editor_page(self):
         top = ttk.Frame(self.editor_page, padding=8)
@@ -1449,11 +1450,13 @@ class IconStudio:
         self.config_tab_canvas.configure(xscrollcommand=self.config_tab_scroll.set)
         self.config_tab_bar.bind('<Configure>', self._update_config_tab_scrollregion)
         self.config_tabs = ttk.Notebook(editor_frame, style='Hidden.TNotebook')
-        self.config_tabs.pack(fill='both', expand=True)
         self.config_tabs.bind('<<NotebookTabChanged>>', self._on_config_tab_changed)
         savebar = ttk.Frame(editor_frame)
         savebar.pack(fill='x', pady=(6, 0))
         ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
+        # Pack the fixed-height action bar before the expanding notebook so it
+        # cannot be pushed outside the visible Data-tab editor area.
+        self.config_tabs.pack(fill='both', expand=True)
 
     def _refresh_directory_lists(self):
         self.texture_file_list.delete(0, 'end')
