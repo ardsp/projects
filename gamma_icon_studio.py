@@ -4032,10 +4032,8 @@ class IconStudio:
     def _focus_config_entry(self, doc, name):
         if not self.track_entry.get() or not doc:
             return
+        self._document_entry_data(doc)
         line_no = doc.get('entry_line_map', {}).get(name)
-        if not line_no:
-            self._document_entry_data(doc)
-            line_no = doc.get('entry_line_map', {}).get(name)
         if not line_no:
             return
         self.main_tabs.select(self.data_page)
