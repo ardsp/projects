@@ -3998,6 +3998,17 @@ class IconStudio:
             try:
                 for kind, names in values.items():
                     listing = doc['entry_list_widgets'][kind]
+                    # Preserve the visible position when refreshing this list.
+                    old_top = None
+                    old_top_index = 0
+                    old_names = doc['entry_list_names'].get(kind, [])
+                    if listing.size():
+                        try:
+                            old_top_index = listing.nearest(0)
+                            if old_top_index < len(old_names):
+                                old_top = old_names[old_top_index]
+                        except tk.TclError:
+                            pass
                     listing.delete(0, 'end')
                     doc['entry_list_names'][kind] = names
                     for name in names:
@@ -4006,6 +4017,10 @@ class IconStudio:
                         w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
                         label = name if kind == 'configured' else f'[{name}]  ({x},{y}) {w}×{h}'
                         listing.insert('end', label)
+                    if old_top in names:
+                        listing.yview(names.index(old_top))
+                    elif names:
+                        listing.yview(max(0, min(len(names) - 1, old_top_index)))
                     if selected_name in names:
                         listing.selection_set(names.index(selected_name))
             finally:
@@ -4195,7 +4210,6 @@ class IconStudio:
         self.entry_h.set(entry.get('h', 1))
         self._refresh_shared_tile_list(name)
         self._sync_data_document_selection(name)
-        self._track_editor_entry(name)
         self.update_selection_rect()
 
     def on_shared_tile_entry_select(self, event=None):
