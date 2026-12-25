@@ -4042,28 +4042,306 @@ class IconStudio:
                 messagebox.showerror('Could not open config', f'{path}\\n{exc}')
                 return
         frame = ttk.Frame(self.config_tabs)
-        text_frame = ttk.Frame(frame)
-        text_frame.pack(fill='both', expand=True)
-        editor = tk.Text(text_frame, wrap='none', undo=True)
-        yscroll = ttk.Scrollbar(text_frame, orient='vertical', command=editor.yview)
-        xscroll = ttk.Scrollbar(text_frame, orient='horizontal', command=editor.xview)
+        search_bar = ttk.Frame(frame, padding=(6, 5))
+        search_bar.pack(fill='x')
+        ttk.Label(search_bar, text='Find:').pack(side='left', padx=(0, 5))
+        search_var = tk.StringVar()
+        search_entry = ttk.Entry(search_bar, textvariable=search_var, width=34)
+        search_entry.pack(side='left', padx=(0, 5))
+        editor = tk.Text(frame, wrap='none', undo=True, font=('Consolas', 10),
+                         padx=7, pady=6, tabs=('4c',), insertwidth=2,
+                         selectbackground='#B7D7F5', selectforeground='#172B4D')
+        yscroll = ttk.Scrollbar(frame, orient='vertical', command=editor.yview)
+        xscroll = ttk.Scrollbar(frame, orient='horizontal', command=editor.xview)
         editor.configure(yscrollcommand=yscroll.set, xscrollcommand=xscroll.set)
-        editor.grid(row=0, column=0, sticky='nsew')
-        yscroll.grid(row=0, column=1, sticky='ns')
-        xscroll.grid(row=1, column=0, sticky='ew')
-        text_frame.rowconfigure(0, weight=1)
-        text_frame.columnconfigure(0, weight=1)
+        editor.grid(row=1, column=0, sticky='nsew')
+        yscroll.grid(row=1, column=1, sticky='ns')
+        xscroll.grid(row=2, column=0, sticky='ew')
+        frame.rowconfigure(1, weight=1)
+        frame.columnconfigure(0, weight=1)
         editor.insert('1.0', content)
         editor.edit_modified(False)
+
+        # Syntax colors distinguish section markers, each common LTX attribute,
+        # values, numbers, comments, and search matches.
+        syntax_colors = {
+            'section': '#9B72CF', 'key_default': '#168AAD',
+            'icons_texture': '#007F8B', 'inv_grid_x': '#2A9D55',
+            'inv_grid_y': '#3977C5', 'inv_grid_width': '#B06A18',
+            'inv_grid_height': '#B34E83', 'value': '#A65E25',
+            'number': '#7653B5', 'comment': '#82909C',
+            'search': '#FFE36E', 'current_search': '#FFB347',
+        }
+        for tag, color in syntax_colors.items():
+            editor.tag_configure(tag, foreground=color if tag != 'search' and tag != 'current_search' else '#292929',
+                                 background=color if tag in ('search', 'current_search') else '')
+        editor.tag_configure('section', font=('Consolas', 10, 'bold'))
+        editor.tag_configure('comment', foreground=syntax_colors['comment'], font=('Consolas', 10, 'italic'))
+        editor.tag_raise('search')
+        editor.tag_raise('current_search')
+
+        doc = {'path': path, 'frame': frame, 'editor': editor,
+               'search_var': search_var, 'search_entry': search_entry,
+               'syntax_colors': syntax_colors, 'highlight_after': None,
+               'search_matches': [], 'search_index': -1}
+        self.config_documents[key] = doc
+
+        def highlight_syntax(_event=None, d=doc):
+            widget = d['editor']
+            if d.get('highlight_after') is not None:
+                try:
+                    widget.after_cancel(d['highlight_after'])
+                except tk.TclError:
+                    pass
+            def apply():
+                d['highlight_after'] = None
+                if not widget.winfo_exists():
+                    return
+                for tag in ('section', 'key_default', 'icons_texture', 'inv_grid_x',
+                            'inv_grid_y', 'inv_grid_width', 'inv_grid_height',
+                            'value', 'number', 'comment'):
+                    widget.tag_remove(tag, '1.0', 'end')
+                line_count = int(widget.index('end-1c').split('.')[0])
+                key_tags = {
+                    'icons_texture': 'icons_texture', 'inv_grid_x': 'inv_grid_x',
+                    'inv_grid_y': 'inv_grid_y', 'inv_grid_width': 'inv_grid_width',
+                    'inv_grid_height': 'inv_grid_height',
+                }
+                for line_no in range(1, line_count + 1):
+                    line = widget.get(f'{line_no}.0', f'{line_no}.end')
+                    stripped = line.lstrip()
+                    if re.match(r'^(?:\[[^\]]+\]|[@!\[][^[\]]*\])\s*
+    def save_active_config(self):
+        selected = self.config_tabs.select()
+        if not selected:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        doc = next((item for item in self.config_documents.values() if str(item['frame']) == selected), None)
+        if not doc:
+            return
+        path = doc['path'].resolve()
+        key = str(path)
+        assigned = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == path
+        ]
+        if assigned:
+            answer = messagebox.askyesno(
+                'Update Editor data?',
+                f'This config is assigned to {len(assigned)} Editor tab(s). Save and update those workspaces?'
+            )
+            if not answer:
+                return
+        content = doc['editor'].get('1.0', 'end-1c')
+        try:
+            path.write_text(content, encoding='utf-8')
+            doc['editor'].edit_modified(False)
+        except OSError as exc:
+            messagebox.showerror('Save failed', str(exc))
+            return
+        if assigned:
+            previous_key = self.active_texture_path
+            for view_key, view in assigned:
+                self.texture_tabs.select(view['frame'])
+                self.on_texture_tab_changed()
+                self.import_config_paths(path, view_key)
+            if previous_key in self.texture_views:
+                self.texture_tabs.select(self.texture_views[previous_key]['frame'])
+                self.on_texture_tab_changed()
+        self.status.configure(text=f'Saved {path.name}' + (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else ''))
+        messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+, stripped):
+                        start = len(line) - len(stripped)
+                        widget.tag_add('section', f'{line_no}.{start}', f'{line_no}.end')
+                        continue
+                    comment_match = re.search(r'(?<!\\S)[;#].*
+    def save_active_config(self):
+        selected = self.config_tabs.select()
+        if not selected:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        doc = next((item for item in self.config_documents.values() if str(item['frame']) == selected), None)
+        if not doc:
+            return
+        path = doc['path'].resolve()
+        key = str(path)
+        assigned = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == path
+        ]
+        if assigned:
+            answer = messagebox.askyesno(
+                'Update Editor data?',
+                f'This config is assigned to {len(assigned)} Editor tab(s). Save and update those workspaces?'
+            )
+            if not answer:
+                return
+        content = doc['editor'].get('1.0', 'end-1c')
+        try:
+            path.write_text(content, encoding='utf-8')
+            doc['editor'].edit_modified(False)
+        except OSError as exc:
+            messagebox.showerror('Save failed', str(exc))
+            return
+        if assigned:
+            previous_key = self.active_texture_path
+            for view_key, view in assigned:
+                self.texture_tabs.select(view['frame'])
+                self.on_texture_tab_changed()
+                self.import_config_paths(path, view_key)
+            if previous_key in self.texture_views:
+                self.texture_tabs.select(self.texture_views[previous_key]['frame'])
+                self.on_texture_tab_changed()
+        self.status.configure(text=f'Saved {path.name}' + (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else ''))
+        messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+, line)
+                    code_end = comment_match.start() if comment_match else len(line)
+                    if comment_match:
+                        widget.tag_add('comment', f'{line_no}.{comment_match.start()}', f'{line_no}.end')
+                    assignment = re.match(r'\s*([A-Za-z_][\w.-]*)\s*(=)\s*(.*)
+    def save_active_config(self):
+        selected = self.config_tabs.select()
+        if not selected:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        doc = next((item for item in self.config_documents.values() if str(item['frame']) == selected), None)
+        if not doc:
+            return
+        path = doc['path'].resolve()
+        key = str(path)
+        assigned = [
+            (view_key, view) for view_key, view in self.texture_views.items()
+            if view.get('config_path') and view['config_path'].resolve() == path
+        ]
+        if assigned:
+            answer = messagebox.askyesno(
+                'Update Editor data?',
+                f'This config is assigned to {len(assigned)} Editor tab(s). Save and update those workspaces?'
+            )
+            if not answer:
+                return
+        content = doc['editor'].get('1.0', 'end-1c')
+        try:
+            path.write_text(content, encoding='utf-8')
+            doc['editor'].edit_modified(False)
+        except OSError as exc:
+            messagebox.showerror('Save failed', str(exc))
+            return
+        if assigned:
+            previous_key = self.active_texture_path
+            for view_key, view in assigned:
+                self.texture_tabs.select(view['frame'])
+                self.on_texture_tab_changed()
+                self.import_config_paths(path, view_key)
+            if previous_key in self.texture_views:
+                self.texture_tabs.select(self.texture_views[previous_key]['frame'])
+                self.on_texture_tab_changed()
+        self.status.configure(text=f'Saved {path.name}' + (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else ''))
+        messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+, line[:code_end])
+                    if not assignment:
+                        continue
+                    attr = assignment.group(1).casefold()
+                    tag = key_tags.get(attr, 'key_default')
+                    key_start, key_end = assignment.span(1)
+                    widget.tag_add(tag, f'{line_no}.{key_start}', f'{line_no}.{key_end}')
+                    value_start = assignment.start(3)
+                    value_text = assignment.group(3)
+                    if value_text:
+                        widget.tag_add('value', f'{line_no}.{value_start}', f'{line_no}.{code_end}')
+                        for match in re.finditer(r'(?<![\w.])-?\d+(?:\.\d+)?', value_text):
+                            a, b = value_start + match.start(), value_start + match.end()
+                            widget.tag_add('number', f'{line_no}.{a}', f'{line_no}.{b}')
+                refresh_search(d)
+            d['highlight_after'] = widget.after(90, apply)
+
+        def refresh_search(d=doc):
+            widget = d['editor']
+            widget.tag_remove('search', '1.0', 'end')
+            widget.tag_remove('current_search', '1.0', 'end')
+            term = d['search_var'].get()
+            d['search_matches'] = []
+            d['search_index'] = -1
+            if not term:
+                return
+            pos = '1.0'
+            while True:
+                found = widget.search(term, pos, stopindex='end', nocase=True)
+                if not found:
+                    break
+                end = f'{found}+{len(term)}c'
+                d['search_matches'].append((found, end))
+                widget.tag_add('search', found, end)
+                pos = end
+            if d['search_matches']:
+                d['search_index'] = 0
+                found, end = d['search_matches'][0]
+                widget.tag_add('current_search', found, end)
+                widget.see(found)
+
+        def move_search(step, d=doc):
+            term = d['search_var'].get()
+            if not term:
+                d['search_entry'].focus_set()
+                return
+            refresh_search(d)
+            matches = d['search_matches']
+            if not matches:
+                self.status.configure(text=f'No matches for “{term}”')
+                return
+            index = d['search_index']
+            index = (index + step) % len(matches)
+            d['search_index'] = index
+            for tag in ('search', 'current_search'):
+                d['editor'].tag_remove(tag, '1.0', 'end')
+            for i, (start, end) in enumerate(matches):
+                d['editor'].tag_add('current_search' if i == index else 'search', start, end)
+            start, end = matches[index]
+            d['editor'].see(start)
+            d['editor'].mark_set('insert', end)
+            d['editor'].focus_set()
+            self.status.configure(text=f'Match {index + 1} of {len(matches)}')
+
+        ttk.Button(search_bar, text='↑', width=3,
+                   command=lambda: move_search(-1)).pack(side='left', padx=(0, 3))
+        ttk.Button(search_bar, text='↓', width=3,
+                   command=lambda: move_search(1)).pack(side='left', padx=(0, 5))
+        ttk.Button(search_bar, text='×', width=3,
+                   command=lambda: search_var.set('')).pack(side='left')
+        search_var.trace_add('write', lambda *_args: refresh_search())
+        search_entry.bind('<Return>', lambda _event: move_search(1))
+        search_entry.bind('<Shift-Return>', lambda _event: move_search(-1))
+        search_entry.bind('<Escape>', lambda _event: (search_var.set(''), editor.focus_set(), 'break')[-1])
+        editor.bind('<KeyRelease>', highlight_syntax, add='+')
+        editor.bind('<<Paste>>', lambda _event: editor.after_idle(highlight_syntax), add='+')
+        editor.bind('<<Cut>>', lambda _event: editor.after_idle(highlight_syntax), add='+')
+        editor.bind('<Control-f>', lambda _event: (search_entry.focus_set(), search_entry.select_range(0, 'end'), 'break')[-1])
+        editor.bind('<Control-F>', lambda _event: (search_entry.focus_set(), search_entry.select_range(0, 'end'), 'break')[-1])
+        highlight_syntax()
+
         self.config_tabs.add(frame, text='')
-        self.config_documents[key] = {'path': path, 'frame': frame, 'editor': editor}
         self._create_file_tab_header(self.config_tab_bar, self.config_tab_headers,
                                      key, path.name, frame,
-                                     lambda d=self.config_documents[key]: self.reload_config_tab(d),
-                                     lambda d=self.config_documents[key]: self.close_config_tab(d),
+                                     lambda d=doc: self.reload_config_tab(d),
+                                     lambda d=doc: self.close_config_tab(d),
                                      action_commands=[
-                                         ('Assign to editor tab...', lambda d=self.config_documents[key]: self.assign_config_to_editor_tab(d)),
-                                         ('Reload config', lambda d=self.config_documents[key]: self.reload_config_tab(d)),
+                                         ('Assign to editor tab...', lambda d=doc: self.assign_config_to_editor_tab(d)),
+                                         ('Reload config', lambda d=doc: self.reload_config_tab(d)),
                                      ])
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
