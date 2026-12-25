@@ -2282,14 +2282,15 @@ class IconStudio:
         self.open_texture(Path(path))
         texture_key_value = str(Path(path).resolve()).casefold()
         if texture_key_value in self.texture_views:
-            self._assign_config_to_editor_view(doc, texture_key_value)
+            self._assign_config_to_editor_view(
+                doc, texture_key_value, destination_page=self.editor_page)
 
     def _views_assigned_to_config(self, path):
         target = Path(path).resolve()
         return [(key, view) for key, view in self.texture_views.items()
                 if view.get('config_path') and view['config_path'].resolve() == target]
 
-    def _assign_config_to_editor_view(self, doc, texture_key_value):
+    def _assign_config_to_editor_view(self, doc, texture_key_value, destination_page=None):
         view = self.texture_views.get(texture_key_value)
         if not view:
             return
@@ -2331,6 +2332,10 @@ class IconStudio:
         self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
         self._save_settings()
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
+        if destination_page is not None:
+            self.main_tabs.select(destination_page)
+        return True
+
     def close_config_tab(self, doc):
         if doc['editor'].edit_modified():
             answer = messagebox.askyesnocancel(
@@ -4139,7 +4144,9 @@ class IconStudio:
         self.open_config_document(path, content=content)
         doc = self.config_documents.get(str(path).casefold())
         if doc:
-            self._assign_config_to_editor_view(doc, texture_key_value)
+            self._assign_config_to_editor_view(
+                doc, texture_key_value, destination_page=self.data_page)
+
     def import_config_paths(self, path, texture_key_value, content=None):
         view = self.texture_views.get(texture_key_value)
         if not view:
