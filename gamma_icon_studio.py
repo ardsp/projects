@@ -1197,6 +1197,7 @@ class IconStudio:
         style.layout('Hidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
         style.layout('Hidden.TNotebook.Tab', [])
         style.layout('MainHidden.TNotebook', [('Notebook.client', {'sticky': 'nswe'})])
+        style.layout('MainHidden.TNotebook.Tab', [])
         navigation = ttk.Frame(self.root)
         navigation.pack(fill='both', expand=True, padx=8, pady=8)
 
