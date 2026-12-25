@@ -2127,7 +2127,10 @@ class IconStudio:
         selected = notebook.select()
         for item in registry.values():
             active = str(item['frame']) == selected
-            item['select_button'].configure(state='disabled' if active else 'normal')
+            if active:
+                item['select_button'].state(['selected'])
+            else:
+                item['select_button'].state(['!selected'])
 
     def _on_config_tab_changed(self, event=None):
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
