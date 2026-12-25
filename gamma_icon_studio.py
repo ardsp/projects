@@ -1401,7 +1401,7 @@ class IconStudio:
             anchor='w', fill='x', pady=(2, 6))
         ttk.Button(
             settings_frame,
-            text='Transfer selected\\ncoordinates',
+            text='Transfer selected\ncoordinates',
             command=self.match_selected_entry_to_grid
         ).pack(fill='x', pady=(2, 4))
         ttk.Button(settings_frame, text='Create new entry',
