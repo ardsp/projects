@@ -1284,9 +1284,18 @@ class IconStudio:
         ttk.Label(right, text='Config file').pack(anchor='w')
         ttk.Entry(right, textvariable=self.config_file, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
         ttk.Separator(right).pack(fill='x', pady=5)
-        ttk.Label(right, text='Selected grid coordinates').pack(anchor='w', pady=(3, 5))
-        coords = ttk.Frame(right)
-        coords.pack(fill='x')
+        # Keep coordinate controls and entry actions together above the lists.
+        controls_frame = ttk.Frame(right)
+        controls_frame.pack(fill='x', pady=(3, 4))
+        controls_frame.columnconfigure(0, weight=1)
+        controls_frame.columnconfigure(1, weight=1)
+
+        coordinate_column = ttk.Frame(controls_frame)
+        coordinate_column.grid(row=0, column=0, sticky='nw', padx=(0, 8))
+
+        ttk.Label(coordinate_column, text='Selected grid coordinates').pack(anchor='w', pady=(0, 5))
+        coords = ttk.Frame(coordinate_column)
+        coords.pack(anchor='w')
         for label, var, col in [('X', self.x, 0), ('Y', self.y, 1), ('Width', self.w, 2), ('Height', self.h, 3)]:
             cell = ttk.Frame(coords)
             cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
@@ -1295,26 +1304,39 @@ class IconStudio:
                         command=self.update_selection_from_fields).pack(anchor='w')
         for var in (self.x, self.y, self.w, self.h):
             var.trace_add('write', lambda *_: self.update_selection_from_fields())
+
+        ttk.Label(coordinate_column, text='Entry grid coordinates').pack(anchor='w', pady=(10, 5))
+        entry_coords = ttk.Frame(coordinate_column)
+        entry_coords.pack(anchor='w')
+        for label, var, col in [('X', self.entry_x, 0), ('Y', self.entry_y, 1),
+                                ('Width', self.entry_w, 2), ('Height', self.entry_h, 3)]:
+            cell = ttk.Frame(entry_coords)
+            cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
+            ttk.Label(cell, text=label).pack(anchor='w')
+            ttk.Label(cell, textvariable=var, width=5, relief='sunken', anchor='center').pack(anchor='w')
+
+        settings_frame = ttk.Frame(controls_frame)
+        settings_frame.grid(row=0, column=1, sticky='new')
+        ttk.Label(settings_frame, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
+        ttk.Label(settings_frame, text='Name').pack(anchor='w')
+        ttk.Entry(settings_frame, textvariable=self.section, width=100).pack(anchor='w', pady=(2, 6))
+        ttk.Button(
+            settings_frame,
+            text='Match icon grid coordinates\nto selected grid coordinates',
+            command=self.match_selected_entry_to_grid
+        ).pack(fill='x', pady=(2, 4))
+        ttk.Button(settings_frame, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
+        ttk.Button(settings_frame, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
+        ttk.Button(settings_frame, text='Remove entry', command=self.remove_entry).pack(fill='x', pady=(4, 0))
+
         lists_frame = ttk.Frame(right)
-        lists_frame.pack(fill='both', expand=True, pady=(8, 4))
+        lists_frame.pack(fill='both', expand=True, pady=(4, 4))
         lists_frame.rowconfigure(0, weight=1)
         lists_frame.columnconfigure(0, weight=1)
         lists_frame.columnconfigure(1, weight=1)
 
-        configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
-        configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
-        entry_frame = ttk.Frame(configured_frame)
-        entry_frame.pack(fill='both', expand=True)
-        self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
-                                     selectbackground='#ffdf4d', selectforeground='#202020')
-        entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
-        self.entry_list.configure(yscrollcommand=entry_scroll.set)
-        self.entry_list.pack(side='left', fill='both', expand=True)
-        entry_scroll.pack(side='right', fill='y')
-        self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
-
         matches_frame = ttk.LabelFrame(lists_frame, text='Entries using selected tiles', padding=5)
-        matches_frame.grid(row=0, column=1, sticky='nsew', padx=(4, 0))
+        matches_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
         match_frame = ttk.Frame(matches_frame)
         match_frame.pack(fill='both', expand=True)
         self.tile_match_list = tk.Listbox(match_frame, height=10, activestyle='dotbox')
@@ -1324,17 +1346,17 @@ class IconStudio:
         match_scroll.pack(side='right', fill='y')
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
 
-        ttk.Label(right, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(4, 3))
-        ttk.Label(right, text='Name').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.section, width=100).pack(anchor='w', pady=(2, 6))
-        ttk.Button(
-            right,
-            text='Match icon grid coordinates\nto selected grid coordinates',
-            command=self.match_selected_entry_to_grid
-        ).pack(fill='x', pady=(2, 4))
-        ttk.Button(right, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
-        ttk.Button(right, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
-        ttk.Button(right, text='Remove entry', command=self.remove_entry).pack(fill='x', pady=(4, 0))
+        configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
+        configured_frame.grid(row=0, column=1, sticky='nsew', padx=(4, 0))
+        entry_frame = ttk.Frame(configured_frame)
+        entry_frame.pack(fill='both', expand=True)
+        self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
+                                     selectbackground='#ffdf4d', selectforeground='#202020')
+        entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
+        self.entry_list.configure(yscrollcommand=entry_scroll.set)
+        self.entry_list.pack(side='left', fill='both', expand=True)
+        entry_scroll.pack(side='right', fill='y')
+        self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
 
     def _build_data_page(self):
         dirs = ttk.Frame(self.data_page, padding=(8, 8, 8, 8))
