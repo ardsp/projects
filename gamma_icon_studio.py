@@ -408,6 +408,7 @@ class IconStudio:
         self.entry_h = tk.IntVar(value=1)
 
         self._build_ui()
+        self._install_tooltips()
         for variable in (self.tile, self.grid_cols, self.grid_rows, self.grid_visible):
             variable.trace_add('write', self._on_view_settings_changed)
         self.track_entry.trace_add('write', lambda *_args: self._save_settings())
@@ -1080,10 +1081,82 @@ class IconStudio:
             self.log_body.pack(fill='both', expand=False, padx=4, pady=(0, 4))
             icon = self._load_ui_icon('chevrons-down.png', 18)
             self.log_toggle.configure(image=icon, text='' if icon else '⌄')
+            self.log_toggle._tooltip_text = 'Collapse log'
         else:
             self.log_body.pack_forget()
             icon = self._load_ui_icon('chevrons-up.png', 18)
             self.log_toggle.configure(image=icon, text='' if icon else '⌃')
+            self.log_toggle._tooltip_text = 'Expand log'
+
+    def _install_tooltips(self):
+        """Install one delayed tooltip handler for every ttk button and menu button."""
+        self._tooltip_delay_ms = 1500
+        self._tooltip_after_ids = {}
+        self._tooltip_window = None
+        for widget_class in ('TButton', 'TMenubutton'):
+            self.root.bind_class(widget_class, '<Enter>', self._on_tooltip_enter, add='+')
+            self.root.bind_class(widget_class, '<Leave>', self._on_tooltip_leave, add='+')
+            self.root.bind_class(widget_class, '<ButtonPress>', self._on_tooltip_leave, add='+')
+
+    def _on_tooltip_enter(self, event):
+        widget = event.widget
+        tooltip = getattr(widget, '_tooltip_text', '')
+        if not tooltip:
+            try:
+                tooltip = widget.cget('text')
+            except tk.TclError:
+                tooltip = ''
+        tooltip = str(tooltip).strip()
+        if not tooltip or tooltip == '×':
+            return
+        self._on_tooltip_leave(event)
+        try:
+            after_id = self.root.after(
+                self._tooltip_delay_ms,
+                lambda w=widget, t=tooltip, x=event.x_root, y=event.y_root:
+                    self._show_tooltip(w, t, x, y))
+            self._tooltip_after_ids[widget] = after_id
+        except tk.TclError:
+            pass
+
+    def _on_tooltip_leave(self, event):
+        widget = event.widget
+        after_id = self._tooltip_after_ids.pop(widget, None)
+        if after_id is not None:
+            try:
+                self.root.after_cancel(after_id)
+            except tk.TclError:
+                pass
+        self._hide_tooltip()
+
+    def _show_tooltip(self, widget, tooltip, x, y):
+        self._tooltip_after_ids.pop(widget, None)
+        try:
+            if not widget.winfo_exists() or not widget.winfo_ismapped():
+                return
+            self._hide_tooltip()
+            window = tk.Toplevel(self.root)
+            window.wm_overrideredirect(True)
+            window.attributes('-topmost', True)
+            label = tk.Label(
+                window, text=tooltip, justify='left',
+                background='#FFF9D9', foreground='#202020',
+                relief='solid', borderwidth=1,
+                font=('Segoe UI', 9), padx=6, pady=3)
+            label.pack()
+            window.geometry(f'+{x + 14}+{y + 18}')
+            self._tooltip_window = window
+        except tk.TclError:
+            self._hide_tooltip()
+
+    def _hide_tooltip(self):
+        window = getattr(self, '_tooltip_window', None)
+        self._tooltip_window = None
+        if window is not None:
+            try:
+                window.destroy()
+            except tk.TclError:
+                pass
 
     def _build_ui(self):
         # Reserve a dedicated footer row before the expanding notebook. Packing
@@ -1107,6 +1180,7 @@ class IconStudio:
             image=initial_log_icon, width=3, command=self._toggle_log,
             takefocus=False)
         self.log_toggle.pack(side='left', padx=4, pady=1)
+        self.log_toggle._tooltip_text = 'Expand log'
         self.log_body = ttk.Frame(self.log_frame)
         self.log_text = tk.Text(
             self.log_body, height=10, wrap='word', state='disabled',
@@ -1126,6 +1200,7 @@ class IconStudio:
         navigation.pack(fill='both', expand=True, padx=8, pady=8)
         self.file_menu_button = ttk.Menubutton(
             navigation, text='File ▾', style='TNotebook.Tab', direction='below')
+        self.file_menu_button._tooltip_text = 'Open textures and export files'
         self.file_menu = tk.Menu(self.file_menu_button, tearoff=False)
         self.file_menu.add_command(label='Open texture...', command=self.open_texture_dialog)
         self.file_menu.add_command(
@@ -1141,7 +1216,7 @@ class IconStudio:
         # Use the same native ttk button treatment as the log expand/retract control.
         self.left_command_bar = ttk.Frame(navigation)
         self.left_command_bar.pack(side='left', fill='y', anchor='nw', padx=(0, 4))
-        self.file_menu_button.pack(fill='x', pady=(2, 4))
+        self.file_menu_button.pack(side='left', fill='y', anchor='n', padx=(0, 4), pady=(2, 0))
         self.sidebar_icon_buttons = []
         sidebar_actions = (
             ('clipboard-copy.png', self.copy_selected_tiles, 'Copy selected tiles'),
@@ -2037,6 +2112,8 @@ class IconStudio:
         close_button = ttk.Button(
             header, text='×', width=2, style='Toolbutton', command=close_command)
         close_button.pack(side='left', fill='y')
+        select_button._tooltip_text = f'Select {title}'
+        close_button._tooltip_text = f'Close {title}'
         header.pack(side='left', padx=(0, 2), pady=1)
         registry[key] = {
             'frame': frame, 'header': header,
