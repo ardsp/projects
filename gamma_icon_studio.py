@@ -4521,9 +4521,14 @@ class IconStudio:
             return
         index += 1
         self._diagnostic_typewriter_index = index
-        self.diagnostic_list.delete(0, 'end')
-        self.diagnostic_list.insert('end', message[:index])
-        self.diagnostic_list.yview_moveto(0)
+        # Update only the dedicated success row; never clear diagnostic results.
+        last_index = self.diagnostic_list.size() - 1
+        if last_index < 0:
+            self.diagnostic_list.insert('end', message[:index])
+        else:
+            self.diagnostic_list.delete(last_index)
+            self.diagnostic_list.insert(last_index, message[:index])
+        self.diagnostic_list.yview_moveto('end')
         if index < len(message):
             self._diagnostic_typing_after = self.after(
                 28, self._type_diagnostic_message)
