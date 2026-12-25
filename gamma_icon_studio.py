@@ -2305,14 +2305,31 @@ class IconStudio:
                 f'{view["path"].name} has unsaved configured-entry changes.\n\n'
                 'Assigning this config will replace those entry changes. Continue?'):
             return
+        previous_assignments = self._views_assigned_to_config(doc['path'])
         self.texture_tabs.select(view['frame'])
         self.on_texture_tab_changed()
         content = doc['editor'].get('1.0', 'end-1c')
         if not self.import_config_paths(doc['path'], texture_key_value, content=content):
             return
+        # A config has one matching texture. Detach any previous texture only
+        # after the new assignment succeeds, preserving its already-loaded entries.
+        for previous_key, previous_view in previous_assignments:
+            if previous_key == texture_key_value:
+                continue
+            previous_view['config_path'] = None
+            previous_view['current_editor_config_path'] = None
+            self._set_tab_action_label(self.texture_tab_headers, previous_key, 0, 'Assign config...')
+            if self.active_texture_path == previous_key:
+                self.current_editor_config_path = None
+                self.config_file.set('')
+        if current and current.resolve() != doc['path'].resolve():
+            old_doc_key = str(current.resolve()).casefold()
+            if not self._views_assigned_to_config(current):
+                self._set_tab_action_label(self.config_tab_headers, old_doc_key, 0, 'Assign texture...')
         self._set_tab_action_label(self.texture_tab_headers, texture_key_value, 0, 'Reassign config...')
         doc_key = str(doc['path'].resolve()).casefold()
         self._set_tab_action_label(self.config_tab_headers, doc_key, 0, 'Reassign texture...')
+        self._save_settings()
         self._set_status(f'Assigned {doc["path"].name} to {view["path"].name}')
     def close_config_tab(self, doc):
         if doc['editor'].edit_modified():
