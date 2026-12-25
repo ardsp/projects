@@ -4162,6 +4162,11 @@ class IconStudio:
             messagebox.showinfo('No config assigned', 'Assign a config to this texture before reloading it.')
             return
         path = view['config_path'].resolve()
+        if view.get('entries_modified', False) and not messagebox.askyesno(
+                'Replace unsaved entry changes?',
+                f'{view["path"].name} has unsaved configured-entry changes.\\n\\n'
+                'Reloading its assigned config will replace those entry changes. Continue?'):
+            return
         doc = self.config_documents.get(str(path).casefold())
         if doc:
             if not self.reload_config_tab(doc):
@@ -4173,11 +4178,6 @@ class IconStudio:
             except (OSError, UnicodeError) as exc:
                 messagebox.showerror('Could not reload config', f'{path}\\n{exc}')
                 return
-        if view.get('entries_modified', False) and not messagebox.askyesno(
-                'Replace unsaved entry changes?',
-                f'{view["path"].name} has unsaved configured-entry changes.\\n\\n'
-                'Reloading its assigned config will replace those entry changes. Continue?'):
-            return
         if self.import_config_paths(path, texture_key_value, content=content):
             self._set_status(f'Reloaded config {path.name} for {view["path"].name}')
 
