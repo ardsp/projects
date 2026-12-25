@@ -1332,8 +1332,10 @@ class IconStudio:
 
         editor_workspace = ttk.Frame(right)
         editor_workspace.grid(row=1, column=0, columnspan=2, sticky='nsew', pady=(2, 4))
-        editor_workspace.columnconfigure(0, weight=3, uniform='editor_diagnostics')
-        editor_workspace.columnconfigure(1, weight=3, uniform='editor_diagnostics')
+        # Keep the coordinate controls at their natural width. The diagnostics
+        # column receives the remaining space and sits immediately beside them.
+        editor_workspace.columnconfigure(0, weight=0)
+        editor_workspace.columnconfigure(1, weight=1)
         editor_workspace.rowconfigure(0, weight=0)
         editor_workspace.rowconfigure(1, weight=0)
         editor_workspace.rowconfigure(2, weight=0)
@@ -1373,27 +1375,38 @@ class IconStudio:
         settings_heading = ttk.Label(
             editor_workspace, text='Entry settings',
             font=('Segoe UI', 10, 'bold'))
-        settings_heading.grid(row=1, column=0, sticky='w', pady=(5, 3))
+        settings_heading.grid(row=1, column=0, columnspan=2, sticky='w',
+                              pady=(5, 3))
 
         entry_actions = ttk.Frame(editor_workspace)
-        entry_actions.grid(row=2, column=0, sticky='ew')
-        ttk.Label(entry_actions, text='Name').pack(side='left', padx=(0, 4))
-        ttk.Entry(entry_actions, textvariable=self.section, width=18).pack(
-            side='left', padx=(0, 6))
+        entry_actions.grid(row=2, column=0, columnspan=2, sticky='ew')
+        entry_actions.columnconfigure(0, weight=0)
+        entry_actions.columnconfigure(1, weight=1)
+        entry_actions.columnconfigure(2, weight=3)
+        entry_actions.columnconfigure(3, weight=1)
+        entry_actions.columnconfigure(4, weight=1)
+        entry_actions.columnconfigure(5, weight=1)
+        ttk.Label(entry_actions, text='Name').grid(
+            row=0, column=0, sticky='w', padx=(0, 4))
+        ttk.Entry(entry_actions, textvariable=self.section, width=18).grid(
+            row=0, column=1, sticky='ew', padx=(0, 6))
         ttk.Button(
             entry_actions, text='Transfer selected coordinates',
             command=self.match_selected_entry_to_grid
-        ).pack(side='left', padx=(0, 4))
+        ).grid(row=0, column=2, sticky='ew', padx=(0, 4))
         ttk.Button(entry_actions, text='New entry',
-                   command=self.create_entry).pack(side='left', padx=(0, 4))
+                   command=self.create_entry).grid(
+                       row=0, column=3, sticky='ew', padx=(0, 4))
         ttk.Button(entry_actions, text='Rename entry',
-                   command=self.rename_selected_entry).pack(side='left', padx=(0, 4))
+                   command=self.rename_selected_entry).grid(
+                       row=0, column=4, sticky='ew', padx=(0, 4))
         ttk.Button(entry_actions, text='Remove entry',
-                   command=self.remove_entry).pack(side='left')
+                   command=self.remove_entry).grid(
+                       row=0, column=5, sticky='ew')
 
         diagnostics_frame = ttk.Frame(editor_workspace, padding=0)
         diagnostics_frame.grid(row=0, column=1, rowspan=2, sticky='nsew',
-                               padx=(8, 0))
+                               padx=(4, 0))
         diagnostics_frame.columnconfigure(0, weight=1)
         diagnostics_frame.rowconfigure(1, weight=1)
         self.check_entries_button = ttk.Button(
