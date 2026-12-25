@@ -4530,7 +4530,7 @@ class IconStudio:
             self.diagnostic_list.insert(last_index, message[:index])
         self.diagnostic_list.yview_moveto('end')
         if index < len(message):
-            self._diagnostic_typing_after = self.after(
+            self._diagnostic_typing_after = self.diagnostic_list.after(
                 28, self._type_diagnostic_message)
 
     def _navigate_diagnostic_issue(self, event=None):
