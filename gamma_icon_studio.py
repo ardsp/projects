@@ -3707,13 +3707,13 @@ class IconStudio:
                 if current_section:
                     # Catch recognized properties written without an equals sign,
                     # including bare keys and lines such as "inv_grid_y  0".
-                    malformed = re.match(r'^([A-Za-z_][A-Za-z0-9_]*)\b(?:\s+(.*))?
-                    if malformed and malformed.group(1).casefold() in known_properties:
-                        malformed_key = malformed.group(1).casefold()
+                    malformed_parts = stripped.split(None, 1)
+                    malformed_key = malformed_parts[0].casefold() if malformed_parts else ''
+                    if malformed_key in known_properties:
                         section_keys[current_section].setdefault(malformed_key, line_no)
                         detail = (
                             f'{malformed_key} is missing its "=" assignment operator'
-                            if malformed.group(2)
+                            if len(malformed_parts) > 1
                             else f'{malformed_key} has no value or "=" assignment operator'
                         )
                         issues.append({
