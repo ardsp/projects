@@ -1307,10 +1307,11 @@ class IconStudio:
         # Clip the visible tab headers to the space left of the selector.
         # Additional tabs remain available through the chevron menu.
         self.texture_tab_canvas = tk.Canvas(
-            texture_tab_bar, height=30, highlightthickness=0, bd=0)
+            texture_tab_bar, height=30, highlightthickness=0, bd=0,
+            xscrollincrement=24)
         self.texture_tab_canvas.pack(side='left', fill='x', expand=True)
         self.texture_tab_header_bar = ttk.Frame(self.texture_tab_canvas)
-        self.texture_tab_canvas.create_window(
+        self.texture_tab_window_id = self.texture_tab_canvas.create_window(
             (0, 0), window=self.texture_tab_header_bar, anchor='nw')
         self.texture_tab_header_bar.bind(
             '<Configure>',
@@ -1320,6 +1321,11 @@ class IconStudio:
             '<Configure>',
             lambda _event: self._update_tab_scrollregion(
                 self.texture_tab_canvas, self.texture_tab_headers))
+        # Bind globally so wheel input also works over the embedded tab buttons.
+        # The handler checks the pointer location and ignores the rest of the UI.
+        self.root.bind_all('<MouseWheel>', self._on_texture_tab_mousewheel, add='+')
+        self.root.bind_all('<Button-4>', self._on_texture_tab_mousewheel, add='+')
+        self.root.bind_all('<Button-5>', self._on_texture_tab_mousewheel, add='+')
 
         self.texture_tabs = ttk.Notebook(left, style='Hidden.TNotebook')
         self.texture_tabs.pack(fill='both', expand=True)
@@ -2221,11 +2227,71 @@ class IconStudio:
         finally:
             self.texture_tab_menu.grab_release()
 
+    def _on_texture_tab_mousewheel(self, event):
+        """Scroll texture tabs horizontally only while the pointer is over their strip."""
+        try:
+            widget = self.root.winfo_containing(event.x_root, event.y_root)
+            while widget is not None and widget is not self.texture_tab_canvas:
+                widget = getattr(widget, 'master', None)
+            if widget is not self.texture_tab_canvas:
+                return
+
+            if getattr(event, 'num', None) == 4:
+                steps = -2
+            elif getattr(event, 'num', None) == 5:
+                steps = 2
+            else:
+                delta = getattr(event, 'delta', 0)
+                steps = -int(delta / 120) * 2
+                if steps == 0 and delta:
+                    steps = -1 if delta > 0 else 1
+            if steps:
+                self.texture_tab_canvas.xview_scroll(steps, 'units')
+            return 'break'
+        except (tk.TclError, AttributeError):
+            return
+
+    def _ensure_texture_tab_visible(self, frame):
+        """Reveal a selected texture tab, right-aligning it only when needed."""
+        try:
+            item = next(
+                (entry for entry in self.texture_tab_headers.values()
+                 if entry['frame'] is frame),
+                None,
+            )
+            if item is None:
+                return
+
+            canvas = self.texture_tab_canvas
+            canvas.update_idletasks()
+            header = item['header']
+            left = header.winfo_x()
+            right = left + header.winfo_width()
+            viewport_width = max(1, canvas.winfo_width())
+            current_left = canvas.canvasx(0)
+            current_right = current_left + viewport_width
+
+            # Keep the current position if the entire tab is already visible.
+            # Otherwise, align its right edge immediately before the chevron.
+            if left >= current_left and right <= current_right:
+                return
+
+            bounds = canvas.bbox('all')
+            if not bounds:
+                return
+            total_width = max(1, bounds[2] - bounds[0])
+            target_left = max(0, right - viewport_width)
+            target_left = min(target_left, max(0, total_width - viewport_width))
+            canvas.xview_moveto(target_left / total_width)
+        except tk.TclError:
+            return
+
     def _select_texture_from_menu(self, frame):
         try:
             if str(frame) in self.texture_tabs.tabs():
                 self.texture_tabs.select(frame)
                 self.on_texture_tab_changed()
+                self._ensure_texture_tab_visible(frame)
         except tk.TclError:
             pass
 
