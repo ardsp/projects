@@ -3657,7 +3657,7 @@ class IconStudio:
         section_keys = {}
         section_entries = {}
         required = {'icons_texture', 'inv_grid_x', 'inv_grid_y'}
-        numeric = required | {'inv_grid_width', 'inv_grid_height'}
+        numeric = {'inv_grid_x', 'inv_grid_y', 'inv_grid_width', 'inv_grid_height'}
         known_properties = required | {'inv_grid_width', 'inv_grid_height'}
         texture_root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
 
