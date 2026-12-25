@@ -362,6 +362,7 @@ class IconStudio:
         self._entry_sources_store = {}
         self.editor_config_paths = set()
         self.config_documents = {}
+        self._diagnostic_window = None
         self.texture_views = {}
         # Keep recently used decoded textures across tab closes/reopens.
         self.texture_image_cache = OrderedDict()
@@ -3601,15 +3602,21 @@ class IconStudio:
         self.entry_h.set(entry.get('h', 1))
         self.update_selection_rect()
 
-    def _show_diagnostic_results(self, title, issues, line_navigator=None,
-                                 repair_callback=None, repair_label='Fix errors'):
-        dialog = tk.Toplevel(self.root)
+    def _show_diagnostic_results(self, title, issues, line_navigator=None):
+        dialog = self._diagnostic_window
+        if dialog is None or not dialog.winfo_exists():
+            dialog = tk.Toplevel(self.root)
+            self._diagnostic_window = dialog
+            dialog.transient(self.root)
+            dialog.geometry('760x420')
+            dialog.protocol('WM_DELETE_WINDOW', lambda d=dialog: (
+                setattr(self, '_diagnostic_window', None), d.destroy()
+            ))
         dialog.title(title)
-        dialog.transient(self.root)
-        dialog.geometry('760x420')
+        for child in dialog.winfo_children():
+            child.destroy()
         content = ttk.Frame(dialog, padding=10)
         content.pack(fill='both', expand=True)
-
         if not issues:
             ttk.Label(content, text='No problems found.',
                       font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 8))
@@ -3617,14 +3624,13 @@ class IconStudio:
             ttk.Label(content, text=f'Found {len(issues)} potential issue(s):').pack(anchor='w', pady=(0, 6))
             listing_frame = ttk.Frame(content)
             listing_frame.pack(fill='both', expand=True)
-            listing = tk.Listbox(listing_frame, activestyle='dotbox')
+            listing = tk.Listbox(listing_frame, activestyle='dotbox', exportselection=False)
             scrollbar = ttk.Scrollbar(listing_frame, orient='vertical', command=listing.yview)
             listing.configure(yscrollcommand=scrollbar.set)
             listing.pack(side='left', fill='both', expand=True)
             scrollbar.pack(side='right', fill='y')
             for issue in issues:
                 listing.insert('end', issue['message'])
-
             if line_navigator:
                 def open_issue(_event=None):
                     selection = listing.curselection()
@@ -3633,20 +3639,15 @@ class IconStudio:
                     line_no = issues[selection[0]].get('line')
                     if line_no:
                         line_navigator(line_no)
-                        dialog.destroy()
-                listing.bind('<Double-Button-1>', open_issue)
-                ttk.Label(content, text='Double-click an issue to jump to its line.').pack(
-                    anchor='w', pady=(6, 0))
-
+                listing.bind('<ButtonRelease-1>', open_issue)
+                listing.bind('<Return>', open_issue)
+                ttk.Label(content, text='Click an issue to jump to its line in the editor.').pack(anchor='w', pady=(6, 0))
         buttons = ttk.Frame(content)
         buttons.pack(side='bottom', fill='x', pady=(8, 0))
-        if repair_callback:
-            ttk.Button(buttons, text=repair_label, command=lambda: (
-                dialog.destroy(), repair_callback()
-            )).pack(side='left')
         ttk.Button(buttons, text='Close', command=dialog.destroy).pack(side='right')
+        dialog.deiconify()
+        dialog.lift()
         self._center_dialog(dialog)
-
 
     def check_config_document(self, doc):
         editor = doc['editor']
@@ -3882,57 +3883,8 @@ class IconStudio:
             editor.see(f'{line_no}.0')
             editor.focus_set()
 
-        def repair_headers():
-            current_lines = editor.get('1.0', 'end-1c').splitlines()
-            repaired = 0
-            for index, line in enumerate(current_lines):
-                stripped = line.strip()
-                if not stripped.startswith(('!', '@')):
-                    continue
-                prefix_char = stripped[0]
-                body = stripped[1:].strip()
-                if (body.startswith('[') and body.endswith(']') and
-                        body.count('[') == 1 and body.count(']') == 1):
-                    # Normalize whitespace between the marker and bracket:
-                    # "! [name]" is malformed but fully recoverable.
-                    if stripped[1:] != body:
-                        leading = line[:len(line) - len(line.lstrip())]
-                        suffix = line[len(line.rstrip()):]
-                        current_lines[index] = f'{leading}{prefix_char}{body}{suffix}'
-                        repaired += 1
-                    continue
-                # Recover common missing/mismatched bracket forms such as
-                # "!name]", "![name", and "! name". Never guess an empty name.
-                name = body.strip('[]').strip()
-                if not name or any(char in name for char in '[]='):
-                    continue
-                leading = line[:len(line) - len(line.lstrip())]
-                suffix = line[len(line.rstrip()):]
-                current_lines[index] = f'{leading}{prefix_char}[{name}]{suffix}'
-                repaired += 1
-            if repaired:
-                editor.delete('1.0', 'end')
-                editor.insert('1.0', '\n'.join(current_lines))
-                editor.edit_modified(True)
-                doc['highlight_syntax']()
-                messagebox.showwarning(
-                    'Headers corrected — verify atlas tiles',
-                    f'Corrected {repaired} malformed header(s).\n\n'
-                    'Please verify the corresponding tiles and coordinates yourself. '
-                    'The repair only fixes header syntax; it cannot determine whether '
-                    'each entry points to the intended icon.'
-                )
-                self.check_config_document(doc)
-            else:
-                messagebox.showinfo(
-                    'No safe automatic fixes',
-                    'No malformed header could be corrected safely. Please edit the listed lines manually.'
-                )
-
         self._show_diagnostic_results(
-            f'Config check — {doc["path"].name}', issues, navigate,
-            repair_callback=repair_headers,
-            repair_label='Fix header syntax'
+            f'Config check — {doc["path"].name}', issues, navigate
         )
 
 
@@ -4402,20 +4354,48 @@ class IconStudio:
 
         text_frame = ttk.Frame(frame)
         text_frame.pack(fill='both', expand=True)
+        line_numbers = tk.Text(
+            text_frame, width=5, padx=5, pady=6, wrap='none',
+            font=('Consolas', 10), takefocus=0, state='disabled',
+            background='#eeeeee', foreground='#777777',
+            borderwidth=0, highlightthickness=0
+        )
         editor = tk.Text(
             text_frame, wrap='none', undo=True, font=('Consolas', 10),
             padx=8, pady=6, tabs=('4c',)
         )
+        def refresh_line_numbers(_event=None):
+            try:
+                if not editor.winfo_exists() or not line_numbers.winfo_exists():
+                    return
+                count = int(editor.index('end-1c').split('.')[0])
+                width = max(4, len(str(count)) + 1)
+                line_numbers.configure(width=width, state='normal')
+                line_numbers.delete('1.0', 'end')
+                line_numbers.insert('1.0', '\n'.join(str(number) for number in range(1, count + 1)))
+                line_numbers.configure(state='disabled')
+                first, _last = editor.yview()
+                line_numbers.yview_moveto(first)
+            except tk.TclError:
+                pass
+        def sync_editor_scroll(first, last):
+            yscroll.set(first, last)
+            try:
+                line_numbers.yview_moveto(first)
+            except tk.TclError:
+                pass
         yscroll = ttk.Scrollbar(text_frame, orient='vertical', command=editor.yview)
         xscroll = ttk.Scrollbar(text_frame, orient='horizontal', command=editor.xview)
-        editor.configure(yscrollcommand=yscroll.set, xscrollcommand=xscroll.set)
-        editor.grid(row=0, column=0, sticky='nsew')
-        yscroll.grid(row=0, column=1, sticky='ns')
-        xscroll.grid(row=1, column=0, sticky='ew')
+        editor.configure(yscrollcommand=sync_editor_scroll, xscrollcommand=xscroll.set)
+        line_numbers.grid(row=0, column=0, sticky='ns')
+        editor.grid(row=0, column=1, sticky='nsew')
+        yscroll.grid(row=0, column=2, sticky='ns')
+        xscroll.grid(row=1, column=1, sticky='ew')
         text_frame.rowconfigure(0, weight=1)
-        text_frame.columnconfigure(0, weight=1)
+        text_frame.columnconfigure(1, weight=1)
         editor.insert('1.0', content)
         editor.edit_modified(False)
+        refresh_line_numbers()
 
         syntax_colors = {
             'section': '#6b6b6b',
@@ -4437,6 +4417,7 @@ class IconStudio:
             'path': path, 'frame': frame, 'editor': editor,
             'search_var': search_var, 'search_entry': search_entry,
             'syntax_colors': syntax_colors, 'highlight_after': None,
+            'line_numbers': line_numbers, 'refresh_line_numbers': refresh_line_numbers,
             'search_matches': [], 'search_index': -1,
         }
         self.config_documents[key] = doc
@@ -4553,11 +4534,12 @@ class IconStudio:
             lambda _event: (search_var.set(''), editor.focus_set(), 'break')[-1]
         )
         editor.bind('<KeyRelease>', highlight_syntax, add='+')
+        editor.bind('<KeyRelease>', refresh_line_numbers, add='+')
         editor.bind(
-            '<<Paste>>', lambda _event: editor.after_idle(highlight_syntax), add='+'
+            '<<Paste>>', lambda _event: editor.after_idle(lambda: (highlight_syntax(), refresh_line_numbers())), add='+'
         )
         editor.bind(
-            '<<Cut>>', lambda _event: editor.after_idle(highlight_syntax), add='+'
+            '<<Cut>>', lambda _event: editor.after_idle(lambda: (highlight_syntax(), refresh_line_numbers())), add='+'
         )
         editor.bind(
             '<Control-f>',
