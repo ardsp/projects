@@ -480,6 +480,8 @@ class IconStudio:
 
     def _restore_texture_tabs(self):
         saved_tabs = self.settings.get('open_texture_tabs', [])
+        saved_config_tabs = self.settings.get('open_config_tabs', [])
+        config_paths_to_restore = []
         self._restoring_tab_settings = {}
         self._restoring_tabs = True
         if isinstance(saved_tabs, list):
@@ -491,9 +493,33 @@ class IconStudio:
                     key = str(path.resolve()).casefold()
                     self._restoring_tab_settings[key] = item
                     self.open_texture(path)
+                    # Keep assigned configs open in Data as well as restoring
+                    # their Editor-side entry data.
+                    for field in ('config_path', 'current_editor_config_path'):
+                        saved_config = item.get(field)
+                        if saved_config:
+                            config_paths_to_restore.append(saved_config)
                     config_path = Path(item['config_path']) if item.get('config_path') else None
                     if config_path and config_path.is_file() and 'entries' not in item:
                         self.import_config_paths(config_path, key)
+
+        # Restore every previously open Data config tab, including unassigned
+        # documents. Include assigned config paths for older settings files
+        # that predate the explicit open_config_tabs list.
+        if isinstance(saved_config_tabs, list):
+            config_paths_to_restore.extend(saved_config_tabs)
+        seen_config_paths = set()
+        for saved_path in config_paths_to_restore:
+            try:
+                config_path = Path(saved_path).resolve()
+                config_key = str(config_path).casefold()
+                if config_key in seen_config_paths or not config_path.is_file():
+                    continue
+                seen_config_paths.add(config_key)
+                self.open_config_document(config_path)
+            except (OSError, TypeError, ValueError):
+                continue
+
         self._restoring_tabs = False
         self._restoring_tab_settings = {}
         if self.texture_tabs.tabs():
@@ -501,6 +527,9 @@ class IconStudio:
             key = self.texture_views_by_tab_index(0)
             if key:
                 self._activate_texture(key)
+        if self.config_tabs.tabs():
+            self.config_tabs.select(self.config_tabs.tabs()[0])
+            self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
 
     def _apply_theme(self, theme):
         """Permanently apply and save the four editor color settings."""
@@ -967,6 +996,10 @@ class IconStudio:
             'icon_opacity': self.settings.get('icon_opacity', 0),
             'icon_color_opacity': self.settings.get('icon_color_opacity', 0),
             'theme_presets': self.settings.get('theme_presets', {}),
+            'open_config_tabs': [
+                str(doc['path'].resolve())
+                for doc in self.config_documents.values()
+            ],
             'open_texture_tabs': [
                 {
                     'path': str(view['path']),
@@ -2378,6 +2411,8 @@ class IconStudio:
         self.config_documents.pop(key, None)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
         self._set_status(f'Closed {doc["path"].name}')
 
     def reload_config_tab(self, doc):
@@ -4810,6 +4845,8 @@ class IconStudio:
         self.config_tabs.select(frame)
         self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
         self._update_config_tab_scrollregion()
+        if not getattr(self, '_restoring_tabs', False):
+            self._save_settings()
 
     def save_active_config(self):
         selected = self.config_tabs.select()
