@@ -4071,12 +4071,32 @@ class IconStudio:
             return
         self.texture_tabs.select(view['frame'])
         self.on_texture_tab_changed()
-        path = filedialog.askopenfilename(title=f'Import config for {view["path"].name}',
+        current = view.get('config_path')
+        title = ('Reassign config for ' if current else 'Assign config to ') + view['path'].name
+        path = filedialog.askopenfilename(title=title,
             initialdir=self.config_dir.get() or None,
             filetypes=[('Config files', '*.ltx *.ini *.cfg *.xml *.txt *.script'), ('All files', '*.*')])
-        if path:
-            self.import_config_paths(Path(path), texture_key_value)
-
+        if not path:
+            return
+        path = Path(path).resolve()
+        if current and current.resolve() != path:
+            if not messagebox.askyesno('Replace assigned config?',
+                    f'{view["path"].name} currently uses {current.name}.\n\nAssign {path.name} instead?'):
+                return
+        if view.get('entries_modified', False) and not messagebox.askyesno(
+                'Replace unsaved entry changes?',
+                f'{view["path"].name} has unsaved configured-entry changes.\n\n'
+                'Assigning this config will replace those entry changes. Continue?'):
+            return
+        try:
+            content = path.read_text(encoding='utf-8-sig')
+        except (OSError, UnicodeError) as exc:
+            messagebox.showerror('Import failed', f'{path}\n{exc}')
+            return
+        self.open_config_document(path, content=content)
+        doc = self.config_documents.get(str(path).casefold())
+        if doc:
+            self._assign_config_to_editor_view(doc, texture_key_value)
     def import_config_paths(self, path, texture_key_value):
         view = self.texture_views.get(texture_key_value)
         if not view:
