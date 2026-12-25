@@ -7143,7 +7143,22 @@ if __name__ == '__main__':
 
             missing = [key for key in required if key not in present]
             if missing:
-                insert_at = len(changed_lines) - len(block)
+                block_start = len(changed_lines) - len(block)
+                coordinate_positions = [
+                    position for position, line in enumerate(block)
+                    if (match := assignment_re.match(line)) and
+                    match.group(2).casefold() in values
+                ]
+                texture_positions = [
+                    position for position, line in enumerate(block)
+                    if re.match(r'^\\s*icons_texture\\s*=', line, re.IGNORECASE)
+                ]
+                if coordinate_positions:
+                    insert_at = block_start + max(coordinate_positions) + 1
+                elif texture_positions:
+                    insert_at = block_start + max(texture_positions) + 1
+                else:
+                    insert_at = block_start
                 additions = [f'{key} = {values[key]}' for key in missing]
                 changed_lines[insert_at:insert_at] = additions
 
