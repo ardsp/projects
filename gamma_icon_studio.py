@@ -4070,23 +4070,15 @@ class IconStudio:
         editor.edit_modified(False)
 
         syntax_colors = {
-            'section': '#8b5cf6',
-            'key_default': '#4f9bd9',
-            'icons_texture': '#16a085',
-            'inv_grid_x': '#d97706',
-            'inv_grid_y': '#d97706',
-            'inv_grid_width': '#d97706',
-            'inv_grid_height': '#d97706',
-            'value': '#d4d4d4',
-            'number': '#b5cea8',
-            'comment': '#6a9955',
+            'section': '#6b6b6b',
+            'icons_texture': '#52a5ff',
+            'inv_grid_xy': '#00cc58',
+            'inv_grid_wh': '#cc618f',
             'search': '#665c00',
             'current_search': '#a65e00',
         }
         for tag, color in syntax_colors.items():
-            if tag == 'search':
-                editor.tag_configure(tag, background=color, foreground='#ffffff')
-            elif tag == 'current_search':
+            if tag in ('search', 'current_search'):
                 editor.tag_configure(tag, background=color, foreground='#ffffff')
             else:
                 editor.tag_configure(tag, foreground=color)
@@ -4114,50 +4106,36 @@ class IconStudio:
                 try:
                     if not widget.winfo_exists():
                         return
-                    for tag in (
-                        'section', 'key_default', 'icons_texture', 'inv_grid_x',
-                        'inv_grid_y', 'inv_grid_width', 'inv_grid_height',
-                        'value', 'number', 'comment',
-                    ):
+                    for tag in ('section', 'icons_texture', 'inv_grid_xy', 'inv_grid_wh'):
                         widget.tag_remove(tag, '1.0', 'end')
 
                     line_count = int(widget.index('end-1c').split('.')[0])
-                    key_tags = {
+                    assignment_tags = {
                         'icons_texture': 'icons_texture',
-                        'inv_grid_x': 'inv_grid_x',
-                        'inv_grid_y': 'inv_grid_y',
-                        'inv_grid_width': 'inv_grid_width',
-                        'inv_grid_height': 'inv_grid_height',
+                        'inv_grid_x': 'inv_grid_xy',
+                        'inv_grid_y': 'inv_grid_xy',
+                        'inv_grid_width': 'inv_grid_wh',
+                        'inv_grid_height': 'inv_grid_wh',
                     }
                     for line_no in range(1, line_count + 1):
                         line = widget.get(f'{line_no}.0', f'{line_no}.end')
                         stripped = line.lstrip()
-                        if re.match(r'^\\s*(?:\\[[^\\]]+\\]|[@!]\\[[^\\]]+\\])\\s*$', line):
-                            start_col = len(line) - len(stripped)
-                            widget.tag_add('section', f'{line_no}.{start_col}', f'{line_no}.end')
+                        if not stripped:
                             continue
 
-                        comment_match = re.search(r'(?<!\\S)[;#].*$', line)
-                        code_end = comment_match.start() if comment_match else len(line)
-                        if comment_match:
-                            widget.tag_add('comment', f'{line_no}.{code_end}', f'{line_no}.end')
+                        if stripped.startswith(('!', '@')):
+                            widget.tag_add('section', f'{line_no}.0', f'{line_no}.end')
+                            continue
 
-                        code = line[:code_end]
-                        assignment = re.match(r'\\s*([A-Za-z_][\\w.-]*)\\s*(=)\\s*(.*)$', code)
+                        assignment = re.match(
+                            r'^\\s*([A-Za-z_][\\w.-]*)\\s*=.*$',
+                            line
+                        )
                         if not assignment:
                             continue
-                        attr = assignment.group(1).casefold()
-                        tag = key_tags.get(attr, 'key_default')
-                        key_start, key_end = assignment.span(1)
-                        widget.tag_add(tag, f'{line_no}.{key_start}', f'{line_no}.{key_end}')
-                        value_start = assignment.start(3)
-                        value_text = assignment.group(3)
-                        if value_text:
-                            widget.tag_add('value', f'{line_no}.{value_start}', f'{line_no}.{code_end}')
-                            for match in re.finditer(r'(?<![\\w.])-?\\d+(?:\\.\\d+)?', value_text):
-                                a = value_start + match.start()
-                                b = value_start + match.end()
-                                widget.tag_add('number', f'{line_no}.{a}', f'{line_no}.{b}')
+                        tag = assignment_tags.get(assignment.group(1).casefold())
+                        if tag:
+                            widget.tag_add(tag, f'{line_no}.0', f'{line_no}.end')
                 except tk.TclError:
                     return
 
