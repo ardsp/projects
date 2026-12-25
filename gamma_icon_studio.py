@@ -1310,65 +1310,89 @@ class IconStudio:
         self.texture_tabs.pack(fill='both', expand=True)
         self.texture_tabs.bind('<<NotebookTabChanged>>', self.on_texture_tab_changed)
 
-        ttk.Label(right, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(0, 8))
-        ttk.Label(right, text='Texture file').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.texture, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
-        ttk.Label(right, text='Config file').pack(anchor='w')
-        ttk.Entry(right, textvariable=self.config_file, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
-        ttk.Separator(right).pack(fill='x', pady=5)
-        # Keep coordinate controls and entry actions together above the lists.
-        controls_frame = ttk.Frame(right)
-        controls_frame.pack(fill='x', pady=(3, 4))
+        right.columnconfigure(0, weight=4)
+        right.columnconfigure(1, weight=2)
+        right.rowconfigure(0, weight=1)
+
+        editor_workspace = ttk.Frame(right)
+        editor_workspace.grid(row=0, column=0, sticky='nsew', padx=(0, 6))
+        editor_workspace.columnconfigure(0, weight=1)
+        editor_workspace.rowconfigure(3, weight=1)
+
+        ttk.Label(editor_workspace, text='Icon definition',
+                  font=('Segoe UI', 12, 'bold')).grid(
+            row=0, column=0, sticky='w', pady=(0, 8))
+        ttk.Label(editor_workspace, text='Texture file').grid(
+            row=1, column=0, sticky='w')
+        ttk.Entry(editor_workspace, textvariable=self.texture, state='disabled',
+                  width=50).grid(row=2, column=0, sticky='ew', pady=(2, 4))
+        ttk.Label(editor_workspace, text='Config file').grid(
+            row=3, column=0, sticky='w')
+        ttk.Entry(editor_workspace, textvariable=self.config_file, state='disabled',
+                  width=50).grid(row=4, column=0, sticky='ew', pady=(2, 6))
+        ttk.Separator(editor_workspace).grid(
+            row=5, column=0, sticky='ew', pady=4)
+
+        controls_frame = ttk.Frame(editor_workspace)
+        controls_frame.grid(row=6, column=0, sticky='ew', pady=(2, 4))
         controls_frame.columnconfigure(0, weight=1)
         controls_frame.columnconfigure(1, weight=1)
 
         coordinate_column = ttk.Frame(controls_frame)
-        coordinate_column.grid(row=0, column=0, sticky='nw', padx=(0, 8))
-
-        ttk.Label(coordinate_column, text='Selected grid coordinates').pack(anchor='w', pady=(0, 5))
+        coordinate_column.grid(row=0, column=0, sticky='nw', padx=(0, 5))
+        ttk.Label(coordinate_column, text='Selected grid coordinates').pack(
+            anchor='w', pady=(0, 5))
         coords = ttk.Frame(coordinate_column)
         coords.pack(anchor='w')
-        for label, var, col in [('X', self.x, 0), ('Y', self.y, 1), ('Width', self.w, 2), ('Height', self.h, 3)]:
+        for label, var, col in [('X', self.x, 0), ('Y', self.y, 1),
+                                ('Width', self.w, 2), ('Height', self.h, 3)]:
             cell = ttk.Frame(coords)
-            cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
+            cell.grid(row=0, column=col, padx=(0, 4), sticky='w')
             ttk.Label(cell, text=label).pack(anchor='w')
-            ttk.Spinbox(cell, from_=0, to=99999, width=5, textvariable=var,
+            ttk.Spinbox(cell, from_=0, to=99999, width=4, textvariable=var,
                         command=self.update_selection_from_fields).pack(anchor='w')
         for var in (self.x, self.y, self.w, self.h):
             var.trace_add('write', lambda *_: self.update_selection_from_fields())
 
-        ttk.Label(coordinate_column, text='Entry grid coordinates').pack(anchor='w', pady=(10, 5))
+        ttk.Label(coordinate_column, text='Entry grid coordinates').pack(
+            anchor='w', pady=(9, 5))
         entry_coords = ttk.Frame(coordinate_column)
         entry_coords.pack(anchor='w')
         for label, var, col in [('X', self.entry_x, 0), ('Y', self.entry_y, 1),
                                 ('Width', self.entry_w, 2), ('Height', self.entry_h, 3)]:
             cell = ttk.Frame(entry_coords)
-            cell.grid(row=0, column=col, padx=(0, 8), sticky='w')
+            cell.grid(row=0, column=col, padx=(0, 4), sticky='w')
             ttk.Label(cell, text=label).pack(anchor='w')
-            ttk.Label(cell, textvariable=var, width=5, relief='sunken', anchor='center').pack(anchor='w')
+            ttk.Label(cell, textvariable=var, width=4, relief='sunken',
+                      anchor='center').pack(anchor='w')
 
         settings_frame = ttk.Frame(controls_frame)
         settings_frame.grid(row=0, column=1, sticky='new')
-        ttk.Label(settings_frame, text='Entry settings', font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
+        ttk.Label(settings_frame, text='Entry settings',
+                  font=('Segoe UI', 10, 'bold')).pack(anchor='w', pady=(0, 3))
         ttk.Label(settings_frame, text='Name').pack(anchor='w')
-        ttk.Entry(settings_frame, textvariable=self.section, width=100).pack(anchor='w', pady=(2, 6))
+        ttk.Entry(settings_frame, textvariable=self.section, width=28).pack(
+            anchor='w', fill='x', pady=(2, 6))
         ttk.Button(
             settings_frame,
-            text='Match icon grid coordinates\nto selected grid coordinates',
+            text='Match icon grid coordinates\\nto selected grid coordinates',
             command=self.match_selected_entry_to_grid
         ).pack(fill='x', pady=(2, 4))
-        ttk.Button(settings_frame, text='Create new entry', command=self.create_entry).pack(fill='x', pady=4)
-        ttk.Button(settings_frame, text='Rename entry', command=self.rename_selected_entry).pack(fill='x', pady=4)
-        ttk.Button(settings_frame, text='Remove entry', command=self.remove_entry).pack(fill='x', pady=(4, 0))
+        ttk.Button(settings_frame, text='Create new entry',
+                   command=self.create_entry).pack(fill='x', pady=3)
+        ttk.Button(settings_frame, text='Rename entry',
+                   command=self.rename_selected_entry).pack(fill='x', pady=3)
+        ttk.Button(settings_frame, text='Remove entry',
+                   command=self.remove_entry).pack(fill='x', pady=(3, 0))
 
-        lists_frame = ttk.Frame(right)
-        lists_frame.pack(fill='both', expand=True, pady=(4, 4))
+        lists_frame = ttk.Frame(editor_workspace)
+        lists_frame.grid(row=7, column=0, sticky='nsew', pady=(4, 4))
         lists_frame.rowconfigure(0, weight=1)
         for column in range(3):
-            lists_frame.columnconfigure(column, weight=1)
+            lists_frame.columnconfigure(column, weight=1, uniform='entry_lists')
 
         configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
-        configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 4))
+        configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 3))
         entry_frame = ttk.Frame(configured_frame)
         entry_frame.pack(fill='both', expand=True)
         self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
@@ -1380,30 +1404,65 @@ class IconStudio:
         entry_scroll.pack(side='right', fill='y')
         self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
 
-        shared_frame = ttk.LabelFrame(lists_frame, text='Entries sharing tiles with this entry', padding=5)
-        shared_frame.grid(row=0, column=1, sticky='nsew', padx=4)
+        shared_frame = ttk.LabelFrame(
+            lists_frame, text='Entries sharing tiles with this entry', padding=5)
+        shared_frame.grid(row=0, column=1, sticky='nsew', padx=3)
         shared_list_frame = ttk.Frame(shared_frame)
         shared_list_frame.pack(fill='both', expand=True)
-        self.shared_tile_list = tk.Listbox(shared_list_frame, height=10, activestyle='dotbox',
-                                           exportselection=False)
-        shared_scroll = ttk.Scrollbar(shared_list_frame, orient='vertical',
-                                      command=self.shared_tile_list.yview)
+        self.shared_tile_list = tk.Listbox(
+            shared_list_frame, height=10, activestyle='dotbox', exportselection=False)
+        shared_scroll = ttk.Scrollbar(
+            shared_list_frame, orient='vertical', command=self.shared_tile_list.yview)
         self.shared_tile_list.configure(yscrollcommand=shared_scroll.set)
         self.shared_tile_list.pack(side='left', fill='both', expand=True)
         shared_scroll.pack(side='right', fill='y')
         self.shared_tile_list.bind('<<ListboxSelect>>', self.on_shared_tile_entry_select)
 
-        matches_frame = ttk.LabelFrame(lists_frame, text='Entries using selected tiles', padding=5)
-        matches_frame.grid(row=0, column=2, sticky='nsew', padx=(4, 0))
+        matches_frame = ttk.LabelFrame(
+            lists_frame, text='Entries using selected tiles', padding=5)
+        matches_frame.grid(row=0, column=2, sticky='nsew', padx=(3, 0))
         match_frame = ttk.Frame(matches_frame)
         match_frame.pack(fill='both', expand=True)
-        self.tile_match_list = tk.Listbox(match_frame, height=10, activestyle='dotbox',
-                                           exportselection=False)
-        match_scroll = ttk.Scrollbar(match_frame, orient='vertical', command=self.tile_match_list.yview)
+        self.tile_match_list = tk.Listbox(
+            match_frame, height=10, activestyle='dotbox', exportselection=False)
+        match_scroll = ttk.Scrollbar(
+            match_frame, orient='vertical', command=self.tile_match_list.yview)
         self.tile_match_list.configure(yscrollcommand=match_scroll.set)
         self.tile_match_list.pack(side='left', fill='both', expand=True)
         match_scroll.pack(side='right', fill='y')
         self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
+
+        diagnostics_frame = ttk.LabelFrame(right, text='Entry diagnostics', padding=5)
+        diagnostics_frame.grid(row=0, column=1, sticky='nsew')
+        diagnostics_frame.rowconfigure(1, weight=1)
+        diagnostics_frame.columnconfigure(0, weight=1)
+        self.check_entries_button = ttk.Button(
+            diagnostics_frame, text='Check entries', command=self.check_editor_entries)
+        self.check_entries_button.grid(row=0, column=0, sticky='ew', pady=(0, 5))
+        self.diagnostic_title = ttk.Label(
+            diagnostics_frame, text='No check performed', wraplength=180)
+        self.diagnostic_title.grid(row=1, column=0, sticky='new', pady=(0, 3))
+        self.diagnostic_count = ttk.Label(
+            diagnostics_frame, text='Run Check entries to inspect the current atlas.',
+            wraplength=180)
+        self.diagnostic_count.grid(row=2, column=0, sticky='new', pady=(0, 5))
+        diagnostic_list_frame = ttk.Frame(diagnostics_frame)
+        diagnostic_list_frame.grid(row=3, column=0, sticky='nsew')
+        diagnostics_frame.rowconfigure(3, weight=1)
+        self.diagnostic_list = tk.Listbox(
+            diagnostic_list_frame, activestyle='dotbox', exportselection=False,
+            height=12)
+        diagnostic_scroll = ttk.Scrollbar(
+            diagnostic_list_frame, orient='vertical',
+            command=self.diagnostic_list.yview)
+        self.diagnostic_list.configure(yscrollcommand=diagnostic_scroll.set)
+        self.diagnostic_list.pack(side='left', fill='both', expand=True)
+        diagnostic_scroll.pack(side='right', fill='y')
+        self.diagnostic_list.bind('<Double-Button-1>', self._navigate_diagnostic_issue)
+        self.diagnostic_list.bind('<Return>', self._navigate_diagnostic_issue)
+        self._diagnostic_issues = []
+        self._diagnostic_line_navigator = None
+
 
     def _build_data_page(self):
         dirs = ttk.Frame(self.data_page, padding=(8, 8, 8, 8))
