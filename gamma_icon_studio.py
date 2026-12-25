@@ -3940,8 +3940,166 @@ class IconStudio:
         parsed = self.parse_config_text(content)
         line_map = {}
         for line_no, line in enumerate(content.splitlines(), 1):
-            match = re.match(r'^\\s*[@!]\\[([^\\]]+)\\]\\s*        # Rebuilding a Tk Listbox resets its viewport to the top. Preserve the
-        # first visible entry so deletions and other refreshes do not jump.
+            stripped = line.strip()
+            if stripped.startswith(('@[', '![')) and stripped.endswith(']'):
+                name = stripped[2:-1].strip()
+                if name:
+                    line_map[name] = line_no
+        doc['entry_line_map'] = line_map
+        return parsed
+
+    def _refresh_document_entry_lists(self, doc):
+        if not doc or 'entry_list_widgets' not in doc:
+            return
+        try:
+            entries = self._document_entry_data(doc)
+            selected_name = doc.get('selected_entry_name')
+            if selected_name not in entries:
+                selected_name = self.selected_name if self.selected_name in entries else None
+                doc['selected_entry_name'] = selected_name
+
+            active_path = self.active_view.get('config_path') if self.active_view else None
+            same_workspace = bool(active_path and active_path.resolve() == doc['path'].resolve())
+            if same_workspace:
+                area = {'x': self.x.get(), 'y': self.y.get(),
+                        'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+            elif selected_name and selected_name in entries:
+                area = entries[selected_name]
+            else:
+                area = None
+
+            shared_names = [
+                name for name, entry in sorted(entries.items())
+                if selected_name and name != selected_name
+                and self._entry_rectangles_overlap(entries[selected_name], entry)
+            ]
+            tile_names = [
+                name for name, entry in sorted(entries.items())
+                if area and self._entry_rectangles_overlap(area, entry)
+            ]
+            values = {'configured': sorted(entries), 'shared': shared_names, 'tiles': tile_names}
+            self._syncing_entry_lists = True
+            try:
+                for kind, names in values.items():
+                    listing = doc['entry_list_widgets'][kind]
+                    listing.delete(0, 'end')
+                    doc['entry_list_names'][kind] = names
+                    for name in names:
+                        entry = entries[name]
+                        x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+                        w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+                        label = name if kind == 'configured' else f'[{name}]  ({x},{y}) {w}×{h}'
+                        listing.insert('end', label)
+                    if selected_name in names:
+                        listing.selection_set(names.index(selected_name))
+            finally:
+                self._syncing_entry_lists = False
+        except (tk.TclError, ValueError, TypeError):
+            return
+
+    def _refresh_all_document_entry_lists(self):
+        for doc in list(getattr(self, 'config_documents', {}).values()):
+            self._refresh_document_entry_lists(doc)
+
+    def _focus_config_entry(self, doc, name):
+        if not self.track_entry.get() or not doc:
+            return
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if not line_no:
+            self._document_entry_data(doc)
+            line_no = doc.get('entry_line_map', {}).get(name)
+        if not line_no:
+            return
+        self.main_tabs.select(self.data_page)
+        self.config_tabs.select(doc['frame'])
+        editor = doc['editor']
+        editor.see(f'{line_no}.0')
+        editor.mark_set('insert', f'{line_no}.0')
+        editor.focus_set()
+
+    def _track_editor_entry(self, name):
+        if not self.track_entry.get() or not name:
+            return
+        sources = sorted(self.entry_sources.get(name, set()))
+        preferred = self.current_editor_config_path
+        if preferred:
+            preferred_key = str(Path(preferred).resolve()).casefold()
+            sources.sort(key=lambda item: str(Path(item).resolve()).casefold() != preferred_key)
+        for source in sources:
+            path = Path(source).resolve()
+            key = str(path).casefold()
+            doc = self.config_documents.get(key)
+            if doc is None and path.is_file():
+                self.open_config_document(path)
+                doc = self.config_documents.get(key)
+            if doc:
+                self._focus_config_entry(doc, name)
+                return
+
+    def _sync_data_document_selection(self, name):
+        if not name or not self.active_view:
+            return
+        path = self.active_view.get('config_path')
+        if not path:
+            return
+        doc = self.config_documents.get(str(path.resolve()).casefold())
+        if doc:
+            doc['selected_entry_name'] = name
+            self._refresh_document_entry_lists(doc)
+
+    def _select_editor_entry_from_document(self, name, entry, doc):
+        matching = next(
+            ((key, view) for key, view in self.texture_views.items()
+             if view.get('config_path') and view['config_path'].resolve() == doc['path'].resolve()),
+            None)
+        if not matching:
+            return
+        key, view = matching
+        if self.active_texture_path != key:
+            self.texture_tabs.select(view['frame'])
+            self.on_texture_tab_changed()
+        if name not in self.entries:
+            return
+        self.selected_name = name
+        self.section.set(name)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        self.current_editor_config_path = doc['path']
+        self.active_view['current_editor_config_path'] = doc['path']
+        self.config_file.set(doc['path'].name)
+        self.entry_x.set(entry.get('x', 0))
+        self.entry_y.set(entry.get('y', 0))
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        names = sorted(self.entries)
+        self.entry_list.selection_clear(0, 'end')
+        self.entry_list.selection_set(names.index(name))
+        self.entry_list.activate(names.index(name))
+        self._refresh_shared_tile_list(name)
+        self.update_selection_rect()
+
+    def on_data_entry_list_select(self, doc, kind):
+        if self._syncing_entry_lists:
+            return
+        listing = doc.get('entry_list_widgets', {}).get(kind)
+        selection = listing.curselection() if listing else ()
+        if not selection:
+            return
+        names = doc.get('entry_list_names', {}).get(kind, [])
+        if selection[0] >= len(names):
+            return
+        name = names[selection[0]]
+        entries = self._document_entry_data(doc)
+        entry = entries.get(name)
+        if not entry:
+            return
+        doc['selected_entry_name'] = name
+        self._refresh_document_entry_lists(doc)
+        self._select_editor_entry_from_document(name, entry, doc)
+        if self.track_entry.get():
+            self._focus_config_entry(doc, name)
+
+    def _refresh_entry_list(self):
+        # Preserve the first visible entry when the list is rebuilt.
         old_top = None
         old_top_index = 0
         if self.entry_list.size():
@@ -3955,15 +4113,10 @@ class IconStudio:
         names = sorted(self.entries)
         for name in names:
             self.entry_list.insert('end', name)
-
         if old_top in names:
             self.entry_list.yview(names.index(old_top))
         elif names:
-            # If the former top entry was deleted, keep the same approximate
-            # list position, clamped to the new final item.
-            old_index = max(0, min(self.entry_list.size() - 1, old_top_index))
-            self.entry_list.yview(old_index)
-
+            self.entry_list.yview(max(0, min(self.entry_list.size() - 1, old_top_index)))
         if self.selected_name in self.entries:
             index = names.index(self.selected_name)
             self.entry_list.selection_set(index)
