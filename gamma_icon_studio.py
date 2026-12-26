@@ -4700,9 +4700,13 @@ class IconStudio:
                     current_section = None
                     continue
                 current_section = header_match.group(1)
-                if not current_section.strip():
-                    issues.append({'line': line_no, 'message': f'Line {line_no}: empty entry name.',
-                                   'kind': 'header'})
+                if (line != stripped or not current_section.strip()
+                        or current_section != current_section.strip()):
+                    issues.append({
+                        'line': line_no,
+                        'message': f'Line {line_no}: malformed entry header; use ![entry] or @[entry] without surrounding whitespace.',
+                        'kind': 'header'
+                    })
                     current_section = None
                     continue
                 if current_section in section_lines:
@@ -4745,6 +4749,11 @@ class IconStudio:
                         issues.append({'line': line_no, 'message': f'Line {line_no}: expected a key = value assignment.'})
                 continue
             if not current_section:
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: content appears outside an entry section; expected ![entry] or @[entry] first.',
+                    'kind': 'content_outside_section'
+                })
                 continue
 
             key, value = line.split('=', 1)
@@ -4765,7 +4774,8 @@ class IconStudio:
                 continue
 
             canonical_prefix = f'{key} = '
-            if raw_key != key or not line.startswith(canonical_prefix) or not value:
+            if (raw_key != key or not line.startswith(canonical_prefix)
+                    or not value or line != line.strip()):
                 issues.append({
                     'line': line_no,
                     'message': f'Line {line_no}: malformed assignment; expected exactly "{key} = value".',
