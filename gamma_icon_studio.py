@@ -1504,10 +1504,9 @@ class IconStudio:
 
         file_panes = ttk.Panedwindow(self.data_page, orient='horizontal')
         file_panes.pack(fill='both', expand=True, padx=8, pady=(7, 5))
-        texture_panel, system_panel, override_panel = (ttk.Frame(file_panes, padding=5) for _ in range(3))
+        texture_panel, system_panel = (ttk.Frame(file_panes, padding=5) for _ in range(2))
         file_panes.add(texture_panel, weight=1)
         file_panes.add(system_panel, weight=1)
-        file_panes.add(override_panel, weight=1)
 
         ttk.Label(texture_panel, text='Readable texture files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
         texture_holder = ttk.Frame(texture_panel)
@@ -1522,7 +1521,7 @@ class IconStudio:
         self.texture_file_list.bind('<Control-a>', self.select_all_texture_files)
         self.texture_file_list.bind('<Control-A>', self.select_all_texture_files)
 
-        ttk.Label(system_panel, text='Readable mod system files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        ttk.Label(system_panel, text='Readable config files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
         system_holder = ttk.Frame(system_panel)
         system_holder.pack(fill='both', expand=True, pady=(4, 0))
         self.config_file_list = tk.Listbox(system_holder, activestyle='dotbox', selectmode='extended', exportselection=False)
@@ -1535,27 +1534,16 @@ class IconStudio:
         self.config_file_list.bind('<Control-a>', self.select_all_config_files)
         self.config_file_list.bind('<Control-A>', self.select_all_config_files)
 
-        ttk.Label(override_panel, text='Readable override files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
-        override_holder = ttk.Frame(override_panel)
-        override_holder.pack(fill='both', expand=True, pady=(4, 0))
-        self.override_file_list = tk.Listbox(override_holder, activestyle='dotbox', selectmode='extended', exportselection=False)
-        override_scroll = ttk.Scrollbar(override_holder, orient='vertical', command=self.override_file_list.yview)
-        self.override_file_list.configure(yscrollcommand=override_scroll.set)
-        self.override_file_list.pack(side='left', fill='both', expand=True)
-        override_scroll.pack(side='right', fill='y')
-        self.override_file_list.bind('<Double-Button-1>', self.open_selected_override)
-        self.override_file_list.bind('<Return>', self.open_selected_override)
-        self.override_file_list.bind('<Control-a>', self.select_all_override_files)
-        self.override_file_list.bind('<Control-A>', self.select_all_override_files)
-
         editors = ttk.Panedwindow(self.data_page, orient='horizontal')
         editors.pack(fill='both', expand=True, padx=8, pady=(0, 8))
-        system_editor = ttk.LabelFrame(editors, text='Mod system editor', padding=5)
-        override_editor = ttk.LabelFrame(editors, text='Mod icon override editor', padding=5)
+        system_editor = ttk.LabelFrame(editors, text='Config editor', padding=5)
         editors.add(system_editor, weight=1)
-        editors.add(override_editor, weight=1)
         self._build_config_editor_group(system_editor, 'system')
-        self._build_config_editor_group(override_editor, 'override')
+
+        # Retain the legacy secondary widgets off-screen for compatibility
+        # with older tab helpers; all config documents now use the main group.
+        self._legacy_override_editor = ttk.Frame(self.data_page)
+        self._build_config_editor_group(self._legacy_override_editor, 'override')
         self._system_tabs = self.config_tabs
         self._system_tab_canvas = self.config_tab_canvas
         self._system_tab_bar = self.config_tab_bar
@@ -4963,6 +4951,76 @@ class IconStudio:
             f'Editor check — {view["path"].name}', issues)
         self._set_status(f'Entry check complete — {len(issues)} empty assignment(s) found')
 
+    def _config_dimension_entries(self, text):
+        entries = {}
+        current = None
+        data = set()
+
+        def commit():
+            if current:
+                entries[current] = set(data)
+
+        for line in text.splitlines():
+            header = re.match(r'^\s*[@!]\[([^\]]+)\]\s*$', line)
+            if header:
+                commit()
+                current = header.group(1).strip()
+                data = set()
+                continue
+            if current and '=' in line and not line.lstrip().startswith((';', '#')):
+                key, value = line.split('=', 1)
+                key = key.strip().casefold()
+                if key not in ('inv_grid_width', 'inv_grid_height'):
+                    continue
+                try:
+                    number = int(value.split(';', 1)[0].split('#', 1)[0].strip())
+                except ValueError:
+                    continue
+                if number >= 1:
+                    data.add(key)
+        commit()
+        return entries
+
+    def _config_entries_missing_dimensions(self, text):
+        missing = []
+        for name, keys in self._config_dimension_entries(text).items():
+            absent = [key for key in ('inv_grid_width', 'inv_grid_height') if key not in keys]
+            if absent:
+                missing.append((name, absent))
+        return missing
+
+    def _config_entries_with_dimensions(self, text):
+        return [name for name, keys in self._config_dimension_entries(text).items()
+                if {'inv_grid_width', 'inv_grid_height'}.issubset(keys)]
+
+    def _show_config_dimension_warning(self, warnings):
+        if not warnings:
+            return
+        if not hasattr(self, '_reported_config_dimension_warnings'):
+            self._reported_config_dimension_warnings = set()
+        new_warnings = []
+        for path, missing in warnings:
+            signature = (str(path.resolve()).casefold(), tuple(
+                (name, tuple(keys)) for name, keys in missing))
+            if signature in self._reported_config_dimension_warnings:
+                continue
+            self._reported_config_dimension_warnings.add(signature)
+            new_warnings.append((path, missing))
+            self._append_log(
+                f'Config dimension warning — {path.name}: ' +
+                '; '.join(f'[{name}] missing {", ".join(keys)}'
+                          for name, keys in missing))
+        if new_warnings:
+            messagebox.showwarning(
+                'Incomplete icon definitions',
+                'Some config entries are missing inv_grid_width and/or '
+                'inv_grid_height. Check the log for the affected files and entries.')
+
+    def _warn_config_dimension_issues(self, path, content):
+        self._show_config_dimension_warning([
+            (Path(path), self._config_entries_missing_dimensions(content))
+        ])
+
     def parse_config_text(self, text):
         parsed = {}
         current = None
@@ -5707,12 +5765,9 @@ class IconStudio:
     _update_config_tab_actions_single = _update_config_tab_actions
 
     def _config_kind(self, path):
-        filename = Path(path).name.casefold()
-        if 'mod_icon_override_' in filename:
-            return 'override'
-        if 'mod_system_' in filename:
-            return 'system'
-        return None
+        # Config handling is content-based; filenames and GAMMA prefixes do
+        # not determine editor grouping or parsing behaviour.
+        return 'system'
 
     def _set_config_aliases(self, kind):
         if kind == 'override':
@@ -5744,35 +5799,28 @@ class IconStudio:
 
     def open_config_document(self, path, content=None):
         path = Path(path).resolve()
-        kind = self._config_kind(path)
-        if not kind:
-            messagebox.showwarning('Unsupported config filename',
-                'Only files containing "mod_icon_override_" or "mod_system_" can be opened here.')
-            return
         key = str(path).casefold()
         if key in self.config_documents:
             self._select_config_document(self.config_documents[key])
             return
         previous_kind = getattr(self, 'active_config_kind', 'system')
-        self._set_config_aliases(kind)
-        self.active_config_kind = kind
+        self._set_config_aliases('system')
+        self.active_config_kind = 'system'
         try:
             self._open_config_document_single(path, content=content)
         finally:
             self._restore_system_config_aliases()
         doc = self.config_documents.get(key)
         if doc:
-            doc['kind'] = kind
-            self._on_config_group_changed(kind)
-        self.active_config_kind = kind if doc else previous_kind
-        if doc and not getattr(self, '_opening_config_pair', False):
-            counterpart = self._paired_config_path(path)
-            if counterpart and counterpart.is_file():
-                self._opening_config_pair = True
-                try:
-                    self.open_config_document(counterpart)
-                finally:
-                    self._opening_config_pair = False
+            doc['kind'] = 'system'
+            self._on_config_group_changed('system')
+            self._warn_config_dimension_issues(path, doc['editor'].get('1.0', 'end-1c'))
+        self.active_config_kind = 'system' if doc else previous_kind
+
+    def _paired_config_path(self, path):
+        # Config files are independent; filename-based system/override pairing
+        # is intentionally disabled.
+        return None
 
     def _paired_config_path(self, path):
         path = Path(path)
@@ -5882,7 +5930,7 @@ class IconStudio:
             result = self._reload_config_tab_single(doc)
             if result:
                 marker = '@' if kind == 'override' else '!'
-                doc['editor_synced_entries'] = self._document_section_names(doc, marker)
+                doc['editor_synced_entries'] = self._document_section_names(doc)
                 doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
             return result
         finally:
@@ -5917,7 +5965,7 @@ class IconStudio:
                     doc, view_key, destination_page=self.data_page,
                     confirm_replacement=False, confirm_entries=False)
             marker = '@' if kind == 'override' else '!'
-            doc['editor_synced_entries'] = self._document_section_names(doc, marker)
+            doc['editor_synced_entries'] = self._document_section_names(doc)
             doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
             self._save_settings()
             self._set_status(
@@ -5955,7 +6003,6 @@ class IconStudio:
     def _refresh_directory_lists(self):
         self.texture_file_list.delete(0, 'end')
         self.config_file_list.delete(0, 'end')
-        self.override_file_list.delete(0, 'end')
         tdir = Path(self.texture_dir.get()) if self.texture_dir.get() else None
         cdir = Path(self.config_dir.get()) if self.config_dir.get() else None
         if tdir and tdir.is_dir():
@@ -5964,33 +6011,28 @@ class IconStudio:
                                key=lambda p: p.name.casefold()):
                 if self._texture_readable(path):
                     self.texture_file_list.insert('end', path.name)
-        self._override_file_paths = []
+        warnings = []
         if cdir and cdir.is_dir():
+            # Only inspect immediate children of the selected default directory.
             for path in sorted((p for p in cdir.iterdir()
                                 if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS),
                                key=lambda p: p.name.casefold()):
-                if self._config_kind(path) != 'system':
-                    continue
                 try:
-                    path.read_text(encoding='utf-8-sig')
-                except (OSError, UnicodeError):
+                    content = path.read_text(encoding='utf-8-sig')
+                except (OSError, UnicodeError) as exc:
+                    self._append_log(f'Could not read config file {path.name}: {exc}')
                     continue
-                self.config_file_list.insert('end', path.name)
-            try:
-                override_paths = sorted(
-                    (p for p in cdir.rglob('*')
-                     if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS
-                     and self._config_kind(p) == 'override'),
-                    key=lambda p: p.relative_to(cdir).as_posix().casefold())
-            except OSError:
-                override_paths = []
-            for path in override_paths:
-                try:
-                    path.read_text(encoding='utf-8-sig')
-                except (OSError, UnicodeError):
-                    continue
-                self._override_file_paths.append(path.resolve())
-                self.override_file_list.insert('end', path.relative_to(cdir).as_posix())
+                missing = self._config_entries_missing_dimensions(content)
+                complete = self._config_entries_with_dimensions(content)
+                if missing:
+                    warnings.append((path, missing))
+                if complete:
+                    self.config_file_list.insert('end', path.name)
+                elif missing:
+                    self._append_log(
+                        f'{path.name}: no entries contain both inv_grid_width and '
+                        'inv_grid_height; file omitted from Readable config files.')
+        self._show_config_dimension_warning(warnings)
 
     def open_selected_config(self, event=None):
         selection = list(self.config_file_list.curselection())
@@ -6050,7 +6092,6 @@ class IconStudio:
                 index += 1
                 continue
             found = True
-            marker = header.group(1)
             output.append(lines[index])
             index += 1
             block = []
@@ -6065,13 +6106,9 @@ class IconStudio:
                 key = match.group(2).casefold()
                 if key not in values:
                     continue
-                if marker == '!' and key in ('inv_grid_width', 'inv_grid_height'):
-                    seen.add(key)
-                    continue
                 block[i] = match.group(1) + match.group(2) + match.group(3) + str(values[key]) + match.group(5)
                 seen.add(key)
-            required = list(values) if marker == '@' else ['inv_grid_x', 'inv_grid_y']
-            missing = [key for key in required if key not in seen]
+            missing = [key for key in values if key not in seen]
             insert_at = next((i + 1 for i, line in enumerate(block) if assignment_re.match(line)), None)
             if insert_at is None:
                 insert_at = next((i + 1 for i, line in enumerate(block)
@@ -6299,24 +6336,83 @@ class IconStudio:
     _push_history_single = _push_history
     _apply_history_record_single = _apply_history_record
 
-    def _document_section_names(self, doc, marker):
+    def _document_section_names(self, doc, marker=None):
         names = set()
         header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)\s*\][ \t]*$')
         for line in doc['editor'].get('1.0', 'end-1c').splitlines():
             match = header_re.match(line)
-            if match and match.group(1) == marker:
+            if match and (marker is None or match.group(1) == marker):
                 names.add(match.group(2).strip())
         return names
 
     def _sync_document_entry_section(self, doc, name, entry, remove=False):
-        kind = doc.get('kind') or self._config_kind(doc['path'])
-        marker = '@' if kind == 'override' else '!'
         editor = doc['editor']
         original = editor.get('1.0', 'end-1c')
         lines = original.splitlines()
         header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)\s*\][ \t]*$')
         property_re = re.compile(
             r'^([ \t]*)([A-Za-z_][A-Za-z0-9_]*)([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)$')
+        texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
+        values = {
+            'icons_texture': ltx_texture_value(texture_name),
+            'inv_grid_x': int(entry.get('x', 0)),
+            'inv_grid_y': int(entry.get('y', 0)),
+            'inv_grid_width': max(1, int(entry.get('w', 1))),
+            'inv_grid_height': max(1, int(entry.get('h', 1))),
+        }
+        output, found, index = [], False, 0
+        chosen_marker = '@'
+        while index < len(lines):
+            header = header_re.match(lines[index])
+            if not header or header.group(2).strip() != name:
+                output.append(lines[index])
+                index += 1
+                continue
+            found = True
+            chosen_marker = header.group(1)
+            if remove:
+                index += 1
+                while index < len(lines) and not header_re.match(lines[index]):
+                    index += 1
+                continue
+            output.append(lines[index])
+            index += 1
+            block = []
+            while index < len(lines) and not header_re.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            seen = set()
+            for line_index, line in enumerate(block):
+                match = property_re.match(line)
+                if not match:
+                    continue
+                key = match.group(2).casefold()
+                if key in values:
+                    block[line_index] = (
+                        match.group(1) + match.group(2) + match.group(3)
+                        + str(values[key]) + match.group(5))
+                    seen.add(key)
+            missing = [key for key in values if key not in seen]
+            block.extend(f'{key} = {values[key]}' for key in missing)
+            output.extend(block)
+        if not found and not remove:
+            if output and output[-1].strip():
+                output.append('')
+            output.append(f'{chosen_marker}[{name}]')
+            output.extend(f'{key} = {value}' for key, value in values.items())
+        updated = '\n'.join(output)
+        if updated != original:
+            editor.delete('1.0', 'end')
+            editor.insert('1.0', updated)
+            editor.edit_modified(True)
+            if doc.get('highlight_syntax'):
+                doc['highlight_syntax']()
+            if doc.get('refresh_line_numbers'):
+                doc['refresh_line_numbers']()
+            self._document_entry_data(doc)
+        return found or not remove
+
+Za-z_][A-Za-z0-9_]*)([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)$')
         texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
         values = {
             'icons_texture': ltx_texture_value(texture_name),
@@ -6378,34 +6474,23 @@ class IconStudio:
         return found or not remove
 
     def _sync_editor_entries_to_data(self, view):
-        """Mirror the active Editor workspace into its open system/override documents."""
+        """Mirror the active Editor workspace into its assigned config document."""
         config_path = view.get('config_path') if view else None
         if not config_path:
             return
         config_path = Path(config_path).resolve()
-        paths = [config_path]
-        counterpart = self._paired_config_path(config_path)
-        if counterpart:
-            paths.append(counterpart.resolve())
-        documents = []
-        for path in paths:
-            doc = self.config_documents.get(str(path).casefold())
-            if doc and doc not in documents:
-                documents.append(doc)
-        if not documents:
+        doc = self.config_documents.get(str(config_path).casefold())
+        if not doc:
             return
         entries = copy.deepcopy(view.get('entries', {}))
         current_names = set(entries)
-        for doc in documents:
-            kind = doc.get('kind') or self._config_kind(doc['path'])
-            marker = '@' if kind == 'override' else '!'
-            previous_names = self._document_section_names(doc, marker)
-            for removed_name in sorted(set(previous_names) - current_names):
-                self._sync_document_entry_section(doc, removed_name, {}, remove=True)
-            for name, entry in sorted(entries.items()):
-                self._sync_document_entry_section(doc, name, entry)
-            doc['editor_synced_entries'] = set(current_names)
-            doc['editor_synced_entries_data'] = copy.deepcopy(entries)
+        previous_names = self._document_section_names(doc)
+        for removed_name in sorted(previous_names - current_names):
+            self._sync_document_entry_section(doc, removed_name, {}, remove=True)
+        for name, entry in sorted(entries.items()):
+            self._sync_document_entry_section(doc, name, entry)
+        doc['editor_synced_entries'] = set(current_names)
+        doc['editor_synced_entries_data'] = copy.deepcopy(entries)
 
     def _record_entry_change(self, view, before, label):
         result = self._record_entry_change_single(view, before, label)
