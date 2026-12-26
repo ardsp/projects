@@ -1401,7 +1401,7 @@ class IconStudio:
             editor_workspace, text='Entry settings',
             font=('Segoe UI', 10, 'bold'))
         settings_heading.grid(row=1, column=0, columnspan=2, sticky='w',
-                              pady=(2, 1))
+                              pady=(10, 1))
 
         entry_actions = ttk.Frame(editor_workspace)
         entry_actions.grid(row=2, column=0, columnspan=2, sticky='ew',
