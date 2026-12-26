@@ -6010,26 +6010,29 @@ class IconStudio:
     def match_selected_entry_to_grid(self):
         name = self.selected_name
         if not name or name not in self.entries:
-            messagebox.showinfo('No entry selected', 'Select an existing configured entry before matching its grid coordinates.')
+            messagebox.showinfo(
+                'No entry selected',
+                'Select an existing configured entry before matching its grid coordinates.')
             return
         try:
-            matched = {'x': max(0, int(self.x.get())), 'y': max(0, int(self.y.get())),
-                       'w': max(1, int(self.w.get())), 'h': max(1, int(self.h.get()))}
+            matched = {
+                'x': max(0, int(self.x.get())),
+                'y': max(0, int(self.y.get())),
+                'w': max(1, int(self.w.get())),
+                'h': max(1, int(self.h.get())),
+            }
         except (tk.TclError, TypeError, ValueError):
-            messagebox.showwarning('Invalid grid coordinates', 'Select a valid grid area before matching the entry.')
+            messagebox.showwarning(
+                'Invalid grid coordinates',
+                'Select a valid grid area before matching the entry.')
             return
         current = self.entries[name]
-        if all(current.get(key, 1 if key in ('w', 'h') else 0) == value for key, value in matched.items()):
+        if all(current.get(key, 1 if key in ('w', 'h') else 0) == value
+               for key, value in matched.items()):
             self._set_status(f'[{name}] already matches the selected grid coordinates')
             return
-        sources = self.entry_sources.get(name, set())
-        source = next((Path(item) for item in sorted(sources) if self._config_kind(item)), None)
-        doc = self.config_documents.get(str(source.resolve()).casefold()) if source else None
-        if doc and not self._update_entry_coordinates_in_config_document(doc, name, matched):
-            messagebox.showwarning('Config entry not found', f'Could not find [{name}] in {doc["path"].name}.')
-            return
         before_state = self._entry_state_snapshot(self.active_view)
-        updated = '\n'.join(output)
+        updated = dict(current)
         updated.update(matched)
         self.entries[name] = updated
         self.entry_x.set(matched['x'])
@@ -6037,11 +6040,14 @@ class IconStudio:
         self.entry_w.set(matched['w'])
         self.entry_h.set(matched['h'])
         self._entries_modified = True
-        self._record_entry_change(self.active_view, before_state, 'match icon grid coordinates')
+        self._record_entry_change(
+            self.active_view, before_state, 'match icon grid coordinates')
         self._refresh_entry_list()
         self.update_selection_rect()
         self.show_entries_for_selection()
-        self._set_status(f'Matched [{name}] to selected grid coordinates ({matched["x"]}, {matched["y"]}) {matched["w"]}×{matched["h"]}')
+        self._set_status(
+            f'Matched [{name}] to selected grid coordinates '
+            f'({matched["x"]}, {matched["y"]}) {matched["w"]}×{matched["h"]}')
 
     def export_configs(self):
         documents = list(self.config_documents.values())
