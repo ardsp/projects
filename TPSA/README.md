@@ -25,7 +25,7 @@ No Papyrus extender is planned for the initial implementation. Garden of Eden Pa
 
 ## Development status
 
-**Research / implementation scaffold.** This repository folder is not yet a usable mod release. No DLL or ESP is provided at this stage.
+**Early native prototype.** A load-validation F4SE plugin source and CMake build definition are now present. The source rejects runtimes other than 1.10.163, but it does not yet modify the player's skeleton. No compiled DLL or ESP is provided at this stage.
 
 The critical engineering task is identifying and validating the correct third-person animation/skeleton transform to offset. TPSA must not guess a node name or apply a cumulative per-frame translation. The eventual implementation must preserve the animated base transform, apply the configured offset exactly once per update, and restore cleanly when disabled or when the relevant actor/3D is unavailable.
 
@@ -34,7 +34,7 @@ The critical engineering task is identifying and validating the correct third-pe
 - `src/` — native F4SE plugin
 - `config/` — default INI and key bindings
 - `docs/` — reverse-engineering notes and in-game test protocol
-- `build/` — build instructions and packaging scripts
+- `docs/BUILDING.md` — dependency setup and build instructions
 
 ## Compatibility policy
 
