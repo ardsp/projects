@@ -6177,6 +6177,137 @@ class IconStudio:
         messagebox.showinfo('Export complete', '\n'.join(str(path) for path in written))
 
 
+
+    _record_entry_change_single = _record_entry_change
+    _push_history_single = _push_history
+    _apply_history_record_single = _apply_history_record
+
+    def _document_section_names(self, doc, marker):
+        names = set()
+        header_re = re.compile(r'^[ \\t]*([@!])\\[[ \\t]*(.*?)\\s*\\][ \\t]*$')
+        for line in doc['editor'].get('1.0', 'end-1c').splitlines():
+            match = header_re.match(line)
+            if match and match.group(1) == marker:
+                names.add(match.group(2).strip())
+        return names
+
+    def _sync_document_entry_section(self, doc, name, entry, remove=False):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        marker = '@' if kind == 'override' else '!'
+        editor = doc['editor']
+        original = editor.get('1.0', 'end-1c')
+        lines = original.splitlines()
+        header_re = re.compile(r'^[ \\t]*([@!])\\[[ \\t]*(.*?)\\s*\\][ \\t]*$')
+        property_re = re.compile(
+            r'^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]*=[ \\t]*)([^;#]*?)([ \\t]*(?:[;#].*)?)$')
+        texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
+        values = {
+            'icons_texture': ltx_texture_value(texture_name),
+            'inv_grid_x': int(entry.get('x', 0)),
+            'inv_grid_y': int(entry.get('y', 0)),
+        }
+        if marker == '@':
+            values['inv_grid_width'] = max(1, int(entry.get('w', 1)))
+            values['inv_grid_height'] = max(1, int(entry.get('h', 1)))
+        output, found, index = [], False, 0
+        while index < len(lines):
+            header = header_re.match(lines[index])
+            if not header or header.group(1) != marker or header.group(2).strip() != name:
+                output.append(lines[index])
+                index += 1
+                continue
+            found = True
+            if remove:
+                index += 1
+                while index < len(lines) and not header_re.match(lines[index]):
+                    index += 1
+                continue
+            output.append(lines[index])
+            index += 1
+            block = []
+            while index < len(lines) and not header_re.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            seen = set()
+            for line_index, line in enumerate(block):
+                match = property_re.match(line)
+                if not match:
+                    continue
+                key = match.group(2).casefold()
+                if key in values:
+                    block[line_index] = (
+                        match.group(1) + match.group(2) + match.group(3)
+                        + str(values[key]) + match.group(5))
+                    seen.add(key)
+            missing = [key for key in values if key not in seen]
+            block.extend(f'{key} = {values[key]}' for key in missing)
+            output.extend(block)
+        if not found and not remove:
+            if output and output[-1].strip():
+                output.append('')
+            output.append(f'{marker}[{name}]')
+            output.extend(f'{key} = {value}' for key, value in values.items())
+        updated = '\\n'.join(output)
+        if updated != original:
+            editor.delete('1.0', 'end')
+            editor.insert('1.0', updated)
+            editor.edit_modified(True)
+            if doc.get('highlight_syntax'):
+                doc['highlight_syntax']()
+            if doc.get('refresh_line_numbers'):
+                doc['refresh_line_numbers']()
+            self._document_entry_data(doc)
+        return found or not remove
+
+    def _sync_editor_entries_to_data(self, view):
+        config_path = view.get('config_path') if view else None
+        if not config_path:
+            return
+        config_path = Path(config_path).resolve()
+        paths = [config_path]
+        counterpart = self._paired_config_path(config_path)
+        if counterpart:
+            paths.append(counterpart.resolve())
+        documents = []
+        for path in paths:
+            doc = self.config_documents.get(str(path).casefold())
+            if doc and doc not in documents:
+                documents.append(doc)
+        if not documents:
+            return
+        entries = copy.deepcopy(view.get('entries', {}))
+        current_names = set(entries)
+        for doc in documents:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            marker = '@' if kind == 'override' else '!'
+            previous_names = doc.get('editor_synced_entries')
+            if previous_names is None:
+                previous_names = self._document_section_names(doc, marker)
+            for removed_name in sorted(set(previous_names) - current_names):
+                self._sync_document_entry_section(doc, removed_name, {}, remove=True)
+            for name, entry in sorted(entries.items()):
+                self._sync_document_entry_section(doc, name, entry)
+            doc['editor_synced_entries'] = set(current_names)
+            doc['editor_synced_entries_data'] = copy.deepcopy(entries)
+
+    def _record_entry_change(self, view, before, label):
+        result = self._record_entry_change_single(view, before, label)
+        self._sync_editor_entries_to_data(view)
+        return result
+
+    def _push_history(self, view, record):
+        result = self._push_history_single(view, record)
+        if record.get('kind') == 'image_entries':
+            self._sync_editor_entries_to_data(view)
+        return result
+
+    def _apply_history_record(self, view, record, use_after):
+        result = self._apply_history_record_single(view, record, use_after)
+        if record.get('kind') in ('entries', 'image_entries'):
+            self._sync_editor_entries_to_data(view)
+        return result
+
+
 if __name__ == '__main__':
     root = tk.Tk()
     app = IconStudio(root)
