@@ -4762,7 +4762,6 @@ class IconStudio:
                 continue
 
             key, value = line.split('=', 1)
-            raw_key = key
             key = key.strip().casefold()
             value = value.split(';', 1)[0].split('#', 1)[0].strip()
             if key not in known_properties:
@@ -4780,12 +4779,6 @@ class IconStudio:
 
             # LTX assignments may contain flexible whitespace around "=".
             # Property names are case-insensitive; validate the value itself below.
-            if not value:
-                issues.append({
-                    'line': line_no,
-                    'message': f'Line {line_no}: {key} has an empty value.',
-                    'kind': 'malformed_assignment'
-                })
 
             first_line = section_keys[current_section].get(key)
             if first_line is not None:
@@ -4815,7 +4808,8 @@ class IconStudio:
             elif key == 'icons_texture':
                 normalized = value.replace('/', chr(92))
                 texture_relative = normalized[3:] if normalized[:3].casefold() == 'ui\\' else ''
-                if not texture_relative or not texture_relative.strip('\\'):
+                if (not texture_relative or not texture_relative.strip('\\')
+                        or chr(92) in texture_relative or texture_relative in ('.', '..')):
                     issues.append({
                         'line': line_no,
                         'message': f'Line {line_no}: icons_texture must use the ui\\ directory followed by the texture filename (for example, ui\\gamma_rich_base_000).',
