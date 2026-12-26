@@ -1435,7 +1435,7 @@ class IconStudio:
                        row=0, column=5, sticky='ew')
 
         diagnostics_frame = ttk.Frame(editor_workspace, padding=0)
-        diagnostics_frame.grid(row=0, column=1, rowspan=2, sticky='nsew',
+        diagnostics_frame.grid(row=0, column=1, sticky='nsew',
                                padx=(4, 0))
         diagnostics_frame.columnconfigure(0, weight=1)
         diagnostics_frame.rowconfigure(1, weight=1)
