@@ -375,7 +375,9 @@ class IconStudio:
         self._tile_matches_store = []
         self._shared_tile_matches_store = []
         self.shared_tile_matches = []
-        self.track_entry = tk.BooleanVar(value=bool(self.settings.get('track_entry', False)))
+        legacy_track_entry = bool(self.settings.get('track_entry', False))
+        self.track_system_entry = tk.BooleanVar(value=bool(self.settings.get('track_system_entry', legacy_track_entry)))
+        self.track_override_entry = tk.BooleanVar(value=bool(self.settings.get('track_override_entry', legacy_track_entry)))
         self._syncing_entry_lists = False
         self.drag_start = None
         self.tile_clipboard = None
@@ -411,7 +413,8 @@ class IconStudio:
         self._install_tooltips()
         for variable in (self.tile, self.grid_cols, self.grid_rows, self.grid_visible):
             variable.trace_add('write', self._on_view_settings_changed)
-        self.track_entry.trace_add('write', lambda *_args: self._save_settings())
+        self.track_system_entry.trace_add('write', lambda *_args: self._on_track_entry_changed('system'))
+        self.track_override_entry.trace_add('write', lambda *_args: self._on_track_entry_changed('override'))
         self.root.protocol('WM_DELETE_WINDOW', self._on_application_close)
         self.root.bind_all('<Control-c>', self._shortcut_copy_tiles, add='+')
         self.root.bind_all('<Control-C>', self._shortcut_copy_tiles, add='+')
@@ -1001,7 +1004,8 @@ class IconStudio:
             'icon_opacity': self.settings.get('icon_opacity', 0),
             'icon_color_opacity': self.settings.get('icon_color_opacity', 0),
             'theme_presets': self.settings.get('theme_presets', {}),
-            'track_entry': bool(self.track_entry.get()),
+            'track_system_entry': bool(self.track_system_entry.get()),
+            'track_override_entry': bool(self.track_override_entry.get()),
             'open_config_tabs': [
                 str(doc['path'].resolve())
                 for doc in self.config_documents.values()
@@ -4421,7 +4425,8 @@ class IconStudio:
             doc['entry_refresh_after'] = None
 
     def _focus_config_entry(self, doc, name):
-        if not self.track_entry.get() or not doc:
+        if not doc or not self._track_entry_variable(
+                doc.get('kind') or self._config_kind(doc['path'])).get():
             return
         self._document_entry_data(doc)
         line_no = doc.get('entry_line_map', {}).get(name)
@@ -4435,7 +4440,7 @@ class IconStudio:
         editor.focus_set()
 
     def _track_editor_entry(self, name):
-        if not self.track_entry.get() or not name:
+        if not name:
             return
         sources = sorted(self.entry_sources.get(name, set()))
         preferred = self.current_editor_config_path
@@ -4516,7 +4521,7 @@ class IconStudio:
         doc['selected_entry_name'] = name
         self._refresh_document_entry_lists(doc)
         self._select_editor_entry_from_document(name, entry, doc)
-        if self.track_entry.get():
+        if self._track_entry_variable(doc.get('kind') or self._config_kind(doc['path'])).get():
             self._focus_config_entry(doc, name)
 
     def _refresh_entry_list(self):
@@ -5387,6 +5392,8 @@ class IconStudio:
             background='#eeeeee', foreground='#777777',
             borderwidth=0, highlightthickness=0
         )
+        line_numbers.tag_configure(
+            'tracked_entry_line', background='#FFDF4D', foreground='#000000')
         editor = tk.Text(
             text_frame, wrap='none', undo=True, font=('Consolas', 10),
             foreground='#000000', padx=8, pady=6, tabs=('4c',)
@@ -5455,6 +5462,7 @@ class IconStudio:
         doc['entry_list_widgets'] = {}
         doc['entry_list_names'] = {}
         self._document_entry_data(doc)
+        self._refresh_document_entry_highlight(doc)
 
         def highlight_syntax(_event=None, d=doc):
             widget = d['editor']
@@ -5564,7 +5572,10 @@ class IconStudio:
         ttk.Button(search_bar, text='×', width=3,
                    command=lambda: search_var.set('')).pack(side='left')
         ttk.Button(search_bar, text='Check', command=lambda d=doc: self.check_config_document(d)).pack(side='left', padx=(6, 0))
-        ttk.Checkbutton(search_bar, text='Track entry', variable=self.track_entry).pack(side='left', padx=(6, 0))
+        ttk.Checkbutton(
+            search_bar, text='Track entry',
+            variable=self._track_entry_variable(doc['kind']),
+        ).pack(side='left', padx=(6, 0))
         search_var.trace_add('write', lambda *_args: refresh_search())
         search_entry.bind('<Return>', lambda _event: move_search(1))
         search_entry.bind('<Shift-Return>', lambda _event: move_search(-1))
@@ -5795,7 +5806,8 @@ class IconStudio:
             self._select_config_document(doc)
 
     def _focus_config_entry(self, doc, name):
-        if not self.track_entry.get() or not doc:
+        if not doc or not self._track_entry_variable(
+                doc.get('kind') or self._config_kind(doc['path'])).get():
             return
         self._document_entry_data(doc)
         line_no = doc.get('entry_line_map', {}).get(name)
@@ -6499,6 +6511,7 @@ class IconStudio:
         self._refresh_entry_list()
         self._refresh_editor_entry_lists()
         self.update_selection_rect()
+        self._track_selected_entries(unique)
         if len(unique) > 1:
             self._set_status(
                 f'{len(unique)} entries selected; Transfer selected coordinates will update all of them')
@@ -6513,7 +6526,9 @@ class IconStudio:
             self._set_bulk_entry_selection(selected)
             return
         self._bulk_selected_names = set(selected)
-        return self._on_entry_select_single(event)
+        result = self._on_entry_select_single(event)
+        self._track_selected_entries(selected)
+        return result
 
     _on_shared_tile_entry_select_single = on_shared_tile_entry_select
 
@@ -6525,7 +6540,9 @@ class IconStudio:
             self._set_bulk_entry_selection(selected)
             return
         self._bulk_selected_names = set(selected)
-        return self._on_shared_tile_entry_select_single(event)
+        result = self._on_shared_tile_entry_select_single(event)
+        self._track_selected_entries(selected)
+        return result
 
     _on_tile_entry_select_single = on_tile_entry_select
 
@@ -6536,7 +6553,9 @@ class IconStudio:
             self._set_bulk_entry_selection(selected)
             return
         self._bulk_selected_names = set(selected)
-        return self._on_tile_entry_select_single(event)
+        result = self._on_tile_entry_select_single(event)
+        self._track_selected_entries(selected)
+        return result
 
     _refresh_entry_list_single = _refresh_entry_list
 
@@ -6608,13 +6627,16 @@ class IconStudio:
         selected = [names[i] for i in selection if i < len(names)]
         if len(selected) <= 1:
             self._bulk_selected_names = set(selected)
-            return self._on_data_entry_list_select_single(doc, kind)
+            result = self._on_data_entry_list_select_single(doc, kind)
+            self._track_selected_entries(selected)
+            return result
         self._select_names_in_list(listing, names, [selected[0]])
         self._on_data_entry_list_select_single(doc, kind)
         applicable = [name for name in selected if name in self.entries]
         if applicable:
             self._set_bulk_entry_selection(applicable)
             self._select_names_in_list(listing, names, set(applicable))
+        self._track_selected_entries(applicable)
 
 
     _on_texture_tab_changed_single = on_texture_tab_changed
@@ -6625,6 +6647,78 @@ class IconStudio:
         if self.active_texture_path != previous_path:
             self._bulk_selected_names = set()
             self._refresh_entry_list()
+        return result
+
+    def _track_entry_variable(self, kind):
+        return self.track_override_entry if kind == 'override' else self.track_system_entry
+
+    def _on_track_entry_changed(self, kind):
+        self._save_settings()
+        for doc in list(self.config_documents.values()):
+            if (doc.get('kind') or self._config_kind(doc['path'])) == kind:
+                self._refresh_document_entry_highlight(doc)
+
+    def _refresh_document_entry_highlight(self, doc, selected_names=None):
+        if not doc:
+            return
+        line_numbers, editor = doc.get('line_numbers'), doc.get('editor')
+        if line_numbers is None or editor is None:
+            return
+        try:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            enabled = self._track_entry_variable(kind).get()
+            if selected_names is None:
+                selected_names = getattr(self, '_tracked_entry_names', set())
+            selected_names = set(selected_names or ())
+            line_numbers.tag_remove('tracked_entry_line', '1.0', 'end')
+            doc['tracked_entry_names'] = selected_names if enabled else set()
+            if not enabled:
+                return
+            self._document_entry_data(doc)
+            for name in selected_names:
+                line_no = doc.get('entry_line_map', {}).get(name)
+                if line_no:
+                    index = f'{line_no}.0'
+                    line_numbers.tag_add('tracked_entry_line', index, f'{line_no}.end')
+                    editor.see(index)
+                    line_numbers.see(index)
+            line_numbers.tag_raise('tracked_entry_line')
+        except (tk.TclError, KeyError, TypeError):
+            return
+
+    def _track_selected_entries(self, names):
+        self._tracked_entry_names = {n for n in (names or ()) if isinstance(n, str) and n}
+        for doc in list(self.config_documents.values()):
+            self._refresh_document_entry_highlight(doc, self._tracked_entry_names)
+
+    def _focus_config_entry(self, doc, name):
+        if not doc or not name:
+            return
+        self._track_selected_entries([name])
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        if not self._track_entry_variable(kind).get():
+            return
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if line_no:
+            doc['editor'].see(f'{line_no}.0')
+            doc['line_numbers'].see(f'{line_no}.0')
+
+    def _track_editor_entry(self, name):
+        if name:
+            self._track_selected_entries([name])
+
+    _refresh_document_entry_lists_single = _refresh_document_entry_lists
+
+    def _refresh_document_entry_lists(self, doc):
+        result = self._refresh_document_entry_lists_single(doc)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+    _sync_document_entry_section_single = _sync_document_entry_section
+
+    def _sync_document_entry_section(self, doc, name, entry, remove=False):
+        result = self._sync_document_entry_section_single(doc, name, entry, remove=remove)
+        self._refresh_document_entry_highlight(doc)
         return result
 
 
