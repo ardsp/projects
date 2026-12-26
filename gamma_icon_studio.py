@@ -1748,39 +1748,43 @@ class IconStudio:
         if not value:
             return None
         relative = Path(value.lstrip(chr(92)).replace(chr(92), '/'))
-        if relative.is_absolute():
-            return relative.resolve() if relative.is_file() else None
+        if relative.is_absolute() and relative.is_file():
+            return relative.resolve()
 
+        root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
+        if root is not None and root.is_dir() and not relative.is_absolute():
+            variants = [relative]
+            parts = relative.parts
+            if parts and parts[0].casefold() == 'ui':
+                variants.append(Path(*parts[1:]))
+            else:
+                variants.append(Path('ui') / relative)
+            candidates = []
+            for variant in variants:
+                candidate = root / variant
+                if candidate.suffix:
+                    candidates.append(candidate)
+                else:
+                    candidates.extend(candidate.with_suffix(ext)
+                                      for ext in sorted(TEXTURE_EXTENSIONS))
+            if root.name.casefold() == 'ui' and parts and parts[0].casefold() == 'ui':
+                candidate = root / Path(*parts[1:])
+                if candidate.suffix:
+                    candidates.append(candidate)
+                else:
+                    candidates.extend(candidate.with_suffix(ext)
+                                      for ext in sorted(TEXTURE_EXTENSIONS))
+            resolved = next((item.resolve() for item in candidates if item.is_file()), None)
+            if resolved is not None:
+                return resolved
+
+        # If the file is no longer on disk but its texture tab is already open,
+        # use that loaded view as the final fallback.
         stem = relative.stem.casefold()
         for view in self.texture_views.values():
             if view['path'].stem.casefold() == stem:
                 return view['path'].resolve()
-
-        root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
-        if root is None or not root.is_dir():
-            return None
-        variants = [relative]
-        parts = relative.parts
-        if parts and parts[0].casefold() == 'ui':
-            variants.append(Path(*parts[1:]))
-        else:
-            variants.append(Path('ui') / relative)
-        candidates = []
-        for variant in variants:
-            candidate = root / variant
-            if candidate.suffix:
-                candidates.append(candidate)
-            else:
-                candidates.extend(candidate.with_suffix(ext)
-                                  for ext in sorted(TEXTURE_EXTENSIONS))
-        if root.name.casefold() == 'ui' and parts and parts[0].casefold() == 'ui':
-            candidate = root / Path(*parts[1:])
-            if candidate.suffix:
-                candidates.append(candidate)
-            else:
-                candidates.extend(candidate.with_suffix(ext)
-                                  for ext in sorted(TEXTURE_EXTENSIONS))
-        return next((item.resolve() for item in candidates if item.is_file()), None)
+        return None
 
     def _handle_data_config_browser_selection(self, kind):
         """Route a Data entry-browser selection to its config's assigned texture."""
