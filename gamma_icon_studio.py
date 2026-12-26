@@ -5426,12 +5426,10 @@ class IconStudio:
         search_entry = ttk.Entry(search_bar, textvariable=search_var, width=34)
         search_entry.pack(side='left', padx=(0, 5))
 
-        body = ttk.Panedwindow(frame, orient='horizontal')
+        body = ttk.Frame(frame)
         body.pack(fill='both', expand=True, padx=4, pady=(0, 4))
         text_frame = ttk.Frame(body)
-        body.add(text_frame, weight=3)
-        entry_lists_panel = ttk.Frame(body, padding=(4, 0, 0, 0))
-        body.add(entry_lists_panel, weight=3)
+        text_frame.pack(fill='both', expand=True)
         line_numbers = tk.Text(
             text_frame, width=5, padx=5, pady=6, wrap='none',
             font=('Consolas', 10), takefocus=0, state='disabled',
@@ -5992,10 +5990,10 @@ class IconStudio:
     def _update_entry_coordinates_in_config_document(self, doc, name, coordinates):
         editor = doc['editor']
         lines = editor.get('1.0', 'end-1c').splitlines()
-        header_re = re.compile(r'^\\s*([@!])\\[\\s*(.*?)\\s*\\]\\s*$')
+        header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)[ \t]*\][ \t]*$')
         assignment_re = re.compile(
-            r'^(\\s*)(inv_grid_x|inv_grid_y|inv_grid_width|inv_grid_height)'
-            r'(\\s*=\\s*)([^;#]*?)(\\s*(?:[;#].*)?)$', re.IGNORECASE)
+            r'^([ \t]*)(inv_grid_x|inv_grid_y|inv_grid_width|inv_grid_height)'
+            r'([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)$', re.IGNORECASE)
         values = {'inv_grid_x': coordinates['x'], 'inv_grid_y': coordinates['y'],
                   'inv_grid_width': coordinates['w'], 'inv_grid_height': coordinates['h']}
         output, found, index = [], False, 0
