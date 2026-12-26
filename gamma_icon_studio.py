@@ -4699,12 +4699,11 @@ class IconStudio:
                     })
                     current_section = None
                     continue
-                current_section = header_match.group(1)
-                if (line != stripped or not current_section.strip()
-                        or current_section != current_section.strip()):
+                current_section = header_match.group(1).strip()
+                if not current_section:
                     issues.append({
                         'line': line_no,
-                        'message': f'Line {line_no}: malformed entry header; use ![entry] or @[entry] without surrounding whitespace.',
+                        'message': f'Line {line_no}: entry name cannot be empty; use ![entry] or @[entry].',
                         'kind': 'header'
                     })
                     current_section = None
@@ -4779,12 +4778,12 @@ class IconStudio:
                 })
                 continue
 
-            canonical_assignment = re.fullmatch(
-                rf'{re.escape(key)} = \S+(?:\s*[;#].*)?', line)
-            if raw_key != key or canonical_assignment is None or not value:
+            # LTX assignments may contain flexible whitespace around "=".
+            # Property names are case-insensitive; validate the value itself below.
+            if not value:
                 issues.append({
                     'line': line_no,
-                    'message': f'Line {line_no}: malformed assignment; expected exactly "{key} = value".',
+                    'message': f'Line {line_no}: {key} has an empty value.',
                     'kind': 'malformed_assignment'
                 })
 
@@ -4815,6 +4814,14 @@ class IconStudio:
                     issues.append({'line': line_no, 'message': f'Line {line_no}: {key} must be a {rule} integer.'})
             elif key == 'icons_texture':
                 normalized = value.replace('/', chr(92))
+                texture_relative = normalized[3:] if normalized[:3].casefold() == 'ui\\' else ''
+                if not texture_relative or not texture_relative.strip('\\'):
+                    issues.append({
+                        'line': line_no,
+                        'message': f'Line {line_no}: icons_texture must use the ui\\ directory followed by the texture filename (for example, ui\\gamma_rich_base_000).',
+                        'kind': 'texture_path'
+                    })
+                    continue
                 if texture_root and texture_root.is_dir():
                     # LTX stores extensionless game paths such as
                     # ui\\gamma_rich_base_000, which resolve to
@@ -4856,23 +4863,8 @@ class IconStudio:
                         'line': first_line,
                         'message': f'Line {first_line}: [{name}] is missing required {key}.'
                     })
-            present_order = [key for key in section_property_order.get(name, [])
-                             if key in required]
-            expected_order = [key for key in required_order if key in keys]
-            if present_order != expected_order:
-                order_line = next(
-                    (section_keys[name][key] for index, key in enumerate(present_order)
-                     if index >= len(expected_order) or key != expected_order[index]),
-                    first_line
-                )
-                issues.append({
-                    'line': order_line,
-                    'message': (
-                        f'Line {order_line}: [{name}] properties are not in the required order: '
-                        'icons_texture, inv_grid_x, inv_grid_y, inv_grid_width, inv_grid_height.'
-                    ),
-                    'kind': 'property_order'
-                })
+            # Property order is not significant in LTX; presence and values are
+            # validated independently so valid entries are not rejected for reordering.
 
         # Compare tile footprints across entries. Reusing an identical
         # multi-tile footprint is valid; a partial overlap usually means one
