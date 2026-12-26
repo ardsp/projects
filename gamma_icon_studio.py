@@ -1586,6 +1586,9 @@ class IconStudio:
             listing.pack(side='left', fill='both', expand=True)
             scrollbar.pack(side='right', fill='y')
             listing.bind('<<ListboxSelect>>', callback)
+            if attribute == 'shared_tile_list':
+                listing.bind(
+                    '<FocusOut>', self._refresh_shared_entry_browsers_after_focus, add='+')
             setattr(self, attribute, listing)
 
     def _build_config_editor_group(self, parent, kind):
@@ -4335,6 +4338,11 @@ class IconStudio:
             scrollbar.pack(side='right', fill='y')
             listing.bind('<<ListboxSelect>>',
                          lambda _event, d=doc, k=kind: self.on_data_entry_list_select(d, k))
+            if kind == 'shared':
+                listing.bind(
+                    '<FocusOut>',
+                    lambda _event, d=doc: self._refresh_document_entry_lists(d),
+                    add='+')
             doc['entry_list_widgets'][kind] = listing
             doc['entry_list_names'][kind] = []
 
@@ -6452,6 +6460,9 @@ class IconStudio:
             scrollbar.pack(side='right', fill='y')
             listing.bind('<<ListboxSelect>>',
                          lambda _event, k=kind: self.on_editor_entry_list_select(k))
+            if kind == 'shared':
+                listing.bind(
+                    '<FocusOut>', self._refresh_shared_entry_browsers_after_focus, add='+')
             setattr(self, attribute, listing)
         self._refresh_editor_entry_lists()
 
@@ -6539,6 +6550,31 @@ class IconStudio:
             for listing, names, label in definitions:
                 self._replace_entry_browser_list(
                     listing, names, label, selected, preserve_widget=preserve_widget)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_shared_entry_browsers_after_focus(self, event=None):
+        widget = getattr(event, 'widget', None)
+        if widget not in (
+                getattr(self, 'shared_tile_list', None),
+                getattr(self, 'editor_shared_tile_list', None)):
+            return
+        primary = self.selected_name
+        entry = self.entries.get(primary) if primary else None
+        self.shared_tile_matches = [
+            name for name, candidate in sorted(self.entries.items())
+            if entry and name != primary
+            and self._entry_rectangles_overlap(entry, candidate)
+        ]
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+            self._replace_entry_browser_list(
+                getattr(self, 'editor_shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
         finally:
             self._syncing_entry_lists = False
 
