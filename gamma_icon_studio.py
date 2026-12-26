@@ -5502,8 +5502,10 @@ class IconStudio:
             'entry_refresh_after': None,
         }
         self.config_documents[key] = doc
-        self._build_document_entry_lists(doc, entry_lists_panel)
-        self._refresh_document_entry_lists(doc)
+        doc['kind'] = self._config_kind(path) or 'system'
+        doc['entry_list_widgets'] = {}
+        doc['entry_list_names'] = {}
+        self._document_entry_data(doc)
 
         def highlight_syntax(_event=None, d=doc):
             widget = d['editor']
@@ -5700,6 +5702,407 @@ class IconStudio:
             (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else '')
         )
         messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+
+    _open_config_document_single = open_config_document
+    _save_active_config_single = save_active_config
+    _close_config_tab_single = close_config_tab
+    _reload_config_tab_single = reload_config_tab
+    _update_config_tab_actions_single = _update_config_tab_actions
+
+    def _config_kind(self, path):
+        filename = Path(path).name.casefold()
+        if 'mod_icon_override_' in filename:
+            return 'override'
+        if 'mod_system_' in filename:
+            return 'system'
+        return None
+
+    def _set_config_aliases(self, kind):
+        if kind == 'override':
+            self.config_tabs = self.override_tabs
+            self.config_tab_canvas = self.override_tab_canvas
+            self.config_tab_bar = self.override_tab_bar
+            self.config_tab_headers = self.override_tab_headers
+            self.assign_texture_button = self.override_assign_texture_button
+            self.reload_config_button = self.override_reload_config_button
+        else:
+            self.config_tabs = self._system_tabs
+            self.config_tab_canvas = self._system_tab_canvas
+            self.config_tab_bar = self._system_tab_bar
+            self.config_tab_headers = self._system_tab_headers
+            self.assign_texture_button = self._system_assign_button
+            self.reload_config_button = self._system_reload_button
+
+    def _restore_system_config_aliases(self):
+        self._set_config_aliases('system')
+
+    def _config_group(self, kind):
+        if kind == 'override':
+            return (self.override_tabs, self.override_tab_canvas, self.override_tab_bar,
+                    self.override_tab_headers, self.override_tab_menu, self.override_tab_selector,
+                    self.override_assign_texture_button, self.override_reload_config_button)
+        return (self._system_tabs, self._system_tab_canvas, self._system_tab_bar,
+                self._system_tab_headers, self.config_tab_menu, self.config_tab_selector,
+                self._system_assign_button, self._system_reload_button)
+
+    def open_config_document(self, path, content=None):
+        path = Path(path).resolve()
+        kind = self._config_kind(path)
+        if not kind:
+            messagebox.showwarning('Unsupported config filename',
+                'Only files containing "mod_icon_override_" or "mod_system_" can be opened here.')
+            return
+        key = str(path).casefold()
+        if key in self.config_documents:
+            self._select_config_document(self.config_documents[key])
+            return
+        previous_kind = getattr(self, 'active_config_kind', 'system')
+        self._set_config_aliases(kind)
+        self.active_config_kind = kind
+        try:
+            self._open_config_document_single(path, content=content)
+        finally:
+            self._restore_system_config_aliases()
+        doc = self.config_documents.get(key)
+        if doc:
+            doc['kind'] = kind
+            self._on_config_group_changed(kind)
+        self.active_config_kind = kind if doc else previous_kind
+        if doc and not getattr(self, '_opening_config_pair', False):
+            counterpart = self._paired_config_path(path)
+            if counterpart and counterpart.is_file():
+                self._opening_config_pair = True
+                try:
+                    self.open_config_document(counterpart)
+                finally:
+                    self._opening_config_pair = False
+
+    def _paired_config_path(self, path):
+        path = Path(path)
+        kind = self._config_kind(path)
+        if not kind:
+            return None
+        marker = 'mod_system_' if kind == 'system' else 'mod_icon_override_'
+        prefix = 'mod_icon_override_' if kind == 'system' else 'mod_system_'
+        counterpart = path.with_name(prefix + path.name.split(marker, 1)[1])
+        return counterpart if counterpart != path else None
+
+    def _selected_config_document(self, kind=None):
+        kind = kind or getattr(self, 'active_config_kind', 'system')
+        selected = self._config_group(kind)[0].select()
+        if not selected:
+            return None
+        return next((doc for doc in self.config_documents.values()
+                     if str(doc['frame']) == selected), None)
+
+    def _select_config_document(self, doc):
+        if doc:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            if kind:
+                self.active_config_kind = kind
+                self._config_group(kind)[0].select(doc['frame'])
+                self._on_config_group_changed(kind)
+
+    def _update_config_tab_actions(self):
+        kind = getattr(self, 'active_config_kind', 'system')
+        self._set_config_aliases(kind)
+        try:
+            self._update_config_tab_actions_single()
+        finally:
+            self._restore_system_config_aliases()
+
+    def _on_config_tab_changed(self, event=None):
+        self._on_config_group_changed(getattr(self, 'active_config_kind', 'system'))
+
+    def _assign_texture_for_kind(self, kind):
+        doc = self._selected_config_document(kind)
+        if doc:
+            self._select_config_document(doc)
+            self.assign_config_to_editor_tab(doc)
+
+    def _reload_config_for_kind(self, kind):
+        doc = self._selected_config_document(kind)
+        if doc:
+            self.reload_config_tab(doc)
+
+    def _assign_texture_to_selected_config(self):
+        doc = self._selected_config_document()
+        if doc:
+            self.assign_config_to_editor_tab(doc)
+
+    def _reload_selected_config_document(self):
+        doc = self._selected_config_document()
+        if doc:
+            self.reload_config_tab(doc)
+
+    def _select_file_tab(self, frame):
+        if any(str(view['frame']) == str(frame) for view in self.texture_views.values()):
+            self.texture_tabs.select(frame)
+            return
+        doc = next((item for item in self.config_documents.values()
+                    if str(item['frame']) == str(frame)), None)
+        if doc:
+            self._select_config_document(doc)
+
+    def _focus_config_entry(self, doc, name):
+        if not self.track_entry.get() or not doc:
+            return
+        self._document_entry_data(doc)
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if not line_no:
+            return
+        self.main_tabs.select(self.data_page)
+        self._select_config_document(doc)
+        editor = doc['editor']
+        editor.see(f'{line_no}.0')
+        editor.mark_set('insert', f'{line_no}.0')
+        editor.focus_set()
+
+    def config_document_by_tab_index(self, index):
+        notebook = self._config_group(getattr(self, 'active_config_kind', 'system'))[0]
+        try:
+            frame = notebook.nametowidget(notebook.tabs()[index])
+        except (IndexError, tk.TclError):
+            return None
+        return next((doc for doc in self.config_documents.values()
+                     if doc['frame'] == frame), None)
+
+    def close_config_tab(self, doc):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        self.active_config_kind = kind
+        self._set_config_aliases(kind)
+        try:
+            self._close_config_tab_single(doc)
+        finally:
+            self._restore_system_config_aliases()
+
+    def reload_config_tab(self, doc):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        self.active_config_kind = kind
+        self._set_config_aliases(kind)
+        try:
+            return self._reload_config_tab_single(doc)
+        finally:
+            self._restore_system_config_aliases()
+
+    def save_active_config(self):
+        kind = getattr(self, 'active_config_kind', 'system')
+        doc = self._selected_config_document(kind)
+        if not doc:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        self._select_config_document(doc)
+        self._set_config_aliases(kind)
+        try:
+            return self._save_active_config_single()
+        finally:
+            self._restore_system_config_aliases()
+
+    def close_all_config_tabs(self):
+        documents = list(self.config_documents.values())
+        modified = [doc for doc in documents if doc['editor'].edit_modified()]
+        if modified:
+            answer = messagebox.askyesnocancel(
+                'Close all config tabs?',
+                f'{len(modified)} config tab(s) have unsaved text changes.\\n\\n'
+                'Yes = Save all, No = Discard all, Cancel = Keep all tabs open.')
+            if answer is None:
+                return
+            if answer:
+                for doc in modified:
+                    self._select_config_document(doc)
+                    self.save_active_config()
+                    if doc['editor'].edit_modified():
+                        return
+            else:
+                for doc in modified:
+                    doc['editor'].edit_modified(False)
+        for doc in documents:
+            if str(doc['path'].resolve()).casefold() in self.config_documents:
+                self.close_config_tab(doc)
+        self._set_status('Closed all config tabs')
+
+    def _refresh_directory_lists(self):
+        self.texture_file_list.delete(0, 'end')
+        self.config_file_list.delete(0, 'end')
+        self.override_file_list.delete(0, 'end')
+        tdir = Path(self.texture_dir.get()) if self.texture_dir.get() else None
+        cdir = Path(self.config_dir.get()) if self.config_dir.get() else None
+        if tdir and tdir.is_dir():
+            for path in sorted((p for p in tdir.iterdir()
+                                if p.is_file() and p.suffix.lower() in TEXTURE_EXTENSIONS),
+                               key=lambda p: p.name.casefold()):
+                if self._texture_readable(path):
+                    self.texture_file_list.insert('end', path.name)
+        if cdir and cdir.is_dir():
+            for path in sorted((p for p in cdir.iterdir()
+                                if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS),
+                               key=lambda p: p.name.casefold()):
+                kind = self._config_kind(path)
+                if not kind:
+                    continue
+                try:
+                    path.read_text(encoding='utf-8-sig')
+                except (OSError, UnicodeError):
+                    continue
+                target = self.override_file_list if kind == 'override' else self.config_file_list
+                target.insert('end', path.name)
+
+    def open_selected_config(self, event=None):
+        selection = list(self.config_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.config_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.config_file_list.selection_clear(0, 'end')
+                self.config_file_list.selection_set(clicked)
+                selection = [clicked]
+        if not selection:
+            return 'break'
+        paths = [Path(self.config_dir.get()) / self.config_file_list.get(index) for index in selection]
+        self._start_file_batch('config', paths)
+        return 'break'
+
+    def open_selected_override(self, event=None):
+        selection = list(self.override_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.override_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.override_file_list.selection_clear(0, 'end')
+                self.override_file_list.selection_set(clicked)
+                selection = [clicked]
+        if not selection:
+            return 'break'
+        paths = [Path(self.config_dir.get()) / self.override_file_list.get(index) for index in selection]
+        self._start_file_batch('config', paths)
+        return 'break'
+
+    def select_all_override_files(self, event=None):
+        self.override_file_list.selection_set(0, 'end')
+        if self.override_file_list.size():
+            self.override_file_list.see(self.override_file_list.size() - 1)
+        return 'break'
+
+    def _update_config_tab_mousewheel_bindings(self):
+        for kind in ('override', 'system'):
+            self.root.bind_all('<MouseWheel>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+            self.root.bind_all('<Button-4>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+            self.root.bind_all('<Button-5>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+
+    def _update_entry_coordinates_in_config_document(self, doc, name, coordinates):
+        editor = doc['editor']
+        lines = editor.get('1.0', 'end-1c').splitlines()
+        header_re = re.compile(r'^\\s*([@!])\\[\\s*(.*?)\\s*\\]\\s*$')
+        assignment_re = re.compile(
+            r'^(\\s*)(inv_grid_x|inv_grid_y|inv_grid_width|inv_grid_height)'
+            r'(\\s*=\\s*)([^;#]*?)(\\s*(?:[;#].*)?)$', re.IGNORECASE)
+        values = {'inv_grid_x': coordinates['x'], 'inv_grid_y': coordinates['y'],
+                  'inv_grid_width': coordinates['w'], 'inv_grid_height': coordinates['h']}
+        output, found, index = [], False, 0
+        while index < len(lines):
+            header = header_re.match(lines[index])
+            if not header or header.group(2) != name:
+                output.append(lines[index])
+                index += 1
+                continue
+            found = True
+            marker = header.group(1)
+            output.append(lines[index])
+            index += 1
+            block = []
+            while index < len(lines) and not header_re.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            seen = set()
+            for i, line in enumerate(block):
+                match = assignment_re.match(line)
+                if not match:
+                    continue
+                key = match.group(2).casefold()
+                if key not in values:
+                    continue
+                if marker == '!' and key in ('inv_grid_width', 'inv_grid_height'):
+                    seen.add(key)
+                    continue
+                block[i] = match.group(1) + match.group(2) + match.group(3) + str(values[key]) + match.group(5)
+                seen.add(key)
+            required = list(values) if marker == '@' else ['inv_grid_x', 'inv_grid_y']
+            missing = [key for key in required if key not in seen]
+            insert_at = next((i + 1 for i, line in enumerate(block) if assignment_re.match(line)), None)
+            if insert_at is None:
+                insert_at = next((i + 1 for i, line in enumerate(block)
+                                  if line.strip().casefold().startswith('icons_texture')), 0)
+            block[insert_at:insert_at] = [f'{key} = {values[key]}' for key in missing]
+            output.extend(block)
+        if not found:
+            return False
+        editor.delete('1.0', 'end')
+        editor.insert('1.0', '\\n'.join(output))
+        editor.edit_modified(True)
+        if doc.get('highlight_syntax'):
+            doc['highlight_syntax']()
+        if doc.get('refresh_line_numbers'):
+            doc['refresh_line_numbers']()
+        self._document_entry_data(doc)
+        return True
+
+    def match_selected_entry_to_grid(self):
+        name = self.selected_name
+        if not name or name not in self.entries:
+            messagebox.showinfo('No entry selected', 'Select an existing configured entry before matching its grid coordinates.')
+            return
+        try:
+            matched = {'x': max(0, int(self.x.get())), 'y': max(0, int(self.y.get())),
+                       'w': max(1, int(self.w.get())), 'h': max(1, int(self.h.get()))}
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning('Invalid grid coordinates', 'Select a valid grid area before matching the entry.')
+            return
+        current = self.entries[name]
+        if all(current.get(key, 1 if key in ('w', 'h') else 0) == value for key, value in matched.items()):
+            self._set_status(f'[{name}] already matches the selected grid coordinates')
+            return
+        sources = self.entry_sources.get(name, set())
+        source = next((Path(item) for item in sorted(sources) if self._config_kind(item)), None)
+        doc = self.config_documents.get(str(source.resolve()).casefold()) if source else None
+        if doc and not self._update_entry_coordinates_in_config_document(doc, name, matched):
+            messagebox.showwarning('Config entry not found', f'Could not find [{name}] in {doc["path"].name}.')
+            return
+        before_state = self._entry_state_snapshot(self.active_view)
+        updated = dict(current)
+        updated.update(matched)
+        self.entries[name] = updated
+        self.entry_x.set(matched['x'])
+        self.entry_y.set(matched['y'])
+        self.entry_w.set(matched['w'])
+        self.entry_h.set(matched['h'])
+        self._entries_modified = True
+        self._record_entry_change(self.active_view, before_state, 'match icon grid coordinates')
+        self._refresh_entry_list()
+        self.update_selection_rect()
+        self.show_entries_for_selection()
+        self._set_status(f'Matched [{name}] to selected grid coordinates ({matched["x"]}, {matched["y"]}) {matched["w"]}×{matched["h"]}')
+
+    def export_configs(self):
+        documents = list(self.config_documents.values())
+        if not documents:
+            messagebox.showwarning('No config files loaded', 'Open the config files you want to export first.')
+            return
+        folder = filedialog.askdirectory(title='Choose output folder', initialdir=self.config_dir.get() or None)
+        if not folder:
+            return
+        output = Path(folder)
+        written = []
+        try:
+            for doc in documents:
+                destination = output / doc['path'].name
+                destination.write_text(doc['editor'].get('1.0', 'end-1c'), encoding='utf-8')
+                doc['editor'].edit_modified(False)
+                written.append(destination)
+        except OSError as exc:
+            messagebox.showerror('Export failed', str(exc))
+            return
+        self._set_status(f'Exported {len(written)} config file(s) using original filenames')
+        messagebox.showinfo('Export complete', '\\n'.join(str(path) for path in written))
 
 if __name__ == '__main__':
     root = tk.Tk()
