@@ -4328,9 +4328,10 @@ class IconStudio:
         doc['entry_line_map'] = line_map
         return parsed
 
-    def _refresh_document_entry_lists(self, doc):
+    def _refresh_document_entry_lists(self, doc, preserve_widget=None, selected_names=None):
         if not doc or not doc.get('entry_list_widgets'):
             return
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
         try:
             entries = self._document_entry_data(doc)
             active_path = self.active_view.get('config_path') if self.active_view else None
@@ -4339,7 +4340,6 @@ class IconStudio:
             if selected_name not in entries:
                 selected_name = self.selected_name if same_workspace and self.selected_name in entries else None
                 doc['selected_entry_name'] = selected_name
-
             if same_workspace:
                 area = {'x': self.x.get(), 'y': self.y.get(),
                         'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
@@ -4347,7 +4347,6 @@ class IconStudio:
                 area = entries[selected_name]
             else:
                 area = None
-
             shared_names = [
                 name for name, entry in sorted(entries.items())
                 if selected_name and name != selected_name
@@ -4358,11 +4357,16 @@ class IconStudio:
                 if area and self._entry_rectangles_overlap(area, entry)
             ]
             values = {'configured': sorted(entries), 'shared': shared_names, 'tiles': tile_names}
+            selected_names = set(selected_names if selected_names is not None
+                                 else getattr(self, '_bulk_selected_names', set()))
+            if not selected_names and selected_name:
+                selected_names = {selected_name}
             self._syncing_entry_lists = True
             try:
                 for kind, names in values.items():
                     listing = doc['entry_list_widgets'][kind]
-                    # Preserve the visible position when refreshing this list.
+                    if listing is preserve_widget:
+                        continue
                     old_top = None
                     old_top_index = 0
                     old_names = doc['entry_list_names'].get(kind, [])
@@ -4385,8 +4389,9 @@ class IconStudio:
                         listing.yview(names.index(old_top))
                     elif names:
                         listing.yview(max(0, min(len(names) - 1, old_top_index)))
-                    if selected_name in names:
-                        listing.selection_set(names.index(selected_name))
+                    for index, name in enumerate(names):
+                        if name in selected_names:
+                            listing.selection_set(index)
             finally:
                 self._syncing_entry_lists = False
         except (tk.TclError, ValueError, TypeError):
@@ -6427,6 +6432,21 @@ class IconStudio:
             setattr(self, attribute, listing)
         self._refresh_editor_entry_lists()
 
+    def _selected_names_from_list(self, listing, names):
+        if listing is None:
+            return []
+        try:
+            indices = list(listing.curselection())
+            if not indices:
+                return []
+            active = listing.index('active')
+            if active in indices:
+                indices.remove(active)
+                indices.insert(0, active)
+            return [names[index] for index in indices if 0 <= index < len(names)]
+        except (tk.TclError, TypeError, ValueError):
+            return []
+
     def on_editor_entry_list_select(self, kind):
         if self._syncing_entry_lists:
             return
@@ -6436,9 +6456,9 @@ class IconStudio:
             listing, names = self.editor_shared_tile_list, list(self.shared_tile_matches)
         else:
             listing, names = self.editor_tile_match_list, list(self.tile_matches)
-        selected = [names[i] for i in listing.curselection() if i < len(names)]
+        selected = self._selected_names_from_list(listing, names)
         if selected:
-            self._set_bulk_entry_selection(selected)
+            self._set_bulk_entry_selection(selected, source_listing=listing)
 
     def _select_names_in_list(self, listing, names, selected_names):
         if not listing:
@@ -6457,10 +6477,33 @@ class IconStudio:
         w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
         return f'[{name}]  ({x},{y}) {w}×{h}'
 
-    def _refresh_editor_entry_lists(self):
+    def _replace_entry_browser_list(self, listing, names, label, selected_names,
+                                    preserve_widget=None):
+        if listing is None or listing is preserve_widget:
+            return
+        try:
+            first, _last = listing.yview()
+            old_top_index = listing.nearest(0) if listing.size() else 0
+            listing.delete(0, 'end')
+            for name in names:
+                listing.insert('end', label(name))
+            if names:
+                listing.yview(max(0, min(len(names) - 1, old_top_index)))
+                if first > 0 and old_top_index == 0:
+                    listing.yview_moveto(first)
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            return
+
+    def _refresh_editor_entry_lists(self, preserve_widget=None, selected_names=None):
         if not hasattr(self, 'editor_entry_list'):
             return
-        selected = set(getattr(self, '_bulk_selected_names', set()))
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
         if not selected and self.selected_name in self.entries:
             selected = {self.selected_name}
         definitions = (
@@ -6471,14 +6514,49 @@ class IconStudio:
         self._syncing_entry_lists = True
         try:
             for listing, names, label in definitions:
-                listing.delete(0, 'end')
-                for name in names:
-                    listing.insert('end', label(name))
-                self._select_names_in_list(listing, names, selected)
+                self._replace_entry_browser_list(
+                    listing, names, label, selected, preserve_widget=preserve_widget)
         finally:
             self._syncing_entry_lists = False
 
-    def _set_bulk_entry_selection(self, names):
+    def _refresh_selection_browsers(self, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        shared_source = preserve_widget in (
+            getattr(self, 'shared_tile_list', None),
+            getattr(self, 'editor_shared_tile_list', None),
+        )
+        if not shared_source:
+            primary = self.selected_name
+            entry = self.entries.get(primary) if primary else None
+            self.shared_tile_matches = [
+                name for name, candidate in sorted(self.entries.items())
+                if entry and name != primary
+                and self._entry_rectangles_overlap(entry, candidate)
+            ]
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'entry_list', None), sorted(self.entries), lambda name: name,
+                selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None), list(self.shared_tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'tile_match_list', None), list(self.tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._refresh_editor_entry_lists(
+                preserve_widget=preserve_widget, selected_names=selected)
+            for doc in list(self.config_documents.values()):
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=preserve_widget, selected_names=selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _set_bulk_entry_selection(self, names, source_listing=None, source_doc=None):
         unique = []
         for name in names:
             if name in self.entries and name not in unique:
@@ -6506,10 +6584,10 @@ class IconStudio:
         self.entry_y.set(entry.get('y', 0))
         self.entry_w.set(entry.get('w', 1))
         self.entry_h.set(entry.get('h', 1))
-        self._refresh_shared_tile_list(primary)
-        self._sync_data_document_selection(primary)
-        self._refresh_entry_list()
-        self._refresh_editor_entry_lists()
+        if source_doc is not None:
+            source_doc['selected_entry_name'] = primary
+        self._refresh_selection_browsers(
+            preserve_widget=source_listing, selected_names=unique)
         self.update_selection_rect()
         self._track_selected_entries(unique)
         if len(unique) > 1:
@@ -6519,43 +6597,31 @@ class IconStudio:
     _on_entry_select_single = on_entry_select
 
     def on_entry_select(self, event=None):
-        selection = self.entry_list.curselection()
-        names = sorted(self.entries)
-        selected = [names[i] for i in selection if i < len(names)]
-        if len(selected) > 1:
-            self._set_bulk_entry_selection(selected)
+        if self._syncing_entry_lists:
             return
-        self._bulk_selected_names = set(selected)
-        result = self._on_entry_select_single(event)
-        self._track_selected_entries(selected)
-        return result
+        selected = self._selected_names_from_list(self.entry_list, sorted(self.entries))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.entry_list)
 
     _on_shared_tile_entry_select_single = on_shared_tile_entry_select
 
     def on_shared_tile_entry_select(self, event=None):
-        selection = self.shared_tile_list.curselection()
-        selected = [self.shared_tile_matches[i] for i in selection
-                    if i < len(self.shared_tile_matches)]
-        if len(selected) > 1:
-            self._set_bulk_entry_selection(selected)
+        if self._syncing_entry_lists:
             return
-        self._bulk_selected_names = set(selected)
-        result = self._on_shared_tile_entry_select_single(event)
-        self._track_selected_entries(selected)
-        return result
+        selected = self._selected_names_from_list(
+            self.shared_tile_list, list(self.shared_tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.shared_tile_list)
 
     _on_tile_entry_select_single = on_tile_entry_select
 
     def on_tile_entry_select(self, event=None):
-        selection = self.tile_match_list.curselection()
-        selected = [self.tile_matches[i] for i in selection if i < len(self.tile_matches)]
-        if len(selected) > 1:
-            self._set_bulk_entry_selection(selected)
+        if self._syncing_entry_lists:
             return
-        self._bulk_selected_names = set(selected)
-        result = self._on_tile_entry_select_single(event)
-        self._track_selected_entries(selected)
-        return result
+        selected = self._selected_names_from_list(
+            self.tile_match_list, list(self.tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.tile_match_list)
 
     _refresh_entry_list_single = _refresh_entry_list
 
@@ -6621,22 +6687,32 @@ class IconStudio:
     _on_data_entry_list_select_single = on_data_entry_list_select
 
     def on_data_entry_list_select(self, doc, kind):
+        if self._syncing_entry_lists:
+            return
         listing = doc.get('entry_list_widgets', {}).get(kind)
-        selection = listing.curselection() if listing else ()
         names = doc.get('entry_list_names', {}).get(kind, [])
-        selected = [names[i] for i in selection if i < len(names)]
-        if len(selected) <= 1:
-            self._bulk_selected_names = set(selected)
-            result = self._on_data_entry_list_select_single(doc, kind)
-            self._track_selected_entries(selected)
-            return result
-        self._select_names_in_list(listing, names, [selected[0]])
-        self._on_data_entry_list_select_single(doc, kind)
-        applicable = [name for name in selected if name in self.entries]
-        if applicable:
-            self._set_bulk_entry_selection(applicable)
-            self._select_names_in_list(listing, names, set(applicable))
-        self._track_selected_entries(applicable)
+        selected = self._selected_names_from_list(listing, names)
+        if not selected:
+            return
+        primary = selected[0]
+        entries = self._document_entry_data(doc)
+        entry = entries.get(primary)
+        doc['selected_entry_name'] = primary
+        previous_preserve = getattr(self, '_preserve_selection_widget', None)
+        self._preserve_selection_widget = listing
+        try:
+            if entry:
+                self._select_editor_entry_from_document(primary, entry, doc)
+            applicable = [name for name in selected if name in self.entries]
+            if applicable:
+                self._set_bulk_entry_selection(
+                    applicable, source_listing=listing, source_doc=doc)
+            else:
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=listing, selected_names=selected)
+                self._track_selected_entries([])
+        finally:
+            self._preserve_selection_widget = previous_preserve
 
 
     _on_texture_tab_changed_single = on_texture_tab_changed
@@ -6709,8 +6785,12 @@ class IconStudio:
 
     _refresh_document_entry_lists_single = _refresh_document_entry_lists
 
-    def _refresh_document_entry_lists(self, doc):
-        result = self._refresh_document_entry_lists_single(doc)
+    def _refresh_document_entry_lists(self, doc, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        if selected_names is None:
+            selected_names = getattr(self, '_bulk_selected_names', None)
+        result = self._refresh_document_entry_lists_single(
+            doc, preserve_widget=preserve_widget, selected_names=selected_names)
         self._refresh_document_entry_highlight(doc)
         return result
 
