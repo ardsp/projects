@@ -5777,6 +5777,7 @@ class IconStudio:
         self._build_config_editor_group(override_editor, 'override')
         self._build_config_editor_group(system_editor, 'system')
         self.active_config_kind = 'system'
+        self._update_config_tab_mousewheel_bindings()
 
     def _build_global_entry_lists(self, parent):
         definitions = (
@@ -6259,6 +6260,29 @@ class IconStudio:
 
     def _on_config_tab_changed(self, event=None):
         self._on_config_group_changed(getattr(self, 'active_config_kind', 'system'))
+
+
+
+    _import_config_dialog_original = import_config_dialog
+
+    def import_config_dialog(self, texture_key_value):
+        self._import_config_dialog_original(texture_key_value)
+        view = self.texture_views.get(texture_key_value)
+        path = view.get('config_path') if view else None
+        if not path:
+            return
+        for counterpart in self._paired_config_paths([path])[1:]:
+            self.open_config_document(counterpart)
+
+    def config_document_by_tab_index(self, index):
+        kind = getattr(self, 'active_config_kind', 'system')
+        notebook = self._config_group(kind)['notebook']
+        try:
+            frame = notebook.nametowidget(notebook.tabs()[index])
+        except (IndexError, tk.TclError):
+            return None
+        return next((doc for doc in self.config_documents.values()
+                     if doc['frame'] == frame), None)
 
 
 if __name__ == '__main__':
