@@ -4409,7 +4409,7 @@ class IconStudio:
             self._refresh_document_entry_lists(doc)
 
     def _schedule_document_entry_refresh(self, doc):
-        if not doc or 'entry_list_widgets' not in doc:
+        if not doc or not doc.get('entry_list_widgets'):
             return
         pending = doc.get('entry_refresh_after')
         if pending is not None:
