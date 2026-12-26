@@ -5007,6 +5007,9 @@ class IconStudio:
                 if {'inv_grid_width', 'inv_grid_height'}.issubset(keys)]
 
     def _show_config_dimension_warning(self, warnings):
+        # Ignore empty validation results. Open/reload paths call this helper
+        # even for valid files, so an empty result must never create a warning.
+        warnings = [(Path(path), missing) for path, missing in warnings if missing]
         if not warnings:
             return
         if not hasattr(self, '_reported_config_dimension_warnings'):
@@ -5030,9 +5033,9 @@ class IconStudio:
                 'inv_grid_height. Check the log for the affected files and entries.')
 
     def _warn_config_dimension_issues(self, path, content):
-        self._show_config_dimension_warning([
-            (Path(path), self._config_entries_missing_dimensions(content))
-        ])
+        missing = self._config_entries_missing_dimensions(content)
+        if missing:
+            self._show_config_dimension_warning([(Path(path), missing)])
 
     def parse_config_text(self, text):
         parsed = {}
