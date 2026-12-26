@@ -6054,26 +6054,7 @@ class IconStudio:
             f'({matched["x"]}, {matched["y"]}) {matched["w"]}×{matched["h"]}')
 
     def export_configs(self):
-        documents = list(self.config_documents.values())
-        if not documents:
-            messagebox.showwarning('No config files loaded', 'Open the config files you want to export first.')
-            return
-        folder = filedialog.askdirectory(title='Choose output folder', initialdir=self.config_dir.get() or None)
-        if not folder:
-            return
-        output = Path(folder)
-        written = []
-        try:
-            for doc in documents:
-                destination = output / doc['path'].name
-                destination.write_text(doc['editor'].get('1.0', 'end-1c'), encoding='utf-8')
-                doc['editor'].edit_modified(False)
-                written.append(destination)
-        except OSError as exc:
-            messagebox.showerror('Export failed', str(exc))
-            return
-        self._set_status(f'Exported {len(written)} config file(s) using original filenames')
-        messagebox.showinfo('Export complete', '\n'.join(str(path) for path in written))
+        return self._export_config_files_with_original_names()
 
 
     _assign_config_to_editor_view_single = _assign_config_to_editor_view
