@@ -6029,7 +6029,7 @@ class IconStudio:
             messagebox.showwarning('Config entry not found', f'Could not find [{name}] in {doc["path"].name}.')
             return
         before_state = self._entry_state_snapshot(self.active_view)
-        updated = dict(current)
+        updated = '\n'.join(output)
         updated.update(matched)
         self.entries[name] = updated
         self.entry_x.set(matched['x'])
@@ -6184,7 +6184,7 @@ class IconStudio:
 
     def _document_section_names(self, doc, marker):
         names = set()
-        header_re = re.compile(r'^[ \\t]*([@!])\\[[ \\t]*(.*?)\\s*\\][ \\t]*$')
+        header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)\s*\][ \t]*$')
         for line in doc['editor'].get('1.0', 'end-1c').splitlines():
             match = header_re.match(line)
             if match and match.group(1) == marker:
@@ -6197,9 +6197,9 @@ class IconStudio:
         editor = doc['editor']
         original = editor.get('1.0', 'end-1c')
         lines = original.splitlines()
-        header_re = re.compile(r'^[ \\t]*([@!])\\[[ \\t]*(.*?)\\s*\\][ \\t]*$')
+        header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)\s*\][ \t]*$')
         property_re = re.compile(
-            r'^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]*=[ \\t]*)([^;#]*?)([ \\t]*(?:[;#].*)?)$')
+            r'^([ \t]*)([A-Za-z_][A-Za-z0-9_]*)([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)$')
         texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
         values = {
             'icons_texture': ltx_texture_value(texture_name),
@@ -6247,7 +6247,7 @@ class IconStudio:
                 output.append('')
             output.append(f'{marker}[{name}]')
             output.extend(f'{key} = {value}' for key, value in values.items())
-        updated = '\\n'.join(output)
+        updated = '\n'.join(output)
         if updated != original:
             editor.delete('1.0', 'end')
             editor.insert('1.0', updated)
