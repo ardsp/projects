@@ -6062,15 +6062,54 @@ class IconStudio:
     def _assign_config_to_editor_view(self, doc, texture_key_value, destination_page=None,
                                       confirm_replacement=True, confirm_entries=True):
         kind = doc.get('kind') or self._config_kind(doc['path'])
+        assignment_doc = doc
+        counterpart_path = self._paired_config_path(doc['path'])
+        counterpart_doc = (
+            self.config_documents.get(str(counterpart_path.resolve()).casefold())
+            if counterpart_path else None)
+        if counterpart_doc:
+            primary_entries = self.parse_config_text(doc['editor'].get('1.0', 'end-1c'))
+            counterpart_entries = self.parse_config_text(
+                counterpart_doc['editor'].get('1.0', 'end-1c'))
+            if kind == 'system':
+                system_entries, override_entries = primary_entries, counterpart_entries
+            else:
+                override_entries, system_entries = primary_entries, counterpart_entries
+            merged = {}
+            for name in sorted(set(system_entries) | set(override_entries)):
+                item = dict(system_entries.get(name, {}))
+                item.update(override_entries.get(name, {}))
+                if kind == 'system' and name in override_entries:
+                    item['w'] = override_entries[name].get('w', 1)
+                    item['h'] = override_entries[name].get('h', 1)
+                merged[name] = item
+            serialized = []
+            for name, entry in merged.items():
+                texture_value = ltx_texture_value(entry.get('texture', ''))
+                serialized.extend([
+                    f'@[{name}]',
+                    f'icons_texture = {texture_value}',
+                    f'inv_grid_x = {int(entry.get("x", 0))}',
+                    f'inv_grid_y = {int(entry.get("y", 0))}',
+                    f'inv_grid_width = {max(1, int(entry.get("w", 1)))}',
+                    f'inv_grid_height = {max(1, int(entry.get("h", 1)))}',
+                    '',
+                ])
+            class _MergedConfigText:
+                def get(self, *_args):
+                    return '\n'.join(serialized)
+            assignment_doc = dict(doc)
+            assignment_doc['editor'] = _MergedConfigText()
         self._set_config_aliases(kind)
         try:
             result = self._assign_config_to_editor_view_single(
-                doc, texture_key_value, destination_page=destination_page,
+                assignment_doc, texture_key_value, destination_page=destination_page,
                 confirm_replacement=confirm_replacement, confirm_entries=confirm_entries)
         finally:
             self._restore_system_config_aliases()
         self._refresh_config_assignment_labels()
         return result
+
 
     def _refresh_config_assignment_labels(self):
         for kind in ('override', 'system'):
