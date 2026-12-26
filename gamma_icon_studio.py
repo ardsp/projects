@@ -6502,7 +6502,6 @@ class IconStudio:
         self._sync_data_document_selection(primary)
         self._refresh_entry_list()
         self._refresh_editor_entry_lists()
-        self._track_editor_entry(primary)
         self.update_selection_rect()
         if len(unique) > 1:
             self._set_status(
@@ -6620,6 +6619,17 @@ class IconStudio:
         if applicable:
             self._set_bulk_entry_selection(applicable)
             self._select_names_in_list(listing, names, set(applicable))
+
+
+    _on_texture_tab_changed_single = on_texture_tab_changed
+
+    def on_texture_tab_changed(self, event=None):
+        previous_path = self.active_texture_path
+        result = self._on_texture_tab_changed_single(event)
+        if self.active_texture_path != previous_path:
+            self._bulk_selected_names = set()
+            self._refresh_editor_entry_lists()
+        return result
 
 
 if __name__ == '__main__':
