@@ -1496,7 +1496,8 @@ class IconStudio:
 
         entry_lists = ttk.Frame(upper)
         entry_lists.grid(row=0, column=1, sticky='nsew')
-        entry_lists.columnconfigure((0, 1, 2), weight=1, uniform='data_entry_lists')
+        for column in range(3):
+            entry_lists.columnconfigure(column, weight=1, uniform='data_entry_lists')
         self._build_global_entry_lists(entry_lists)
 
         file_panes = ttk.Panedwindow(self.data_page, orient='horizontal')
