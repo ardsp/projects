@@ -5924,9 +5924,10 @@ class IconStudio:
         try:
             result = self._reload_config_tab_single(doc)
             if result:
-                marker = '@' if kind == 'override' else '!'
                 doc['editor_synced_entries'] = self._document_section_names(doc)
                 doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
+                self._warn_config_dimension_issues(
+                    doc['path'], doc['editor'].get('1.0', 'end-1c'))
             return result
         finally:
             self._restore_system_config_aliases()
@@ -5959,7 +5960,6 @@ class IconStudio:
                 self._assign_config_to_editor_view(
                     doc, view_key, destination_page=self.data_page,
                     confirm_replacement=False, confirm_entries=False)
-            marker = '@' if kind == 'override' else '!'
             doc['editor_synced_entries'] = self._document_section_names(doc)
             doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
             self._save_settings()
@@ -6044,10 +6044,12 @@ class IconStudio:
         return 'break'
 
     def _update_config_tab_mousewheel_bindings(self):
-        for kind in ('override', 'system'):
-            self.root.bind_all('<MouseWheel>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
-            self.root.bind_all('<Button-4>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
-            self.root.bind_all('<Button-5>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+        self.root.bind_all(
+            '<MouseWheel>', lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<Button-4>', lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<Button-5>', lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
 
     def _update_entry_coordinates_in_config_document(self, doc, name, coordinates):
         editor = doc['editor']
