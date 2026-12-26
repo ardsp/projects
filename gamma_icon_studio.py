@@ -5837,7 +5837,12 @@ class IconStudio:
         self.active_config_kind = kind
         self._set_config_aliases(kind)
         try:
-            return self._reload_config_tab_single(doc)
+            result = self._reload_config_tab_single(doc)
+            if result:
+                marker = '@' if kind == 'override' else '!'
+                doc['editor_synced_entries'] = self._document_section_names(doc, marker)
+                doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
+            return result
         finally:
             self._restore_system_config_aliases()
 
