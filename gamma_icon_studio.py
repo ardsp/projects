@@ -6077,11 +6077,15 @@ class IconStudio:
                 override_entries, system_entries = primary_entries, counterpart_entries
             merged = {}
             for name in sorted(set(system_entries) | set(override_entries)):
-                item = dict(system_entries.get(name, {}))
-                item.update(override_entries.get(name, {}))
-                if kind == 'system' and name in override_entries:
-                    item['w'] = override_entries[name].get('w', 1)
-                    item['h'] = override_entries[name].get('h', 1)
+                if kind == 'system':
+                    item = dict(override_entries.get(name, {}))
+                    item.update(system_entries.get(name, {}))
+                    if name in override_entries:
+                        item['w'] = override_entries[name].get('w', 1)
+                        item['h'] = override_entries[name].get('h', 1)
+                else:
+                    item = dict(system_entries.get(name, {}))
+                    item.update(override_entries.get(name, {}))
                 merged[name] = item
             serialized = []
             for name, entry in merged.items():
@@ -6096,10 +6100,12 @@ class IconStudio:
                     '',
                 ])
             class _MergedConfigText:
+                def __init__(self, text):
+                    self.text = text
                 def get(self, *_args):
-                    return '\n'.join(serialized)
+                    return self.text
             assignment_doc = dict(doc)
-            assignment_doc['editor'] = _MergedConfigText()
+            assignment_doc['editor'] = _MergedConfigText('\n'.join(serialized))
         self._set_config_aliases(kind)
         try:
             result = self._assign_config_to_editor_view_single(
