@@ -4,8 +4,8 @@ project(TPSA VERSION 0.1.0 LANGUAGES CXX)
 
 if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/extern/CommonLibF4/CMakeLists.txt")
     message(FATAL_ERROR
-        "CommonLibF4 is missing. Initialize the submodule with: "
-        "git submodule update --init --recursive")
+        "CommonLibF4 is missing. Clone it with: "
+        "git clone --recurse-submodules https://github.com/LucaDotGit/CommonLibF4 extern/CommonLibF4")
 endif()
 
 add_subdirectory(extern/CommonLibF4 CommonLibF4)
