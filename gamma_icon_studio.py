@@ -6950,13 +6950,14 @@ class IconStudio:
                     str(Path(active_config_path).resolve()).casefold())
                 if active_doc is not None:
                     active_doc['selected_entry_name'] = primary
-        if source_listing in (
-                getattr(self, 'editor_entry_list', None),
-                getattr(self, 'editor_shared_tile_list', None),
-                getattr(self, 'editor_tile_match_list', None)):
-            self._sync_data_config_from_editor_selection(unique)
+        editor_source = source_listing in (
+            getattr(self, 'editor_entry_list', None),
+            getattr(self, 'editor_shared_tile_list', None),
+            getattr(self, 'editor_tile_match_list', None))
         self._refresh_selection_browsers(
             preserve_widget=source_listing, selected_names=unique)
+        if editor_source:
+            self._sync_data_config_from_editor_selection(unique)
         self.update_selection_rect()
         self._track_selected_entries(unique)
         if len(unique) > 1:
@@ -7009,6 +7010,12 @@ class IconStudio:
         if selected and hasattr(self, 'entry_list'):
             self._select_names_in_list(self.entry_list, sorted(self.entries), selected)
         self._refresh_editor_entry_lists()
+        data_doc = getattr(self, '_active_data_config_doc', None)
+        if data_doc is not None:
+            data_key = str(Path(data_doc['path']).resolve()).casefold()
+            selected_doc = self.config_documents.get(data_key)
+            if selected_doc is data_doc:
+                self._refresh_data_config_entry_browsers(data_doc)
         return result
 
     _refresh_shared_tile_list_single = _refresh_shared_tile_list
