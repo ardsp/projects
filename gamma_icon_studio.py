@@ -7018,6 +7018,9 @@ class IconStudio:
             if self.config_documents.get(data_key) is data_doc:
                 self._refresh_data_config_entry_browsers(data_doc)
         return result
+
+    _refresh_shared_tile_list_single = _refresh_shared_tile_list
+
     def _refresh_shared_tile_list(self, selected_name=None):
         result = self._refresh_shared_tile_list_single(selected_name)
         self._refresh_editor_entry_lists()
