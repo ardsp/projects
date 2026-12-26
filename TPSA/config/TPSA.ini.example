@@ -1,0 +1,17 @@
+; TPSA configuration
+; This file is a planned default template. Settings are not read by a plugin yet.
+
+[General]
+Enabled=1
+VerticalOffset=0.0
+StepSize=0.25
+MinimumOffset=-10.0
+MaximumOffset=10.0
+DebugLogging=0
+
+[Hotkeys]
+; Virtual-key codes will be documented after the input implementation is selected.
+Increase=0
+Decrease=0
+Reset=0
+Toggle=0
