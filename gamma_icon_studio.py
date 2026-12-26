@@ -7079,9 +7079,9 @@ class IconStudio:
         previous_preserve = getattr(self, '_preserve_selection_widget', None)
         self._preserve_selection_widget = listing
         try:
-            if entry:
-                self._select_editor_entry_from_document(primary, entry, doc)
-            applicable = [name for name in selected if name in self.entries]
+            activated = bool(
+                entry and self._select_editor_entry_from_document(primary, entry, doc))
+            applicable = [name for name in selected if name in self.entries] if activated else []
             if applicable:
                 self._set_bulk_entry_selection(
                     applicable, source_listing=listing, source_doc=doc)
