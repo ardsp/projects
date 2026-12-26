@@ -7219,6 +7219,9 @@ class IconStudio:
         result = self._refresh_document_entry_lists_single(
             doc, preserve_widget=preserve_widget, selected_names=selected_names)
         self._refresh_document_entry_highlight(doc)
+        if (doc is getattr(self, '_active_data_config_doc', None)
+                and not getattr(self, '_syncing_entry_lists', False)):
+            self._refresh_data_config_entry_browsers(doc)
         return result
 
     _sync_document_entry_section_single = _sync_document_entry_section
