@@ -1288,6 +1288,7 @@ class IconStudio:
         body.pack(fill='both', expand=True, padx=8, pady=(0, 8))
         left = ttk.Frame(body, padding=5)
         right = ttk.Frame(body, padding=8, width=500)
+        self.editor_right_panel = right
         body.add(left, weight=4)
         body.add(right, weight=2)
 
@@ -1548,12 +1549,12 @@ class IconStudio:
 
         editors = ttk.Panedwindow(self.data_page, orient='horizontal')
         editors.pack(fill='both', expand=True, padx=8, pady=(0, 8))
-        override_editor = ttk.LabelFrame(editors, text='mod_icon_override_ editor', padding=5)
-        system_editor = ttk.LabelFrame(editors, text='mod_system_ editor', padding=5)
-        editors.add(override_editor, weight=1)
+        system_editor = ttk.LabelFrame(editors, text='Mod system editor', padding=5)
+        override_editor = ttk.LabelFrame(editors, text='Mod icon override editor', padding=5)
         editors.add(system_editor, weight=1)
-        self._build_config_editor_group(override_editor, 'override')
+        editors.add(override_editor, weight=1)
         self._build_config_editor_group(system_editor, 'system')
+        self._build_config_editor_group(override_editor, 'override')
         self._system_tabs = self.config_tabs
         self._system_tab_canvas = self.config_tab_canvas
         self._system_tab_bar = self.config_tab_bar
@@ -1575,7 +1576,7 @@ class IconStudio:
             frame.grid(row=0, column=column, sticky='nsew', padx=3)
             holder = ttk.Frame(frame)
             holder.pack(fill='both', expand=True)
-            options = {'height': 7, 'activestyle': 'dotbox', 'exportselection': False}
+            options = {'height': 7, 'activestyle': 'dotbox', 'selectmode': 'extended', 'exportselection': False}
             if attribute == 'entry_list':
                 options.update(selectbackground='#ffdf4d', selectforeground='#202020')
             listing = tk.Listbox(holder, **options)
@@ -4304,7 +4305,7 @@ class IconStudio:
                        padx=(0 if column == 0 else 4, 0 if column == len(definitions) - 1 else 4))
             holder = ttk.Frame(group)
             holder.pack(fill='both', expand=True)
-            list_options = {'height': 10, 'activestyle': 'dotbox', 'exportselection': False}
+            list_options = {'height': 10, 'activestyle': 'dotbox', 'selectmode': 'extended', 'exportselection': False}
             if kind == 'configured':
                 list_options.update(selectbackground='#ffdf4d', selectforeground='#202020')
             listing = tk.Listbox(holder, **list_options)
@@ -5922,19 +5923,33 @@ class IconStudio:
                                key=lambda p: p.name.casefold()):
                 if self._texture_readable(path):
                     self.texture_file_list.insert('end', path.name)
+        self._override_file_paths = []
         if cdir and cdir.is_dir():
             for path in sorted((p for p in cdir.iterdir()
                                 if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS),
                                key=lambda p: p.name.casefold()):
-                kind = self._config_kind(path)
-                if not kind:
+                if self._config_kind(path) != 'system':
                     continue
                 try:
                     path.read_text(encoding='utf-8-sig')
                 except (OSError, UnicodeError):
                     continue
-                target = self.override_file_list if kind == 'override' else self.config_file_list
-                target.insert('end', path.name)
+                self.config_file_list.insert('end', path.name)
+            try:
+                override_paths = sorted(
+                    (p for p in cdir.rglob('*')
+                     if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS
+                     and self._config_kind(p) == 'override'),
+                    key=lambda p: p.relative_to(cdir).as_posix().casefold())
+            except OSError:
+                override_paths = []
+            for path in override_paths:
+                try:
+                    path.read_text(encoding='utf-8-sig')
+                except (OSError, UnicodeError):
+                    continue
+                self._override_file_paths.append(path.resolve())
+                self.override_file_list.insert('end', path.relative_to(cdir).as_posix())
 
     def open_selected_config(self, event=None):
         selection = list(self.config_file_list.curselection())
@@ -5960,7 +5975,8 @@ class IconStudio:
                 selection = [clicked]
         if not selection:
             return 'break'
-        paths = [Path(self.config_dir.get()) / self.override_file_list.get(index) for index in selection]
+        paths = [self._override_file_paths[index] for index in selection
+                 if index < len(getattr(self, '_override_file_paths', []))]
         self._start_file_batch('config', paths)
         return 'break'
 
@@ -6366,6 +6382,244 @@ class IconStudio:
         if record.get('kind') in ('entries', 'image_entries'):
             self._sync_editor_entries_to_data(view)
         return result
+
+
+    _build_editor_page_single = _build_editor_page
+
+    def _build_editor_page(self):
+        self._build_editor_page_single()
+        right = self.editor_right_panel
+        right.rowconfigure(2, weight=1)
+        lists_frame = ttk.Frame(right)
+        lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew',
+                         pady=(4, 0))
+        definitions = (
+            ('Configured entries', 'editor_entry_list', 'configured'),
+            ('Entries sharing tiles with this entry', 'editor_shared_tile_list', 'shared'),
+            ('Entries using selected tiles', 'editor_tile_match_list', 'tiles'),
+        )
+        for column, (title, attribute, kind) in enumerate(definitions):
+            lists_frame.columnconfigure(column, weight=1, uniform='editor_entry_lists')
+            group = ttk.LabelFrame(lists_frame, text=title, padding=5)
+            group.grid(row=0, column=column, sticky='nsew',
+                       padx=(0 if column == 0 else 3, 0 if column == 2 else 3))
+            holder = ttk.Frame(group)
+            holder.pack(fill='both', expand=True)
+            options = {'height': 7, 'activestyle': 'dotbox',
+                       'selectmode': 'extended', 'exportselection': False}
+            if kind == 'configured':
+                options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **options)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>',
+                         lambda _event, k=kind: self.on_editor_entry_list_select(k))
+            setattr(self, attribute, listing)
+        self._refresh_editor_entry_lists()
+
+    def on_editor_entry_list_select(self, kind):
+        if self._syncing_entry_lists:
+            return
+        if kind == 'configured':
+            listing, names = self.editor_entry_list, sorted(self.entries)
+        elif kind == 'shared':
+            listing, names = self.editor_shared_tile_list, list(self.shared_tile_matches)
+        else:
+            listing, names = self.editor_tile_match_list, list(self.tile_matches)
+        selected = [names[i] for i in listing.curselection() if i < len(names)]
+        if selected:
+            self._set_bulk_entry_selection(selected)
+
+    def _select_names_in_list(self, listing, names, selected_names):
+        if not listing:
+            return
+        try:
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            pass
+
+    def _entry_list_label(self, name):
+        entry = self.entries.get(name, {})
+        x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+        w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+        return f'[{name}]  ({x},{y}) {w}×{h}'
+
+    def _refresh_editor_entry_lists(self):
+        if not hasattr(self, 'editor_entry_list'):
+            return
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        definitions = (
+            (self.editor_entry_list, sorted(self.entries), lambda name: name),
+            (self.editor_shared_tile_list, list(self.shared_tile_matches), self._entry_list_label),
+            (self.editor_tile_match_list, list(self.tile_matches), self._entry_list_label),
+        )
+        self._syncing_entry_lists = True
+        try:
+            for listing, names, label in definitions:
+                listing.delete(0, 'end')
+                for name in names:
+                    listing.insert('end', label(name))
+                self._select_names_in_list(listing, names, selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _set_bulk_entry_selection(self, names):
+        unique = []
+        for name in names:
+            if name in self.entries and name not in unique:
+                unique.append(name)
+        if not unique:
+            return
+        self._bulk_selected_names = set(unique)
+        primary = unique[0]
+        self.selected_name = primary
+        entry = self.entries[primary]
+        self.section.set(primary)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        sources = self.entry_sources.get(primary, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            if self.active_view:
+                self.active_view['current_editor_config_path'] = self.current_editor_config_path
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
+        self.entry_x.set(entry.get('x', 0))
+        self.entry_y.set(entry.get('y', 0))
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        self._refresh_shared_tile_list(primary)
+        self._sync_data_document_selection(primary)
+        self._refresh_entry_list()
+        self._refresh_editor_entry_lists()
+        self._track_editor_entry(primary)
+        self.update_selection_rect()
+        if len(unique) > 1:
+            self._set_status(
+                f'{len(unique)} entries selected; Transfer selected coordinates will update all of them')
+
+    _on_entry_select_single = on_entry_select
+
+    def on_entry_select(self, event=None):
+        selection = self.entry_list.curselection()
+        names = sorted(self.entries)
+        selected = [names[i] for i in selection if i < len(names)]
+        if len(selected) > 1:
+            self._set_bulk_entry_selection(selected)
+            return
+        self._bulk_selected_names = set(selected)
+        return self._on_entry_select_single(event)
+
+    _on_shared_tile_entry_select_single = on_shared_tile_entry_select
+
+    def on_shared_tile_entry_select(self, event=None):
+        selection = self.shared_tile_list.curselection()
+        selected = [self.shared_tile_matches[i] for i in selection
+                    if i < len(self.shared_tile_matches)]
+        if len(selected) > 1:
+            self._set_bulk_entry_selection(selected)
+            return
+        self._bulk_selected_names = set(selected)
+        return self._on_shared_tile_entry_select_single(event)
+
+    _on_tile_entry_select_single = on_tile_entry_select
+
+    def on_tile_entry_select(self, event=None):
+        selection = self.tile_match_list.curselection()
+        selected = [self.tile_matches[i] for i in selection if i < len(self.tile_matches)]
+        if len(selected) > 1:
+            self._set_bulk_entry_selection(selected)
+            return
+        self._bulk_selected_names = set(selected)
+        return self._on_tile_entry_select_single(event)
+
+    _refresh_entry_list_single = _refresh_entry_list
+
+    def _refresh_entry_list(self):
+        result = self._refresh_entry_list_single()
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        if selected and hasattr(self, 'entry_list'):
+            self._select_names_in_list(self.entry_list, sorted(self.entries), selected)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _refresh_shared_tile_list_single = _refresh_shared_tile_list
+
+    def _refresh_shared_tile_list(self, selected_name=None):
+        result = self._refresh_shared_tile_list_single(selected_name)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _show_entries_for_selection_single = show_entries_for_selection
+
+    def show_entries_for_selection(self):
+        result = self._show_entries_for_selection_single()
+        self._refresh_editor_entry_lists()
+        return result
+
+    _match_selected_entry_to_grid_single = match_selected_entry_to_grid
+
+    def match_selected_entry_to_grid(self):
+        targets = [name for name in sorted(getattr(self, '_bulk_selected_names', set()))
+                   if name in self.entries]
+        if len(targets) <= 1:
+            return self._match_selected_entry_to_grid_single()
+        try:
+            matched = {'x': max(0, int(self.x.get())), 'y': max(0, int(self.y.get())),
+                       'w': max(1, int(self.w.get())), 'h': max(1, int(self.h.get()))}
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning(
+                'Invalid grid coordinates',
+                'Select a valid grid area before matching the entries.')
+            return
+        changed = [name for name in targets
+                   if any(self.entries[name].get(key, 1 if key in ('w', 'h') else 0) != value
+                          for key, value in matched.items())]
+        if not changed:
+            self._set_status('All selected entries already match the selected grid coordinates')
+            return
+        before_state = self._entry_state_snapshot(self.active_view)
+        for name in changed:
+            updated = dict(self.entries[name])
+            updated.update(matched)
+            self.entries[name] = updated
+        self.selected_name = targets[0]
+        self._entries_modified = True
+        self._record_entry_change(
+            self.active_view, before_state, f'match coordinates for {len(changed)} entries')
+        self._refresh_entry_list()
+        self.update_selection_rect()
+        self.show_entries_for_selection()
+        self._set_status(
+            f'Applied grid coordinates ({matched["x"]}, {matched["y"]}) '
+            f'{matched["w"]}×{matched["h"]} to {len(changed)} entries')
+
+    _on_data_entry_list_select_single = on_data_entry_list_select
+
+    def on_data_entry_list_select(self, doc, kind):
+        listing = doc.get('entry_list_widgets', {}).get(kind)
+        selection = listing.curselection() if listing else ()
+        names = doc.get('entry_list_names', {}).get(kind, [])
+        selected = [names[i] for i in selection if i < len(names)]
+        if len(selected) <= 1:
+            self._bulk_selected_names = set(selected)
+            return self._on_data_entry_list_select_single(doc, kind)
+        self._select_names_in_list(listing, names, [selected[0]])
+        self._on_data_entry_list_select_single(doc, kind)
+        applicable = [name for name in selected if name in self.entries]
+        if applicable:
+            self._set_bulk_entry_selection(applicable)
+            self._select_names_in_list(listing, names, set(applicable))
 
 
 if __name__ == '__main__':
