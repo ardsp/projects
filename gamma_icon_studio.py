@@ -338,6 +338,14 @@ class IconStudio:
         root.title(APP_TITLE)
         root.geometry('1320x860')
         root.minsize(1000, 680)
+        # Start maximized while retaining the normal window frame and controls.
+        try:
+            root.state('zoomed')
+        except tk.TclError:
+            try:
+                root.attributes('-zoomed', True)
+            except tk.TclError:
+                pass
 
         # In a PyInstaller one-file build, keep settings beside the executable
         # rather than inside the temporary extraction directory.
@@ -4714,7 +4722,7 @@ class IconStudio:
             if texture_path is None:
                 messagebox.showwarning(
                     'Assigned texture not found',
-                    f'Could not locate the texture assigned to [{name}] in {config_path.name}.\n\n'
+                    f'Could not locate the texture assigned to [{name}] in {config_path.name}.\\n\\n'
                     'Check the icons_texture value and the configured texture directory.')
                 return False
             self.open_texture(texture_path)
@@ -4732,9 +4740,14 @@ class IconStudio:
                 if view is None:
                     return False
 
-        if self.active_texture_path != key:
+        # Always synchronize the actual notebook selection. The active-view
+        # key can already match even when the visible tab was changed separately.
+        try:
             self.texture_tabs.select(view['frame'])
             self.on_texture_tab_changed()
+            self._ensure_texture_tab_visible(view['frame'])
+        except tk.TclError:
+            return False
         if name not in self.entries:
             return False
         self.current_editor_config_path = config_path
@@ -6169,40 +6182,46 @@ class IconStudio:
             kind = doc.get('kind') or self._config_kind(doc['path'])
             if kind:
                 self.active_config_kind = kind
-                self._config_group(kind)[0].select(doc['frame'])
-                self._on_config_group_changed(kind)
+                notebook, canvas, _bar, headers, *_rest = self._config_group(kind)
+                try:
+                    notebook.select(doc['frame'])
+                    self._on_config_group_changed(kind)
+                    self._ensure_config_document_visible(doc, canvas, headers)
+                except tk.TclError:
+                    return
 
-    def _update_config_tab_actions(self):
-        kind = getattr(self, 'active_config_kind', 'system')
-        self._set_config_aliases(kind)
+    def _ensure_config_document_visible(self, doc, canvas=None, headers=None):
+        """Reveal the selected config tab without disturbing an already-visible strip."""
+        if not doc:
+            return
         try:
-            self._update_config_tab_actions_single()
-        finally:
-            self._restore_system_config_aliases()
-
-    def _on_config_tab_changed(self, event=None):
-        self._on_config_group_changed(getattr(self, 'active_config_kind', 'system'))
-
-    def _assign_texture_for_kind(self, kind):
-        doc = self._selected_config_document(kind)
-        if doc:
-            self._select_config_document(doc)
-            self.assign_config_to_editor_tab(doc)
-
-    def _reload_config_for_kind(self, kind):
-        doc = self._selected_config_document(kind)
-        if doc:
-            self.reload_config_tab(doc)
-
-    def _assign_texture_to_selected_config(self):
-        doc = self._selected_config_document()
-        if doc:
-            self.assign_config_to_editor_tab(doc)
-
-    def _reload_selected_config_document(self):
-        doc = self._selected_config_document()
-        if doc:
-            self.reload_config_tab(doc)
+            if canvas is None or headers is None:
+                _notebook, canvas, _bar, headers, *_rest = self._config_group(
+                    doc.get('kind') or self._config_kind(doc['path']))
+            item = next(
+                (entry for entry in headers.values()
+                 if entry.get('frame') is doc['frame']),
+                None)
+            if item is None:
+                return
+            canvas.update_idletasks()
+            header = item['header']
+            left = header.winfo_x()
+            right = left + header.winfo_width()
+            viewport_width = max(1, canvas.winfo_width())
+            current_left = canvas.canvasx(0)
+            current_right = current_left + viewport_width
+            if left >= current_left and right <= current_right:
+                return
+            bounds = canvas.bbox('all')
+            if not bounds:
+                return
+            total_width = max(1, bounds[2] - bounds[0])
+            target_left = max(0, right - viewport_width)
+            target_left = min(target_left, max(0, total_width - viewport_width))
+            canvas.xview_moveto(target_left / total_width)
+        except (tk.TclError, AttributeError, KeyError):
+            return
 
     def _select_file_tab(self, frame):
         if any(str(view['frame']) == str(frame) for view in self.texture_views.values()):
