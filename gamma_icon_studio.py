@@ -6336,7 +6336,1646 @@ class IconStudio:
         editor = doc['editor']
         original = editor.get('1.0', 'end-1c')
         lines = original.splitlines()
-        header_re = re.compile(r'^[ \\t]*([@!])\\[[ \\t]*(.*?)\\s*\\][ \\t]*$')
+        header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)\s*\][ \t]*
+        property_re = re.compile(
+            r'^([ \t]*)([A-Za-z_][A-Za-z0-9_]*)([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)
+        texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
+        values = {
+            'icons_texture': ltx_texture_value(texture_name),
+            'inv_grid_x': int(entry.get('x', 0)),
+            'inv_grid_y': int(entry.get('y', 0)),
+            'inv_grid_width': max(1, int(entry.get('w', 1))),
+            'inv_grid_height': max(1, int(entry.get('h', 1))),
+        }
+        output, found, index = [], False, 0
+        chosen_marker = '@'
+        while index < len(lines):
+            header = header_re.match(lines[index])
+            if not header or header.group(2).strip() != name:
+                output.append(lines[index])
+                index += 1
+                continue
+            found = True
+            chosen_marker = header.group(1)
+            if remove:
+                index += 1
+                while index < len(lines) and not header_re.match(lines[index]):
+                    index += 1
+                continue
+            output.append(lines[index])
+            index += 1
+            block = []
+            while index < len(lines) and not header_re.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            seen = set()
+            for line_index, line in enumerate(block):
+                match = property_re.match(line)
+                if not match:
+                    continue
+                key = match.group(2).casefold()
+                if key in values:
+                    block[line_index] = (
+                        match.group(1) + match.group(2) + match.group(3)
+                        + str(values[key]) + match.group(5))
+                    seen.add(key)
+            missing = [key for key in values if key not in seen]
+            block.extend(f'{key} = {values[key]}' for key in missing)
+            output.extend(block)
+        if not found and not remove:
+            if output and output[-1].strip():
+                output.append('')
+            output.append(f'{chosen_marker}[{name}]')
+            output.extend(f'{key} = {value}' for key, value in values.items())
+        updated = '\n'.join(output)
+        if updated != original:
+            editor.delete('1.0', 'end')
+            editor.insert('1.0', updated)
+            editor.edit_modified(True)
+            if doc.get('highlight_syntax'):
+                doc['highlight_syntax']()
+            if doc.get('refresh_line_numbers'):
+                doc['refresh_line_numbers']()
+            self._document_entry_data(doc)
+        return found or not remove
+
+    def _sync_editor_entries_to_data(self, view):
+        """Mirror the active Editor workspace into its assigned config document."""
+        config_path = view.get('config_path') if view else None
+        if not config_path:
+            return
+        config_path = Path(config_path).resolve()
+        doc = self.config_documents.get(str(config_path).casefold())
+        if not doc:
+            return
+        entries = copy.deepcopy(view.get('entries', {}))
+        current_names = set(entries)
+        previous_names = self._document_section_names(doc)
+        for removed_name in sorted(previous_names - current_names):
+            self._sync_document_entry_section(doc, removed_name, {}, remove=True)
+        for name, entry in sorted(entries.items()):
+            self._sync_document_entry_section(doc, name, entry)
+        doc['editor_synced_entries'] = set(current_names)
+        doc['editor_synced_entries_data'] = copy.deepcopy(entries)
+
+    def _record_entry_change(self, view, before, label):
+        result = self._record_entry_change_single(view, before, label)
+        self._sync_editor_entries_to_data(view)
+        return result
+
+    def _push_history(self, view, record):
+        result = self._push_history_single(view, record)
+        if record.get('kind') == 'image_entries':
+            self._sync_editor_entries_to_data(view)
+        return result
+
+    def _apply_history_record(self, view, record, use_after):
+        result = self._apply_history_record_single(view, record, use_after)
+        if record.get('kind') in ('entries', 'image_entries'):
+            self._sync_editor_entries_to_data(view)
+        return result
+
+
+    _build_editor_page_single = _build_editor_page
+
+    def _build_editor_page(self):
+        self._build_editor_page_single()
+        right = self.editor_right_panel
+        # Keep the settings area compact; let the entry browsers absorb the
+        # remaining vertical space down to the application log.
+        right.rowconfigure(1, weight=0)
+        right.rowconfigure(2, weight=1)
+        lists_frame = ttk.Frame(right)
+        lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew',
+                         pady=(0, 0))
+        definitions = (
+            ('Configured entries', 'editor_entry_list', 'configured'),
+            ('Entries sharing tiles with this entry', 'editor_shared_tile_list', 'shared'),
+            ('Entries using selected tiles', 'editor_tile_match_list', 'tiles'),
+        )
+        for column, (title, attribute, kind) in enumerate(definitions):
+            lists_frame.columnconfigure(column, weight=1, uniform='editor_entry_lists')
+            group = ttk.LabelFrame(lists_frame, text=title, padding=5)
+            group.grid(row=0, column=column, sticky='nsew',
+                       padx=(0 if column == 0 else 3, 0 if column == 2 else 3))
+            holder = ttk.Frame(group)
+            holder.pack(fill='both', expand=True)
+            options = {'height': 7, 'activestyle': 'dotbox',
+                       'selectmode': 'extended', 'exportselection': False}
+            if kind == 'configured':
+                options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **options)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>',
+                         lambda _event, k=kind: self.on_editor_entry_list_select(k))
+            if kind == 'shared':
+                listing.bind(
+                    '<FocusOut>', self._refresh_shared_entry_browsers_after_focus, add='+')
+            setattr(self, attribute, listing)
+        self._refresh_editor_entry_lists()
+
+    def _selected_names_from_list(self, listing, names):
+        if listing is None:
+            return []
+        try:
+            indices = list(listing.curselection())
+            if not indices:
+                return []
+            active = listing.index('active')
+            if active in indices:
+                indices.remove(active)
+                indices.insert(0, active)
+            return [names[index] for index in indices if 0 <= index < len(names)]
+        except (tk.TclError, TypeError, ValueError):
+            return []
+
+    def on_editor_entry_list_select(self, kind):
+        if self._syncing_entry_lists:
+            return
+        if kind == 'configured':
+            listing, names = self.editor_entry_list, sorted(self.entries)
+        elif kind == 'shared':
+            listing, names = self.editor_shared_tile_list, list(self.shared_tile_matches)
+        else:
+            listing, names = self.editor_tile_match_list, list(self.tile_matches)
+        selected = self._selected_names_from_list(listing, names)
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=listing)
+
+    def _select_names_in_list(self, listing, names, selected_names):
+        if not listing:
+            return
+        try:
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            pass
+
+    def _entry_list_label(self, name):
+        entry = self.entries.get(name, {})
+        x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+        w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+        return f'[{name}]  ({x},{y}) {w}×{h}'
+
+    def _replace_entry_browser_list(self, listing, names, label, selected_names,
+                                    preserve_widget=None):
+        if listing is None or listing is preserve_widget:
+            return
+        try:
+            first, _last = listing.yview()
+            old_top_index = listing.nearest(0) if listing.size() else 0
+            listing.delete(0, 'end')
+            for name in names:
+                listing.insert('end', label(name))
+            if names:
+                listing.yview(max(0, min(len(names) - 1, old_top_index)))
+                if first > 0 and old_top_index == 0:
+                    listing.yview_moveto(first)
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            return
+
+    def _refresh_editor_entry_lists(self, preserve_widget=None, selected_names=None):
+        if not hasattr(self, 'editor_entry_list'):
+            return
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        definitions = (
+            (self.editor_entry_list, sorted(self.entries), lambda name: name),
+            (self.editor_shared_tile_list, list(self.shared_tile_matches), self._entry_list_label),
+            (self.editor_tile_match_list, list(self.tile_matches), self._entry_list_label),
+        )
+        self._syncing_entry_lists = True
+        try:
+            for listing, names, label in definitions:
+                self._replace_entry_browser_list(
+                    listing, names, label, selected, preserve_widget=preserve_widget)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_shared_entry_browsers_after_focus(self, event=None):
+        widget = getattr(event, 'widget', None)
+        if widget not in (
+                getattr(self, 'shared_tile_list', None),
+                getattr(self, 'editor_shared_tile_list', None)):
+            return
+        primary = self.selected_name
+        entry = self.entries.get(primary) if primary else None
+        self.shared_tile_matches = [
+            name for name, candidate in sorted(self.entries.items())
+            if entry and name != primary
+            and self._entry_rectangles_overlap(entry, candidate)
+        ]
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+            self._replace_entry_browser_list(
+                getattr(self, 'editor_shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_selection_browsers(self, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        shared_source = preserve_widget in (
+            getattr(self, 'shared_tile_list', None),
+            getattr(self, 'editor_shared_tile_list', None),
+        )
+        if not shared_source:
+            primary = self.selected_name
+            entry = self.entries.get(primary) if primary else None
+            self.shared_tile_matches = [
+                name for name, candidate in sorted(self.entries.items())
+                if entry and name != primary
+                and self._entry_rectangles_overlap(entry, candidate)
+            ]
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'entry_list', None), sorted(self.entries), lambda name: name,
+                selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None), list(self.shared_tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'tile_match_list', None), list(self.tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._refresh_editor_entry_lists(
+                preserve_widget=preserve_widget, selected_names=selected)
+            for doc in list(self.config_documents.values()):
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=preserve_widget, selected_names=selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _set_bulk_entry_selection(self, names, source_listing=None, source_doc=None):
+        unique = []
+        for name in names:
+            if name in self.entries and name not in unique:
+                unique.append(name)
+        if not unique:
+            return
+        self._bulk_selected_names = set(unique)
+        primary = unique[0]
+        self.selected_name = primary
+        entry = self.entries[primary]
+        self.section.set(primary)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        sources = self.entry_sources.get(primary, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            if self.active_view:
+                self.active_view['current_editor_config_path'] = self.current_editor_config_path
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
+        self.entry_x.set(entry.get('x', 0))
+        self.entry_y.set(entry.get('y', 0))
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        if source_doc is not None:
+            source_doc['selected_entry_name'] = primary
+        if self.active_view:
+            active_config_path = self.active_view.get('config_path')
+            if active_config_path:
+                active_doc = self.config_documents.get(
+                    str(Path(active_config_path).resolve()).casefold())
+                if active_doc is not None:
+                    active_doc['selected_entry_name'] = primary
+        self._refresh_selection_browsers(
+            preserve_widget=source_listing, selected_names=unique)
+        self.update_selection_rect()
+        self._track_selected_entries(unique)
+        if len(unique) > 1:
+            self._set_status(
+                f'{len(unique)} entries selected; Transfer selected coordinates will update all of them')
+
+    _on_entry_select_single = on_entry_select
+
+    def on_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(self.entry_list, sorted(self.entries))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.entry_list)
+
+    _on_shared_tile_entry_select_single = on_shared_tile_entry_select
+
+    def on_shared_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(
+            self.shared_tile_list, list(self.shared_tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.shared_tile_list)
+
+    _on_tile_entry_select_single = on_tile_entry_select
+
+    def on_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(
+            self.tile_match_list, list(self.tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.tile_match_list)
+
+    _refresh_entry_list_single = _refresh_entry_list
+
+    def _refresh_entry_list(self):
+        result = self._refresh_entry_list_single()
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        if selected and hasattr(self, 'entry_list'):
+            self._select_names_in_list(self.entry_list, sorted(self.entries), selected)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _refresh_shared_tile_list_single = _refresh_shared_tile_list
+
+    def _refresh_shared_tile_list(self, selected_name=None):
+        result = self._refresh_shared_tile_list_single(selected_name)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _show_entries_for_selection_single = show_entries_for_selection
+
+    def show_entries_for_selection(self):
+        result = self._show_entries_for_selection_single()
+        self._refresh_editor_entry_lists()
+        return result
+
+    _match_selected_entry_to_grid_single = match_selected_entry_to_grid
+
+    def match_selected_entry_to_grid(self):
+        targets = [name for name in sorted(getattr(self, '_bulk_selected_names', set()))
+                   if name in self.entries]
+        if len(targets) <= 1:
+            return self._match_selected_entry_to_grid_single()
+        try:
+            matched = {'x': max(0, int(self.x.get())), 'y': max(0, int(self.y.get())),
+                       'w': max(1, int(self.w.get())), 'h': max(1, int(self.h.get()))}
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning(
+                'Invalid grid coordinates',
+                'Select a valid grid area before matching the entries.')
+            return
+        changed = [name for name in targets
+                   if any(self.entries[name].get(key, 1 if key in ('w', 'h') else 0) != value
+                          for key, value in matched.items())]
+        if not changed:
+            self._set_status('All selected entries already match the selected grid coordinates')
+            return
+        before_state = self._entry_state_snapshot(self.active_view)
+        for name in changed:
+            updated = dict(self.entries[name])
+            updated.update(matched)
+            self.entries[name] = updated
+        self.selected_name = targets[0]
+        self._entries_modified = True
+        self._record_entry_change(
+            self.active_view, before_state, f'match coordinates for {len(changed)} entries')
+        self._refresh_entry_list()
+        self.update_selection_rect()
+        self.show_entries_for_selection()
+        self._set_status(
+            f'Applied grid coordinates ({matched["x"]}, {matched["y"]}) '
+            f'{matched["w"]}×{matched["h"]} to {len(changed)} entries')
+
+    _on_data_entry_list_select_single = on_data_entry_list_select
+
+    def on_data_entry_list_select(self, doc, kind):
+        if self._syncing_entry_lists:
+            return
+        listing = doc.get('entry_list_widgets', {}).get(kind)
+        names = doc.get('entry_list_names', {}).get(kind, [])
+        selected = self._selected_names_from_list(listing, names)
+        if not selected:
+            return
+        primary = selected[0]
+        entries = self._document_entry_data(doc)
+        entry = entries.get(primary)
+        doc['selected_entry_name'] = primary
+        previous_preserve = getattr(self, '_preserve_selection_widget', None)
+        self._preserve_selection_widget = listing
+        try:
+            if entry:
+                self._select_editor_entry_from_document(primary, entry, doc)
+            applicable = [name for name in selected if name in self.entries]
+            if applicable:
+                self._set_bulk_entry_selection(
+                    applicable, source_listing=listing, source_doc=doc)
+            else:
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=listing, selected_names=selected)
+                self._track_selected_entries([])
+        finally:
+            self._preserve_selection_widget = previous_preserve
+
+
+    _on_texture_tab_changed_single = on_texture_tab_changed
+
+    def on_texture_tab_changed(self, event=None):
+        previous_path = self.active_texture_path
+        result = self._on_texture_tab_changed_single(event)
+        if self.active_texture_path != previous_path:
+            self._bulk_selected_names = set()
+            self._refresh_entry_list()
+        return result
+
+    def _track_entry_variable(self, kind):
+        return self.track_override_entry if kind == 'override' else self.track_system_entry
+
+    def _on_track_entry_changed(self, kind):
+        self._save_settings()
+        for doc in list(self.config_documents.values()):
+            if (doc.get('kind') or self._config_kind(doc['path'])) == kind:
+                self._refresh_document_entry_highlight(doc)
+
+    def _refresh_document_entry_highlight(self, doc, selected_names=None):
+        if not doc:
+            return
+        line_numbers, editor = doc.get('line_numbers'), doc.get('editor')
+        if line_numbers is None or editor is None:
+            return
+        try:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            enabled = self._track_entry_variable(kind).get()
+            if selected_names is None:
+                selected_names = getattr(self, '_tracked_entry_names', set())
+            selected_names = set(selected_names or ())
+            line_numbers.tag_remove('tracked_entry_line', '1.0', 'end')
+            doc['tracked_entry_names'] = selected_names if enabled else set()
+            if not enabled:
+                return
+            self._document_entry_data(doc)
+            for name in selected_names:
+                line_no = doc.get('entry_line_map', {}).get(name)
+                if line_no:
+                    index = f'{line_no}.0'
+                    line_numbers.tag_add('tracked_entry_line', index, f'{line_no}.end')
+                    editor.see(index)
+                    line_numbers.see(index)
+            line_numbers.tag_raise('tracked_entry_line')
+        except (tk.TclError, KeyError, TypeError):
+            return
+
+    def _track_selected_entries(self, names):
+        self._tracked_entry_names = {n for n in (names or ()) if isinstance(n, str) and n}
+        for doc in list(self.config_documents.values()):
+            self._refresh_document_entry_highlight(doc, self._tracked_entry_names)
+
+    def _focus_config_entry(self, doc, name):
+        if not doc or not name:
+            return
+        self._track_selected_entries([name])
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        if not self._track_entry_variable(kind).get():
+            return
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if line_no:
+            doc['editor'].see(f'{line_no}.0')
+            doc['line_numbers'].see(f'{line_no}.0')
+
+    def _track_editor_entry(self, name):
+        if name:
+            self._track_selected_entries([name])
+
+    _refresh_document_entry_lists_single = _refresh_document_entry_lists
+
+    def _refresh_document_entry_lists(self, doc, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        if selected_names is None:
+            selected_names = getattr(self, '_bulk_selected_names', None)
+        result = self._refresh_document_entry_lists_single(
+            doc, preserve_widget=preserve_widget, selected_names=selected_names)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+    _sync_document_entry_section_single = _sync_document_entry_section
+
+    def _sync_document_entry_section(self, doc, name, entry, remove=False):
+        result = self._sync_document_entry_section_single(doc, name, entry, remove=remove)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+)
+        property_re = re.compile(
+            r'^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]*=[ \\t]*)([^;#]*?)([ \\t]*(?:[;#].*)?)$')
+        texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
+        values = {
+            'icons_texture': ltx_texture_value(texture_name),
+            'inv_grid_x': int(entry.get('x', 0)),
+            'inv_grid_y': int(entry.get('y', 0)),
+            'inv_grid_width': max(1, int(entry.get('w', 1))),
+            'inv_grid_height': max(1, int(entry.get('h', 1))),
+        }
+        output, found, index = [], False, 0
+        chosen_marker = '@'
+        while index < len(lines):
+            header = header_re.match(lines[index])
+            if not header or header.group(2).strip() != name:
+                output.append(lines[index])
+                index += 1
+                continue
+            found = True
+            chosen_marker = header.group(1)
+            if remove:
+                index += 1
+                while index < len(lines) and not header_re.match(lines[index]):
+                    index += 1
+                continue
+            output.append(lines[index])
+            index += 1
+            block = []
+            while index < len(lines) and not header_re.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            seen = set()
+            for line_index, line in enumerate(block):
+                match = property_re.match(line)
+                if not match:
+                    continue
+                key = match.group(2).casefold()
+                if key in values:
+                    block[line_index] = (
+                        match.group(1) + match.group(2) + match.group(3)
+                        + str(values[key]) + match.group(5))
+                    seen.add(key)
+            missing = [key for key in values if key not in seen]
+            block.extend(f'{key} = {values[key]}' for key in missing)
+            output.extend(block)
+        if not found and not remove:
+            if output and output[-1].strip():
+                output.append('')
+            output.append(f'{chosen_marker}[{name}]')
+            output.extend(f'{key} = {value}' for key, value in values.items())
+        updated = '\\n'.join(output)
+        if updated != original:
+            editor.delete('1.0', 'end')
+            editor.insert('1.0', updated)
+            editor.edit_modified(True)
+            if doc.get('highlight_syntax'):
+                doc['highlight_syntax']()
+            if doc.get('refresh_line_numbers'):
+                doc['refresh_line_numbers']()
+            self._document_entry_data(doc)
+        return found or not remove
+
+    def _sync_editor_entries_to_data(self, view):
+        """Mirror the active Editor workspace into its assigned config document."""
+        config_path = view.get('config_path') if view else None
+        if not config_path:
+            return
+        config_path = Path(config_path).resolve()
+        doc = self.config_documents.get(str(config_path).casefold())
+        if not doc:
+            return
+        entries = copy.deepcopy(view.get('entries', {}))
+        current_names = set(entries)
+        previous_names = self._document_section_names(doc)
+        for removed_name in sorted(previous_names - current_names):
+            self._sync_document_entry_section(doc, removed_name, {}, remove=True)
+        for name, entry in sorted(entries.items()):
+            self._sync_document_entry_section(doc, name, entry)
+        doc['editor_synced_entries'] = set(current_names)
+        doc['editor_synced_entries_data'] = copy.deepcopy(entries)
+
+    def _record_entry_change(self, view, before, label):
+        result = self._record_entry_change_single(view, before, label)
+        self._sync_editor_entries_to_data(view)
+        return result
+
+    def _push_history(self, view, record):
+        result = self._push_history_single(view, record)
+        if record.get('kind') == 'image_entries':
+            self._sync_editor_entries_to_data(view)
+        return result
+
+    def _apply_history_record(self, view, record, use_after):
+        result = self._apply_history_record_single(view, record, use_after)
+        if record.get('kind') in ('entries', 'image_entries'):
+            self._sync_editor_entries_to_data(view)
+        return result
+
+
+    _build_editor_page_single = _build_editor_page
+
+    def _build_editor_page(self):
+        self._build_editor_page_single()
+        right = self.editor_right_panel
+        # Keep the settings area compact; let the entry browsers absorb the
+        # remaining vertical space down to the application log.
+        right.rowconfigure(1, weight=0)
+        right.rowconfigure(2, weight=1)
+        lists_frame = ttk.Frame(right)
+        lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew',
+                         pady=(0, 0))
+        definitions = (
+            ('Configured entries', 'editor_entry_list', 'configured'),
+            ('Entries sharing tiles with this entry', 'editor_shared_tile_list', 'shared'),
+            ('Entries using selected tiles', 'editor_tile_match_list', 'tiles'),
+        )
+        for column, (title, attribute, kind) in enumerate(definitions):
+            lists_frame.columnconfigure(column, weight=1, uniform='editor_entry_lists')
+            group = ttk.LabelFrame(lists_frame, text=title, padding=5)
+            group.grid(row=0, column=column, sticky='nsew',
+                       padx=(0 if column == 0 else 3, 0 if column == 2 else 3))
+            holder = ttk.Frame(group)
+            holder.pack(fill='both', expand=True)
+            options = {'height': 7, 'activestyle': 'dotbox',
+                       'selectmode': 'extended', 'exportselection': False}
+            if kind == 'configured':
+                options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **options)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>',
+                         lambda _event, k=kind: self.on_editor_entry_list_select(k))
+            if kind == 'shared':
+                listing.bind(
+                    '<FocusOut>', self._refresh_shared_entry_browsers_after_focus, add='+')
+            setattr(self, attribute, listing)
+        self._refresh_editor_entry_lists()
+
+    def _selected_names_from_list(self, listing, names):
+        if listing is None:
+            return []
+        try:
+            indices = list(listing.curselection())
+            if not indices:
+                return []
+            active = listing.index('active')
+            if active in indices:
+                indices.remove(active)
+                indices.insert(0, active)
+            return [names[index] for index in indices if 0 <= index < len(names)]
+        except (tk.TclError, TypeError, ValueError):
+            return []
+
+    def on_editor_entry_list_select(self, kind):
+        if self._syncing_entry_lists:
+            return
+        if kind == 'configured':
+            listing, names = self.editor_entry_list, sorted(self.entries)
+        elif kind == 'shared':
+            listing, names = self.editor_shared_tile_list, list(self.shared_tile_matches)
+        else:
+            listing, names = self.editor_tile_match_list, list(self.tile_matches)
+        selected = self._selected_names_from_list(listing, names)
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=listing)
+
+    def _select_names_in_list(self, listing, names, selected_names):
+        if not listing:
+            return
+        try:
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            pass
+
+    def _entry_list_label(self, name):
+        entry = self.entries.get(name, {})
+        x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+        w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+        return f'[{name}]  ({x},{y}) {w}×{h}'
+
+    def _replace_entry_browser_list(self, listing, names, label, selected_names,
+                                    preserve_widget=None):
+        if listing is None or listing is preserve_widget:
+            return
+        try:
+            first, _last = listing.yview()
+            old_top_index = listing.nearest(0) if listing.size() else 0
+            listing.delete(0, 'end')
+            for name in names:
+                listing.insert('end', label(name))
+            if names:
+                listing.yview(max(0, min(len(names) - 1, old_top_index)))
+                if first > 0 and old_top_index == 0:
+                    listing.yview_moveto(first)
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            return
+
+    def _refresh_editor_entry_lists(self, preserve_widget=None, selected_names=None):
+        if not hasattr(self, 'editor_entry_list'):
+            return
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        definitions = (
+            (self.editor_entry_list, sorted(self.entries), lambda name: name),
+            (self.editor_shared_tile_list, list(self.shared_tile_matches), self._entry_list_label),
+            (self.editor_tile_match_list, list(self.tile_matches), self._entry_list_label),
+        )
+        self._syncing_entry_lists = True
+        try:
+            for listing, names, label in definitions:
+                self._replace_entry_browser_list(
+                    listing, names, label, selected, preserve_widget=preserve_widget)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_shared_entry_browsers_after_focus(self, event=None):
+        widget = getattr(event, 'widget', None)
+        if widget not in (
+                getattr(self, 'shared_tile_list', None),
+                getattr(self, 'editor_shared_tile_list', None)):
+            return
+        primary = self.selected_name
+        entry = self.entries.get(primary) if primary else None
+        self.shared_tile_matches = [
+            name for name, candidate in sorted(self.entries.items())
+            if entry and name != primary
+            and self._entry_rectangles_overlap(entry, candidate)
+        ]
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+            self._replace_entry_browser_list(
+                getattr(self, 'editor_shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_selection_browsers(self, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        shared_source = preserve_widget in (
+            getattr(self, 'shared_tile_list', None),
+            getattr(self, 'editor_shared_tile_list', None),
+        )
+        if not shared_source:
+            primary = self.selected_name
+            entry = self.entries.get(primary) if primary else None
+            self.shared_tile_matches = [
+                name for name, candidate in sorted(self.entries.items())
+                if entry and name != primary
+                and self._entry_rectangles_overlap(entry, candidate)
+            ]
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'entry_list', None), sorted(self.entries), lambda name: name,
+                selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None), list(self.shared_tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'tile_match_list', None), list(self.tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._refresh_editor_entry_lists(
+                preserve_widget=preserve_widget, selected_names=selected)
+            for doc in list(self.config_documents.values()):
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=preserve_widget, selected_names=selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _set_bulk_entry_selection(self, names, source_listing=None, source_doc=None):
+        unique = []
+        for name in names:
+            if name in self.entries and name not in unique:
+                unique.append(name)
+        if not unique:
+            return
+        self._bulk_selected_names = set(unique)
+        primary = unique[0]
+        self.selected_name = primary
+        entry = self.entries[primary]
+        self.section.set(primary)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        sources = self.entry_sources.get(primary, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            if self.active_view:
+                self.active_view['current_editor_config_path'] = self.current_editor_config_path
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
+        self.entry_x.set(entry.get('x', 0))
+        self.entry_y.set(entry.get('y', 0))
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        if source_doc is not None:
+            source_doc['selected_entry_name'] = primary
+        if self.active_view:
+            active_config_path = self.active_view.get('config_path')
+            if active_config_path:
+                active_doc = self.config_documents.get(
+                    str(Path(active_config_path).resolve()).casefold())
+                if active_doc is not None:
+                    active_doc['selected_entry_name'] = primary
+        self._refresh_selection_browsers(
+            preserve_widget=source_listing, selected_names=unique)
+        self.update_selection_rect()
+        self._track_selected_entries(unique)
+        if len(unique) > 1:
+            self._set_status(
+                f'{len(unique)} entries selected; Transfer selected coordinates will update all of them')
+
+    _on_entry_select_single = on_entry_select
+
+    def on_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(self.entry_list, sorted(self.entries))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.entry_list)
+
+    _on_shared_tile_entry_select_single = on_shared_tile_entry_select
+
+    def on_shared_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(
+            self.shared_tile_list, list(self.shared_tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.shared_tile_list)
+
+    _on_tile_entry_select_single = on_tile_entry_select
+
+    def on_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(
+            self.tile_match_list, list(self.tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.tile_match_list)
+
+    _refresh_entry_list_single = _refresh_entry_list
+
+    def _refresh_entry_list(self):
+        result = self._refresh_entry_list_single()
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        if selected and hasattr(self, 'entry_list'):
+            self._select_names_in_list(self.entry_list, sorted(self.entries), selected)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _refresh_shared_tile_list_single = _refresh_shared_tile_list
+
+    def _refresh_shared_tile_list(self, selected_name=None):
+        result = self._refresh_shared_tile_list_single(selected_name)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _show_entries_for_selection_single = show_entries_for_selection
+
+    def show_entries_for_selection(self):
+        result = self._show_entries_for_selection_single()
+        self._refresh_editor_entry_lists()
+        return result
+
+    _match_selected_entry_to_grid_single = match_selected_entry_to_grid
+
+    def match_selected_entry_to_grid(self):
+        targets = [name for name in sorted(getattr(self, '_bulk_selected_names', set()))
+                   if name in self.entries]
+        if len(targets) <= 1:
+            return self._match_selected_entry_to_grid_single()
+        try:
+            matched = {'x': max(0, int(self.x.get())), 'y': max(0, int(self.y.get())),
+                       'w': max(1, int(self.w.get())), 'h': max(1, int(self.h.get()))}
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning(
+                'Invalid grid coordinates',
+                'Select a valid grid area before matching the entries.')
+            return
+        changed = [name for name in targets
+                   if any(self.entries[name].get(key, 1 if key in ('w', 'h') else 0) != value
+                          for key, value in matched.items())]
+        if not changed:
+            self._set_status('All selected entries already match the selected grid coordinates')
+            return
+        before_state = self._entry_state_snapshot(self.active_view)
+        for name in changed:
+            updated = dict(self.entries[name])
+            updated.update(matched)
+            self.entries[name] = updated
+        self.selected_name = targets[0]
+        self._entries_modified = True
+        self._record_entry_change(
+            self.active_view, before_state, f'match coordinates for {len(changed)} entries')
+        self._refresh_entry_list()
+        self.update_selection_rect()
+        self.show_entries_for_selection()
+        self._set_status(
+            f'Applied grid coordinates ({matched["x"]}, {matched["y"]}) '
+            f'{matched["w"]}×{matched["h"]} to {len(changed)} entries')
+
+    _on_data_entry_list_select_single = on_data_entry_list_select
+
+    def on_data_entry_list_select(self, doc, kind):
+        if self._syncing_entry_lists:
+            return
+        listing = doc.get('entry_list_widgets', {}).get(kind)
+        names = doc.get('entry_list_names', {}).get(kind, [])
+        selected = self._selected_names_from_list(listing, names)
+        if not selected:
+            return
+        primary = selected[0]
+        entries = self._document_entry_data(doc)
+        entry = entries.get(primary)
+        doc['selected_entry_name'] = primary
+        previous_preserve = getattr(self, '_preserve_selection_widget', None)
+        self._preserve_selection_widget = listing
+        try:
+            if entry:
+                self._select_editor_entry_from_document(primary, entry, doc)
+            applicable = [name for name in selected if name in self.entries]
+            if applicable:
+                self._set_bulk_entry_selection(
+                    applicable, source_listing=listing, source_doc=doc)
+            else:
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=listing, selected_names=selected)
+                self._track_selected_entries([])
+        finally:
+            self._preserve_selection_widget = previous_preserve
+
+
+    _on_texture_tab_changed_single = on_texture_tab_changed
+
+    def on_texture_tab_changed(self, event=None):
+        previous_path = self.active_texture_path
+        result = self._on_texture_tab_changed_single(event)
+        if self.active_texture_path != previous_path:
+            self._bulk_selected_names = set()
+            self._refresh_entry_list()
+        return result
+
+    def _track_entry_variable(self, kind):
+        return self.track_override_entry if kind == 'override' else self.track_system_entry
+
+    def _on_track_entry_changed(self, kind):
+        self._save_settings()
+        for doc in list(self.config_documents.values()):
+            if (doc.get('kind') or self._config_kind(doc['path'])) == kind:
+                self._refresh_document_entry_highlight(doc)
+
+    def _refresh_document_entry_highlight(self, doc, selected_names=None):
+        if not doc:
+            return
+        line_numbers, editor = doc.get('line_numbers'), doc.get('editor')
+        if line_numbers is None or editor is None:
+            return
+        try:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            enabled = self._track_entry_variable(kind).get()
+            if selected_names is None:
+                selected_names = getattr(self, '_tracked_entry_names', set())
+            selected_names = set(selected_names or ())
+            line_numbers.tag_remove('tracked_entry_line', '1.0', 'end')
+            doc['tracked_entry_names'] = selected_names if enabled else set()
+            if not enabled:
+                return
+            self._document_entry_data(doc)
+            for name in selected_names:
+                line_no = doc.get('entry_line_map', {}).get(name)
+                if line_no:
+                    index = f'{line_no}.0'
+                    line_numbers.tag_add('tracked_entry_line', index, f'{line_no}.end')
+                    editor.see(index)
+                    line_numbers.see(index)
+            line_numbers.tag_raise('tracked_entry_line')
+        except (tk.TclError, KeyError, TypeError):
+            return
+
+    def _track_selected_entries(self, names):
+        self._tracked_entry_names = {n for n in (names or ()) if isinstance(n, str) and n}
+        for doc in list(self.config_documents.values()):
+            self._refresh_document_entry_highlight(doc, self._tracked_entry_names)
+
+    def _focus_config_entry(self, doc, name):
+        if not doc or not name:
+            return
+        self._track_selected_entries([name])
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        if not self._track_entry_variable(kind).get():
+            return
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if line_no:
+            doc['editor'].see(f'{line_no}.0')
+            doc['line_numbers'].see(f'{line_no}.0')
+
+    def _track_editor_entry(self, name):
+        if name:
+            self._track_selected_entries([name])
+
+    _refresh_document_entry_lists_single = _refresh_document_entry_lists
+
+    def _refresh_document_entry_lists(self, doc, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        if selected_names is None:
+            selected_names = getattr(self, '_bulk_selected_names', None)
+        result = self._refresh_document_entry_lists_single(
+            doc, preserve_widget=preserve_widget, selected_names=selected_names)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+    _sync_document_entry_section_single = _sync_document_entry_section
+
+    def _sync_document_entry_section(self, doc, name, entry, remove=False):
+        result = self._sync_document_entry_section_single(doc, name, entry, remove=remove)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+)
+        texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
+        values = {
+            'icons_texture': ltx_texture_value(texture_name),
+            'inv_grid_x': int(entry.get('x', 0)),
+            'inv_grid_y': int(entry.get('y', 0)),
+            'inv_grid_width': max(1, int(entry.get('w', 1))),
+            'inv_grid_height': max(1, int(entry.get('h', 1))),
+        }
+        output, found, index = [], False, 0
+        chosen_marker = '@'
+        while index < len(lines):
+            header = header_re.match(lines[index])
+            if not header or header.group(2).strip() != name:
+                output.append(lines[index])
+                index += 1
+                continue
+            found = True
+            chosen_marker = header.group(1)
+            if remove:
+                index += 1
+                while index < len(lines) and not header_re.match(lines[index]):
+                    index += 1
+                continue
+            output.append(lines[index])
+            index += 1
+            block = []
+            while index < len(lines) and not header_re.match(lines[index]):
+                block.append(lines[index])
+                index += 1
+            seen = set()
+            for line_index, line in enumerate(block):
+                match = property_re.match(line)
+                if not match:
+                    continue
+                key = match.group(2).casefold()
+                if key in values:
+                    block[line_index] = (
+                        match.group(1) + match.group(2) + match.group(3)
+                        + str(values[key]) + match.group(5))
+                    seen.add(key)
+            missing = [key for key in values if key not in seen]
+            block.extend(f'{key} = {values[key]}' for key in missing)
+            output.extend(block)
+        if not found and not remove:
+            if output and output[-1].strip():
+                output.append('')
+            output.append(f'{chosen_marker}[{name}]')
+            output.extend(f'{key} = {value}' for key, value in values.items())
+        updated = '\\n'.join(output)
+        if updated != original:
+            editor.delete('1.0', 'end')
+            editor.insert('1.0', updated)
+            editor.edit_modified(True)
+            if doc.get('highlight_syntax'):
+                doc['highlight_syntax']()
+            if doc.get('refresh_line_numbers'):
+                doc['refresh_line_numbers']()
+            self._document_entry_data(doc)
+        return found or not remove
+
+    def _sync_editor_entries_to_data(self, view):
+        """Mirror the active Editor workspace into its assigned config document."""
+        config_path = view.get('config_path') if view else None
+        if not config_path:
+            return
+        config_path = Path(config_path).resolve()
+        doc = self.config_documents.get(str(config_path).casefold())
+        if not doc:
+            return
+        entries = copy.deepcopy(view.get('entries', {}))
+        current_names = set(entries)
+        previous_names = self._document_section_names(doc)
+        for removed_name in sorted(previous_names - current_names):
+            self._sync_document_entry_section(doc, removed_name, {}, remove=True)
+        for name, entry in sorted(entries.items()):
+            self._sync_document_entry_section(doc, name, entry)
+        doc['editor_synced_entries'] = set(current_names)
+        doc['editor_synced_entries_data'] = copy.deepcopy(entries)
+
+    def _record_entry_change(self, view, before, label):
+        result = self._record_entry_change_single(view, before, label)
+        self._sync_editor_entries_to_data(view)
+        return result
+
+    def _push_history(self, view, record):
+        result = self._push_history_single(view, record)
+        if record.get('kind') == 'image_entries':
+            self._sync_editor_entries_to_data(view)
+        return result
+
+    def _apply_history_record(self, view, record, use_after):
+        result = self._apply_history_record_single(view, record, use_after)
+        if record.get('kind') in ('entries', 'image_entries'):
+            self._sync_editor_entries_to_data(view)
+        return result
+
+
+    _build_editor_page_single = _build_editor_page
+
+    def _build_editor_page(self):
+        self._build_editor_page_single()
+        right = self.editor_right_panel
+        # Keep the settings area compact; let the entry browsers absorb the
+        # remaining vertical space down to the application log.
+        right.rowconfigure(1, weight=0)
+        right.rowconfigure(2, weight=1)
+        lists_frame = ttk.Frame(right)
+        lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew',
+                         pady=(0, 0))
+        definitions = (
+            ('Configured entries', 'editor_entry_list', 'configured'),
+            ('Entries sharing tiles with this entry', 'editor_shared_tile_list', 'shared'),
+            ('Entries using selected tiles', 'editor_tile_match_list', 'tiles'),
+        )
+        for column, (title, attribute, kind) in enumerate(definitions):
+            lists_frame.columnconfigure(column, weight=1, uniform='editor_entry_lists')
+            group = ttk.LabelFrame(lists_frame, text=title, padding=5)
+            group.grid(row=0, column=column, sticky='nsew',
+                       padx=(0 if column == 0 else 3, 0 if column == 2 else 3))
+            holder = ttk.Frame(group)
+            holder.pack(fill='both', expand=True)
+            options = {'height': 7, 'activestyle': 'dotbox',
+                       'selectmode': 'extended', 'exportselection': False}
+            if kind == 'configured':
+                options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **options)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>',
+                         lambda _event, k=kind: self.on_editor_entry_list_select(k))
+            if kind == 'shared':
+                listing.bind(
+                    '<FocusOut>', self._refresh_shared_entry_browsers_after_focus, add='+')
+            setattr(self, attribute, listing)
+        self._refresh_editor_entry_lists()
+
+    def _selected_names_from_list(self, listing, names):
+        if listing is None:
+            return []
+        try:
+            indices = list(listing.curselection())
+            if not indices:
+                return []
+            active = listing.index('active')
+            if active in indices:
+                indices.remove(active)
+                indices.insert(0, active)
+            return [names[index] for index in indices if 0 <= index < len(names)]
+        except (tk.TclError, TypeError, ValueError):
+            return []
+
+    def on_editor_entry_list_select(self, kind):
+        if self._syncing_entry_lists:
+            return
+        if kind == 'configured':
+            listing, names = self.editor_entry_list, sorted(self.entries)
+        elif kind == 'shared':
+            listing, names = self.editor_shared_tile_list, list(self.shared_tile_matches)
+        else:
+            listing, names = self.editor_tile_match_list, list(self.tile_matches)
+        selected = self._selected_names_from_list(listing, names)
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=listing)
+
+    def _select_names_in_list(self, listing, names, selected_names):
+        if not listing:
+            return
+        try:
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            pass
+
+    def _entry_list_label(self, name):
+        entry = self.entries.get(name, {})
+        x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+        w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+        return f'[{name}]  ({x},{y}) {w}×{h}'
+
+    def _replace_entry_browser_list(self, listing, names, label, selected_names,
+                                    preserve_widget=None):
+        if listing is None or listing is preserve_widget:
+            return
+        try:
+            first, _last = listing.yview()
+            old_top_index = listing.nearest(0) if listing.size() else 0
+            listing.delete(0, 'end')
+            for name in names:
+                listing.insert('end', label(name))
+            if names:
+                listing.yview(max(0, min(len(names) - 1, old_top_index)))
+                if first > 0 and old_top_index == 0:
+                    listing.yview_moveto(first)
+            listing.selection_clear(0, 'end')
+            for index, name in enumerate(names):
+                if name in selected_names:
+                    listing.selection_set(index)
+        except tk.TclError:
+            return
+
+    def _refresh_editor_entry_lists(self, preserve_widget=None, selected_names=None):
+        if not hasattr(self, 'editor_entry_list'):
+            return
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        definitions = (
+            (self.editor_entry_list, sorted(self.entries), lambda name: name),
+            (self.editor_shared_tile_list, list(self.shared_tile_matches), self._entry_list_label),
+            (self.editor_tile_match_list, list(self.tile_matches), self._entry_list_label),
+        )
+        self._syncing_entry_lists = True
+        try:
+            for listing, names, label in definitions:
+                self._replace_entry_browser_list(
+                    listing, names, label, selected, preserve_widget=preserve_widget)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_shared_entry_browsers_after_focus(self, event=None):
+        widget = getattr(event, 'widget', None)
+        if widget not in (
+                getattr(self, 'shared_tile_list', None),
+                getattr(self, 'editor_shared_tile_list', None)):
+            return
+        primary = self.selected_name
+        entry = self.entries.get(primary) if primary else None
+        self.shared_tile_matches = [
+            name for name, candidate in sorted(self.entries.items())
+            if entry and name != primary
+            and self._entry_rectangles_overlap(entry, candidate)
+        ]
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+            self._replace_entry_browser_list(
+                getattr(self, 'editor_shared_tile_list', None),
+                list(self.shared_tile_matches), self._entry_list_label, selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _refresh_selection_browsers(self, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        selected = set(selected_names if selected_names is not None
+                       else getattr(self, '_bulk_selected_names', set()))
+        if not selected and self.selected_name in self.entries:
+            selected = {self.selected_name}
+        shared_source = preserve_widget in (
+            getattr(self, 'shared_tile_list', None),
+            getattr(self, 'editor_shared_tile_list', None),
+        )
+        if not shared_source:
+            primary = self.selected_name
+            entry = self.entries.get(primary) if primary else None
+            self.shared_tile_matches = [
+                name for name, candidate in sorted(self.entries.items())
+                if entry and name != primary
+                and self._entry_rectangles_overlap(entry, candidate)
+            ]
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                getattr(self, 'entry_list', None), sorted(self.entries), lambda name: name,
+                selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'shared_tile_list', None), list(self.shared_tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._replace_entry_browser_list(
+                getattr(self, 'tile_match_list', None), list(self.tile_matches),
+                self._entry_list_label, selected, preserve_widget=preserve_widget)
+            self._refresh_editor_entry_lists(
+                preserve_widget=preserve_widget, selected_names=selected)
+            for doc in list(self.config_documents.values()):
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=preserve_widget, selected_names=selected)
+        finally:
+            self._syncing_entry_lists = False
+
+    def _set_bulk_entry_selection(self, names, source_listing=None, source_doc=None):
+        unique = []
+        for name in names:
+            if name in self.entries and name not in unique:
+                unique.append(name)
+        if not unique:
+            return
+        self._bulk_selected_names = set(unique)
+        primary = unique[0]
+        self.selected_name = primary
+        entry = self.entries[primary]
+        self.section.set(primary)
+        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
+        sources = self.entry_sources.get(primary, set())
+        source_path = next(iter(sorted(sources)), None)
+        if source_path:
+            self.current_editor_config_path = Path(source_path)
+            if self.active_view:
+                self.active_view['current_editor_config_path'] = self.current_editor_config_path
+            self.config_file.set(Path(source_path).name)
+        elif self.current_editor_config_path:
+            self.config_file.set(self.current_editor_config_path.name)
+        else:
+            self.config_file.set('')
+        self.entry_x.set(entry.get('x', 0))
+        self.entry_y.set(entry.get('y', 0))
+        self.entry_w.set(entry.get('w', 1))
+        self.entry_h.set(entry.get('h', 1))
+        if source_doc is not None:
+            source_doc['selected_entry_name'] = primary
+        if self.active_view:
+            active_config_path = self.active_view.get('config_path')
+            if active_config_path:
+                active_doc = self.config_documents.get(
+                    str(Path(active_config_path).resolve()).casefold())
+                if active_doc is not None:
+                    active_doc['selected_entry_name'] = primary
+        self._refresh_selection_browsers(
+            preserve_widget=source_listing, selected_names=unique)
+        self.update_selection_rect()
+        self._track_selected_entries(unique)
+        if len(unique) > 1:
+            self._set_status(
+                f'{len(unique)} entries selected; Transfer selected coordinates will update all of them')
+
+    _on_entry_select_single = on_entry_select
+
+    def on_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(self.entry_list, sorted(self.entries))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.entry_list)
+
+    _on_shared_tile_entry_select_single = on_shared_tile_entry_select
+
+    def on_shared_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(
+            self.shared_tile_list, list(self.shared_tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.shared_tile_list)
+
+    _on_tile_entry_select_single = on_tile_entry_select
+
+    def on_tile_entry_select(self, event=None):
+        if self._syncing_entry_lists:
+            return
+        selected = self._selected_names_from_list(
+            self.tile_match_list, list(self.tile_matches))
+        if selected:
+            self._set_bulk_entry_selection(selected, source_listing=self.tile_match_list)
+
+    _refresh_entry_list_single = _refresh_entry_list
+
+    def _refresh_entry_list(self):
+        result = self._refresh_entry_list_single()
+        selected = set(getattr(self, '_bulk_selected_names', set()))
+        if selected and hasattr(self, 'entry_list'):
+            self._select_names_in_list(self.entry_list, sorted(self.entries), selected)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _refresh_shared_tile_list_single = _refresh_shared_tile_list
+
+    def _refresh_shared_tile_list(self, selected_name=None):
+        result = self._refresh_shared_tile_list_single(selected_name)
+        self._refresh_editor_entry_lists()
+        return result
+
+    _show_entries_for_selection_single = show_entries_for_selection
+
+    def show_entries_for_selection(self):
+        result = self._show_entries_for_selection_single()
+        self._refresh_editor_entry_lists()
+        return result
+
+    _match_selected_entry_to_grid_single = match_selected_entry_to_grid
+
+    def match_selected_entry_to_grid(self):
+        targets = [name for name in sorted(getattr(self, '_bulk_selected_names', set()))
+                   if name in self.entries]
+        if len(targets) <= 1:
+            return self._match_selected_entry_to_grid_single()
+        try:
+            matched = {'x': max(0, int(self.x.get())), 'y': max(0, int(self.y.get())),
+                       'w': max(1, int(self.w.get())), 'h': max(1, int(self.h.get()))}
+        except (tk.TclError, TypeError, ValueError):
+            messagebox.showwarning(
+                'Invalid grid coordinates',
+                'Select a valid grid area before matching the entries.')
+            return
+        changed = [name for name in targets
+                   if any(self.entries[name].get(key, 1 if key in ('w', 'h') else 0) != value
+                          for key, value in matched.items())]
+        if not changed:
+            self._set_status('All selected entries already match the selected grid coordinates')
+            return
+        before_state = self._entry_state_snapshot(self.active_view)
+        for name in changed:
+            updated = dict(self.entries[name])
+            updated.update(matched)
+            self.entries[name] = updated
+        self.selected_name = targets[0]
+        self._entries_modified = True
+        self._record_entry_change(
+            self.active_view, before_state, f'match coordinates for {len(changed)} entries')
+        self._refresh_entry_list()
+        self.update_selection_rect()
+        self.show_entries_for_selection()
+        self._set_status(
+            f'Applied grid coordinates ({matched["x"]}, {matched["y"]}) '
+            f'{matched["w"]}×{matched["h"]} to {len(changed)} entries')
+
+    _on_data_entry_list_select_single = on_data_entry_list_select
+
+    def on_data_entry_list_select(self, doc, kind):
+        if self._syncing_entry_lists:
+            return
+        listing = doc.get('entry_list_widgets', {}).get(kind)
+        names = doc.get('entry_list_names', {}).get(kind, [])
+        selected = self._selected_names_from_list(listing, names)
+        if not selected:
+            return
+        primary = selected[0]
+        entries = self._document_entry_data(doc)
+        entry = entries.get(primary)
+        doc['selected_entry_name'] = primary
+        previous_preserve = getattr(self, '_preserve_selection_widget', None)
+        self._preserve_selection_widget = listing
+        try:
+            if entry:
+                self._select_editor_entry_from_document(primary, entry, doc)
+            applicable = [name for name in selected if name in self.entries]
+            if applicable:
+                self._set_bulk_entry_selection(
+                    applicable, source_listing=listing, source_doc=doc)
+            else:
+                self._refresh_document_entry_lists(
+                    doc, preserve_widget=listing, selected_names=selected)
+                self._track_selected_entries([])
+        finally:
+            self._preserve_selection_widget = previous_preserve
+
+
+    _on_texture_tab_changed_single = on_texture_tab_changed
+
+    def on_texture_tab_changed(self, event=None):
+        previous_path = self.active_texture_path
+        result = self._on_texture_tab_changed_single(event)
+        if self.active_texture_path != previous_path:
+            self._bulk_selected_names = set()
+            self._refresh_entry_list()
+        return result
+
+    def _track_entry_variable(self, kind):
+        return self.track_override_entry if kind == 'override' else self.track_system_entry
+
+    def _on_track_entry_changed(self, kind):
+        self._save_settings()
+        for doc in list(self.config_documents.values()):
+            if (doc.get('kind') or self._config_kind(doc['path'])) == kind:
+                self._refresh_document_entry_highlight(doc)
+
+    def _refresh_document_entry_highlight(self, doc, selected_names=None):
+        if not doc:
+            return
+        line_numbers, editor = doc.get('line_numbers'), doc.get('editor')
+        if line_numbers is None or editor is None:
+            return
+        try:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            enabled = self._track_entry_variable(kind).get()
+            if selected_names is None:
+                selected_names = getattr(self, '_tracked_entry_names', set())
+            selected_names = set(selected_names or ())
+            line_numbers.tag_remove('tracked_entry_line', '1.0', 'end')
+            doc['tracked_entry_names'] = selected_names if enabled else set()
+            if not enabled:
+                return
+            self._document_entry_data(doc)
+            for name in selected_names:
+                line_no = doc.get('entry_line_map', {}).get(name)
+                if line_no:
+                    index = f'{line_no}.0'
+                    line_numbers.tag_add('tracked_entry_line', index, f'{line_no}.end')
+                    editor.see(index)
+                    line_numbers.see(index)
+            line_numbers.tag_raise('tracked_entry_line')
+        except (tk.TclError, KeyError, TypeError):
+            return
+
+    def _track_selected_entries(self, names):
+        self._tracked_entry_names = {n for n in (names or ()) if isinstance(n, str) and n}
+        for doc in list(self.config_documents.values()):
+            self._refresh_document_entry_highlight(doc, self._tracked_entry_names)
+
+    def _focus_config_entry(self, doc, name):
+        if not doc or not name:
+            return
+        self._track_selected_entries([name])
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        if not self._track_entry_variable(kind).get():
+            return
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if line_no:
+            doc['editor'].see(f'{line_no}.0')
+            doc['line_numbers'].see(f'{line_no}.0')
+
+    def _track_editor_entry(self, name):
+        if name:
+            self._track_selected_entries([name])
+
+    _refresh_document_entry_lists_single = _refresh_document_entry_lists
+
+    def _refresh_document_entry_lists(self, doc, preserve_widget=None, selected_names=None):
+        preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
+        if selected_names is None:
+            selected_names = getattr(self, '_bulk_selected_names', None)
+        result = self._refresh_document_entry_lists_single(
+            doc, preserve_widget=preserve_widget, selected_names=selected_names)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+    _sync_document_entry_section_single = _sync_document_entry_section
+
+    def _sync_document_entry_section(self, doc, name, entry, remove=False):
+        result = self._sync_document_entry_section_single(doc, name, entry, remove=remove)
+        self._refresh_document_entry_highlight(doc)
+        return result
+
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+)
         property_re = re.compile(
             r'^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]*=[ \\t]*)([^;#]*?)([ \\t]*(?:[;#].*)?)$')
         texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
