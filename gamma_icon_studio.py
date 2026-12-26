@@ -5854,15 +5854,37 @@ class IconStudio:
             return
         self._select_config_document(doc)
         self._set_config_aliases(kind)
+        path = doc['path'].resolve()
+        assigned = self._views_assigned_to_config(path)
+        if assigned and not messagebox.askyesno(
+                'Update Editor data?',
+                f'This config is assigned to {len(assigned)} Editor tab(s). Save and update those workspaces?'):
+            self._restore_system_config_aliases()
+            return
+        content = doc['editor'].get('1.0', 'end-1c')
         try:
-            result = self._save_active_config_single()
-            if not doc['editor'].edit_modified():
-                marker = '@' if kind == 'override' else '!'
-                doc['editor_synced_entries'] = self._document_section_names(doc, marker)
-                doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
-            return result
+            path.write_text(content, encoding='utf-8')
+            doc['editor'].edit_modified(False)
+        except OSError as exc:
+            messagebox.showerror('Save failed', str(exc))
+            self._restore_system_config_aliases()
+            return
+        try:
+            for view_key, _view in assigned:
+                self._assign_config_to_editor_view(
+                    doc, view_key, destination_page=self.data_page,
+                    confirm_replacement=False, confirm_entries=False)
+            marker = '@' if kind == 'override' else '!'
+            doc['editor_synced_entries'] = self._document_section_names(doc, marker)
+            doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
+            self._save_settings()
+            self._set_status(
+                f'Saved {path.name}' +
+                (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else ''))
+            messagebox.showinfo('Saved', f'Saved {path.name}.')
         finally:
             self._restore_system_config_aliases()
+
 
     def close_all_config_tabs(self):
         documents = list(self.config_documents.values())
