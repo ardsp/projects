@@ -535,6 +535,9 @@ class IconStudio:
         if self.config_tabs.tabs():
             self.config_tabs.select(self.config_tabs.tabs()[0])
             self._sync_file_tab_headers(self.config_tabs, self.config_tab_headers)
+        elif hasattr(self, 'override_tabs') and self.override_tabs.tabs():
+            self.override_tabs.select(self.override_tabs.tabs()[0])
+            self._sync_file_tab_headers(self.override_tabs, self.override_tab_headers)
 
     def _apply_theme(self, theme):
         """Permanently apply and save the four editor color settings."""
@@ -945,7 +948,7 @@ class IconStudio:
                 return
             if answer:
                 for doc in config_dirty_docs:
-                    self.config_tabs.select(doc['frame'])
+                    self._select_config_document(doc)
                     self.save_active_config()
                     if doc['editor'].edit_modified():
                         return
@@ -1216,7 +1219,7 @@ class IconStudio:
         self.file_menu.add_separator()
         self.file_menu.add_command(label='Export texture...', command=self.export_dds_dialog)
         self.file_menu.add_command(
-            label='Export both config files...', command=self.export_configs)
+            label='Export loaded config files...', command=self.export_configs)
         self.file_menu_button.configure(menu=self.file_menu)
 
         self.file_menu_button.pack(side='left', padx=(0, 3), pady=(1, 0))
@@ -1840,7 +1843,7 @@ class IconStudio:
             if kind == 'texture' and key in self.texture_views:
                 self.texture_tabs.select(self.texture_views[key]['frame'])
             elif kind == 'config' and key in self.config_documents:
-                self.config_tabs.select(self.config_documents[key]['frame'])
+                self._select_config_document(self.config_documents[key])
             return
 
         dialog = tk.Toplevel(self.root)
@@ -2794,7 +2797,7 @@ class IconStudio:
                 return
             if answer:
                 for doc in modified:
-                    self.config_tabs.select(doc['frame'])
+                    self._select_config_document(doc)
                     self.save_active_config()
                     if doc['editor'].edit_modified():
                         return
@@ -5295,9 +5298,9 @@ class IconStudio:
         body = ttk.Panedwindow(frame, orient='horizontal')
         body.pack(fill='both', expand=True, padx=4, pady=(0, 4))
         text_frame = ttk.Frame(body)
-        body.add(text_frame, weight=3)
+        body.add(text_frame, weight=1)
         entry_lists_panel = ttk.Frame(body, padding=(4, 0, 0, 0))
-        body.add(entry_lists_panel, weight=3)
+        # The shared entry browsers are displayed in the Data tab.
         line_numbers = tk.Text(
             text_frame, width=5, padx=5, pady=6, wrap='none',
             font=('Consolas', 10), takefocus=0, state='disabled',
@@ -5566,6 +5569,697 @@ class IconStudio:
             (f' and refreshed {len(assigned)} Editor workspace(s)' if assigned else '')
         )
         messagebox.showinfo('Saved', f'Saved {path.name}.')
+
+
+    # Keep the original document editor implementation, but route each document
+    # into its dedicated notebook (override on the left, system on the right).
+    _build_editor_page_original = _build_editor_page
+    _open_config_document_original = open_config_document
+    _save_active_config_original = save_active_config
+    _close_config_tab_original = close_config_tab
+    _reload_config_tab_original = reload_config_tab
+
+    def _build_editor_page(self):
+        self._build_editor_page_original()
+        # The three shared entry browsers now live in Data, not in Editor.
+        try:
+            parent = self.entry_list.master.master.master
+            parent.destroy()
+        except (AttributeError, tk.TclError):
+            pass
+
+    def _config_kind(self, path):
+        name = Path(path).name.casefold()
+        if 'mod_icon_override_' in name:
+            return 'override'
+        if 'mod_system_' in name:
+            return 'system'
+        return None
+
+    def _config_group(self, kind):
+        if kind == 'override':
+            return {
+                'notebook': self.override_tabs,
+                'canvas': self.override_tab_canvas,
+                'bar': self.override_tab_bar,
+                'headers': self.override_tab_headers,
+                'menu': self.override_tab_menu,
+                'selector': self.override_tab_selector,
+                'assign': self.override_assign_texture_button,
+                'reload': self.override_reload_config_button,
+                'kind': 'override',
+            }
+        return {
+            'notebook': self.config_tabs,
+            'canvas': self.config_tab_canvas,
+            'bar': self.config_tab_bar,
+            'headers': self.config_tab_headers,
+            'menu': self.config_tab_menu,
+            'selector': self.config_tab_selector,
+            'assign': self.assign_texture_button,
+            'reload': self.reload_config_button,
+            'kind': 'system',
+        }
+
+    def _config_notebook_for_doc(self, doc):
+        if doc and doc.get('kind') == 'override':
+            return self.override_tabs
+        return self.config_tabs
+
+    def _select_config_document(self, doc):
+        if not doc:
+            return
+        kind = doc.get('kind') or self._config_kind(doc.get('path', ''))
+        if kind:
+            self.active_config_kind = kind
+            self._config_group(kind)['notebook'].select(doc['frame'])
+            self._update_config_tab_actions()
+
+    def _selected_config_document(self, kind=None):
+        kind = kind or getattr(self, 'active_config_kind', 'system')
+        group = self._config_group(kind)
+        selected = group['notebook'].select()
+        if not selected:
+            return None
+        return next((doc for doc in self.config_documents.values()
+                     if str(doc['frame']) == selected), None)
+
+    def _selected_config_frame(self):
+        doc = self._selected_config_document()
+        return str(doc['frame']) if doc else ''
+
+    def _build_data_page(self):
+        upper = ttk.Frame(self.data_page, padding=(8, 8, 8, 4))
+        upper.pack(fill='x')
+        upper.columnconfigure(0, weight=2)
+        upper.columnconfigure(1, weight=3)
+
+        dirs = ttk.Frame(upper)
+        dirs.grid(row=0, column=0, sticky='nsew', padx=(0, 8))
+        texture_row = ttk.Frame(dirs)
+        texture_row.pack(fill='x', pady=(0, 5))
+        ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
+        self.texture_dir_entry = ttk.Entry(
+            texture_row, textvariable=self.texture_dir, width=60, state='disabled')
+        self.texture_dir_entry.pack(side='left', padx=(0, 5), fill='x', expand=True)
+        self.texture_dir_lock_button = ttk.Button(
+            texture_row, text='🔒', width=3,
+            command=lambda: self._toggle_directory_lock('texture'))
+        self.texture_dir_lock_button.pack(side='left', padx=(0, 4))
+        ttk.Button(texture_row, text='...', width=4,
+                   command=self.choose_texture_directory).pack(side='left')
+
+        config_row = ttk.Frame(dirs)
+        config_row.pack(fill='x')
+        ttk.Label(config_row, text='Default config directory:', width=25).pack(side='left')
+        self.config_dir_entry = ttk.Entry(
+            config_row, textvariable=self.config_dir, width=60, state='disabled')
+        self.config_dir_entry.pack(side='left', padx=(0, 5), fill='x', expand=True)
+        self.config_dir_lock_button = ttk.Button(
+            config_row, text='🔒', width=3,
+            command=lambda: self._toggle_directory_lock('config'))
+        self.config_dir_lock_button.pack(side='left', padx=(0, 4))
+        ttk.Button(config_row, text='...', width=4,
+                   command=self.choose_config_directory).pack(side='left')
+
+        for entry in (self.texture_dir_entry, self.config_dir_entry):
+            entry.bind('<FocusIn>', self._clear_directory_entry_selection, add='+')
+            entry.bind('<ButtonPress-1>', self._start_directory_text_drag, add='+')
+            entry.bind('<B1-Motion>', self._track_directory_text_drag, add='+')
+            entry.bind('<ButtonRelease-1>', self._stop_directory_text_drag, add='+')
+        self.texture_dir.trace_add('write', self._on_directory_changed)
+        self.config_dir.trace_add('write', self._on_directory_changed)
+
+        # Keep Icon definition in its original position beneath the directory fields.
+        ttk.Label(dirs, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(
+            anchor='w', pady=(8, 0))
+        ttk.Label(dirs, text='Texture file').pack(anchor='w')
+        ttk.Entry(dirs, textvariable=self.texture, state='disabled', width=100).pack(
+            anchor='w', pady=(2, 6))
+        ttk.Label(dirs, text='Config file').pack(anchor='w')
+        ttk.Entry(dirs, textvariable=self.config_file, state='disabled', width=100).pack(
+            anchor='w', pady=(2, 8))
+
+        lists = ttk.Frame(upper)
+        lists.grid(row=0, column=1, sticky='nsew')
+        lists.columnconfigure((0, 1, 2), weight=1, uniform='data_entry_lists')
+        lists.rowconfigure(0, weight=1)
+        self._build_global_entry_lists(lists)
+
+        files = ttk.Panedwindow(self.data_page, orient='horizontal')
+        files.pack(fill='both', expand=True, padx=8, pady=(0, 5))
+        texture_panel = ttk.Frame(files, padding=5)
+        system_panel = ttk.Frame(files, padding=5)
+        override_panel = ttk.Frame(files, padding=5)
+        files.add(texture_panel, weight=1)
+        files.add(system_panel, weight=1)
+        files.add(override_panel, weight=1)
+
+        ttk.Label(texture_panel, text='Readable texture files',
+                  font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        texture_holder = ttk.Frame(texture_panel)
+        texture_holder.pack(fill='both', expand=True, pady=(4, 0))
+        self.texture_file_list = tk.Listbox(
+            texture_holder, activestyle='dotbox', selectmode='extended',
+            exportselection=False)
+        texture_scroll = ttk.Scrollbar(
+            texture_holder, orient='vertical', command=self.texture_file_list.yview)
+        self.texture_file_list.configure(yscrollcommand=texture_scroll.set)
+        self.texture_file_list.pack(side='left', fill='both', expand=True)
+        texture_scroll.pack(side='right', fill='y')
+        self.texture_file_list.bind('<Double-Button-1>', self.open_selected_texture)
+        self.texture_file_list.bind('<Return>', self.open_selected_texture)
+        self.texture_file_list.bind('<Control-a>', self.select_all_texture_files)
+        self.texture_file_list.bind('<Control-A>', self.select_all_texture_files)
+
+        ttk.Label(system_panel, text='Readable mod system files',
+                  font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        system_holder = ttk.Frame(system_panel)
+        system_holder.pack(fill='both', expand=True, pady=(4, 0))
+        self.config_file_list = tk.Listbox(
+            system_holder, activestyle='dotbox', selectmode='extended',
+            exportselection=False)
+        system_scroll = ttk.Scrollbar(
+            system_holder, orient='vertical', command=self.config_file_list.yview)
+        self.config_file_list.configure(yscrollcommand=system_scroll.set)
+        self.config_file_list.pack(side='left', fill='both', expand=True)
+        system_scroll.pack(side='right', fill='y')
+        self.config_file_list.bind('<Double-Button-1>', self.open_selected_config)
+        self.config_file_list.bind('<Return>', self.open_selected_config)
+        self.config_file_list.bind('<Control-a>', self.select_all_config_files)
+        self.config_file_list.bind('<Control-A>', self.select_all_config_files)
+
+        ttk.Label(override_panel, text='Readable override files',
+                  font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        override_holder = ttk.Frame(override_panel)
+        override_holder.pack(fill='both', expand=True, pady=(4, 0))
+        self.override_file_list = tk.Listbox(
+            override_holder, activestyle='dotbox', selectmode='extended',
+            exportselection=False)
+        override_scroll = ttk.Scrollbar(
+            override_holder, orient='vertical', command=self.override_file_list.yview)
+        self.override_file_list.configure(yscrollcommand=override_scroll.set)
+        self.override_file_list.pack(side='left', fill='both', expand=True)
+        override_scroll.pack(side='right', fill='y')
+        self.override_file_list.bind('<Double-Button-1>', self.open_selected_override)
+        self.override_file_list.bind('<Return>', self.open_selected_override)
+        self.override_file_list.bind('<Control-a>', self.select_all_override_files)
+        self.override_file_list.bind('<Control-A>', self.select_all_override_files)
+
+        editors = ttk.Panedwindow(self.data_page, orient='horizontal')
+        editors.pack(fill='both', expand=True, padx=8, pady=(0, 8))
+        override_editor = ttk.LabelFrame(
+            editors, text='mod_icon_override_ editor', padding=5)
+        system_editor = ttk.LabelFrame(
+            editors, text='mod_system_ editor', padding=5)
+        editors.add(override_editor, weight=1)
+        editors.add(system_editor, weight=1)
+        self._build_config_editor_group(override_editor, 'override')
+        self._build_config_editor_group(system_editor, 'system')
+        self.active_config_kind = 'system'
+
+    def _build_global_entry_lists(self, parent):
+        definitions = (
+            ('Configured entries', 'entry_list', self.on_entry_select),
+            ('Entries sharing tiles with this entry', 'shared_tile_list',
+             self.on_shared_tile_entry_select),
+            ('Entries using selected tiles', 'tile_match_list', self.on_tile_entry_select),
+        )
+        for column, (title, attribute, callback) in enumerate(definitions):
+            group = ttk.LabelFrame(parent, text=title, padding=4)
+            group.grid(row=0, column=column, sticky='nsew',
+                       padx=(0 if column == 0 else 3, 0 if column == 2 else 3))
+            holder = ttk.Frame(group)
+            holder.pack(fill='both', expand=True)
+            options = {'height': 6, 'activestyle': 'dotbox', 'exportselection': False}
+            if attribute == 'entry_list':
+                options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **options)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>', callback)
+            setattr(self, attribute, listing)
+
+    def _build_config_editor_group(self, parent, kind):
+        if kind == 'override':
+            self.override_tab_headers = {}
+        else:
+            self.config_tab_headers = {}
+        group = self._config_group(kind) if hasattr(self, 'config_tabs') else None
+        canvas = tk.Canvas(parent, height=30, highlightthickness=0, bd=0,
+                           xscrollincrement=24)
+        canvas.pack(fill='x')
+        bar = ttk.Frame(canvas)
+        canvas.create_window((0, 0), window=bar, anchor='nw')
+        bar.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
+        canvas.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
+        menu = tk.Menu(parent, tearoff=False)
+        selector_icon = self._load_ui_icon('chevrons-right.png', 18)
+        selector = ttk.Button(parent, text='', image=selector_icon,
+                              command=lambda k=kind: self._show_config_tab_menu(k),
+                              takefocus=False, width=3)
+        selector._toolbar_icon = selector_icon
+        selector._tooltip_text = 'Select an open config tab'
+        # Place the selector at the right edge; the canvas stops before it.
+        canvas.pack_forget()
+        strip = ttk.Frame(parent)
+        strip.pack(fill='x')
+        selector.pack(in_=strip, side='right', padx=(4, 0))
+        canvas.pack(in_=strip, side='left', fill='x', expand=True)
+        action_bar = ttk.Frame(parent)
+        action_bar.pack(fill='x', pady=(1, 2))
+        action_group = ttk.Frame(action_bar)
+        action_group.pack(anchor='center')
+        assign = ttk.Button(
+            action_group, text='Assign texture...',
+            command=lambda k=kind: self._assign_texture_for_kind(k))
+        reload_button = ttk.Button(
+            action_group, text='Reload config',
+            command=lambda k=kind: self._reload_config_for_kind(k))
+        assign.pack(side='left', padx=3)
+        reload_button.pack(side='left', padx=3)
+        notebook = ttk.Notebook(parent, style='Hidden.TNotebook')
+        notebook.pack(fill='both', expand=True)
+        notebook.bind('<<NotebookTabChanged>>',
+                      lambda event, k=kind: self._on_config_group_changed(k))
+        scroll = ttk.Scrollbar(parent, orient='horizontal', command=canvas.xview)
+        scroll.pack(fill='x')
+        canvas.configure(xscrollcommand=scroll.set)
+
+        if kind == 'override':
+            self.override_tab_canvas, self.override_tab_bar = canvas, bar
+            self.override_tab_menu, self.override_tab_selector = menu, selector
+            self.override_tabs = notebook
+            self.override_tab_scroll = scroll
+            self.override_assign_texture_button = assign
+            self.override_reload_config_button = reload_button
+            self.override_selector_icon = selector_icon
+        else:
+            self.config_tab_canvas, self.config_tab_bar = canvas, bar
+            self.config_tab_menu, self.config_tab_selector = menu, selector
+            self.config_tabs = notebook
+            self.config_tab_scroll = scroll
+            self.assign_texture_button = assign
+            self.reload_config_button = reload_button
+            self.config_selector_icon = selector_icon
+
+    def _update_config_group_scrollregion(self, kind):
+        group = self._config_group(kind)
+        self._update_tab_scrollregion(group['canvas'], group['headers'])
+        try:
+            selected = group['notebook'].select()
+            if selected:
+                item = next((v for v in group['headers'].values()
+                             if str(v['frame']) == selected), None)
+                if item:
+                    x = item['header'].winfo_x()
+                    width = item['header'].winfo_width()
+                    left, right = group['canvas'].xview()
+                    visible_width = group['canvas'].winfo_width()
+                    if x < group['canvas'].canvasx(0):
+                        group['canvas'].xview_moveto(max(0, x / max(1, group['canvas'].bbox('all')[2])))
+                    elif x + width > group['canvas'].canvasx(0) + visible_width:
+                        group['canvas'].xview_moveto(
+                            min(1, (x + width - visible_width) /
+                                max(1, group['canvas'].bbox('all')[2])))
+        except (tk.TclError, TypeError, IndexError):
+            pass
+
+    def _show_config_tab_menu(self, kind):
+        group = self._config_group(kind)
+        menu = group['menu']
+        menu.delete(0, 'end')
+        selected = group['notebook'].select()
+        for doc in self.config_documents.values():
+            if doc.get('kind') != kind:
+                continue
+            label = doc['path'].name
+            if str(doc['frame']) == selected:
+                label = '✓ ' + label
+            menu.add_command(label=label,
+                             command=lambda d=doc: self._select_config_document(d))
+        if not menu.index('end') is None:
+            selector = group['selector']
+            try:
+                menu.tk_popup(selector.winfo_rootx(),
+                              selector.winfo_rooty() + selector.winfo_height())
+            finally:
+                menu.grab_release()
+
+    def _on_config_group_changed(self, kind):
+        group = self._config_group(kind)
+        self.active_config_kind = kind
+        self._sync_file_tab_headers(group['notebook'], group['headers'])
+        self._update_config_tab_actions()
+        self._update_config_group_scrollregion(kind)
+
+    def _on_config_tab_mousewheel(self, event, kind):
+        group = self._config_group(kind)
+        try:
+            widget = self.root.winfo_containing(event.x_root, event.y_root)
+            while widget is not None and widget is not group['canvas']:
+                widget = getattr(widget, 'master', None)
+            if widget is not group['canvas']:
+                return
+            if getattr(event, 'num', None) == 4:
+                steps = -2
+            elif getattr(event, 'num', None) == 5:
+                steps = 2
+            else:
+                steps = -2 if event.delta > 0 else 2
+            group['canvas'].xview_scroll(steps, 'units')
+            return 'break'
+        except (tk.TclError, AttributeError):
+            return
+
+    def _create_file_tab_header(self, parent, registry, key, title, frame,
+                                reload_command, close_command, action_commands=None):
+        header = ttk.Frame(parent)
+        select_button = ttk.Button(
+            header, text=title, style='TNotebook.Tab',
+            command=lambda f=frame: self._select_file_tab(f))
+        select_button.pack(side='left', fill='y')
+        close_icon = self._load_ui_icon('x.png', 14)
+        close_button = ttk.Button(
+            header, text='' if close_icon else '×', image=close_icon,
+            width=2, style='Toolbutton', command=close_command, takefocus=False)
+        close_button._toolbar_icon = close_icon
+        close_button.pack(side='left', fill='y')
+        select_button._tooltip_text = f'Select {title}'
+        close_button._tooltip_text = f'Close {title}'
+        header.pack(side='left', padx=(0, 2), pady=1)
+        registry[key] = {
+            'frame': frame, 'header': header,
+            'select_button': select_button, 'close_button': close_button,
+            'action_buttons': [],
+        }
+
+    def _select_file_tab(self, frame):
+        if any(str(v['frame']) == str(frame) for v in self.texture_views.values()):
+            self.texture_tabs.select(frame)
+            return
+        doc = next((d for d in self.config_documents.values()
+                    if str(d['frame']) == str(frame)), None)
+        if doc:
+            self._select_config_document(doc)
+
+    def _update_config_tab_scrollregion(self, event=None):
+        kind = getattr(self, 'active_config_kind', 'system')
+        self._update_config_group_scrollregion(kind)
+
+    def _update_config_tab_actions(self):
+        kind = getattr(self, 'active_config_kind', 'system')
+        group = self._config_group(kind)
+        doc = self._selected_config_document(kind)
+        if not doc:
+            group['assign'].configure(text='Assign texture...', state='disabled')
+            group['reload'].configure(state='disabled')
+            return
+        assigned = bool(self._views_assigned_to_config(doc['path']))
+        group['assign'].configure(
+            text='Reassign texture...' if assigned else 'Assign texture...', state='normal')
+        group['reload'].configure(state='normal')
+
+    def _assign_texture_for_kind(self, kind):
+        doc = self._selected_config_document(kind)
+        if doc:
+            self.assign_config_to_editor_tab(doc)
+
+    def _reload_config_for_kind(self, kind):
+        doc = self._selected_config_document(kind)
+        if doc:
+            self.reload_config_tab(doc)
+
+    def _sync_config_group_aliases(self, kind):
+        group = self._config_group(kind)
+        self.config_tabs = group['notebook']
+        self.config_tab_canvas = group['canvas']
+        self.config_tab_bar = group['bar']
+        self.config_tab_headers = group['headers']
+
+    def _restore_config_group_aliases(self):
+        self.config_tabs = self._config_group('system')['notebook']
+        self.config_tab_canvas = self._config_group('system')['canvas']
+        self.config_tab_bar = self._config_group('system')['bar']
+        self.config_tab_headers = self._config_group('system')['headers']
+
+    def open_config_document(self, path, content=None):
+        path = Path(path).resolve()
+        kind = self._config_kind(path)
+        if not kind:
+            messagebox.showwarning(
+                'Unsupported config filename',
+                'The Data editors only open files whose names contain '
+                '"mod_icon_override_" or "mod_system_".')
+            return
+        key = str(path).casefold()
+        if key in self.config_documents:
+            self._select_config_document(self.config_documents[key])
+            return
+        previous_kind = getattr(self, 'active_config_kind', 'system')
+        self._sync_config_group_aliases(kind)
+        self.active_config_kind = kind
+        try:
+            self._open_config_document_original(path, content=content)
+        finally:
+            self._restore_config_group_aliases()
+        doc = self.config_documents.get(key)
+        if doc:
+            doc['kind'] = kind
+            doc['notebook'] = self._config_group(kind)['notebook']
+            doc['tab_canvas'] = self._config_group(kind)['canvas']
+            doc['tab_headers'] = self._config_group(kind)['headers']
+            self.active_config_kind = kind
+            self._on_config_group_changed(kind)
+        else:
+            self.active_config_kind = previous_kind
+        self._refresh_all_document_entry_lists()
+
+    def _build_document_entry_lists(self, doc, parent):
+        # Entry browsers are shared globally in the Data tab.
+        doc['entry_list_widgets'] = {}
+        doc['entry_list_names'] = {}
+
+    def _select_config_document(self, doc):
+        if not doc:
+            return
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        if not kind:
+            return
+        doc['kind'] = kind
+        self.active_config_kind = kind
+        self._config_group(kind)['notebook'].select(doc['frame'])
+        self._on_config_group_changed(kind)
+
+    def _select_config_doc_for_save(self, kind):
+        doc = self._selected_config_document(kind)
+        if doc:
+            self._select_config_document(doc)
+        return doc
+
+    def save_active_config(self, kind=None):
+        kind = kind or getattr(self, 'active_config_kind', 'system')
+        doc = self._select_config_doc_for_save(kind)
+        if not doc:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        self._sync_config_group_aliases(kind)
+        try:
+            self._save_active_config_original()
+        finally:
+            self._restore_config_group_aliases()
+
+    def close_config_tab(self, doc):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        self._sync_config_group_aliases(kind)
+        try:
+            self._close_config_tab_original(doc)
+        finally:
+            self._restore_config_group_aliases()
+
+    def reload_config_tab(self, doc):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        self._sync_config_group_aliases(kind)
+        try:
+            return self._reload_config_tab_original(doc)
+        finally:
+            self._restore_config_group_aliases()
+
+    def _focus_config_entry(self, doc, name):
+        if not self.track_entry.get() or not doc:
+            return
+        self._document_entry_data(doc)
+        line_no = doc.get('entry_line_map', {}).get(name)
+        if not line_no:
+            return
+        self.main_tabs.select(self.data_page)
+        self._select_config_document(doc)
+        editor = doc['editor']
+        editor.see(f'{line_no}.0')
+        editor.mark_set('insert', f'{line_no}.0')
+        editor.focus_set()
+
+    def _update_config_group_for_doc(self, doc):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        group = self._config_group(kind)
+        self._sync_file_tab_headers(group['notebook'], group['headers'])
+        self._update_config_group_scrollregion(kind)
+
+    def _paired_config_paths(self, paths):
+        expanded = []
+        seen = set()
+        for raw_path in paths:
+            path = Path(raw_path).resolve()
+            key = str(path).casefold()
+            if key not in seen:
+                seen.add(key)
+                expanded.append(path)
+            name = path.name
+            kind = self._config_kind(path)
+            if not kind:
+                continue
+            prefix = 'mod_icon_override_' if kind == 'system' else 'mod_system_'
+            counterpart_name = prefix + name.split(
+                'mod_system_' if kind == 'system' else 'mod_icon_override_', 1)[1]
+            counterpart = path.with_name(counterpart_name)
+            counterpart_key = str(counterpart).casefold()
+            if counterpart.is_file() and counterpart_key not in seen:
+                seen.add(counterpart_key)
+                expanded.append(counterpart)
+        return expanded
+
+    def open_selected_config(self, event=None):
+        selection = list(self.config_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.config_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.config_file_list.selection_clear(0, 'end')
+                self.config_file_list.selection_set(clicked)
+                selection = [clicked]
+        if not selection:
+            return 'break'
+        paths = [Path(self.config_dir.get()) / self.config_file_list.get(index)
+                 for index in selection]
+        self._start_file_batch('config', self._paired_config_paths(paths))
+        return 'break'
+
+    def open_selected_override(self, event=None):
+        selection = list(self.override_file_list.curselection())
+        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
+            clicked = self.override_file_list.nearest(event.y)
+            if clicked not in selection:
+                self.override_file_list.selection_clear(0, 'end')
+                self.override_file_list.selection_set(clicked)
+                selection = [clicked]
+        if not selection:
+            return 'break'
+        paths = [Path(self.config_dir.get()) / self.override_file_list.get(index)
+                 for index in selection]
+        self._start_file_batch('config', self._paired_config_paths(paths))
+        return 'break'
+
+    def select_all_override_files(self, event=None):
+        self.override_file_list.selection_set(0, 'end')
+        if self.override_file_list.size():
+            self.override_file_list.see(self.override_file_list.size() - 1)
+        return 'break'
+
+    def select_all_config_files(self, event=None):
+        self.config_file_list.selection_set(0, 'end')
+        if self.config_file_list.size():
+            self.config_file_list.see(self.config_file_list.size() - 1)
+        return 'break'
+
+    def _refresh_directory_lists(self):
+        self.texture_file_list.delete(0, 'end')
+        self.config_file_list.delete(0, 'end')
+        self.override_file_list.delete(0, 'end')
+        tdir = Path(self.texture_dir.get()) if self.texture_dir.get() else None
+        cdir = Path(self.config_dir.get()) if self.config_dir.get() else None
+        if tdir and tdir.is_dir():
+            for path in sorted(
+                    (p for p in tdir.iterdir()
+                     if p.is_file() and p.suffix.lower() in TEXTURE_EXTENSIONS),
+                    key=lambda p: p.name.casefold()):
+                if self._texture_readable(path):
+                    self.texture_file_list.insert('end', path.name)
+        if cdir and cdir.is_dir():
+            for path in sorted(
+                    (p for p in cdir.iterdir()
+                     if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS),
+                    key=lambda p: p.name.casefold()):
+                kind = self._config_kind(path)
+                if not kind:
+                    continue
+                try:
+                    path.read_text(encoding='utf-8-sig')
+                except (OSError, UnicodeError):
+                    continue
+                target = self.override_file_list if kind == 'override' else self.config_file_list
+                target.insert('end', path.name)
+
+    def _update_config_tab_mousewheel_bindings(self):
+        self.root.bind_all(
+            '<MouseWheel>',
+            lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<MouseWheel>',
+            lambda event: self._on_config_tab_mousewheel(event, 'override'), add='+')
+        self.root.bind_all(
+            '<Button-4>',
+            lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<Button-4>',
+            lambda event: self._on_config_tab_mousewheel(event, 'override'), add='+')
+        self.root.bind_all(
+            '<Button-5>',
+            lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<Button-5>',
+            lambda event: self._on_config_tab_mousewheel(event, 'override'), add='+')
+
+    def export_configs(self):
+        documents = sorted(
+            self.config_documents.values(),
+            key=lambda doc: (doc['path'].name.casefold(), str(doc['path']).casefold()))
+        if not documents:
+            messagebox.showwarning(
+                'No config files loaded',
+                'Open the mod_icon_override_ and/or mod_system_ files you want to export first.')
+            return
+        folder = filedialog.askdirectory(
+            title='Choose output folder', initialdir=self.config_dir.get() or None)
+        if not folder:
+            return
+        output = Path(folder)
+        created = []
+        try:
+            for doc in documents:
+                destination = output / doc['path'].name
+                content = doc['editor'].get('1.0', 'end-1c')
+                destination.write_text(content, encoding='utf-8')
+                doc['editor'].edit_modified(False)
+                created.append(destination)
+        except OSError as exc:
+            messagebox.showerror('Export failed', str(exc))
+            return
+        self._set_status(f'Exported {len(created)} config file(s) with their original filenames')
+        messagebox.showinfo(
+            'Export complete',
+            'Exported using the original filenames:\n' + '\n'.join(str(path) for path in created))
+
+    def _refresh_all_document_entry_lists(self):
+        # Keep each open config document's selected-entry state current; the
+        # visible shared lists are refreshed by the Editor's normal list update.
+        for doc in list(getattr(self, 'config_documents', {}).values()):
+            if doc.get('entry_list_widgets'):
+                self._refresh_document_entry_lists(doc)
+
+    def _on_config_tab_changed(self, event=None):
+        self._on_config_group_changed(getattr(self, 'active_config_kind', 'system'))
+
 
 if __name__ == '__main__':
     root = tk.Tk()
