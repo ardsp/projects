@@ -4780,7 +4780,7 @@ class IconStudio:
                 continue
 
             canonical_assignment = re.fullmatch(
-                rf'{re.escape(key)} = \\S+(?:\\s*[;#].*)?', line)
+                rf'{re.escape(key)} = \S+(?:\s*[;#].*)?', line)
             if raw_key != key or canonical_assignment is None or not value:
                 issues.append({
                     'line': line_no,
