@@ -1216,7 +1216,7 @@ class IconStudio:
         self.file_menu.add_separator()
         self.file_menu.add_command(label='Export texture...', command=self.export_dds_dialog)
         self.file_menu.add_command(
-            label='Export both config files...', command=self.export_configs)
+            label='Export loaded config files...', command=self.export_configs)
         self.file_menu_button.configure(menu=self.file_menu)
 
         self.file_menu_button.pack(side='left', padx=(0, 3), pady=(1, 0))
@@ -2296,7 +2296,7 @@ class IconStudio:
             header, text=title, style='TNotebook.Tab',
             command=lambda: self._select_file_tab(frame))
         select_button.pack(side='left', fill='y')
-        close_icon = self._load_ui_icon('x.png', 14) if registry is self.texture_tab_headers else None
+        close_icon = self._load_ui_icon('x.png', 14)
         close_button = ttk.Button(
             header, text='' if close_icon else '×', image=close_icon,
             width=2, style='Toolbutton', command=close_command, takefocus=False)
@@ -5352,9 +5352,6 @@ class IconStudio:
 
     def _texture_export_stem(self, texture_name):
         return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
-
-    def _export_config_files_with_original_names(self):
-        return self._export_config_files_with_original_names()
 
     def open_selected_config(self, event=None):
         selection = list(self.config_file_list.curselection())
