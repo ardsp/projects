@@ -6880,6 +6880,7 @@ class IconStudio:
             and self._entry_rectangles_overlap(entry, candidate)
         ]
         selected = set(getattr(self, '_bulk_selected_names', set()))
+        refresh_data_doc = None
         self._syncing_entry_lists = True
         try:
             if widget is getattr(self, 'editor_shared_tile_list', None):
@@ -6893,9 +6894,11 @@ class IconStudio:
                         getattr(self, 'shared_tile_list', None),
                         list(self.shared_tile_matches), self._entry_list_label, selected)
                 elif active_path and Path(active_path).resolve() == data_doc['path'].resolve():
-                    self._refresh_data_config_entry_browsers(data_doc)
+                    refresh_data_doc = data_doc
         finally:
             self._syncing_entry_lists = False
+        if refresh_data_doc is not None:
+            self._refresh_data_config_entry_browsers(refresh_data_doc)
 
     def _refresh_selection_browsers(self, preserve_widget=None, selected_names=None):
         preserve_widget = preserve_widget or getattr(self, '_preserve_selection_widget', None)
