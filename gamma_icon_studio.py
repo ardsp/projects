@@ -1490,9 +1490,9 @@ class IconStudio:
 
         ttk.Label(directories, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(8, 0))
         ttk.Label(directories, text='Texture file').pack(anchor='w')
-        ttk.Entry(directories, textvariable=self.texture, state='disabled', width=100).pack(anchor='w', pady=(2, 6))
+        ttk.Entry(directories, textvariable=self.texture, state='disabled', width=50).pack(anchor='w', fill='x', pady=(2, 6))
         ttk.Label(directories, text='Config file').pack(anchor='w')
-        ttk.Entry(directories, textvariable=self.config_file, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
+        ttk.Entry(directories, textvariable=self.config_file, state='disabled', width=50).pack(anchor='w', fill='x', pady=(2, 8))
 
         entry_lists = ttk.Frame(upper)
         entry_lists.grid(row=0, column=1, sticky='nsew')
