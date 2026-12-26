@@ -5026,11 +5026,8 @@ class IconStudio:
         current = None
         data = {}
         def commit():
-            if current and data:
-                item = dict(data)
-                item.setdefault('w', 1)
-                item.setdefault('h', 1)
-                parsed[current] = item
+            if current and 'w' in data and 'h' in data:
+                parsed[current] = dict(data)
         for line in text.splitlines():
             match = re.match(r'^\s*[@!]\[([^\]]+)\]\s*$', line)
             if match:
@@ -5822,16 +5819,6 @@ class IconStudio:
         # is intentionally disabled.
         return None
 
-    def _paired_config_path(self, path):
-        path = Path(path)
-        kind = self._config_kind(path)
-        if not kind:
-            return None
-        marker = 'mod_system_' if kind == 'system' else 'mod_icon_override_'
-        prefix = 'mod_icon_override_' if kind == 'system' else 'mod_system_'
-        counterpart = path.with_name(prefix + path.name.split(marker, 1)[1])
-        return counterpart if counterpart != path else None
-
     def _selected_config_document(self, kind=None):
         kind = kind or getattr(self, 'active_config_kind', 'system')
         selected = self._config_group(kind)[0].select()
@@ -6349,9 +6336,9 @@ class IconStudio:
         editor = doc['editor']
         original = editor.get('1.0', 'end-1c')
         lines = original.splitlines()
-        header_re = re.compile(r'^[ \t]*([@!])\[[ \t]*(.*?)\s*\][ \t]*$')
+        header_re = re.compile(r'^[ \\t]*([@!])\\[[ \\t]*(.*?)\\s*\\][ \\t]*$')
         property_re = re.compile(
-            r'^([ \t]*)([A-Za-z_][A-Za-z0-9_]*)([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)$')
+            r'^([ \\t]*)([A-Za-z_][A-Za-z0-9_]*)([ \\t]*=[ \\t]*)([^;#]*?)([ \\t]*(?:[;#].*)?)$')
         texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
         values = {
             'icons_texture': ltx_texture_value(texture_name),
@@ -6400,68 +6387,7 @@ class IconStudio:
                 output.append('')
             output.append(f'{chosen_marker}[{name}]')
             output.extend(f'{key} = {value}' for key, value in values.items())
-        updated = '\n'.join(output)
-        if updated != original:
-            editor.delete('1.0', 'end')
-            editor.insert('1.0', updated)
-            editor.edit_modified(True)
-            if doc.get('highlight_syntax'):
-                doc['highlight_syntax']()
-            if doc.get('refresh_line_numbers'):
-                doc['refresh_line_numbers']()
-            self._document_entry_data(doc)
-        return found or not remove
-
-Za-z_][A-Za-z0-9_]*)([ \t]*=[ \t]*)([^;#]*?)([ \t]*(?:[;#].*)?)$')
-        texture_name = entry.get('texture') or (self.active_view['path'].name if self.active_view else '')
-        values = {
-            'icons_texture': ltx_texture_value(texture_name),
-            'inv_grid_x': int(entry.get('x', 0)),
-            'inv_grid_y': int(entry.get('y', 0)),
-            'inv_grid_width': max(1, int(entry.get('w', 1))),
-            'inv_grid_height': max(1, int(entry.get('h', 1))),
-        }
-        required_values = list(values) if marker == '@' else [
-            'icons_texture', 'inv_grid_x', 'inv_grid_y']
-        output, found, index = [], False, 0
-        while index < len(lines):
-            header = header_re.match(lines[index])
-            if not header or header.group(1) != marker or header.group(2).strip() != name:
-                output.append(lines[index])
-                index += 1
-                continue
-            found = True
-            if remove:
-                index += 1
-                while index < len(lines) and not header_re.match(lines[index]):
-                    index += 1
-                continue
-            output.append(lines[index])
-            index += 1
-            block = []
-            while index < len(lines) and not header_re.match(lines[index]):
-                block.append(lines[index])
-                index += 1
-            seen = set()
-            for line_index, line in enumerate(block):
-                match = property_re.match(line)
-                if not match:
-                    continue
-                key = match.group(2).casefold()
-                if key in values:
-                    block[line_index] = (
-                        match.group(1) + match.group(2) + match.group(3)
-                        + str(values[key]) + match.group(5))
-                    seen.add(key)
-            missing = [key for key in required_values if key not in seen]
-            block.extend(f'{key} = {values[key]}' for key in missing)
-            output.extend(block)
-        if not found and not remove:
-            if output and output[-1].strip():
-                output.append('')
-            output.append(f'{marker}[{name}]')
-            output.extend(f'{key} = {value}' for key, value in values.items())
-        updated = '\n'.join(output)
+        updated = '\\n'.join(output)
         if updated != original:
             editor.delete('1.0', 'end')
             editor.insert('1.0', updated)
