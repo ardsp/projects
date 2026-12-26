@@ -6271,9 +6271,7 @@ class IconStudio:
         for doc in documents:
             kind = doc.get('kind') or self._config_kind(doc['path'])
             marker = '@' if kind == 'override' else '!'
-            previous_names = doc.get('editor_synced_entries')
-            if previous_names is None:
-                previous_names = self._document_section_names(doc, marker)
+            previous_names = self._document_section_names(doc, marker)
             for removed_name in sorted(set(previous_names) - current_names):
                 self._sync_document_entry_section(doc, removed_name, {}, remove=True)
             for name, entry in sorted(entries.items()):
