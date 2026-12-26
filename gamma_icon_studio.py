@@ -6320,6 +6320,87 @@ class IconStudio:
             self._document_entry_data(doc)
         return found or not remove
 
+    def _rename_document_entry_section(self, doc, old_name, new_name, marker):
+        editor = doc['editor']
+        original = editor.get('1.0', 'end-1c')
+        header_re = re.compile(r'^([ \\t]*)' + re.escape(marker)
+                               + r'\\[\\s*' + re.escape(old_name)
+                               + r'\\s*\\](.*)        config_path = view.get('config_path') if view else None
+        if not config_path:
+            return
+        config_path = Path(config_path).resolve()
+        paths = [config_path]
+        counterpart = self._paired_config_path(config_path)
+        if counterpart:
+            paths.append(counterpart.resolve())
+        documents = []
+        for path in paths:
+            doc = self.config_documents.get(str(path).casefold())
+            if doc and doc not in documents:
+                documents.append(doc)
+        if not documents:
+            return
+        entries = copy.deepcopy(view.get('entries', {}))
+        current_names = set(entries)
+        for doc in documents:
+            kind = doc.get('kind') or self._config_kind(doc['path'])
+            marker = '@' if kind == 'override' else '!'
+            previous_names = self._document_section_names(doc, marker)
+            removed_names = set(previous_names) - current_names
+            added_names = current_names - set(previous_names)
+            if len(removed_names) == 1 and len(added_names) == 1:
+                old_name = next(iter(removed_names))
+                new_name = next(iter(added_names))
+                if self._rename_document_entry_section(doc, old_name, new_name, marker):
+                    removed_names.remove(old_name)
+            for removed_name in sorted(removed_names):
+                self._sync_document_entry_section(doc, removed_name, {}, remove=True)
+            for name, entry in sorted(entries.items()):
+                self._sync_document_entry_section(doc, name, entry)
+            doc['editor_synced_entries'] = set(current_names)
+            doc['editor_synced_entries_data'] = copy.deepcopy(entries)
+
+    def _record_entry_change(self, view, before, label):
+        result = self._record_entry_change_single(view, before, label)
+        self._sync_editor_entries_to_data(view)
+        return result
+
+    def _push_history(self, view, record):
+        result = self._push_history_single(view, record)
+        if record.get('kind') == 'image_entries':
+            self._sync_editor_entries_to_data(view)
+        return result
+
+    def _apply_history_record(self, view, record, use_after):
+        result = self._apply_history_record_single(view, record, use_after)
+        if record.get('kind') in ('entries', 'image_entries'):
+            self._sync_editor_entries_to_data(view)
+        return result
+
+
+if __name__ == '__main__':
+    root = tk.Tk()
+    app = IconStudio(root)
+    root.mainloop()
+)
+        lines = original.splitlines()
+        changed = False
+        for index, line in enumerate(lines):
+            match = header_re.match(line)
+            if match:
+                lines[index] = f'{match.group(1)}{marker}[{new_name}]{match.group(2)}'
+                changed = True
+        if changed:
+            editor.delete('1.0', 'end')
+            editor.insert('1.0', '\\n'.join(lines))
+            editor.edit_modified(True)
+            if doc.get('highlight_syntax'):
+                doc['highlight_syntax']()
+            if doc.get('refresh_line_numbers'):
+                doc['refresh_line_numbers']()
+            self._document_entry_data(doc)
+        return changed
+
     def _sync_editor_entries_to_data(self, view):
         config_path = view.get('config_path') if view else None
         if not config_path:
