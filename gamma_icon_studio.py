@@ -4963,9 +4963,10 @@ class IconStudio:
         entries = {}
         current = None
         data = set()
+        has_icon_data = False
 
         def commit():
-            if current:
+            if current and has_icon_data:
                 entries[current] = set(data)
 
         for line in text.splitlines():
@@ -4974,10 +4975,14 @@ class IconStudio:
                 commit()
                 current = header.group(1).strip()
                 data = set()
+                has_icon_data = False
                 continue
             if current and '=' in line and not line.lstrip().startswith((';', '#')):
                 key, value = line.split('=', 1)
                 key = key.strip().casefold()
+                if key in ('icons_texture', 'inv_grid_x', 'inv_grid_y',
+                           'inv_grid_width', 'inv_grid_height'):
+                    has_icon_data = True
                 if key not in ('inv_grid_width', 'inv_grid_height'):
                     continue
                 try:
