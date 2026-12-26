@@ -1948,7 +1948,7 @@ class IconStudio:
         detail = ttk.Label(dialog, text=f'0 / {len(unique_paths)}', padding=(12, 0, 12, 8))
         detail.pack()
         state = {'cancelled': False, 'index': 0, 'staged': [], 'after_id': None,
-                 'new_cache_keys': set()}
+                 'new_cache_keys': set(), 'dimension_warnings': []}
         button = ttk.Button(dialog, text='Cancel')
         button.pack(pady=(0, 12))
 
@@ -1988,8 +1988,13 @@ class IconStudio:
                     for path, image in state['staged']:
                         self._create_texture_view(path, image)
                 else:
-                    for path, content in state['staged']:
-                        self.open_config_document(path, content=content)
+                    self._suppress_config_dimension_warning = True
+                    try:
+                        for path, content in state['staged']:
+                            self.open_config_document(path, content=content)
+                    finally:
+                        self._suppress_config_dimension_warning = False
+                    self._show_config_dimension_warning(state['dimension_warnings'])
             except Exception as exc:
                 # A commit-time UI error should not leave a partially opened batch.
                 if kind == 'texture':
@@ -2031,6 +2036,9 @@ class IconStudio:
                     state['staged'].append((path, image))
                 else:
                     content = path.read_text(encoding='utf-8-sig')
+                    missing = self._config_entries_missing_dimensions(content)
+                    if missing:
+                        state['dimension_warnings'].append((path, missing))
                     state['staged'].append((path, content))
             except Exception as exc:
                 cancel_batch()
@@ -5012,27 +5020,20 @@ class IconStudio:
         warnings = [(Path(path), missing) for path, missing in warnings if missing]
         if not warnings:
             return
-        if not hasattr(self, '_reported_config_dimension_warnings'):
-            self._reported_config_dimension_warnings = set()
-        new_warnings = []
         for path, missing in warnings:
-            signature = (str(path.resolve()).casefold(), tuple(
-                (name, tuple(keys)) for name, keys in missing))
-            if signature in self._reported_config_dimension_warnings:
-                continue
-            self._reported_config_dimension_warnings.add(signature)
-            new_warnings.append((path, missing))
             self._append_log(
                 f'Config dimension warning — {path.name}: ' +
                 '; '.join(f'[{name}] missing {", ".join(keys)}'
                           for name, keys in missing))
-        if new_warnings:
+        if warnings:
             messagebox.showwarning(
                 'Incomplete icon definitions',
                 'Some config entries are missing inv_grid_width and/or '
                 'inv_grid_height. Check the log for the affected files and entries.')
 
     def _warn_config_dimension_issues(self, path, content):
+        if getattr(self, '_suppress_config_dimension_warning', False):
+            return
         missing = self._config_entries_missing_dimensions(content)
         if missing:
             self._show_config_dimension_warning([(Path(path), missing)])
@@ -6014,28 +6015,17 @@ class IconStudio:
                                key=lambda p: p.name.casefold()):
                 if self._texture_readable(path):
                     self.texture_file_list.insert('end', path.name)
-        warnings = []
         if cdir and cdir.is_dir():
-            # Only inspect immediate children of the selected default directory.
+            # Directory discovery lists readable files only; icon-dimension
+            # validation belongs to the actual file-loading workflow.
             for path in sorted((p for p in cdir.iterdir()
                                 if p.is_file() and p.suffix.lower() in CONFIG_EXTENSIONS),
                                key=lambda p: p.name.casefold()):
                 try:
-                    content = path.read_text(encoding='utf-8-sig')
-                except (OSError, UnicodeError) as exc:
-                    self._append_log(f'Could not read config file {path.name}: {exc}')
+                    path.read_text(encoding='utf-8-sig')
+                except (OSError, UnicodeError):
                     continue
-                missing = self._config_entries_missing_dimensions(content)
-                complete = self._config_entries_with_dimensions(content)
-                if missing:
-                    warnings.append((path, missing))
-                if complete:
-                    self.config_file_list.insert('end', path.name)
-                elif missing:
-                    self._append_log(
-                        f'{path.name}: no entries contain both inv_grid_width and '
-                        'inv_grid_height; file omitted from Readable config files.')
-        self._show_config_dimension_warning(warnings)
+                self.config_file_list.insert('end', path.name)
 
     def open_selected_config(self, event=None):
         selection = list(self.config_file_list.curselection())
