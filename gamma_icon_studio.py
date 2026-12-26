@@ -4722,7 +4722,7 @@ class IconStudio:
             if texture_path is None:
                 messagebox.showwarning(
                     'Assigned texture not found',
-                    f'Could not locate the texture assigned to [{name}] in {config_path.name}.\\n\\n'
+                    f'Could not locate the texture assigned to [{name}] in {config_path.name}.\n\n'
                     'Check the icons_texture value and the configured texture directory.')
                 return False
             self.open_texture(texture_path)
