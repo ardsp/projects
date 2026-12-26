@@ -1540,16 +1540,22 @@ class IconStudio:
         editors.add(system_editor, weight=1)
         self._build_config_editor_group(system_editor, 'system')
 
-        # Retain the legacy secondary widgets off-screen for compatibility
-        # with older tab helpers; all config documents now use the main group.
-        self._legacy_override_editor = ttk.Frame(self.data_page)
-        self._build_config_editor_group(self._legacy_override_editor, 'override')
         self._system_tabs = self.config_tabs
         self._system_tab_canvas = self.config_tab_canvas
         self._system_tab_bar = self.config_tab_bar
         self._system_tab_headers = self.config_tab_headers
         self._system_assign_button = self.assign_texture_button
         self._system_reload_button = self.reload_config_button
+        # Legacy aliases point to the same generic config editor; they no
+        # longer represent a separate mod-icon-override workspace.
+        self.override_tabs = self._system_tabs
+        self.override_tab_canvas = self._system_tab_canvas
+        self.override_tab_bar = self._system_tab_bar
+        self.override_tab_headers = self._system_tab_headers
+        self.override_tab_menu = self.config_tab_menu
+        self.override_tab_selector = self.config_tab_selector
+        self.override_assign_texture_button = self._system_assign_button
+        self.override_reload_config_button = self._system_reload_button
         self.active_config_kind = 'system'
         self._update_config_tab_mousewheel_bindings()
         self._refresh_directory_lists()
@@ -1689,10 +1695,12 @@ class IconStudio:
         return 'break'
 
     def _update_config_tab_mousewheel_bindings(self):
-        for kind in ('override', 'system'):
-            self.root.bind_all('<MouseWheel>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
-            self.root.bind_all('<Button-4>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
-            self.root.bind_all('<Button-5>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+        self.root.bind_all(
+            '<MouseWheel>', lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<Button-4>', lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
+        self.root.bind_all(
+            '<Button-5>', lambda event: self._on_config_tab_mousewheel(event, 'system'), add='+')
 
     def _refresh_directory_lists(self):
         self.texture_file_list.delete(0, 'end')
@@ -6033,27 +6041,6 @@ class IconStudio:
             return 'break'
         paths = [Path(self.config_dir.get()) / self.config_file_list.get(index) for index in selection]
         self._start_file_batch('config', paths)
-        return 'break'
-
-    def open_selected_override(self, event=None):
-        selection = list(self.override_file_list.curselection())
-        if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
-            clicked = self.override_file_list.nearest(event.y)
-            if clicked not in selection:
-                self.override_file_list.selection_clear(0, 'end')
-                self.override_file_list.selection_set(clicked)
-                selection = [clicked]
-        if not selection:
-            return 'break'
-        paths = [self._override_file_paths[index] for index in selection
-                 if index < len(getattr(self, '_override_file_paths', []))]
-        self._start_file_batch('config', paths)
-        return 'break'
-
-    def select_all_override_files(self, event=None):
-        self.override_file_list.selection_set(0, 'end')
-        if self.override_file_list.size():
-            self.override_file_list.see(self.override_file_list.size() - 1)
         return 'break'
 
     def _update_config_tab_mousewheel_bindings(self):
