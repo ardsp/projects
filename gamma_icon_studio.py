@@ -1836,10 +1836,16 @@ class IconStudio:
             doc = self.config_documents.get(key)
         if doc is None:
             return
-        primary = next((name for name in names if name in self._document_entry_data(doc)), None)
-        if primary is None:
-            return
         self._select_config_document(doc)
+        entries = self._document_entry_data(doc)
+        primary = next((name for name in names if name in entries), None)
+        if primary is None:
+            # The config may have been reloaded or discarded independently of
+            # the still-open texture. Keep the correct config visible even when
+            # its current text no longer defines the selected Editor entry.
+            doc['selected_entry_name'] = None
+            self._refresh_data_config_entry_browsers(doc, selected_names=set())
+            return
         doc['selected_entry_name'] = primary
         self._refresh_data_config_entry_browsers(
             doc, selected_names=names, scroll_name=primary)
