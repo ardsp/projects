@@ -4334,7 +4334,7 @@ class IconStudio:
         return parsed
 
     def _refresh_document_entry_lists(self, doc):
-        if not doc or 'entry_list_widgets' not in doc:
+        if not doc or not doc.get('entry_list_widgets'):
             return
         try:
             entries = self._document_entry_data(doc)
