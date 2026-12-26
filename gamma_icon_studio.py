@@ -6200,10 +6200,12 @@ class IconStudio:
 
     def _save_config_for_kind(self, kind):
         doc = self._selected_config_document(kind)
-        if doc:
-            self.active_config_kind = kind
-            self._select_config_document(doc)
-            self.save_active_config()
+        if not doc:
+            messagebox.showinfo('No config open', 'Open a config file before saving.')
+            return
+        self.active_config_kind = kind
+        self._select_config_document(doc)
+        self.save_active_config()
 
     def _export_config_files_with_original_names(self):
         documents = list(self.config_documents.values())
