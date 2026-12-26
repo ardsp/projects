@@ -6870,6 +6870,23 @@ class IconStudio:
         data_doc = getattr(self, '_active_data_config_doc', None)
         if widget is getattr(self, 'shared_tile_list', None) and data_doc is not None:
             self._refresh_data_config_entry_browsers(data_doc)
+            active_path = self.active_view.get('config_path') if self.active_view else None
+            if active_path and Path(active_path).resolve() == data_doc['path'].resolve():
+                primary = self.selected_name
+                entry = self.entries.get(primary) if primary else None
+                self.shared_tile_matches = [
+                    name for name, candidate in sorted(self.entries.items())
+                    if entry and name != primary
+                    and self._entry_rectangles_overlap(entry, candidate)
+                ]
+                selected = set(getattr(self, '_bulk_selected_names', set()))
+                self._syncing_entry_lists = True
+                try:
+                    self._replace_entry_browser_list(
+                        self.editor_shared_tile_list, list(self.shared_tile_matches),
+                        self._entry_list_label, selected)
+                finally:
+                    self._syncing_entry_lists = False
             return
 
         primary = self.selected_name
