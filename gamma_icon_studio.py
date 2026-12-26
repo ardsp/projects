@@ -1667,6 +1667,172 @@ class IconStudio:
         self._sync_file_tab_headers(notebook, headers)
         self._update_config_tab_actions()
         self._update_config_group_scrollregion(kind)
+        selected = notebook.select()
+        doc = next((item for item in self.config_documents.values()
+                    if str(item['frame']) == selected), None)
+        self._refresh_data_config_entry_browsers(doc)
+
+    def _refresh_data_config_entry_browsers(self, doc, selected_names=None,
+                                            scroll_name=None):
+        """Show the selected Data config's entries without changing Editor state."""
+        self._active_data_config_doc = doc
+        if doc is None:
+            self._data_configured_names = []
+            self._data_shared_names = []
+            self._data_tile_names = []
+            self._syncing_entry_lists = True
+            try:
+                for listing in (self.entry_list, self.shared_tile_list, self.tile_match_list):
+                    listing.delete(0, 'end')
+            finally:
+                self._syncing_entry_lists = False
+            return
+
+        entries = self._document_entry_data(doc)
+        names = sorted(entries)
+        primary = doc.get('selected_entry_name')
+        if primary not in entries:
+            primary = None
+            doc['selected_entry_name'] = None
+        if selected_names is None:
+            selected_names = {primary} if primary else set()
+        else:
+            selected_names = {name for name in selected_names if name in entries}
+
+        selected_entry = entries.get(primary) if primary else None
+        if selected_entry:
+            area = selected_entry
+        else:
+            area = None
+            active_path = self.active_view.get('config_path') if self.active_view else None
+            if active_path and active_path.resolve() == doc['path'].resolve():
+                area = {'x': self.x.get(), 'y': self.y.get(),
+                        'w': max(1, self.w.get()), 'h': max(1, self.h.get())}
+
+        shared = [
+            name for name, entry in sorted(entries.items())
+            if primary and name != primary
+            and self._entry_rectangles_overlap(entries[primary], entry)
+        ]
+        tiles = [
+            name for name, entry in sorted(entries.items())
+            if area and self._entry_rectangles_overlap(area, entry)
+        ]
+        self._data_configured_names = names
+        self._data_shared_names = shared
+        self._data_tile_names = tiles
+
+        def label(name):
+            entry = entries[name]
+            x, y = int(entry.get('x', 0)), int(entry.get('y', 0))
+            w, h = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+            return name if name in names and name not in shared and name not in tiles else (
+                f'[{name}]  ({x},{y}) {w}×{h}')
+
+        self._syncing_entry_lists = True
+        try:
+            self._replace_entry_browser_list(
+                self.entry_list, names, lambda name: name, selected_names)
+            self._replace_entry_browser_list(
+                self.shared_tile_list, shared, label, selected_names)
+            self._replace_entry_browser_list(
+                self.tile_match_list, tiles, label, selected_names)
+            if scroll_name in names:
+                self.entry_list.yview(names.index(scroll_name))
+        finally:
+            self._syncing_entry_lists = False
+
+    def _resolve_config_texture_path(self, texture_value):
+        """Resolve an LTX icons_texture value under the configured texture root."""
+        value = str(texture_value or '').strip().replace('/', chr(92))
+        if not value:
+            return None
+        relative = Path(value.lstrip(chr(92)).replace(chr(92), '/'))
+        if relative.is_absolute():
+            return relative.resolve() if relative.is_file() else None
+
+        stem = relative.stem.casefold()
+        for view in self.texture_views.values():
+            if view['path'].stem.casefold() == stem:
+                return view['path'].resolve()
+
+        root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
+        if root is None or not root.is_dir():
+            return None
+        variants = [relative]
+        parts = relative.parts
+        if parts and parts[0].casefold() == 'ui':
+            variants.append(Path(*parts[1:]))
+        else:
+            variants.append(Path('ui') / relative)
+        candidates = []
+        for variant in variants:
+            candidate = root / variant
+            if candidate.suffix:
+                candidates.append(candidate)
+            else:
+                candidates.extend(candidate.with_suffix(ext)
+                                  for ext in sorted(TEXTURE_EXTENSIONS))
+        if root.name.casefold() == 'ui' and parts and parts[0].casefold() == 'ui':
+            candidate = root / Path(*parts[1:])
+            if candidate.suffix:
+                candidates.append(candidate)
+            else:
+                candidates.extend(candidate.with_suffix(ext)
+                                  for ext in sorted(TEXTURE_EXTENSIONS))
+        return next((item.resolve() for item in candidates if item.is_file()), None)
+
+    def _handle_data_config_browser_selection(self, kind):
+        """Route a Data entry-browser selection to its config's assigned texture."""
+        doc = getattr(self, '_active_data_config_doc', None)
+        if doc is None:
+            doc = self._selected_config_document()
+        if doc is None or self._syncing_entry_lists:
+            return False
+        if kind == 'configured':
+            listing, names = self.entry_list, self._data_configured_names
+        elif kind == 'shared':
+            listing, names = self.shared_tile_list, self._data_shared_names
+        else:
+            listing, names = self.tile_match_list, self._data_tile_names
+        selected = self._selected_names_from_list(listing, names)
+        if not selected:
+            return True
+        primary = selected[0]
+        entry = self._document_entry_data(doc).get(primary)
+        if not entry or not self._select_editor_entry_from_document(primary, entry, doc):
+            return True
+        applicable = [name for name in selected if name in self.entries]
+        if applicable:
+            self._set_bulk_entry_selection(
+                applicable, source_listing=listing, source_doc=doc)
+        self._refresh_data_config_entry_browsers(
+            doc, selected_names=selected)
+        return True
+
+    def _sync_data_config_from_editor_selection(self, names):
+        """Mirror Editor selection into Data without changing the visible workspace."""
+        view = self.active_view
+        if not view:
+            return
+        path = view.get('config_path')
+        if not path:
+            return
+        path = Path(path).resolve()
+        key = str(path).casefold()
+        doc = self.config_documents.get(key)
+        if doc is None and path.is_file():
+            self.open_config_document(path)
+            doc = self.config_documents.get(key)
+        if doc is None:
+            return
+        primary = next((name for name in names if name in self._document_entry_data(doc)), None)
+        if primary is None:
+            return
+        self._select_config_document(doc)
+        doc['selected_entry_name'] = primary
+        self._refresh_data_config_entry_browsers(
+            doc, selected_names=names, scroll_name=primary)
 
     def _select_config_document(self, doc):
         if doc:
@@ -4514,38 +4680,48 @@ class IconStudio:
             self._refresh_document_entry_lists(doc)
 
     def _select_editor_entry_from_document(self, name, entry, doc):
+        """Open/activate the texture assigned to a Data config and select its entry."""
+        config_path = Path(doc['path']).resolve()
         matching = next(
             ((key, view) for key, view in self.texture_views.items()
-             if view.get('config_path') and view['config_path'].resolve() == doc['path'].resolve()),
+             if view.get('config_path')
+             and Path(view['config_path']).resolve() == config_path),
             None)
-        if not matching:
-            return
-        key, view = matching
+        if matching:
+            key, view = matching
+        else:
+            texture_path = self._resolve_config_texture_path(entry.get('texture', ''))
+            if texture_path is None:
+                messagebox.showwarning(
+                    'Assigned texture not found',
+                    f'Could not locate the texture assigned to [{name}] in {config_path.name}.\n\n'
+                    'Check the icons_texture value and the configured texture directory.')
+                return False
+            self.open_texture(texture_path)
+            key = str(texture_path.resolve()).casefold()
+            view = self.texture_views.get(key)
+            if view is None:
+                return False
+            current = view.get('config_path')
+            if not current or Path(current).resolve() != config_path:
+                if not self._assign_config_to_editor_view(
+                        doc, key, destination_page=None,
+                        confirm_replacement=True, confirm_entries=True):
+                    return False
+                view = self.texture_views.get(key)
+                if view is None:
+                    return False
+
         if self.active_texture_path != key:
             self.texture_tabs.select(view['frame'])
             self.on_texture_tab_changed()
         if name not in self.entries:
-            return
-        self.selected_name = name
-        self.section.set(name)
-        self.texture.set(self._texture_with_extension(entry.get('texture', '')))
-        self.current_editor_config_path = doc['path']
-        self.active_view['current_editor_config_path'] = doc['path']
-        self.config_file.set(doc['path'].name)
-        self.entry_x.set(entry.get('x', 0))
-        self.entry_y.set(entry.get('y', 0))
-        self.entry_w.set(entry.get('w', 1))
-        self.entry_h.set(entry.get('h', 1))
-        names = sorted(self.entries)
-        self.entry_list.selection_clear(0, 'end')
-        self.entry_list.selection_set(names.index(name))
-        self.entry_list.activate(names.index(name))
-        if name in self.tile_matches:
-            match_index = self.tile_matches.index(name)
-            self.tile_match_list.selection_clear(0, 'end')
-            self.tile_match_list.selection_set(match_index)
-        self._refresh_shared_tile_list(name)
-        self.update_selection_rect()
+            return False
+        self.current_editor_config_path = config_path
+        self.active_view['current_editor_config_path'] = config_path
+        self.config_file.set(config_path.name)
+        doc['selected_entry_name'] = name
+        return True
 
     def on_data_entry_list_select(self, doc, kind):
         if self._syncing_entry_lists:
@@ -6774,6 +6950,11 @@ class IconStudio:
                     str(Path(active_config_path).resolve()).casefold())
                 if active_doc is not None:
                     active_doc['selected_entry_name'] = primary
+        if source_listing in (
+                getattr(self, 'editor_entry_list', None),
+                getattr(self, 'editor_shared_tile_list', None),
+                getattr(self, 'editor_tile_match_list', None)):
+            self._sync_data_config_from_editor_selection(unique)
         self._refresh_selection_browsers(
             preserve_widget=source_listing, selected_names=unique)
         self.update_selection_rect()
@@ -6787,6 +6968,9 @@ class IconStudio:
     def on_entry_select(self, event=None):
         if self._syncing_entry_lists:
             return
+        if self.main_tabs.select() == str(self.data_page):
+            if self._handle_data_config_browser_selection('configured'):
+                return
         selected = self._selected_names_from_list(self.entry_list, sorted(self.entries))
         if selected:
             self._set_bulk_entry_selection(selected, source_listing=self.entry_list)
@@ -6796,6 +6980,9 @@ class IconStudio:
     def on_shared_tile_entry_select(self, event=None):
         if self._syncing_entry_lists:
             return
+        if self.main_tabs.select() == str(self.data_page):
+            if self._handle_data_config_browser_selection('shared'):
+                return
         selected = self._selected_names_from_list(
             self.shared_tile_list, list(self.shared_tile_matches))
         if selected:
@@ -6806,6 +6993,9 @@ class IconStudio:
     def on_tile_entry_select(self, event=None):
         if self._syncing_entry_lists:
             return
+        if self.main_tabs.select() == str(self.data_page):
+            if self._handle_data_config_browser_selection('tiles'):
+                return
         selected = self._selected_names_from_list(
             self.tile_match_list, list(self.tile_matches))
         if selected:
