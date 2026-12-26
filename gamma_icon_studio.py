@@ -6321,6 +6321,7 @@ class IconStudio:
         return found or not remove
 
     def _sync_editor_entries_to_data(self, view):
+        """Mirror the active Editor workspace into its open system/override documents."""
         config_path = view.get('config_path') if view else None
         if not config_path:
             return
