@@ -6196,10 +6196,11 @@ class IconStudio:
             'icons_texture': ltx_texture_value(texture_name),
             'inv_grid_x': int(entry.get('x', 0)),
             'inv_grid_y': int(entry.get('y', 0)),
+            'inv_grid_width': max(1, int(entry.get('w', 1))),
+            'inv_grid_height': max(1, int(entry.get('h', 1))),
         }
-        if marker == '@':
-            values['inv_grid_width'] = max(1, int(entry.get('w', 1)))
-            values['inv_grid_height'] = max(1, int(entry.get('h', 1)))
+        required_values = list(values) if marker == '@' else [
+            'icons_texture', 'inv_grid_x', 'inv_grid_y']
         output, found, index = [], False, 0
         while index < len(lines):
             header = header_re.match(lines[index])
@@ -6230,7 +6231,7 @@ class IconStudio:
                         match.group(1) + match.group(2) + match.group(3)
                         + str(values[key]) + match.group(5))
                     seen.add(key)
-            missing = [key for key in values if key not in seen]
+            missing = [key for key in required_values if key not in seen]
             block.extend(f'{key} = {values[key]}' for key in missing)
             output.extend(block)
         if not found and not remove:
