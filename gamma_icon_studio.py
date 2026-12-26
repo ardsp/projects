@@ -1743,6 +1743,10 @@ class IconStudio:
             self._replace_entry_browser_list(
                 self.tile_match_list, tiles, label, selected_names,
                 preserve_widget=preserve_widget)
+            if primary in names:
+                primary_index = names.index(primary)
+                self.entry_list.activate(primary_index)
+                self.entry_list.selection_anchor(primary_index)
             if scroll_name in names:
                 self.entry_list.yview(names.index(scroll_name))
         finally:
@@ -7003,6 +7007,15 @@ class IconStudio:
             getattr(self, 'editor_tile_match_list', None))
         self._refresh_selection_browsers(
             preserve_widget=source_listing, selected_names=unique)
+        if source_listing in (
+                getattr(self, 'entry_list', None),
+                getattr(self, 'shared_tile_list', None),
+                getattr(self, 'tile_match_list', None)):
+            editor_names = sorted(self.entries)
+            if primary in editor_names and hasattr(self, 'editor_entry_list'):
+                editor_index = editor_names.index(primary)
+                self.editor_entry_list.activate(editor_index)
+                self.editor_entry_list.selection_anchor(editor_index)
         if editor_source:
             self._sync_data_config_from_editor_selection(unique)
         self.update_selection_rect()
