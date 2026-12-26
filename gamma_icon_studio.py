@@ -1608,6 +1608,7 @@ class IconStudio:
         reload_button = ttk.Button(action_group, text='Reload config', command=lambda k=kind: self._reload_config_for_kind(k))
         assign.pack(side='left', padx=3)
         reload_button.pack(side='left', padx=3)
+        ttk.Button(action_group, text='Save config', command=lambda k=kind: self._save_config_for_kind(k)).pack(side='left', padx=3)
         notebook = ttk.Notebook(parent, style='Hidden.TNotebook')
         notebook.pack(fill='both', expand=True)
         notebook.bind('<<NotebookTabChanged>>', lambda _event, k=kind: self._on_config_group_changed(k))
@@ -5352,44 +5353,8 @@ class IconStudio:
     def _texture_export_stem(self, texture_name):
         return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
 
-    def export_configs(self):
-        if not self.entries:
-            messagebox.showwarning('Nothing to export', 'Add or import at least one entry first.')
-            return
-        folder = filedialog.askdirectory(title='Choose output folder', initialdir=self.config_dir.get() or None)
-        if not folder:
-            return
-        output = Path(folder)
-        groups = {}
-        for name, entry in self.entries.items():
-            groups.setdefault(self._texture_export_stem(entry['texture']), []).append((name, entry))
-        created = []
-        try:
-            for stem, items in sorted(groups.items()):
-                override, system = [], []
-                for name, entry in sorted(items):
-                    texture_ref = ltx_texture_value(entry['texture'])
-                    override.extend([f'@[{name}]', f'icons_texture = {texture_ref}',
-                        f'inv_grid_x = {entry["x"]}', f'inv_grid_y = {entry["y"]}',
-                        f'inv_grid_width = {entry["w"]}', f'inv_grid_height = {entry["h"]}', ''])
-                    system.extend([f'![{name}]', f'icons_texture = {texture_ref}',
-                        f'inv_grid_x = {entry["x"]}', f'inv_grid_y = {entry["y"]}', ''])
-                p1 = output / f'mod_icon_override__{stem}.ltx'
-                p2 = output / f'mod_system__{stem}.ltx'
-                p1.write_text('\n'.join(override), encoding='utf-8')
-                p2.write_text('\n'.join(system), encoding='utf-8')
-                created.extend([p1, p2])
-        except OSError as exc:
-            messagebox.showerror('Export failed', str(exc))
-            return
-        self._entries_modified = False
-        if self.active_view:
-            self.active_view['base_entries_modified'] = False
-            self.active_view['saved_entries_snapshot'] = copy.deepcopy(self.active_view.get('entries', {}))
-            self._refresh_history_dirty_state(self.active_view)
-        self._save_settings()
-        self._set_status(f'Exported {len(self.entries)} entries into {len(created)} config files')
-        messagebox.showinfo('Export complete', 'Created:\n' + '\n'.join(str(path) for path in created))
+    def _export_config_files_with_original_names(self):
+        return self._export_config_files_with_original_names()
 
     def open_selected_config(self, event=None):
         selection = list(self.config_file_list.curselection())
@@ -6175,6 +6140,43 @@ class IconStudio:
         self._save_active_view_settings()
         self._save_settings()
         self.root.destroy()
+
+
+    def _save_config_for_kind(self, kind):
+        doc = self._selected_config_document(kind)
+        if doc:
+            self.active_config_kind = kind
+            self._select_config_document(doc)
+            self.save_active_config()
+
+    def _export_config_files_with_original_names(self):
+        documents = list(self.config_documents.values())
+        if not documents:
+            messagebox.showwarning('No config files loaded', 'Open the config files you want to export first.')
+            return
+        names = [doc['path'].name.casefold() for doc in documents]
+        if len(names) != len(set(names)):
+            messagebox.showerror(
+                'Filename collision',
+                'Two loaded config files have the same filename. Export them separately to avoid overwriting one.')
+            return
+        folder = filedialog.askdirectory(
+            title='Choose output folder', initialdir=self.config_dir.get() or None)
+        if not folder:
+            return
+        output = Path(folder)
+        written = []
+        try:
+            for doc in documents:
+                destination = output / doc['path'].name
+                destination.write_text(doc['editor'].get('1.0', 'end-1c'), encoding='utf-8')
+                doc['editor'].edit_modified(False)
+                written.append(destination)
+        except OSError as exc:
+            messagebox.showerror('Export failed', str(exc))
+            return
+        self._set_status(f'Exported {len(written)} config file(s) with their original filenames')
+        messagebox.showinfo('Export complete', '\n'.join(str(path) for path in written))
 
 
 if __name__ == '__main__':
