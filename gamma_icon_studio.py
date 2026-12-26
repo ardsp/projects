@@ -1453,77 +1453,31 @@ class IconStudio:
         self._diagnostic_issues = []
         self._diagnostic_line_navigator = None
 
-        lists_frame = ttk.Frame(right)
-        lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew', pady=(4, 4))
-        lists_frame.rowconfigure(0, weight=1)
-        for column in range(3):
-            lists_frame.columnconfigure(column, weight=1, uniform='entry_lists')
-
-        configured_frame = ttk.LabelFrame(lists_frame, text='Configured entries', padding=5)
-        configured_frame.grid(row=0, column=0, sticky='nsew', padx=(0, 3))
-        entry_frame = ttk.Frame(configured_frame)
-        entry_frame.pack(fill='both', expand=True)
-        self.entry_list = tk.Listbox(entry_frame, height=10, activestyle='dotbox',
-                                     selectbackground='#ffdf4d', selectforeground='#202020',
-                                     exportselection=False)
-        entry_scroll = ttk.Scrollbar(entry_frame, orient='vertical', command=self.entry_list.yview)
-        self.entry_list.configure(yscrollcommand=entry_scroll.set)
-        self.entry_list.pack(side='left', fill='both', expand=True)
-        entry_scroll.pack(side='right', fill='y')
-        self.entry_list.bind('<<ListboxSelect>>', self.on_entry_select)
-
-        shared_frame = ttk.LabelFrame(
-            lists_frame, text='Entries sharing tiles with this entry', padding=5)
-        shared_frame.grid(row=0, column=1, sticky='nsew', padx=3)
-        shared_list_frame = ttk.Frame(shared_frame)
-        shared_list_frame.pack(fill='both', expand=True)
-        self.shared_tile_list = tk.Listbox(
-            shared_list_frame, height=10, activestyle='dotbox', exportselection=False)
-        shared_scroll = ttk.Scrollbar(
-            shared_list_frame, orient='vertical', command=self.shared_tile_list.yview)
-        self.shared_tile_list.configure(yscrollcommand=shared_scroll.set)
-        self.shared_tile_list.pack(side='left', fill='both', expand=True)
-        shared_scroll.pack(side='right', fill='y')
-        self.shared_tile_list.bind('<<ListboxSelect>>', self.on_shared_tile_entry_select)
-
-        matches_frame = ttk.LabelFrame(
-            lists_frame, text='Entries using selected tiles', padding=5)
-        matches_frame.grid(row=0, column=2, sticky='nsew', padx=(3, 0))
-        match_frame = ttk.Frame(matches_frame)
-        match_frame.pack(fill='both', expand=True)
-        self.tile_match_list = tk.Listbox(
-            match_frame, height=10, activestyle='dotbox', exportselection=False)
-        match_scroll = ttk.Scrollbar(
-            match_frame, orient='vertical', command=self.tile_match_list.yview)
-        self.tile_match_list.configure(yscrollcommand=match_scroll.set)
-        self.tile_match_list.pack(side='left', fill='both', expand=True)
-        match_scroll.pack(side='right', fill='y')
-        self.tile_match_list.bind('<<ListboxSelect>>', self.on_tile_entry_select)
-
+        # Shared entry browsers are now built in the Data workspace.
 
     def _build_data_page(self):
-        dirs = ttk.Frame(self.data_page, padding=(8, 8, 8, 8))
-        dirs.pack(fill='x')
-        texture_row = ttk.Frame(dirs)
+        upper = ttk.Frame(self.data_page, padding=(8, 8, 8, 4))
+        upper.pack(fill='x')
+        upper.columnconfigure(0, weight=1)
+        upper.columnconfigure(1, weight=2)
+
+        directories = ttk.Frame(upper)
+        directories.grid(row=0, column=0, sticky='nsew', padx=(0, 8))
+        texture_row = ttk.Frame(directories)
         texture_row.pack(fill='x', pady=(0, 5))
         ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
-        self.texture_dir_entry = ttk.Entry(texture_row, textvariable=self.texture_dir, width=100,
-                                            state='disabled')
-        self.texture_dir_entry.pack(side='left', padx=(0, 5))
-        self.texture_dir_lock_button = ttk.Button(
-            texture_row, text='🔒', width=3,
-            command=lambda: self._toggle_directory_lock('texture'))
+        self.texture_dir_entry = ttk.Entry(texture_row, textvariable=self.texture_dir, width=60, state='disabled')
+        self.texture_dir_entry.pack(side='left', padx=(0, 5), fill='x', expand=True)
+        self.texture_dir_lock_button = ttk.Button(texture_row, text='🔒', width=3, command=lambda: self._toggle_directory_lock('texture'))
         self.texture_dir_lock_button.pack(side='left', padx=(0, 4))
         ttk.Button(texture_row, text='...', width=4, command=self.choose_texture_directory).pack(side='left')
-        config_row = ttk.Frame(dirs)
+
+        config_row = ttk.Frame(directories)
         config_row.pack(fill='x')
         ttk.Label(config_row, text='Default config directory:', width=25).pack(side='left')
-        self.config_dir_entry = ttk.Entry(config_row, textvariable=self.config_dir, width=100,
-                                           state='disabled')
-        self.config_dir_entry.pack(side='left', padx=(0, 5))
-        self.config_dir_lock_button = ttk.Button(
-            config_row, text='🔒', width=3,
-            command=lambda: self._toggle_directory_lock('config'))
+        self.config_dir_entry = ttk.Entry(config_row, textvariable=self.config_dir, width=60, state='disabled')
+        self.config_dir_entry.pack(side='left', padx=(0, 5), fill='x', expand=True)
+        self.config_dir_lock_button = ttk.Button(config_row, text='🔒', width=3, command=lambda: self._toggle_directory_lock('config'))
         self.config_dir_lock_button.pack(side='left', padx=(0, 4))
         ttk.Button(config_row, text='...', width=4, command=self.choose_config_directory).pack(side='left')
         for entry in (self.texture_dir_entry, self.config_dir_entry):
@@ -1534,79 +1488,219 @@ class IconStudio:
         self.texture_dir.trace_add('write', self._on_directory_changed)
         self.config_dir.trace_add('write', self._on_directory_changed)
 
-        ttk.Label(dirs, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(
-            anchor='w', pady=(8, 0))
-        ttk.Label(dirs, text='Texture file').pack(anchor='w')
-        ttk.Entry(dirs, textvariable=self.texture, state='disabled', width=100).pack(
-            anchor='w', pady=(2, 6))
-        ttk.Label(dirs, text='Config file').pack(anchor='w')
-        ttk.Entry(dirs, textvariable=self.config_file, state='disabled', width=100).pack(
-            anchor='w', pady=(2, 8))
+        ttk.Label(directories, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(8, 0))
+        ttk.Label(directories, text='Texture file').pack(anchor='w')
+        ttk.Entry(directories, textvariable=self.texture, state='disabled', width=100).pack(anchor='w', pady=(2, 6))
+        ttk.Label(directories, text='Config file').pack(anchor='w')
+        ttk.Entry(directories, textvariable=self.config_file, state='disabled', width=100).pack(anchor='w', pady=(2, 8))
 
-        panes = ttk.Panedwindow(dirs, orient='horizontal')
-        panes.pack(fill='both', expand=True)
-        tex_panel = ttk.Frame(panes, padding=5)
-        cfg_panel = ttk.Frame(panes, padding=5)
-        panes.add(tex_panel, weight=1)
-        panes.add(cfg_panel, weight=1)
+        entry_lists = ttk.Frame(upper)
+        entry_lists.grid(row=0, column=1, sticky='nsew')
+        entry_lists.columnconfigure((0, 1, 2), weight=1, uniform='data_entry_lists')
+        self._build_global_entry_lists(entry_lists)
 
-        ttk.Label(tex_panel, text='Readable texture files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
-        tex_list_frame = ttk.Frame(tex_panel)
-        tex_list_frame.pack(fill='both', expand=True, pady=(4, 0))
-        self.texture_file_list = tk.Listbox(tex_list_frame, activestyle='dotbox', selectmode='extended', exportselection=False)
-        tex_scroll = ttk.Scrollbar(tex_list_frame, orient='vertical', command=self.texture_file_list.yview)
-        self.texture_file_list.configure(yscrollcommand=tex_scroll.set)
+        file_panes = ttk.Panedwindow(self.data_page, orient='horizontal')
+        file_panes.pack(fill='both', expand=True, padx=8, pady=(0, 5))
+        texture_panel, system_panel, override_panel = (ttk.Frame(file_panes, padding=5) for _ in range(3))
+        file_panes.add(texture_panel, weight=1)
+        file_panes.add(system_panel, weight=1)
+        file_panes.add(override_panel, weight=1)
+
+        ttk.Label(texture_panel, text='Readable texture files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        texture_holder = ttk.Frame(texture_panel)
+        texture_holder.pack(fill='both', expand=True, pady=(4, 0))
+        self.texture_file_list = tk.Listbox(texture_holder, activestyle='dotbox', selectmode='extended', exportselection=False)
+        texture_scroll = ttk.Scrollbar(texture_holder, orient='vertical', command=self.texture_file_list.yview)
+        self.texture_file_list.configure(yscrollcommand=texture_scroll.set)
         self.texture_file_list.pack(side='left', fill='both', expand=True)
-        tex_scroll.pack(side='right', fill='y')
+        texture_scroll.pack(side='right', fill='y')
         self.texture_file_list.bind('<Double-Button-1>', self.open_selected_texture)
         self.texture_file_list.bind('<Return>', self.open_selected_texture)
         self.texture_file_list.bind('<Control-a>', self.select_all_texture_files)
         self.texture_file_list.bind('<Control-A>', self.select_all_texture_files)
 
-        ttk.Label(cfg_panel, text='Readable config files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
-        cfg_list_frame = ttk.Frame(cfg_panel)
-        cfg_list_frame.pack(fill='both', expand=True, pady=(4, 0))
-        self.config_file_list = tk.Listbox(cfg_list_frame, activestyle='dotbox', selectmode='extended', exportselection=False)
-        cfg_scroll = ttk.Scrollbar(cfg_list_frame, orient='vertical', command=self.config_file_list.yview)
-        self.config_file_list.configure(yscrollcommand=cfg_scroll.set)
+        ttk.Label(system_panel, text='Readable mod system files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        system_holder = ttk.Frame(system_panel)
+        system_holder.pack(fill='both', expand=True, pady=(4, 0))
+        self.config_file_list = tk.Listbox(system_holder, activestyle='dotbox', selectmode='extended', exportselection=False)
+        system_scroll = ttk.Scrollbar(system_holder, orient='vertical', command=self.config_file_list.yview)
+        self.config_file_list.configure(yscrollcommand=system_scroll.set)
         self.config_file_list.pack(side='left', fill='both', expand=True)
-        cfg_scroll.pack(side='right', fill='y')
+        system_scroll.pack(side='right', fill='y')
         self.config_file_list.bind('<Double-Button-1>', self.open_selected_config)
         self.config_file_list.bind('<Return>', self.open_selected_config)
         self.config_file_list.bind('<Control-a>', self.select_all_config_files)
         self.config_file_list.bind('<Control-A>', self.select_all_config_files)
 
-        editor_frame = ttk.LabelFrame(self.data_page, text='Config file editor', padding=6)
-        editor_frame.pack(fill='both', expand=True, padx=8, pady=(0, 8))
-        self.config_tab_canvas = tk.Canvas(editor_frame, height=34, highlightthickness=0, bd=0)
-        self.config_tab_canvas.pack(fill='x')
-        self.config_tab_bar = ttk.Frame(self.config_tab_canvas)
-        self.config_tab_canvas.create_window((0, 0), window=self.config_tab_bar, anchor='nw')
-        self.config_tab_bar.bind('<Configure>', self._update_config_tab_scrollregion)
+        ttk.Label(override_panel, text='Readable override files', font=('Segoe UI', 10, 'bold')).pack(anchor='w')
+        override_holder = ttk.Frame(override_panel)
+        override_holder.pack(fill='both', expand=True, pady=(4, 0))
+        self.override_file_list = tk.Listbox(override_holder, activestyle='dotbox', selectmode='extended', exportselection=False)
+        override_scroll = ttk.Scrollbar(override_holder, orient='vertical', command=self.override_file_list.yview)
+        self.override_file_list.configure(yscrollcommand=override_scroll.set)
+        self.override_file_list.pack(side='left', fill='both', expand=True)
+        override_scroll.pack(side='right', fill='y')
+        self.override_file_list.bind('<Double-Button-1>', self.open_selected_override)
+        self.override_file_list.bind('<Return>', self.open_selected_override)
+        self.override_file_list.bind('<Control-a>', self.select_all_override_files)
+        self.override_file_list.bind('<Control-A>', self.select_all_override_files)
 
-        self.config_tab_actions = ttk.Frame(editor_frame)
-        self.config_tab_actions.pack(fill='x', pady=(1, 2))
-        self.config_tab_action_group = ttk.Frame(self.config_tab_actions)
-        self.config_tab_action_group.pack(anchor='center')
-        self.assign_texture_button = ttk.Button(
-            self.config_tab_action_group, text='Assign texture...',
-            command=self._assign_texture_to_selected_config)
-        self.reload_config_button = ttk.Button(
-            self.config_tab_action_group, text='Reload config',
-            command=self._reload_selected_config_document)
-        self.assign_texture_button.pack(side='left', padx=3)
-        self.reload_config_button.pack(side='left', padx=3)
+        editors = ttk.Panedwindow(self.data_page, orient='horizontal')
+        editors.pack(fill='both', expand=True, padx=8, pady=(0, 8))
+        override_editor = ttk.LabelFrame(editors, text='mod_icon_override_ editor', padding=5)
+        system_editor = ttk.LabelFrame(editors, text='mod_system_ editor', padding=5)
+        editors.add(override_editor, weight=1)
+        editors.add(system_editor, weight=1)
+        self._build_config_editor_group(override_editor, 'override')
+        self._build_config_editor_group(system_editor, 'system')
+        self._system_tabs = self.config_tabs
+        self._system_tab_canvas = self.config_tab_canvas
+        self._system_tab_bar = self.config_tab_bar
+        self._system_tab_headers = self.config_tab_headers
+        self._system_assign_button = self.assign_texture_button
+        self._system_reload_button = self.reload_config_button
+        self.active_config_kind = 'system'
+        self._update_config_tab_mousewheel_bindings()
+        self._refresh_directory_lists()
 
-        self.config_tab_scroll = ttk.Scrollbar(
-            editor_frame, orient='horizontal', command=self.config_tab_canvas.xview)
-        self.config_tab_scroll.pack(fill='x')
-        self.config_tab_canvas.configure(xscrollcommand=self.config_tab_scroll.set)
-        self.config_tabs = ttk.Notebook(editor_frame, style='Hidden.TNotebook')
-        self.config_tabs.bind('<<NotebookTabChanged>>', self._on_config_tab_changed)
-        savebar = ttk.Frame(editor_frame)
-        savebar.pack(fill='x', pady=(6, 0))
-        ttk.Button(savebar, text='Save config', command=self.save_active_config).pack(side='right')
-        self.config_tabs.pack(fill='both', expand=True)
+    def _build_global_entry_lists(self, parent):
+        definitions = (
+            ('Configured entries', 'entry_list', self.on_entry_select),
+            ('Entries sharing tiles with this entry', 'shared_tile_list', self.on_shared_tile_entry_select),
+            ('Entries using selected tiles', 'tile_match_list', self.on_tile_entry_select),
+        )
+        for column, (title, attribute, callback) in enumerate(definitions):
+            frame = ttk.LabelFrame(parent, text=title, padding=4)
+            frame.grid(row=0, column=column, sticky='nsew', padx=3)
+            holder = ttk.Frame(frame)
+            holder.pack(fill='both', expand=True)
+            options = {'height': 7, 'activestyle': 'dotbox', 'exportselection': False}
+            if attribute == 'entry_list':
+                options.update(selectbackground='#ffdf4d', selectforeground='#202020')
+            listing = tk.Listbox(holder, **options)
+            scrollbar = ttk.Scrollbar(holder, orient='vertical', command=listing.yview)
+            listing.configure(yscrollcommand=scrollbar.set)
+            listing.pack(side='left', fill='both', expand=True)
+            scrollbar.pack(side='right', fill='y')
+            listing.bind('<<ListboxSelect>>', callback)
+            setattr(self, attribute, listing)
+
+    def _build_config_editor_group(self, parent, kind):
+        strip = ttk.Frame(parent)
+        strip.pack(fill='x')
+        canvas = tk.Canvas(strip, height=30, highlightthickness=0, bd=0, xscrollincrement=24)
+        canvas.pack(side='left', fill='x', expand=True)
+        bar = ttk.Frame(canvas)
+        canvas.create_window((0, 0), window=bar, anchor='nw')
+        bar.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
+        canvas.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
+        menu = tk.Menu(parent, tearoff=False)
+        icon = self._load_ui_icon('chevrons-right.png', 18)
+        selector = ttk.Button(strip, text='', image=icon, command=lambda k=kind: self._show_config_tab_menu(k), takefocus=False, width=3)
+        selector._toolbar_icon = icon
+        selector._tooltip_text = 'Select an open config tab'
+        selector.pack(side='right', padx=(4, 0))
+        actions = ttk.Frame(parent)
+        actions.pack(fill='x', pady=(1, 2))
+        action_group = ttk.Frame(actions)
+        action_group.pack(anchor='center')
+        assign = ttk.Button(action_group, text='Assign texture...', command=lambda k=kind: self._assign_texture_for_kind(k))
+        reload_button = ttk.Button(action_group, text='Reload config', command=lambda k=kind: self._reload_config_for_kind(k))
+        assign.pack(side='left', padx=3)
+        reload_button.pack(side='left', padx=3)
+        notebook = ttk.Notebook(parent, style='Hidden.TNotebook')
+        notebook.pack(fill='both', expand=True)
+        notebook.bind('<<NotebookTabChanged>>', lambda _event, k=kind: self._on_config_group_changed(k))
+        scroll = ttk.Scrollbar(parent, orient='horizontal', command=canvas.xview)
+        scroll.pack(fill='x')
+        canvas.configure(xscrollcommand=scroll.set)
+        if kind == 'override':
+            self.override_tabs, self.override_tab_canvas, self.override_tab_bar = notebook, canvas, bar
+            self.override_tab_headers, self.override_tab_menu = {}, menu
+            self.override_tab_selector, self.override_tab_scroll = selector, scroll
+            self.override_assign_texture_button, self.override_reload_config_button = assign, reload_button
+        else:
+            self.config_tabs, self.config_tab_canvas, self.config_tab_bar = notebook, canvas, bar
+            self.config_tab_headers, self.config_tab_menu = {}, menu
+            self.config_tab_selector, self.config_tab_scroll = selector, scroll
+            self.assign_texture_button, self.reload_config_button = assign, reload_button
+
+    def _config_group(self, kind):
+        if kind == 'override':
+            return (self.override_tabs, self.override_tab_canvas, self.override_tab_bar, self.override_tab_headers,
+                    self.override_tab_menu, self.override_tab_selector, self.override_assign_texture_button,
+                    self.override_reload_config_button)
+        return (self._system_tabs, self._system_tab_canvas, self._system_tab_bar, self._system_tab_headers,
+                self.config_tab_menu, self.config_tab_selector, self._system_assign_button, self._system_reload_button)
+
+    def _update_config_group_scrollregion(self, kind):
+        notebook, canvas, bar, headers, *_ = self._config_group(kind)
+        self._update_tab_scrollregion(canvas, headers)
+        selected = notebook.select()
+        if selected:
+            tab = next((item for item in headers.values() if str(item['frame']) == selected), None)
+            bbox = canvas.bbox('all')
+            if tab and bbox:
+                x, width, visible, left = tab['header'].winfo_x(), tab['header'].winfo_width(), canvas.winfo_width(), canvas.canvasx(0)
+                if x < left:
+                    canvas.xview_moveto(max(0, x / max(1, bbox[2])))
+                elif x + width > left + visible:
+                    canvas.xview_moveto(min(1, (x + width - visible) / max(1, bbox[2])))
+
+    def _show_config_tab_menu(self, kind):
+        notebook, _, _, _, menu, selector, *_ = self._config_group(kind)
+        menu.delete(0, 'end')
+        docs = [doc for doc in self.config_documents.values() if doc.get('kind') == kind]
+        selected = notebook.select()
+        for doc in docs:
+            label = doc['path'].name
+            if str(doc['frame']) == selected:
+                label = '✓ ' + label
+            menu.add_command(label=label, command=lambda d=doc: self._select_config_document(d))
+        if docs:
+            try:
+                menu.tk_popup(selector.winfo_rootx(), selector.winfo_rooty() + selector.winfo_height())
+            finally:
+                menu.grab_release()
+
+    def _on_config_group_changed(self, kind):
+        self.active_config_kind = kind
+        notebook, _, _, headers, *_ = self._config_group(kind)
+        self._sync_file_tab_headers(notebook, headers)
+        self._update_config_tab_actions()
+        self._update_config_group_scrollregion(kind)
+
+    def _select_config_document(self, doc):
+        if doc:
+            kind = doc.get('kind', 'system')
+            self.active_config_kind = kind
+            self._config_group(kind)[0].select(doc['frame'])
+            self._on_config_group_changed(kind)
+
+    def _select_file_tab(self, frame):
+        if any(str(view['frame']) == str(frame) for view in self.texture_views.values()):
+            self.texture_tabs.select(frame)
+            return
+        doc = next((item for item in self.config_documents.values() if str(item['frame']) == str(frame)), None)
+        if doc:
+            self._select_config_document(doc)
+
+    def _on_config_tab_mousewheel(self, event, kind):
+        _, canvas, *_ = self._config_group(kind)
+        widget = self.root.winfo_containing(event.x_root, event.y_root)
+        while widget is not None and widget is not canvas:
+            widget = getattr(widget, 'master', None)
+        if widget is not canvas:
+            return
+        steps = -2 if (getattr(event, 'num', None) == 4 or (getattr(event, 'num', None) is None and event.delta > 0)) else 2
+        canvas.xview_scroll(steps, 'units')
+        return 'break'
+
+    def _update_config_tab_mousewheel_bindings(self):
+        for kind in ('override', 'system'):
+            self.root.bind_all('<MouseWheel>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+            self.root.bind_all('<Button-4>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
+            self.root.bind_all('<Button-5>', lambda event, k=kind: self._on_config_tab_mousewheel(event, k), add='+')
 
     def _refresh_directory_lists(self):
         self.texture_file_list.delete(0, 'end')
