@@ -6922,6 +6922,11 @@ class IconStudio:
                         list(self.shared_tile_matches), self._entry_list_label, selected)
                 elif active_path and Path(active_path).resolve() == data_doc['path'].resolve():
                     refresh_data_doc = data_doc
+            elif widget is getattr(self, 'shared_tile_list', None):
+                self._data_shared_names = list(self.shared_tile_matches)
+                self._replace_entry_browser_list(
+                    getattr(self, 'shared_tile_list', None),
+                    list(self.shared_tile_matches), self._entry_list_label, selected)
         finally:
             self._syncing_entry_lists = False
         if refresh_data_doc is not None:
