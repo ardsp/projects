@@ -7010,16 +7010,14 @@ class IconStudio:
         if selected and hasattr(self, 'entry_list'):
             self._select_names_in_list(self.entry_list, sorted(self.entries), selected)
         self._refresh_editor_entry_lists()
+        # The Data browser belongs to its selected config document, not whichever
+        # texture tab happens to be active while the user is in the Editor.
         data_doc = getattr(self, '_active_data_config_doc', None)
         if data_doc is not None:
             data_key = str(Path(data_doc['path']).resolve()).casefold()
-            selected_doc = self.config_documents.get(data_key)
-            if selected_doc is data_doc:
+            if self.config_documents.get(data_key) is data_doc:
                 self._refresh_data_config_entry_browsers(data_doc)
         return result
-
-    _refresh_shared_tile_list_single = _refresh_shared_tile_list
-
     def _refresh_shared_tile_list(self, selected_name=None):
         result = self._refresh_shared_tile_list_single(selected_name)
         self._refresh_editor_entry_lists()
