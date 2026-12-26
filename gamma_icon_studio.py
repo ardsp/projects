@@ -945,7 +945,7 @@ class IconStudio:
                 return
             if answer:
                 for doc in config_dirty_docs:
-                    self.config_tabs.select(doc['frame'])
+                    self._select_config_document(doc)
                     self.save_active_config()
                     if doc['editor'].edit_modified():
                         return
@@ -1934,7 +1934,7 @@ class IconStudio:
             if kind == 'texture' and key in self.texture_views:
                 self.texture_tabs.select(self.texture_views[key]['frame'])
             elif kind == 'config' and key in self.config_documents:
-                self.config_tabs.select(self.config_documents[key]['frame'])
+                self._select_config_document(self.config_documents[key])
             return
 
         dialog = tk.Toplevel(self.root)
@@ -6103,6 +6103,81 @@ class IconStudio:
             return
         self._set_status(f'Exported {len(written)} config file(s) using original filenames')
         messagebox.showinfo('Export complete', '\\n'.join(str(path) for path in written))
+
+
+    _assign_config_to_editor_view_single = _assign_config_to_editor_view
+
+    def _assign_config_to_editor_view(self, doc, texture_key_value, destination_page=None,
+                                      confirm_replacement=True, confirm_entries=True):
+        kind = doc.get('kind') or self._config_kind(doc['path'])
+        self._set_config_aliases(kind)
+        try:
+            result = self._assign_config_to_editor_view_single(
+                doc, texture_key_value, destination_page=destination_page,
+                confirm_replacement=confirm_replacement, confirm_entries=confirm_entries)
+        finally:
+            self._restore_system_config_aliases()
+        self._refresh_config_assignment_labels()
+        return result
+
+    def _refresh_config_assignment_labels(self):
+        for kind in ('override', 'system'):
+            headers = self._config_group(kind)[3]
+            for key, doc in self.config_documents.items():
+                if doc.get('kind') != kind:
+                    continue
+                label = 'Reassign texture...' if self._views_assigned_to_config(doc['path']) else 'Assign texture...'
+                self._set_tab_action_label(headers, key, 0, label)
+
+    def _shortcut_close_tab(self, event=None):
+        selected_page = self.main_tabs.select()
+        if selected_page == str(self.editor_page):
+            selected_tab = self.texture_tabs.select()
+            if not selected_tab:
+                return None
+            frame = self.texture_tabs.nametowidget(selected_tab)
+            key = next((key for key, view in self.texture_views.items()
+                        if view.get('frame') == frame), None)
+            if key is not None:
+                self.close_texture_tab(key, frame)
+                return 'break'
+        elif selected_page == str(self.data_page):
+            doc = self._selected_config_document()
+            if doc:
+                self.close_config_tab(doc)
+                return 'break'
+        return None
+
+    def _on_application_close(self):
+        dirty = [doc for doc in self.config_documents.values() if doc['editor'].edit_modified()]
+        if dirty:
+            answer = messagebox.askyesnocancel(
+                'Unsaved config edits',
+                f'{len(dirty)} config tab(s) have unsaved text changes. Save them before exiting?\\n\\n'
+                'Yes = Save, No = Discard, Cancel = Stay in the application.')
+            if answer is None:
+                return
+            if answer:
+                for doc in dirty:
+                    self._select_config_document(doc)
+                    self.save_active_config()
+                    if doc['editor'].edit_modified():
+                        return
+        editor_dirty = any(view.get('entries_modified', False) or view.get('image_modified', False)
+                           for view in self.texture_views.values())
+        if editor_dirty and not messagebox.askyesno(
+                'Exit GAMMA Icon Studio?',
+                'One or more Editor tabs have unsaved texture or configured-entry changes. Exit and discard them?'):
+            return
+        if self._zoom_save_after_id is not None:
+            try:
+                self.root.after_cancel(self._zoom_save_after_id)
+            except tk.TclError:
+                pass
+        self._save_active_view_settings()
+        self._save_settings()
+        self.root.destroy()
+
 
 if __name__ == '__main__':
     root = tk.Tk()
