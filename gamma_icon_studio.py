@@ -1948,7 +1948,7 @@ class IconStudio:
         detail = ttk.Label(dialog, text=f'0 / {len(unique_paths)}', padding=(12, 0, 12, 8))
         detail.pack()
         state = {'cancelled': False, 'index': 0, 'staged': [], 'after_id': None,
-                 'new_cache_keys': set(), 'dimension_warnings': []}
+                 'new_cache_keys': set()}
         button = ttk.Button(dialog, text='Cancel')
         button.pack(pady=(0, 12))
 
@@ -1994,7 +1994,14 @@ class IconStudio:
                             self.open_config_document(path, content=content)
                     finally:
                         self._suppress_config_dimension_warning = False
-                    self._show_config_dimension_warning(state['dimension_warnings'])
+                    validation_warnings = []
+                    for path, _content in state['staged']:
+                        doc = self.config_documents.get(str(path.resolve()).casefold())
+                        if doc:
+                            issues = self.check_config_document(doc, show_results=False)
+                            if issues:
+                                validation_warnings.append((path, issues))
+                    self._show_config_validation_warnings(validation_warnings)
             except Exception as exc:
                 # A commit-time UI error should not leave a partially opened batch.
                 if kind == 'texture':
@@ -2036,9 +2043,6 @@ class IconStudio:
                     state['staged'].append((path, image))
                 else:
                     content = path.read_text(encoding='utf-8-sig')
-                    missing = self._config_entries_missing_dimensions(content)
-                    if missing:
-                        state['dimension_warnings'].append((path, missing))
                     state['staged'].append((path, content))
             except Exception as exc:
                 cancel_batch()
@@ -4656,7 +4660,7 @@ class IconStudio:
         if line_no:
             self._diagnostic_line_navigator(line_no)
 
-    def check_config_document(self, doc):
+    def check_config_document(self, doc, show_results=True):
         editor = doc['editor']
         lines = editor.get('1.0', 'end-1c').splitlines()
         issues = []
@@ -4664,9 +4668,14 @@ class IconStudio:
         section_lines = {}
         section_keys = {}
         section_entries = {}
-        required = {'icons_texture', 'inv_grid_x', 'inv_grid_y'}
+        required_order = (
+            'icons_texture', 'inv_grid_x', 'inv_grid_y',
+            'inv_grid_width', 'inv_grid_height'
+        )
+        required = set(required_order)
         numeric = {'inv_grid_x', 'inv_grid_y', 'inv_grid_width', 'inv_grid_height'}
-        known_properties = required | {'inv_grid_width', 'inv_grid_height'}
+        known_properties = required
+        section_property_order = {}
         texture_root = Path(self.texture_dir.get()) if self.texture_dir.get().strip() else None
 
         # Clear all diagnostics from the previous check before applying fresh results.
@@ -4681,17 +4690,20 @@ class IconStudio:
                 continue
 
             if stripped.startswith(('!', '@')):
-                header = stripped[1:]
-                if not (header.startswith('[') and header.endswith(']') and
-                        header.count('[') == 1 and header.count(']') == 1):
-                    issues.append({'line': line_no, 'message': f'Line {line_no}: malformed entry section header; expected ![name] or @[name].',
-                                   'kind': 'header'})
+                header_match = re.fullmatch(r'[@!]\[([^\[\]]+)\]', stripped)
+                if not header_match:
+                    issues.append({
+                        'line': line_no,
+                        'message': f'Line {line_no}: malformed entry header; expected exactly ![entry] or @[entry].',
+                        'kind': 'header'
+                    })
                     current_section = None
                     continue
-                current_section = header[1:-1].strip()
-                if not current_section:
+                current_section = header_match.group(1)
+                if not current_section.strip():
                     issues.append({'line': line_no, 'message': f'Line {line_no}: empty entry name.',
                                    'kind': 'header'})
+                    current_section = None
                     continue
                 if current_section in section_lines:
                     issues.append({'line': line_no, 'message': f'Line {line_no}: duplicate section [{current_section}] (first defined on line {section_lines[current_section]}).'})
@@ -4699,6 +4711,7 @@ class IconStudio:
                     section_lines[current_section] = line_no
                 section_keys.setdefault(current_section, {})
                 section_entries.setdefault(current_section, {})
+                section_property_order.setdefault(current_section, [])
                 continue
 
             if stripped.startswith('[') and stripped.endswith(']') and stripped.count('[') == 1 and stripped.count(']') == 1:
@@ -4735,20 +4748,29 @@ class IconStudio:
                 continue
 
             key, value = line.split('=', 1)
+            raw_key = key
             key = key.strip().casefold()
             value = value.split(';', 1)[0].strip()
             if key not in known_properties:
                 suggestions = difflib.get_close_matches(
                     key, sorted(known_properties), n=len(known_properties), cutoff=0.55
                 )
-                if suggestions:
-                    choices = ', '.join(f'"{item}"' for item in suggestions)
-                    issues.append({
-                        'line': line_no,
-                        'message': f'Line {line_no}: unknown property "{key}" in [{current_section}]; possible matches: {choices}.',
-                        'kind': 'property_typo'
-                    })
+                choices = (', '.join(f'"{item}"' for item in suggestions)
+                           if suggestions else 'no matching required property')
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: unknown property "{key}" in [{current_section}]; possible matches: {choices}.',
+                    'kind': 'property_typo'
+                })
                 continue
+
+            canonical_prefix = f'{key} = '
+            if raw_key != key or not line.startswith(canonical_prefix) or not value:
+                issues.append({
+                    'line': line_no,
+                    'message': f'Line {line_no}: malformed assignment; expected exactly "{key} = value".',
+                    'kind': 'malformed_assignment'
+                })
 
             first_line = section_keys[current_section].get(key)
             if first_line is not None:
@@ -4758,6 +4780,7 @@ class IconStudio:
                 })
             else:
                 section_keys[current_section][key] = line_no
+            section_property_order.setdefault(current_section, []).append(key)
             section_entries[current_section][key] = value
 
             if not value:
@@ -4776,8 +4799,6 @@ class IconStudio:
                     issues.append({'line': line_no, 'message': f'Line {line_no}: {key} must be a {rule} integer.'})
             elif key == 'icons_texture':
                 normalized = value.replace('/', chr(92))
-                if not normalized.casefold().startswith('ui' + chr(92)):
-                    issues.append({'line': line_no, 'message': f'Line {line_no}: icons_texture should start with ui{chr(92)} (currently {value}).'})
                 if texture_root and texture_root.is_dir():
                     # LTX stores extensionless game paths such as
                     # ui\\gamma_rich_base_000, which resolve to
@@ -4813,8 +4834,29 @@ class IconStudio:
 
         for name, first_line in section_lines.items():
             keys = section_keys.get(name, {})
-            for key in sorted(required - keys.keys()):
-                issues.append({'line': first_line, 'message': f'Line {first_line}: [{name}] is missing required {key}.'})
+            for key in required_order:
+                if key not in keys:
+                    issues.append({
+                        'line': first_line,
+                        'message': f'Line {first_line}: [{name}] is missing required {key}.'
+                    })
+            present_order = [key for key in section_property_order.get(name, [])
+                             if key in required]
+            expected_order = [key for key in required_order if key in keys]
+            if present_order != expected_order:
+                order_line = next(
+                    (section_keys[name][key] for index, key in enumerate(present_order)
+                     if index >= len(expected_order) or key != expected_order[index]),
+                    first_line
+                )
+                issues.append({
+                    'line': order_line,
+                    'message': (
+                        f'Line {order_line}: [{name}] properties are not in the required order: '
+                        'icons_texture, inv_grid_x, inv_grid_y, inv_grid_width, inv_grid_height.'
+                    ),
+                    'kind': 'property_order'
+                })
 
         # Compare tile footprints across entries. Reusing an identical
         # multi-tile footprint is valid; a partial overlap usually means one
@@ -4920,9 +4962,11 @@ class IconStudio:
             editor.see(f'{line_no}.0')
             editor.focus_set()
 
-        self._show_diagnostic_results(
-            f'Config check — {doc["path"].name}', issues, navigate
-        )
+        if show_results:
+            self._show_diagnostic_results(
+                f'Config check — {doc["path"].name}', issues, navigate
+            )
+        return issues
 
 
     def check_editor_entries(self):
@@ -4930,6 +4974,19 @@ class IconStudio:
         if not view:
             messagebox.showinfo('No texture open', 'Open a texture in the Editor before checking entries.')
             return
+
+        config_path = view.get('config_path')
+        if config_path:
+            config_key = str(Path(config_path).resolve()).casefold()
+            doc = self.config_documents.get(config_key)
+            if doc is None and Path(config_path).is_file():
+                self.open_config_document(config_path)
+                doc = self.config_documents.get(config_key)
+            if doc is not None:
+                config_issues = self.check_config_document(doc)
+                self._set_status(
+                    f'Config check complete — {len(config_issues)} issue(s) found')
+                return
 
         tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
         issues = []
@@ -5031,12 +5088,37 @@ class IconStudio:
                 'Some config entries are missing inv_grid_width and/or '
                 'inv_grid_height. Check the log for the affected files and entries.')
 
+    def _show_config_validation_warnings(self, warnings):
+        warnings = [(Path(path), issues) for path, issues in warnings if issues]
+        if not warnings:
+            return
+        issue_count = 0
+        for path, issues in warnings:
+            self._append_log(f'Config validation warning — {path.name}:')
+            for issue in issues:
+                message = issue.get('message', str(issue))
+                self._append_log(f'  {message}')
+                issue_count += 1
+        messagebox.showwarning(
+            'Config validation issues',
+            f'Found {issue_count} config issue(s) across {len(warnings)} file(s). '
+            'Check the log for details. Use Check entries for the full diagnostic list.')
+
     def _warn_config_dimension_issues(self, path, content):
         if getattr(self, '_suppress_config_dimension_warning', False):
             return
-        missing = self._config_entries_missing_dimensions(content)
-        if missing:
-            self._show_config_dimension_warning([(Path(path), missing)])
+        key = str(Path(path).resolve()).casefold()
+        doc = self.config_documents.get(key)
+        if doc:
+            issues = self.check_config_document(doc, show_results=False)
+        else:
+            missing = self._config_entries_missing_dimensions(content)
+            issues = [
+                {'message': f'[{name}] missing {", ".join(keys)}'}
+                for name, keys in missing
+            ]
+        if issues:
+            self._show_config_validation_warnings([(Path(path), issues)])
 
     def parse_config_text(self, text):
         parsed = {}
