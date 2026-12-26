@@ -1333,7 +1333,7 @@ class IconStudio:
 
         right.columnconfigure(0, weight=3, uniform='editor_diagnostics')
         right.columnconfigure(1, weight=3, uniform='editor_diagnostics')
-        right.rowconfigure(2, weight=1)
+        right.rowconfigure(1, weight=1)
 
         # File information spans the full workspace, ending at the diagnostics
         # column's right edge without overlapping its controls below.
@@ -1589,17 +1589,17 @@ class IconStudio:
         strip = ttk.Frame(parent)
         strip.pack(fill='x')
         canvas = tk.Canvas(strip, height=30, highlightthickness=0, bd=0, xscrollincrement=24)
-        canvas.pack(side='left', fill='x', expand=True)
-        bar = ttk.Frame(canvas)
-        canvas.create_window((0, 0), window=bar, anchor='nw')
-        bar.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
-        canvas.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
         menu = tk.Menu(parent, tearoff=False)
         icon = self._load_ui_icon('chevrons-right.png', 18)
         selector = ttk.Button(strip, text='', image=icon, command=lambda k=kind: self._show_config_tab_menu(k), takefocus=False, width=3)
         selector._toolbar_icon = icon
         selector._tooltip_text = 'Select an open config tab'
         selector.pack(side='right', padx=(4, 0))
+        canvas.pack(side='left', fill='x', expand=True)
+        bar = ttk.Frame(canvas)
+        canvas.create_window((0, 0), window=bar, anchor='nw')
+        bar.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
+        canvas.bind('<Configure>', lambda _event, k=kind: self._update_config_group_scrollregion(k))
         actions = ttk.Frame(parent)
         actions.pack(fill='x', pady=(1, 2))
         action_group = ttk.Frame(actions)
