@@ -4728,7 +4728,13 @@ class IconStudio:
                 continue
 
             if '=' not in line:
-                if current_section:
+                if not current_section:
+                    issues.append({
+                        'line': line_no,
+                        'message': f'Line {line_no}: content appears outside an entry section; expected ![entry] or @[entry] first.',
+                        'kind': 'content_outside_section'
+                    })
+                else:
                     # Catch recognized properties written without an equals sign,
                     # including bare keys and lines such as "inv_grid_y  0".
                     malformed_parts = stripped.split(None, 1)
@@ -4759,7 +4765,7 @@ class IconStudio:
             key, value = line.split('=', 1)
             raw_key = key
             key = key.strip().casefold()
-            value = value.split(';', 1)[0].strip()
+            value = value.split(';', 1)[0].split('#', 1)[0].strip()
             if key not in known_properties:
                 suggestions = difflib.get_close_matches(
                     key, sorted(known_properties), n=len(known_properties), cutoff=0.55
@@ -4773,9 +4779,9 @@ class IconStudio:
                 })
                 continue
 
-            canonical_prefix = f'{key} = '
-            if (raw_key != key or not line.startswith(canonical_prefix)
-                    or not value or line != line.strip()):
+            canonical_assignment = re.fullmatch(
+                rf'{re.escape(key)} = \\S+(?:\\s*[;#].*)?', line)
+            if raw_key != key or canonical_assignment is None or not value:
                 issues.append({
                     'line': line_no,
                     'message': f'Line {line_no}: malformed assignment; expected exactly "{key} = value".',
