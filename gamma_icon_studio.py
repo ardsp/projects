@@ -5021,15 +5021,34 @@ class IconStudio:
         empty_count = 0
         for name, entry in sorted(assigned_entries.items()):
             try:
-                empty = self._entry_region_is_transparent(view, entry, tile_size)
+                entry_x = int(entry.get('x', 0))
+                entry_y = int(entry.get('y', 0))
+                entry_w = max(1, int(entry.get('w', 1)))
+                entry_h = max(1, int(entry.get('h', 1)))
             except (KeyError, TypeError, ValueError, OSError):
-                empty = True
-            if empty:
-                message = '[%s] — assigned area contains no visible pixels (X=%s, Y=%s, W=%s, H=%s).' % (
-                    name, entry.get('x', 0), entry.get('y', 0),
-                    entry.get('w', 1), entry.get('h', 1))
-                issues.append({'message': message, 'kind': 'empty_tile'})
-                empty_count += 1
+                entry_x = entry_y = 0
+                entry_w = entry_h = 1
+
+            # An entry may span several atlas tiles. Validate every tile
+            # independently: visible pixels elsewhere in the entry must not
+            # hide a completely transparent assigned tile.
+            for offset_y in range(entry_h):
+                for offset_x in range(entry_w):
+                    tile_x = entry_x + offset_x
+                    tile_y = entry_y + offset_y
+                    tile_entry = {'x': tile_x, 'y': tile_y, 'w': 1, 'h': 1}
+                    try:
+                        empty = self._entry_region_is_transparent(
+                            view, tile_entry, tile_size)
+                    except (KeyError, TypeError, ValueError, OSError):
+                        empty = True
+                    if empty:
+                        message = (
+                            f'[{name}] — assigned tile ({tile_x}, {tile_y}) '
+                            f'contains no visible pixels; entry area '
+                            f'(X={entry_x}, Y={entry_y}, W={entry_w}, H={entry_h}).')
+                        issues.append({'message': message, 'kind': 'empty_tile'})
+                        empty_count += 1
 
         line_navigator = None
         if config_doc is not None:
