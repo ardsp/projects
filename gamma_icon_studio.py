@@ -1613,18 +1613,15 @@ class IconStudio:
         notebook = ttk.Notebook(parent, style='Hidden.TNotebook')
         notebook.pack(fill='both', expand=True)
         notebook.bind('<<NotebookTabChanged>>', lambda _event, k=kind: self._on_config_group_changed(k))
-        scroll = ttk.Scrollbar(parent, orient='horizontal', command=canvas.xview)
-        scroll.pack(fill='x')
-        canvas.configure(xscrollcommand=scroll.set)
         if kind == 'override':
             self.override_tabs, self.override_tab_canvas, self.override_tab_bar = notebook, canvas, bar
             self.override_tab_headers, self.override_tab_menu = {}, menu
-            self.override_tab_selector, self.override_tab_scroll = selector, scroll
+            self.override_tab_selector = selector
             self.override_assign_texture_button, self.override_reload_config_button = assign, reload_button
         else:
             self.config_tabs, self.config_tab_canvas, self.config_tab_bar = notebook, canvas, bar
             self.config_tab_headers, self.config_tab_menu = {}, menu
-            self.config_tab_selector, self.config_tab_scroll = selector, scroll
+            self.config_tab_selector = selector
             self.assign_texture_button, self.reload_config_button = assign, reload_button
 
     def _config_group(self, kind):
