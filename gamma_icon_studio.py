@@ -5856,7 +5856,12 @@ class IconStudio:
         self._select_config_document(doc)
         self._set_config_aliases(kind)
         try:
-            return self._save_active_config_single()
+            result = self._save_active_config_single()
+            if not doc['editor'].edit_modified():
+                marker = '@' if kind == 'override' else '!'
+                doc['editor_synced_entries'] = self._document_section_names(doc, marker)
+                doc['editor_synced_entries_data'] = copy.deepcopy(self._document_entry_data(doc))
+            return result
         finally:
             self._restore_system_config_aliases()
 
