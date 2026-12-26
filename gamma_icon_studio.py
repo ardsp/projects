@@ -1673,7 +1673,7 @@ class IconStudio:
         self._refresh_data_config_entry_browsers(doc)
 
     def _refresh_data_config_entry_browsers(self, doc, selected_names=None,
-                                            scroll_name=None):
+                                            scroll_name=None, preserve_widget=None):
         """Show the selected Data config's entries without changing Editor state."""
         self._active_data_config_doc = doc
         if doc is None:
@@ -1732,11 +1732,14 @@ class IconStudio:
         self._syncing_entry_lists = True
         try:
             self._replace_entry_browser_list(
-                self.entry_list, names, lambda name: name, selected_names)
+                self.entry_list, names, lambda name: name, selected_names,
+                preserve_widget=preserve_widget)
             self._replace_entry_browser_list(
-                self.shared_tile_list, shared, label, selected_names)
+                self.shared_tile_list, shared, label, selected_names,
+                preserve_widget=preserve_widget)
             self._replace_entry_browser_list(
-                self.tile_match_list, tiles, label, selected_names)
+                self.tile_match_list, tiles, label, selected_names,
+                preserve_widget=preserve_widget)
             if scroll_name in names:
                 self.entry_list.yview(names.index(scroll_name))
         finally:
@@ -1811,7 +1814,7 @@ class IconStudio:
             self._set_bulk_entry_selection(
                 applicable, source_listing=listing, source_doc=doc)
         self._refresh_data_config_entry_browsers(
-            doc, selected_names=selected)
+            doc, selected_names=selected, preserve_widget=listing)
         return True
 
     def _sync_data_config_from_editor_selection(self, names):
