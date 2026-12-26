@@ -6628,7 +6628,7 @@ class IconStudio:
         result = self._on_texture_tab_changed_single(event)
         if self.active_texture_path != previous_path:
             self._bulk_selected_names = set()
-            self._refresh_editor_entry_lists()
+            self._refresh_entry_list()
         return result
 
 
