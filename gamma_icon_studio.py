@@ -7021,6 +7021,7 @@ class IconStudio:
                 editor_index = editor_names.index(primary)
                 self.editor_entry_list.activate(editor_index)
                 self.editor_entry_list.selection_anchor(editor_index)
+                self.editor_entry_list.yview(editor_index)
         if editor_source:
             self._sync_data_config_from_editor_selection(unique)
         self.update_selection_rect()
