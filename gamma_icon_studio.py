@@ -1356,7 +1356,7 @@ class IconStudio:
             row=5, column=0, sticky='ew', pady=2)
 
         editor_workspace = ttk.Frame(right)
-        editor_workspace.grid(row=1, column=0, columnspan=2, sticky='nsew', pady=(2, 4))
+        editor_workspace.grid(row=1, column=0, columnspan=2, sticky='nsew', pady=(0, 0))
         # Keep the coordinate controls at their natural width. The diagnostics
         # column receives the remaining space and sits immediately beside them.
         editor_workspace.columnconfigure(0, weight=0)
@@ -1401,11 +1401,11 @@ class IconStudio:
             editor_workspace, text='Entry settings',
             font=('Segoe UI', 10, 'bold'))
         settings_heading.grid(row=1, column=0, columnspan=2, sticky='w',
-                              pady=(5, 3))
+                              pady=(2, 1))
 
         entry_actions = ttk.Frame(editor_workspace)
         entry_actions.grid(row=2, column=0, columnspan=2, sticky='ew',
-                           pady=(7, 0))
+                           pady=(2, 0))
         entry_actions.columnconfigure(0, weight=0)
         entry_actions.columnconfigure(1, weight=1)
         entry_actions.columnconfigure(2, weight=3)
@@ -1457,13 +1457,12 @@ class IconStudio:
         # Shared entry browsers are now built in the Data workspace.
 
     def _build_data_page(self):
-        upper = ttk.Frame(self.data_page, padding=(8, 8, 8, 4))
+        upper = ttk.Frame(self.data_page, padding=(8, 8, 8, 0))
         upper.pack(fill='x')
         upper.columnconfigure(0, weight=1)
-        upper.columnconfigure(1, weight=2)
 
         directories = ttk.Frame(upper)
-        directories.grid(row=0, column=0, sticky='nsew', padx=(0, 8))
+        directories.grid(row=0, column=0, sticky='ew')
         texture_row = ttk.Frame(directories)
         texture_row.pack(fill='x', pady=(0, 5))
         ttk.Label(texture_row, text='Default texture directory:', width=25).pack(side='left')
@@ -1489,20 +1488,14 @@ class IconStudio:
         self.texture_dir.trace_add('write', self._on_directory_changed)
         self.config_dir.trace_add('write', self._on_directory_changed)
 
-        ttk.Label(directories, text='Icon definition', font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(8, 0))
-        ttk.Label(directories, text='Texture file').pack(anchor='w')
-        ttk.Entry(directories, textvariable=self.texture, state='disabled', width=50).pack(anchor='w', fill='x', pady=(2, 6))
-        ttk.Label(directories, text='Config file').pack(anchor='w')
-        ttk.Entry(directories, textvariable=self.config_file, state='disabled', width=50).pack(anchor='w', fill='x', pady=(2, 8))
-
         entry_lists = ttk.Frame(upper)
-        entry_lists.grid(row=0, column=1, sticky='nsew')
+        entry_lists.grid(row=1, column=0, sticky='ew', pady=(6, 0))
         for column in range(3):
             entry_lists.columnconfigure(column, weight=1, uniform='data_entry_lists')
         self._build_global_entry_lists(entry_lists)
 
         file_panes = ttk.Panedwindow(self.data_page, orient='horizontal')
-        file_panes.pack(fill='both', expand=True, padx=8, pady=(0, 5))
+        file_panes.pack(fill='both', expand=True, padx=8, pady=(7, 5))
         texture_panel, system_panel, override_panel = (ttk.Frame(file_panes, padding=5) for _ in range(3))
         file_panes.add(texture_panel, weight=1)
         file_panes.add(system_panel, weight=1)
@@ -6389,10 +6382,13 @@ class IconStudio:
     def _build_editor_page(self):
         self._build_editor_page_single()
         right = self.editor_right_panel
+        # Keep the settings area compact; let the entry browsers absorb the
+        # remaining vertical space down to the application log.
+        right.rowconfigure(1, weight=0)
         right.rowconfigure(2, weight=1)
         lists_frame = ttk.Frame(right)
         lists_frame.grid(row=2, column=0, columnspan=2, sticky='nsew',
-                         pady=(4, 0))
+                         pady=(0, 0))
         definitions = (
             ('Configured entries', 'editor_entry_list', 'configured'),
             ('Entries sharing tiles with this entry', 'editor_shared_tile_list', 'shared'),
