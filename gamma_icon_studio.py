@@ -6645,6 +6645,13 @@ class IconStudio:
         self.entry_h.set(entry.get('h', 1))
         if source_doc is not None:
             source_doc['selected_entry_name'] = primary
+        if self.active_view:
+            active_config_path = self.active_view.get('config_path')
+            if active_config_path:
+                active_doc = self.config_documents.get(
+                    str(Path(active_config_path).resolve()).casefold())
+                if active_doc is not None:
+                    active_doc['selected_entry_name'] = primary
         self._refresh_selection_browsers(
             preserve_widget=source_listing, selected_names=unique)
         self.update_selection_rect()
