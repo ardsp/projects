@@ -4977,21 +4977,28 @@ class IconStudio:
             messagebox.showinfo('No texture open', 'Open a texture in the Editor before checking entries.')
             return
 
+        # Run config validation as an additional check, never as a replacement
+        # for the Editor's original assigned-pixel/empty-tile scan.
+        config_issues = []
+        config_doc = None
         config_path = view.get('config_path')
         if config_path:
             config_key = str(Path(config_path).resolve()).casefold()
-            doc = self.config_documents.get(config_key)
-            if doc is None and Path(config_path).is_file():
+            config_doc = self.config_documents.get(config_key)
+            if config_doc is None and Path(config_path).is_file():
                 self.open_config_document(config_path)
-                doc = self.config_documents.get(config_key)
-            if doc is not None:
-                config_issues = self.check_config_document(doc)
-                self._set_status(
-                    f'Config check complete — {len(config_issues)} issue(s) found')
-                return
+                config_doc = self.config_documents.get(config_key)
+            if config_doc is not None:
+                config_issues = [
+                    issue for issue in self.check_config_document(
+                        config_doc, show_results=False)
+                    # The Editor scan below remains the authoritative source
+                    # for the button's empty-tile results; avoid duplicates.
+                    if issue.get('kind') != 'empty_tile'
+                ]
 
         tile_size = max(1, int(view.get('settings', {}).get('tile_size', self.tile.get())))
-        issues = []
+        issues = list(config_issues)
 
         # Imported config entries are stored in the shared entry registry
         # (self.entries / self.entry_sources). The per-view "entries" snapshot
@@ -5011,6 +5018,7 @@ class IconStudio:
         else:
             assigned_entries = view.get('entries', {})
 
+        empty_count = 0
         for name, entry in sorted(assigned_entries.items()):
             try:
                 empty = self._entry_region_is_transparent(view, entry, tile_size)
@@ -5020,11 +5028,24 @@ class IconStudio:
                 message = '[%s] — assigned area contains no visible pixels (X=%s, Y=%s, W=%s, H=%s).' % (
                     name, entry.get('x', 0), entry.get('y', 0),
                     entry.get('w', 1), entry.get('h', 1))
-                issues.append({'message': message})
+                issues.append({'message': message, 'kind': 'empty_tile'})
+                empty_count += 1
+
+        line_navigator = None
+        if config_doc is not None:
+            editor = config_doc['editor']
+
+            def line_navigator(line_no):
+                self.main_tabs.select(self.data_page)
+                editor.mark_set('insert', f'{line_no}.0')
+                editor.see(f'{line_no}.0')
+                editor.focus_set()
 
         self._show_diagnostic_results(
-            f'Editor check — {view["path"].name}', issues)
-        self._set_status(f'Entry check complete — {len(issues)} empty assignment(s) found')
+            f'Editor check — {view["path"].name}', issues, line_navigator)
+        self._set_status(
+            f'Entry check complete — {len(config_issues)} config issue(s), '
+            f'{empty_count} empty assignment(s) found')
 
     def _config_dimension_entries(self, text):
         entries = {}
