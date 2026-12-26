@@ -5997,7 +5997,7 @@ class IconStudio:
         if not found:
             return False
         editor.delete('1.0', 'end')
-        editor.insert('1.0', '\\n'.join(output))
+        editor.insert('1.0', '\n'.join(output))
         editor.edit_modified(True)
         if doc.get('highlight_syntax'):
             doc['highlight_syntax']()
@@ -6062,7 +6062,7 @@ class IconStudio:
             messagebox.showerror('Export failed', str(exc))
             return
         self._set_status(f'Exported {len(written)} config file(s) using original filenames')
-        messagebox.showinfo('Export complete', '\\n'.join(str(path) for path in written))
+        messagebox.showinfo('Export complete', '\n'.join(str(path) for path in written))
 
 
     _assign_config_to_editor_view_single = _assign_config_to_editor_view
