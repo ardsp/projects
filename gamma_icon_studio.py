@@ -939,7 +939,7 @@ class IconStudio:
         if config_dirty_docs:
             answer = messagebox.askyesnocancel(
                 'Unsaved config edits',
-                f'{len(config_dirty_docs)} config tab(s) have unsaved text changes. Save them before exiting?\n\n'
+                f'{len(modified)} config tab(s) have unsaved text changes.\n\n'
                 'Yes = Save, No = Discard, Cancel = Stay in the application.')
             if answer is None:
                 return
@@ -5348,9 +5348,6 @@ class IconStudio:
         dialog.bind('<Return>', lambda _event: export())
         self._center_dialog(dialog)
 
-    def _texture_export_stem(self, texture_name):
-        return Path(str(texture_name).replace('\\', '/')).stem or 'texture'
-
     def open_selected_config(self, event=None):
         selection = list(self.config_file_list.curselection())
         if event is not None and getattr(event, 'type', None) == tk.EventType.ButtonPress:
@@ -5868,7 +5865,7 @@ class IconStudio:
         if modified:
             answer = messagebox.askyesnocancel(
                 'Close all config tabs?',
-                f'{len(modified)} config tab(s) have unsaved text changes.\\n\\n'
+                f'{len(modified)} config tab(s) have unsaved text changes.\n\n'
                 'Yes = Save all, No = Discard all, Cancel = Keep all tabs open.')
             if answer is None:
                 return
@@ -6122,7 +6119,7 @@ class IconStudio:
         if dirty:
             answer = messagebox.askyesnocancel(
                 'Unsaved config edits',
-                f'{len(dirty)} config tab(s) have unsaved text changes. Save them before exiting?\\n\\n'
+                f'{len(modified)} config tab(s) have unsaved text changes.\n\n'
                 'Yes = Save, No = Discard, Cancel = Stay in the application.')
             if answer is None:
                 return
