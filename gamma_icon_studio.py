@@ -1718,9 +1718,12 @@ class IconStudio:
             name for name, entry in sorted(entries.items())
             if area and self._entry_rectangles_overlap(area, entry)
         ]
-        self._data_configured_names = names
-        self._data_shared_names = shared
-        self._data_tile_names = tiles
+        if preserve_widget is not self.entry_list:
+            self._data_configured_names = names
+        if preserve_widget is not self.shared_tile_list:
+            self._data_shared_names = shared
+        if preserve_widget is not self.tile_match_list:
+            self._data_tile_names = tiles
 
         def label(name):
             entry = entries[name]
@@ -6864,6 +6867,11 @@ class IconStudio:
                 getattr(self, 'shared_tile_list', None),
                 getattr(self, 'editor_shared_tile_list', None)):
             return
+        data_doc = getattr(self, '_active_data_config_doc', None)
+        if widget is getattr(self, 'shared_tile_list', None) and data_doc is not None:
+            self._refresh_data_config_entry_browsers(data_doc)
+            return
+
         primary = self.selected_name
         entry = self.entries.get(primary) if primary else None
         self.shared_tile_matches = [
@@ -6874,12 +6882,18 @@ class IconStudio:
         selected = set(getattr(self, '_bulk_selected_names', set()))
         self._syncing_entry_lists = True
         try:
-            self._replace_entry_browser_list(
-                getattr(self, 'shared_tile_list', None),
-                list(self.shared_tile_matches), self._entry_list_label, selected)
-            self._replace_entry_browser_list(
-                getattr(self, 'editor_shared_tile_list', None),
-                list(self.shared_tile_matches), self._entry_list_label, selected)
+            if widget is getattr(self, 'editor_shared_tile_list', None):
+                self._replace_entry_browser_list(
+                    getattr(self, 'editor_shared_tile_list', None),
+                    list(self.shared_tile_matches), self._entry_list_label, selected)
+                active_path = self.active_view.get('config_path') if self.active_view else None
+                if data_doc is None:
+                    self._data_shared_names = list(self.shared_tile_matches)
+                    self._replace_entry_browser_list(
+                        getattr(self, 'shared_tile_list', None),
+                        list(self.shared_tile_matches), self._entry_list_label, selected)
+                elif active_path and Path(active_path).resolve() == data_doc['path'].resolve():
+                    self._refresh_data_config_entry_browsers(data_doc)
         finally:
             self._syncing_entry_lists = False
 
