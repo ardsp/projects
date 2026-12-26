@@ -307,7 +307,11 @@ if OPENGL_AVAILABLE:
             except (ValueError, TypeError, IndexError):
                 tile_rgba, entry_rgba, overlap_rgba = (.21,.66,1,1), (1,.87,.30,1), (.21,.82,.36,1)
             self._outline(ov.get('selection'), tile_rgba)
-            self._outline(ov.get('entry'), entry_rgba)
+            entry_rectangles = ov.get('entries')
+            if entry_rectangles is None:
+                entry_rectangles = [ov.get('entry')]
+            for entry_rect in entry_rectangles:
+                self._outline(entry_rect, entry_rgba)
             if ov.get('overlaps'):
                 _GL.glDisable(_GL.GL_TEXTURE_2D); _GL.glColor4f(*overlap_rgba)
                 _GL.glLineWidth(4); _GL.glBegin(_GL.GL_LINES)
@@ -3901,25 +3905,37 @@ class IconStudio:
     def _update_opengl_selection_overlay(self):
         tile = max(1, self.tile.get())
         image = self.active_view['image']
-        x,y = max(0,self.x.get()),max(0,self.y.get())
-        w,h = max(1,self.w.get()),max(1,self.h.get())
-        x1,y1=x*tile*self.zoom,y*tile*self.zoom
-        x2=min((x+w)*tile,image.width)*self.zoom
-        y2=min((y+h)*tile,image.height)*self.zoom
-        ov={'selection':(x1,y1,x2,y2),'entry':None,'overlaps':[]}
-        if self.selected_name in self.entries:
-            entry=self.entries[self.selected_name]
-            ex,ey=max(0,int(entry.get('x',0))),max(0,int(entry.get('y',0)))
-            ew,eh=max(1,int(entry.get('w',1))),max(1,int(entry.get('h',1)))
-            a,b=ex*tile*self.zoom,ey*tile*self.zoom
-            c=min((ex+ew)*tile,image.width)*self.zoom
-            d=min((ey+eh)*tile,image.height)*self.zoom
-            ov['entry']=(a,b,c,d)
-            if abs(y1-b)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y1,min(x2,c),y1))
-            if abs(y2-d)<.01 and min(x2,c)>max(x1,a): ov['overlaps'].append((max(x1,a),y2,min(x2,c),y2))
-            if abs(x1-a)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x1,max(y1,b),x1,min(y2,d)))
-            if abs(x2-c)<.01 and min(y2,d)>max(y1,b): ov['overlaps'].append((x2,max(y1,b),x2,min(y2,d)))
-        self.active_view['selection_overlay']=ov
+        x, y = max(0, self.x.get()), max(0, self.y.get())
+        w, h = max(1, self.w.get()), max(1, self.h.get())
+        x1, y1 = x * tile * self.zoom, y * tile * self.zoom
+        x2 = min((x + w) * tile, image.width) * self.zoom
+        y2 = min((y + h) * tile, image.height) * self.zoom
+        ov = {'selection': (x1, y1, x2, y2), 'entry': None, 'entries': [], 'overlaps': []}
+        selected_names = set(getattr(self, '_bulk_selected_names', set()))
+        if not selected_names and self.selected_name in self.entries:
+            selected_names = {self.selected_name}
+        for name in sorted(selected_names):
+            entry = self.entries.get(name)
+            if not entry:
+                continue
+            ex, ey = max(0, int(entry.get('x', 0))), max(0, int(entry.get('y', 0)))
+            ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
+            a, b = ex * tile * self.zoom, ey * tile * self.zoom
+            c = min((ex + ew) * tile, image.width) * self.zoom
+            d = min((ey + eh) * tile, image.height) * self.zoom
+            rect = (a, b, c, d)
+            ov['entries'].append(rect)
+            if name == self.selected_name:
+                ov['entry'] = rect
+            if abs(y1 - b) < .01 and min(x2, c) > max(x1, a):
+                ov['overlaps'].append((max(x1, a), y1, min(x2, c), y1))
+            if abs(y2 - d) < .01 and min(x2, c) > max(x1, a):
+                ov['overlaps'].append((max(x1, a), y2, min(x2, c), y2))
+            if abs(x1 - a) < .01 and min(y2, d) > max(y1, b):
+                ov['overlaps'].append((x1, max(y1, b), x1, min(y2, d)))
+            if abs(x2 - c) < .01 and min(y2, d) > max(y1, b):
+                ov['overlaps'].append((x2, max(y1, b), x2, min(y2, d)))
+        self.active_view['selection_overlay'] = ov
 
     def update_selection_rect(self):
         if not self.active_view:
@@ -3938,37 +3954,44 @@ class IconStudio:
         y2 = min((y + h) * tile, self.image.height) * self.zoom
         self.canvas.create_rectangle(x1, y1, x2, y2, outline=self.settings.get('selected_tile_color', '#36A8FF'), width=3, tags='selection')
         self.canvas.delete('selected-entry')
-        if self.selected_name in self.entries:
-            entry = self.entries[self.selected_name]
+        self.canvas.delete('selection-overlap')
+        selected_names = set(getattr(self, '_bulk_selected_names', set()))
+        if not selected_names and self.selected_name in self.entries:
+            selected_names = {self.selected_name}
+        green = blend_hex_colors(
+            self.settings.get('selected_tile_color', '#36A8FF'),
+            self.settings.get('selected_entry_color', '#FFDF4D'))
+        tolerance = 0.01
+
+        def draw_shared_horizontal(y_a, y_b, start_a, end_a, start_b, end_b):
+            if abs(y_a - y_b) > tolerance:
+                return
+            start, end = max(start_a, start_b), min(end_a, end_b)
+            if end > start:
+                self.canvas.create_line(start, y_a, end, y_a, fill=green, width=4,
+                                        tags='selection-overlap')
+
+        def draw_shared_vertical(x_a, x_b, start_a, end_a, start_b, end_b):
+            if abs(x_a - x_b) > tolerance:
+                return
+            start, end = max(start_a, start_b), min(end_a, end_b)
+            if end > start:
+                self.canvas.create_line(x_a, start, x_a, end, fill=green, width=4,
+                                        tags='selection-overlap')
+
+        for name in sorted(selected_names):
+            entry = self.entries.get(name)
+            if not entry:
+                continue
             ex, ey = max(0, int(entry.get('x', 0))), max(0, int(entry.get('y', 0)))
             ew, eh = max(1, int(entry.get('w', 1))), max(1, int(entry.get('h', 1)))
             ex1, ey1 = ex * tile * self.zoom, ey * tile * self.zoom
             ex2 = min((ex + ew) * tile, self.image.width) * self.zoom
             ey2 = min((ey + eh) * tile, self.image.height) * self.zoom
-            self.canvas.create_rectangle(ex1, ey1, ex2, ey2, outline=self.settings.get('selected_entry_color', '#FFDF4D'), width=3,
-                                         tags='selected-entry')
-
-            # Highlight any coincident borders in green so the configured
-            # entry and current tile selection remain distinguishable.
-            green = blend_hex_colors(self.settings.get('selected_tile_color', '#36A8FF'), self.settings.get('selected_entry_color', '#FFDF4D'))
-            tolerance = 0.01
-
-            def draw_shared_horizontal(y_a, y_b, start_a, end_a, start_b, end_b):
-                if abs(y_a - y_b) > tolerance:
-                    return
-                start, end = max(start_a, start_b), min(end_a, end_b)
-                if end > start:
-                    self.canvas.create_line(start, y_a, end, y_a, fill=green, width=4,
-                                            tags='selection-overlap')
-
-            def draw_shared_vertical(x_a, x_b, start_a, end_a, start_b, end_b):
-                if abs(x_a - x_b) > tolerance:
-                    return
-                start, end = max(start_a, start_b), min(end_a, end_b)
-                if end > start:
-                    self.canvas.create_line(x_a, start, x_a, end, fill=green, width=4,
-                                            tags='selection-overlap')
-
+            self.canvas.create_rectangle(
+                ex1, ey1, ex2, ey2,
+                outline=self.settings.get('selected_entry_color', '#FFDF4D'),
+                width=3, tags='selected-entry')
             draw_shared_horizontal(y1, ey1, x1, x2, ex1, ex2)
             draw_shared_horizontal(y2, ey2, x1, x2, ex1, ex2)
             draw_shared_vertical(x1, ex1, y1, y2, ey1, ey2)
